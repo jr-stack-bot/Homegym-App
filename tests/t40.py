@@ -1,4 +1,4 @@
-# Homegym 3.13/3.14 @ Joschy – t40: Aufwärmen 10 min, Crosstrainer zuerst, danach wechselnde Mobilisation passend zum Tag
+# Homegym 3.13/3.14/3.15 @ Joschy – t40 (3.15: Fighter-Mobility im Pool, ohne JAI-Clip still): Aufwärmen 10 min, Crosstrainer zuerst, danach wechselnde Mobilisation passend zum Tag
 # 3.14: eigene Kategorie „Aufwärmen“ (Reiter in der Bibliothek, Filter Bereich/Art, Übungsblatt) mit ca. 50 neuen Übungen inkl.
 #    Unterart „Dehnen“ (dynamisch, alle Bereiche Nacken bis Waden); die neuen Übungen sind der Hauptpool, je Einheit mind. 1 Dehnübung
 #    zum Tag und mind. 2 Übungen für den Bereich des Tages; nur Geräte aus Joschys Einstellungen; Animationen ohne Ruck, Boden/Wand/Rand ok (9)
@@ -43,7 +43,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(700)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.14',5],f'Version 3.14, Backup-Format 5 {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.15',5],f'Version 3.15, Backup-Format 5 {v}')
         # 1) Dauer und Crosstrainer zuerst
         r=await pg.evaluate("""()=>{const o=[];for(const d of DAYS)for(let n=0;n<12;n++)for(const q of [false,true])for(const ws of [false,true]){const l=warmList(q,ws,d,n);
           o.push({d,n,q,ws,sec:l.reduce((a,w)=>a+(w.sec||30),0),first:l[0].anim,fn:l[0].n,rest:l.slice(1).map(w=>w.k)})}
@@ -69,7 +69,8 @@ async def main():
           /* 3.14: neue Übungen nach Bereich (A Push, B Pull, C Beine, Rumpf/Ganzkörper an jedem Tag), bestehende nach Namen wie 3.13 */
           const RG={A:['push','rumpf','pull'],B:['pull','rumpf','push'],C:['beine','rumpf','pull']};/* Oberkörper-Mobilisation passt zu A und B, Beine nur zu C; der Tagesbereich wird unten (>= 2 je Einheit) geprüft */
           const reg={A:/Schulter|Brust|Arm|Wand|Faden|Katze|Pull|Außen|Y-T-W/i,B:/Schulter|Rudern|Hängen|Welpe|Schwimmer|Pull|Arm|Y-T-W|Faden|Katze|Bird|Wand|Außen/i,C:/Hüft|Knie|Wade|Schienbein|Bridge|Ausfall|Bird|Bein|Katze/i};
-          const miss=[];for(const d of DAYS)for(const k of P[d]){const w=WPOOL.find(x=>x.k===k);const ok=WX[k]?RG[d].includes(WX[k].r)&&(WX[k].r!=='push'||d!=='C'):reg[d].test(w.n);if(!ok)miss.push(d+':'+w.n)}
+          const miss=[];for(const d of DAYS)for(const k of P[d]){const w=WPOOL.find(x=>x.k===k);const KH=['f90','frosch','hydrant','tiefaus','seitkick','schwungwand','kosak','hueftkreis','sprung'];const kk=w.kf?k.slice(2):null;/* 3.15: Fighter-Mobility: Hüfte/Sprunggelenk nur Beintag, Oberkörper A/B, Rumpfdrehen jeden Tag */
+          const ok=WX[k]?RG[d].includes(WX[k].r)&&(WX[k].r!=='push'||d!=='C'):kk?(KH.includes(kk)?d==='C':kk==='guarddreh'||d!=='C'):reg[d].test(w.n);if(!ok)miss.push(d+':'+w.n)}
           const legsInPush=P.A.filter(k=>/C/.test(WPOOL.find(x=>x.k===k).d)&&!/A/.test(WPOOL.find(x=>x.k===k).d));
           return{P,off,miss,legsInPush,jump:WPOOL.filter(w=>/jj|jump|rope|skater|plyo/.test(w.an)).map(w=>w.k)}}""")
         print('   Pool:',{d:len(x) for d,x in r['P'].items()})
@@ -108,11 +109,11 @@ async def main():
           c.remove();return{bad,txt,blank,n:WPOOL.length}}""")
         chk(not r['bad'] and not r['txt'] and not r['blank'],f"alle {r['n']} Aufwärmübungen haben Animation (Mann/Frau, ohne/mit Kostüm), Anleitung, Atmung, Achtung {r['bad']} {r['txt']} {r['blank'][:4]}")
         # 8) JAI
-        r=await pg.evaluate("()=>{const miss=WPOOL.filter(w=>!JAI_IDS.has(w.j)).map(w=>w.k);const seq=WPOOL.filter(w=>!JAI_IDS.has(w.j)).map(w=>jaiWarmSeq({...w,anim:w.an}).length);const ok=WPOOL.filter(w=>JAI_IDS.has(w.j)).every(w=>jaiWarmSeq({...w,anim:w.an})[0]===w.j);return{miss,seq,ok}}")
+        r=await pg.evaluate("()=>{const miss=WPOOL.filter(w=>!w.kf&&!JAI_IDS.has(w.j)).map(w=>w.k);const seq=WPOOL.filter(w=>!JAI_IDS.has(w.j)).map(w=>jaiWarmSeq({...w,anim:w.an}).length);const ok=WPOOL.filter(w=>JAI_IDS.has(w.j)).every(w=>jaiWarmSeq({...w,anim:w.an})[0]===w.j);return{miss,seq,ok}}")
         print('   ohne JAI-Clip:',r['miss'])
         chk(all(x==0 for x in r['seq']) and r['ok'],'JAI: vorhandene Clips werden genutzt, ohne Clip bleibt JAI still')
         # 3.14: alle Aufwärmübungen (neue und bisherige im Pool) haben einen Clip; Datei vorhanden; Start und „Als Nächstes“ werden angesagt
-        r2=await pg.evaluate("""async()=>{const ids=[...new Set(WPOOL.map(w=>w.j))];const bad=[];for(const id of ids){const x=await fetch('jai/'+id+'.mp3');const b=x.ok?(await x.arrayBuffer()).byteLength:0;if(b<3000)bad.push(id)}
+        r2=await pg.evaluate("""async()=>{const ids=[...new Set(WPOOL.filter(w=>!w.kf).map(w=>w.j))];/* 3.15: Fighter-Mobility hat noch keine Clips (JAI-Liste v315), bleibt still */const bad=[];for(const id of ids){const x=await fetch('jai/'+id+'.mp3');const b=x.ok?(await x.arrayBuffer()).byteLength:0;if(b<3000)bad.push(id)}
           const keep=announce;const log=[];announce=(t,q)=>log.push([t,q]);try{const ss={warm:warmList(false,true,'C',3),wi:1};for(const left of [30,10.4,9.9,9.5,5])warmNext(ss,left);ss.wi=ss.warm.length-1;warmNext(ss,9)}finally{announce=keep}
           return{n:ids.length,bad,log,exp:warmList(false,true,'C',3)[2].j}}""")
         chk(not r['miss'] and not r2['bad'] and r2['n']>=55,f"JAI: alle {r2['n']} Aufwärmübungen haben einen Clip (Datei vorhanden) {r['miss'][:5]} {r2['bad'][:5]}")
@@ -139,7 +140,7 @@ async def main():
         # Pool: neue Übungen = Hauptpool, je Einheit >= 1 Dehnübung zum Tag (<= 2), >= 2 für den Bereich des Tages; für mehrere Gerätesets
         for g,name in [('[...JOSCHYGEAR]','Joschy'),('[]','ohne Geräte'),('["db","bench","band"]','Nur Kurzhanteln'),('["rope"]','nur Seil (7 Übungen)')]:
             r=await pg.evaluate("""(g)=>{const keep=JSON.stringify(S.profile);S.profile.gear=g;const RC={A:'push',B:'pull',C:'beine'};let tot=0,nw=0;const bad=[];
-              for(const d of DAYS)for(let m=0;m<60;m++)for(const q of [false,true]){const l=warmList(q,true,d,m).slice(1);tot+=l.length;nw+=l.filter(w=>WX[w.k]).length;
+              for(const d of DAYS)for(let m=0;m<60;m++)for(const q of [false,true]){const l=warmList(q,true,d,m).slice(1);tot+=l.length;nw+=l.filter(w=>WX[w.k]||(WPOOL.find(x=>x.k===w.k)||{}).kf).length;/* 3.15: Fighter-Mobility zählt zu den neuen Übungen */
                 const st=l.filter(w=>{const p=WPOOL.find(x=>x.k===w.k);return p.s&&p.d.includes(d)&&w.s});const core=l.filter(w=>{const p=WPOOL.find(x=>x.k===w.k);return p.c&&p.c.includes(d)});
                 if(st.length<1||st.length>2||core.length<2)bad.push(d+m+':'+l.map(w=>w.k).join(','))}
               S.profile=JSON.parse(keep);return{share:nw/tot,bad}}""",await pg.evaluate(g))

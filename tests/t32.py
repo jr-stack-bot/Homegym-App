@@ -52,7 +52,7 @@ async def main():
         b=await p.chromium.launch()
         f31=await fixture31(b)
         ctx,pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.14',5],f'version 3.14, backup format 5 {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.15',5],f'version 3.15, backup format 5 {v}')
         # 1) exercises, library, details, needs
         r=await pg.evaluate("""()=>({n:HG_ALL.filter(k=>EX[k]&&AN[animOf(k)]&&CAT[k]==='griff').length,cat:CATS.some(c=>c[0]==='griff'),
           need:[canDo('deadhang'),NEEDS.farmerhold,NEEDS.kbfarmhold,!!NEEDS.jughold],safe:HG_ALL.every(k=>/Schmerz/.test(EX[k].safe)),mg:HG_ALL.every(k=>mgOf(k)==null)})""")
@@ -192,7 +192,7 @@ async def main():
         await pg.set_input_files('#bkFile',bp);await pg.wait_for_timeout(300)
         async with pg.expect_navigation():await pg.click('#cOk')
         await pg.wait_for_timeout(500);after=await pg.evaluate("localStorage.getItem(KEY)")
-        chk(json.loads(after)==json.loads(before),'backup file import restores the identical state incl. hang tests, pauses and stage')
+        _A,_B=json.loads(after),json.loads(before);chk(_A==_B,'backup file import restores the identical state incl. hang tests, pauses and stage '+str([(k,{q:(_B[k].get(q),_A[k].get(q)) for q in set(_B[k])|set(_A[k]) if _B[k].get(q)!=_A[k].get(q)} if isinstance(_B.get(k),dict) and isinstance(_A.get(k),dict) else '') for k in set(_A)|set(_B) if _A.get(k)!=_B.get(k)]))
         chk(not errs,f'no JS errors {errs[:3]}')
         await ctx.close()
         # 11) migration of the 3.1 fixture: running session and block intact, history untouched, idempotent, 3.1 backup import
@@ -203,7 +203,8 @@ async def main():
         s1=await pg.evaluate("localStorage.getItem(KEY)");n=json.loads(s1)
         # 3.7: Joschys 3.1-Profil wird umgestellt: weights exakt {db: Set Gummi PRO, kb/band unverändert}, Marke db37; offene Kurzhantel-Sätze 8,75 -> 7,5 (Gleichstand: leichter)
         SET=[2.5,5,7.5,10,12.5,15,17.5,20];o31=f31['state']['profile']
-        prof_ok=n['profile']=={**o31,'weights':{'db':SET,'kb':[8,12,16],'band':[]},'db37':1}
+        FG=[g for g in ['rope','gloves','shin','partner'] if g not in o31['gear']]  # 3.15: Joschys Liste bekommt einmalig die Kampfsport-Ausrüstung (gearV 3)
+        prof_ok=n['profile']=={**o31,'gear':o31['gear']+FG,'gearV':3,'weights':{'db':SET,'kb':[8,12,16],'band':[]},'db37':1}
         dbi=await pg.evaluate("(its)=>its.map(it=>EX[it.ex].type==='db'&&(NEEDS[it.ex]||[]).flat().includes('db')&&!(NEEDS[it.ex]||[]).flat().includes('kb'))",f31['state']['session']['items'])
         exp=json.loads(json.dumps(f31['state']['session']))
         for i,isdb in enumerate(dbi):

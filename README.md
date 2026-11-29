@@ -2,7 +2,7 @@
 
 ## Download
 
-**[Homegym 3.14 herunterladen (APK, ca. 7 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.14.apk)**
+**[Homegym 3.15 herunterladen (APK, ca. 7 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.15.apk)**
 
 Auf dem Android-Handy antippen, Datei öffnen und die Installation aus unbekannter Quelle einmalig erlauben. Ab Android 7.
 
@@ -14,7 +14,7 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 - **4-Wochen-Trainingsplan** mit 12 Einheiten, der **nach erledigten Einheiten** weiterläuft (keine Einheit fällt aus, leichter Wiedereinstieg nach 14 Tagen Pause), als Push/Pull/Beine-Split (A Drücken · B Ziehen · C Beine), jede Muskelgruppe mit einer Woche Erholung. Komplett- oder Kurzversion, max. 60 Minuten inkl. Aufwärmen.
 - **259 animierte Kraft-Übungen** mit Technik-Hinweisen; Figuren abwechselnd Mann/Frau mit menschlichen Bewegungsabläufen: weiches Tempo (1 s hoch, 2 s runter), Atmung, Gewichtsverlagerung, Hände mit Fingern und abrollende Füße.
 - **Halte-Übungen und Bonus-Finisher**: jede Einheit endet mit einer Halte-Übung als Bonus, weiterhin max. 60 Minuten.
-- **Anpassung an die eigenen Geräte** (25 Geräte, Presets inkl. „Joschys Homegym“): Trainings passen sich automatisch an, „Tauschen“ bietet nur machbare Übungen derselben Muskelfunktion.
+- **Anpassung an die eigenen Geräte** (28 Geräte, Presets inkl. „Joschys Homegym“): Trainings passen sich automatisch an, „Tauschen“ bietet nur machbare Übungen derselben Muskelfunktion.
 - **Geräte-Editor**: Geräte jederzeit ändern, Gewichtslisten je Gerät (Kurzhanteln, Kettlebells, Bänder) für passende Gewichtsvorschläge, Kettlebells wahlweise in den Plan einmischen oder nur als Ersatz. Bei festen Kurzhantel-Paaren erst mehr Wiederholungen, dann das nächste Paar; das schwerste Paar ist die Obergrenze.
 - **Yoga & Dehnen** als Zusatz: **154 Haltungen in drei Stufen** (Anfänger, Fortgeschritten, Profi) mit Animation und Atem-Hinweisen, beim Wiederholen einer Woche wechseln Haltungen, Knopf „Andere Haltung“, jede als ganzer Weg Stehen → Haltung → Stehen; 24-Wochen-Plan mit einer Einheit pro Woche, **Startstufe wählbar** (Profi erst nach Sicherheitsabfrage), bei Profi-Haltungen **Sicherheits-Hinweise** und eine **leichtere Variante** auf Knopfdruck; Schnell-Dehnen und Dehnen nach dem Training.
 - **41 neue Übungen ohne Geräte** in den Stufen leicht / mittel / schwer, teils mit Alltagsgegenständen (Wand, Stuhl, Tisch, Handtuch, Rucksack, Wasserflaschen); die Steigerung schlägt die nächst schwerere Variante vor, das Preset „Ohne Geräte“ bietet 12 abwechslungsreiche Einheiten.
@@ -27,6 +27,9 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 - **Klügere Steigerung**: nach dem letzten Satz kurz „leicht / passend / hart“ angeben, die nächsten Vorschläge kommen mit Begründung; nach 3 Einheiten ohne Fortschritt ein Plateau-Vorschlag (Gewicht −10 %, neues Ziel oder Variante).
 - **Aufwärmen ca. 10 Minuten**: zuerst 5 Minuten Crosstrainer (oder das vorhandene Cardio-Gerät), danach ca. 5 Minuten wechselnde Übungen passend zum Tag (Drücken: Schultern, Brust, Brustwirbelsäule · Ziehen: Schulterblätter, Lat, Griff · Beine: Hüfte, Knie, Sprunggelenk, Gesäß), jedes Training anders zusammengestellt, immer mit mindestens einer dynamischen Dehnung.
 - **Kategorie „Aufwärmen“** in der Übungsbibliothek (Reiter neben Kraft und Yoga & Dehnen): **51 eigene Aufwärmübungen** (Oberkörper Push 12 · Pull 10 · Beine 18 · Rumpf & Ganzkörper 11), davon **19 dynamische Dehnungen** von Nacken bis Waden; sanft, ohne Sprünge, schulter- und hüftfreundlich, mit Animation, Anleitung, Atmung, Achtung-Hinweis und Dauer.
+- **Kategorie „Kämpfen“** (vierter Reiter in der Übungsbibliothek): **49 Übungen** für Boxen 13 (davon 3 mit Partner) · Muay Thai/Kickboxen 9 (1 mit Partner) · MMA-Bodenarbeit solo 6 · Kondition 5 · **Fighter-Mobility 16** (Hüfte, Schultern, Brustwirbelsäule, Nacken, Sprunggelenke, Handgelenke). Filter nach Sportart und Solo/Partner, jede Übung mit eigener Animation, Anleitung, Atmung, Achtung-Hinweis, Geräten und Runden bzw. Wiederholungen.
+- **Kampf-Einheit 1× pro Woche** zusätzlich zum unveränderten Kraftplan (ca. 45–55 min, Kurz ca. 30 min): Aufwärmen (Crosstrainer bzw. Springseil + Fighter-Mobility), Technik, Sandsack- bzw. Schattenbox-Runden mit Runden-Timer und Gong, Kondition, Cool-down. Schwerpunkt wechselt wöchentlich (Boxen → Muay Thai → MMA → Gemischt), alle 4 Einheiten mehr und längere Runden; hohe Kicks nur auf Wunsch ab Stufe 3; „Solo“ oder „Mit Partner“ (Pratzen) beim Start. Erscheint auf dem Startbildschirm, auf der Kreidetafel der Start-Animation und im Verlauf (Reiter „Kampf“, Kalender).
+- **Freier Timer** in allen aktiven Trainings-Ansichten (Kraft, Aufwärmen, Pause, Yoga, Dehnen, Hang, Kampf, Übungsblätter): 0:30 bis 5:00 in 30-s-Schritten, Pause/Weiter, Abbruch, Neustart, „Nochmal“; läuft über Ansichtswechsel und kurzen Hintergrund weiter, Gong und Vibration am Ende.
 - **Aufwärmsätze** vor der ersten Hauptübung mit Scheibenanzeige pro Seite.
 - **Auswertung** mit fünf Bereichen: Kraft (geschätzte Maximalkraft mit Kurve), Muskeln (Sätze pro Muskelgruppe mit Plan-Soll), Kalender mit Serien, Körpermaße und Monatsbericht.
 - **Fortschritt**: Scheiben-Rechner, Verlauf mit Bestleistungen, Körpergewicht, Eiweiß-Zähler, Entlastungswoche.
@@ -72,9 +75,11 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 - Widerstandsbänder (Loops und Tubes mit Griffen)
 - Liegestütz-Brett und drehbare Liegestütz-Griffe
 - Boxsack, Gymnastikball, Faszienrolle, Yogamatte
+- Kampfsport: Boxhandschuhe und Bandagen, Springseil, Schienbeinschoner
+- Trainingspartner mit Pratzen
 
 ## Installation
-1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.14.apk) laden (aktuell Version 3.14; ältere Versionen liegen im Ordner [`releases/`](releases/)).
+1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.15.apk) laden (aktuell Version 3.15; ältere Versionen liegen im Ordner [`releases/`](releases/)).
 2. Auf dem Handy öffnen und „Installation aus unbekannten Quellen“ erlauben.
 3. Beim ersten Training die Benachrichtigungen zulassen.
 
@@ -127,6 +132,8 @@ python3 tests/t37.py     # Kurzhantel-Set: Migration, Rundung auf vorhandene Paa
 python3 tests/t38.py     # Hanteln in den Animationen: Kurzhantel je Gewicht, Rand/Boden bei 20 kg, Scheiben + Farben, Stange Silber/Gold, Backup, Icon-Safe-Zone
 python3 tests/t39.py     # Start-Animation im Gym-Raum: Raum, Ablage mit 10 Paaren, Wand (Neon, Uhr, Tafel, Urkunde), Dauer 5 s, Tippen, reduzierte Bewegung, Ladezeit
 python3 tests/t40.py     # Aufwärmen 10 min: Crosstrainer zuerst, wechselnde Übungen je Tag, Neuladen, Geräte, Animationen, Hauptübungen wie 3.12, max. 59 min; Kategorie „Aufwärmen“ (Bibliothek, Dehnen, Pool, Ruck/Boden/Wand)
+python3 tests/t41.py     # Kämpfen: Kategorie/Übungsdaten, Animationen (Ruck/Boden/Sack), Kampf-Einheit 1×/Woche, <= 59 min, Kurz ~30, Schwerpunkt, Runden-Timer, Partner, Geräte, Migration/Backup, Kreidetafel, Kraftplan exakt wie 3.14
+python3 tests/t42.py     # Freier Timer: 0:30–5:00, Start/Pause/Abbruch/Neustart, alle Trainings-Ansichten, nichts verdeckt (360 px), Ende mit Ton/Vibration, Hintergrund, Backup
 HOMEGYM_EXTRAS_PW=… python3 tests/t35.py   # Extras: Freischaltung, Speicherung, Backup inkl. 3.2-Backup, Zufällig pro Training, Vorschau (Kennwort per Umgebungsvariable)
 ```
 
@@ -138,10 +145,11 @@ Screenshots landen in `/tmp/homegym-shots/` (änderbar über `HOMEGYM_SHOTS`).
 JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine Nachbildung einer realen Person). Die 276 Ansagen wurden einmalig erzeugt, mit `jai/split.py` geschnitten, mit der Effekt-Kette „leicht“ aus `jai/fx.md` bearbeitet und liegen fertig in `android/assets/jai/`. Die App setzt sie zur Laufzeit zusammen, etwa Zahl + „Komma fünf“ + „Kilo“.
 
 ## Versionen
-Aktuell: **3.14**. Details in [CHANGELOG.md](CHANGELOG.md).
+Aktuell: **3.15**. Details in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Wichtigste Neuerungen |
 |---|---|
+| 3.15 | Neue Kategorie „Kämpfen“ (49 Übungen inkl. 16 Fighter-Mobility), Kampf-Einheit 1× pro Woche mit Runden-Timer, freier Timer in allen Trainings-Ansichten |
 | 3.14 | Neue Kategorie „Aufwärmen“: 51 eigene Aufwärmübungen (davon 19 dynamische Dehnungen) als Hauptpool des Aufwärmens |
 | 3.13 | Aufwärmen 10 min: 5 min Crosstrainer + wechselnde Mobilisation passend zum Tag |
 | 3.12 | Start-Animation: Hantelablage wie das Original, schräg zum Rack; Bank schräg |

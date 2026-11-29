@@ -51,7 +51,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.14',5],'Version 3.14, Backup-Format bleibt 5 '+str(v))
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.15',5],'Version 3.15, Backup-Format bleibt 5 '+str(v))
         # ---------- 1) coverage ----------
         r=await pg.evaluate("""async()=>{const exMiss=Object.keys(EX).filter(k=>!jaiEx(k).length),yMiss=Object.keys(YP).filter(k=>!jaiYoga(k).length);
           const prog=[...new Set(PROGRAM.flatMap(b=>b.days.flatMap(d=>[...d.items.map(x=>x[0]),d.fin[0]])))].filter(k=>!jaiEx(k).length);
@@ -66,7 +66,7 @@ async def main():
         chk(r['al']==['ex_sideplank','ex_plank','ex_superman'],'Yoga-Doppel nutzen vorhandene Clips '+str(r['al']))
         chk(r['nx'] and not r['files'],f"{r['ids']} Clip-IDs, jede Datei existiert {r['files'][:5]}")
         # 3.14: alle Aufwärmübungen (Kategorie „Aufwärmen“ und Pool) haben einen eigenen Namens-Clip, der beim Start der Übung gespielt wird
-        w=await pg.evaluate("()=>{const miss=WX_KEYS.filter(k=>!JAI_IDS.has('warm_'+k));const pool=WPOOL.filter(x=>!JAI_IDS.has(x.j)).map(x=>x.k);const seq=WPOOL.filter(x=>jaiWarmSeq({...x,anim:x.an})[0]!==x.j).map(x=>x.k);return{n:WX_KEYS.length,p:WPOOL.length,miss,pool,seq}}")
+        w=await pg.evaluate("()=>{const miss=WX_KEYS.filter(k=>!JAI_IDS.has('warm_'+k));const P=WPOOL.filter(x=>!x.kf)/* 3.15: Fighter-Mobility noch ohne Clips (JAI-Liste v315), bleibt still */;const pool=P.filter(x=>!JAI_IDS.has(x.j)).map(x=>x.k);const seq=P.filter(x=>jaiWarmSeq({...x,anim:x.an})[0]!==x.j).map(x=>x.k).concat(WPOOL.filter(x=>x.kf&&!JAI_IDS.has(x.j)&&jaiWarmSeq({...x,anim:x.an}).length).map(x=>x.k));return{n:WX_KEYS.length,p:P.length,miss,pool,seq}}")
         chk(not w['miss'] and not w['pool'] and not w['seq'],f"alle {w['n']} neuen Aufwärmübungen und alle {w['p']} Pool-Übungen haben einen eigenen Clip, der beim Start angesagt wird {w['miss'][:5]} {w['pool'][:5]} {w['seq'][:5]}")
         disk=set(f[:-4] for f in _os.listdir(_os.path.join(_OUTDIR,'jai')) if f.endswith('.mp3'))
         ids=set(await pg.evaluate("[...JAI_IDS]"));chk(ids<=disk,f"alle IDs als Datei in jai/ ({len(disk)} Dateien)")

@@ -35,7 +35,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.14',5,SET],f'Version 3.14, Backup-Format 5, Set {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.15',5,SET],f'Version 3.15, Backup-Format 5, Set {v}')
         # ---------- 1) Migration ----------
         await put(pg,OLD)
         r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return{w:st.profile.weights,f:st.profile.db37,gear:st.profile.gear,pre:st.profile.preset,log:st.session.log.map(l=>l.sets.map(s=>s.w)),h:st.history[0].log.map(l=>l.sets.map(s=>s.w))}}")
@@ -63,7 +63,9 @@ async def main():
             await put(pg,"()=>({settings:{...DEF.settings,voiceMode:'off'},history:[],next:0,session:null,body:[],profile:"+prof+"})")
             r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return{p:st.profile,ref:"+prof+"}}")
             if mig:chk(r['p']['weights']['db']==SET and r['p']['db37']==1,f'{label}: umgestellt')
-            else:chk(r['p']==r['ref'],f'{label}: unverändert {r["p"].get("weights")}')
+            else:
+                P_={k:v for k,v in r['p'].items() if k!='gearV'};R_={k:v for k,v in r['ref'].items() if k!='gearV'}  # 3.15: Marke gearV 3 (Kampfsport-Ausrüstung) darf sich ändern
+                chk(P_==R_,f'{label}: unverändert {r["p"].get("weights")}')
         # altes Backup (v5, aus 3.6) lesbar, nach dem Einspielen umgestellt, neues Backup bleibt v5
         p36=await ctx.new_page();await p36.goto(U36);await p36.wait_for_timeout(500)
         bk=await p36.evaluate("(st)=>{localStorage.setItem(KEY,JSON.stringify(st));load();return backupText()}",await pg.evaluate(OLD));await p36.close()
