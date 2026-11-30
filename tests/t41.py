@@ -155,6 +155,36 @@ async def main():
         await pg.reload();await pg.wait_for_timeout(500)
         r=await pg.evaluate("()=>{const sp=document.createElement('div');sp.innerHTML='<div class=\"spl-in\"><svg></svg></div>';document.body.appendChild(sp);const RD=Date.prototype.getDay;Date.prototype.getDay=function(){return 6};let t='';try{splashRoom(sp,false);const bd=sp.querySelector('.splBoard');t=bd?bd.getAttribute('data-text'):''}finally{Date.prototype.getDay=RD;sp.remove()}return t}")
         chk(r.startswith('Heute: Kämpfen | Boxen'),f'Tafel der Start-Animation zeigt „Heute: Kämpfen | Boxen“ ({r})')
+        # ---------- 10) Abnahme 3.15: Deckung frontal, Haken, Seitenlage, Low Kick, Shrimp, Pratze, Handschuhe, Rundentexte, Schwerpunkt ----------
+        r=await pg.evaluate("""()=>{const o={};const at=(k,u,g)=>{const d=AN['f_'+k];return solveFront({...poseAtU(d,u,u,1,u)},g||'m')};
+          o.guard=[];for(const k of ['hook','slip','roll','kosak','guarddreh'])for(const g of ['m','f']){const p=at(k,0,g);const dx=p.handR[0]-p.head[0],dl=p.handL[0]-p.head[0];const ok=dx>0&&dl<0&&dx<=16&&dl>=-16&&p.handR[1]>=p.head[1]-16&&p.handR[1]<=p.head[1]+2&&p.elbR[1]<p.handR[1]-18&&p.elbL[1]<p.handL[1]-18;if(!ok)o.guard.push(k+g)}
+          const D=AN.f_hook,T=cycT(D);let out=-1e9;for(let t=0;t<D.tempo[0];t+=.01){const p=animPose(D,t,'m').o;out=Math.max(out,p.handR[0])}const e=animPose(D,D.tempo[0]+.05,'m').o;
+          o.hook={out:Math.round(out),end:Math.round(e.handR[0]),elbHand:Math.round(Math.abs(e.elbR[1]-e.handR[1]))};
+          const ob=AN.f_openbook;o.ob={front:ob.view==='front',lean:ob.A.lean,maxY:0};for(let t=0;t<cycT(ob);t+=.1){const p=animPose(ob,t,'m').o;o.ob.maxY=Math.max(o.ob.maxY,p.head[1],p.hipL[1],p.hipR[1])}
+          const lk=AN.f_lowkick;const pb=animPose(lk,lk.tempo[0]+.02,'m').o;o.lk={torso:lk.B.torso,ank:Math.round(pb.ankle[1]),foot2:lk.B.foot2};
+          const sh=AN.f_shrimp;o.shrimp=Math.round(Math.abs(sh.B.at[0]-sh.A.at[0]));
+          const pj=AN.f_padjab;const m=pj.eq.find(x=>x.t==='kfmitt');let best=1e9;for(let t=0;t<cycT(pj);t+=.01){const p=animPose(pj,t,'m').o;for(const h of [p.hand,p.hand2])best=Math.min(best,Math.hypot(h[0]-m.x,h[1]-m.y))}o.pad=Math.round(best);
+          const gn=AN.f_gnp;const g0=animPose(gn,0,'m').o;o.gnp=[Math.round(g0.knee[1]),Math.round(g0.knee2[1]),Math.round(g0.ankle[1]),Math.round(g0.ankle2[1])];
+          o.rim=KF_KEYS.filter(k=>!AN['f_'+k].view&&!AN['f_'+k].eq.some(x=>x.t==='kfrim'));return o}""")
+        print('   Abnahme:',r)
+        chk(not r['guard'],f"Deckung frontal: Fäuste an den Wangen, Ellbogen unten, kein X vor dem Hals {r['guard']}")
+        chk(r['hook']['out']>=r['hook']['end']+20 and r['hook']['end']<=20 and r['hook']['elbHand']<=8,f"Haken kommt von außen zur Mitte, Ellbogen etwa auf Faust-Höhe {r['hook']}")
+        chk(r['ob']['front'] and r['ob']['lean']==90 and r['ob']['maxY']<=50,f"Buch öffnen: echte Seitenlage {r['ob']}")
+        chk(r['lk']['torso']<=92 and r['lk']['ank']>=35 and r['lk']['foot2']<0,f"Low Kick aufrecht, Schienbein auf Oberschenkelhöhe, Standbein gedreht {r['lk']}")
+        chk(r['shrimp']>=30 and r['pad']<=8,f"Shrimp mit deutlicher Hüftflucht ({r['shrimp']}), Pratzen-Jab trifft die Pratze ({r['pad']})")
+        chk(max(r['gnp'][:2])<=8 and min(r['gnp'][:2])>=0 and not r['rim'],f"Ground and Pound auf beiden Knien {r['gnp']}, fernes Bein mit Kontur {r['rim']}")
+        r=await pg.evaluate("""()=>{const keep=JSON.stringify(S.profile);const o={};S.profile.gear=JOSCHYGEAR.filter(g=>g!=='gloves');o.noGl=[];for(let n=0;n<8;n++)o.noGl.push(...kfPlan(n).steps.filter(s=>['bagrnd','burnout','gnp'].includes(s.k)).map(s=>s.k));
+            o.noGlR=[...new Set(kfPlan(0).steps.filter(s=>s.part==='rounds'&&!s.rest).map(s=>s.k))];S.profile=JSON.parse(keep);
+            openFightSheet('gnp');o.gnpSafe=!!document.querySelector('#kfSafeSheet');closeSheet();
+            const R=P=>P.steps.filter(s=>s.part==='rounds'&&!s.rest);o.mma=[];for(const n of [2,6,10,14])for(const s of R(kfPlan(n)))o.mma.push([s.k,/Ground and Pound/.test(s.txt)]);
+            o.box1=R(kfPlan(0)).map(s=>s.txt);o.mix1=R(kfPlan(3)).map(s=>s.txt);o.tech1=kfPlan(0).steps.filter(s=>s.part==='tech').map(s=>s.k);
+            const L=S.fight.log;S.fight.log=[];const f0=kfNextPlan().focus;S.fight.log=[{date:new Date(Date.now()-10*864e5).toISOString(),dur:1700,focus:'boxen',stage:1,quick:true,partner:false,rounds:3,n:15,of:15}];
+            const f1=kfNextPlan().focus,s1=kfNextPlan().stage;S.fight.log=L;save();openSheet('');kfPlanSheet();o.planTxt=/pro Kampf-Einheit/.test(document.querySelector('#sheet').textContent);closeSheet();o.foc=[f0,f1,s1];return o}""")
+        chk(not r['noGl'] and r['noGlR']==['shadow'],f"ohne Handschuhe/Bandagen keine Sack-Runden, stattdessen Schattenboxen {r['noGl'][:3]} {r['noGlR']}")
+        chk(r['gnpSafe'],'Sicherheitshinweis am Sandsack auch auf dem Blatt „Ground and Pound am Sack“')
+        chk(all((k=='gnp')==g for k,g in r['mma']),f"MMA: Rundentext passt zur Runde (Boden bzw. Stand) {r['mma'][:6]}")
+        chk(not any('Haken' in x for x in r['box1']+r['mix1']) and 'combo3' not in r['tech1'] and 'hook' in r['tech1'],f"Boxen/Gemischt Stufe 1 ohne Haken-Kombination (combo3 erst ab Stufe 2) {r['box1']}")
+        chk(r['foc']==['boxen','muay',1] and r['planTxt'],f"Schwerpunkt wechselt pro Kampf-Einheit, auch nach einer Kurz-Einheit (Stufe bleibt) {r['foc']}")
         # ---------- 9) Aufwärm-Pool der Kraft-Einheiten ----------
         r=await pg.evaluate("""()=>{const o={n:0,bad:[],kf:0};for(const d of DAYS)for(let m=0;m<60;m++){const l=warmList(false,true,d,m);const sec=l.reduce((a,w)=>a+w.sec,0);const st=l.slice(1).filter(w=>w.s).length;o.n++;o.kf+=l.filter(w=>(w.k||'').startsWith('f_')).length;
             if(l[0].anim!=='cross'||sec<540||sec>660||st<1||st>2)o.bad.push(d+m)}const P=WPOOL.filter(w=>w.kf);o.pool=P.length;o.days=P.every(w=>/^[ABC]+$/.test(w.d)&&w.an===('f_'+w.k.slice(2))&&w.j===('fight_'+w.k.slice(2)));return o}""")

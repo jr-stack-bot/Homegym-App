@@ -20,7 +20,7 @@ const KGL=[{t:"kfglove",at:"hand"},{t:"kfglove2",at:"hand2"}];/* Boxhandschuhe *
 const KGF=[{t:"kfgloveF"}];
 const KFIST=[{t:"kffist"}];
 /* Vorderansicht: Deckung */
-const KFG={yf:1,hR:[9,159],hL:[-9,159],bR:1,bL:-1,aR:[14,0],aL:[-14,0],kR:[15,46],kL:[-15,46]};
+const KFG={yf:1,ua:-96,us:.6,fa:100,fs:1,uaL:-84,usL:.6,faL:80,fsL:1,aR:[14,0],aL:[-14,0],kR:[15,46],kL:[-15,46]};/* Fäuste an den Wangen, Ellbogen unten an den Rippen (Unterarme zeigen zur Kamera, daher verkürzt) */
 const KVF={shin:186,thigh:-90,torso:10,foot:180,at:[-45.7,.2]};/* Vierfüßler wie im Aufwärmen */
 const KF={
   /* ================= BOXEN ================= */
@@ -41,9 +41,9 @@ const KF={
     b:"Beim Schlag kurz ausatmen.",x:"Nicht nach vorn fallen, das Kinn bleibt hinter der Schulter. Ellbogen nie ganz durchstrecken.",
     an:{anchor:"hip",A:kfG(KH,KF1,KF2,84),B:kfG([4,88],[-18,4],KF2,80,{hand:[56,6],foot:-24}),eq:KFIST,floor:0,tempo:[.2,.1,.26,.6],ph:["Cross","Deckung"]}},
   hook:{n:"Haken mit der Führhand",sp:"boxen",z:"Schulter · Rumpfdrehung",lv:1,sec:120,dos:"2 × 1 min · je 15–20 Haken",
-    t:"Ellbogen auf Schulterhöhe anheben, Unterarm waagerecht, Winkel etwa 90 Grad. Aus Hüfte und vorderem Fuß drehen, der Arm schwingt als Ganzes mit. Danach sofort zurück an die Wange.",
+    t:"Aus der Deckung den Ellbogen anheben, bis er etwa auf Höhe der Faust ist, Unterarm waagerecht, Winkel etwa 90 Grad. Die Faust kommt von außen zur Mitte: Drehung aus Hüfte und vorderem Fuß, der Arm schwingt als Ganzes mit. Danach sofort zurück an die Wange.",
     b:"Beim Haken kurz ausatmen.",x:"Arm nicht weit ausholen und nicht hinter den Körper ziehen. Schulter schmerzfrei halten, sonst kleiner und langsamer.",
-    an:{view:"front",A:{yf:1,hL:[-9,159],bL:-1,aR:[14,0],aL:[-14,0],kR:[15,46],kL:[-15,46],ua:-104,fa:96,us:1,fs:1,hx:0,lean:0},B:{yf:1,hL:[-9,159],bL:-1,aR:[14,0],aL:[-14,0],kR:[12,46],kL:[-15,46],ua:8,fa:172,us:.9,fs:.55,hx:-4,lean:-4},K:[{t:.45,ua:-30,fa:130,us:.95,fs:.75,hx:-2,lean:-2}],eq:KFIST,tempo:[.3,.12,.34,.6],ph:["Haken","Deckung"]}},
+    an:{view:"front",A:{...KFG,hx:0,lean:0},B:{...KFG,ua:-5,us:.6,fa:178,fs:.7,hx:-3,lean:-4,aR:[12,2],kR:[13,47]},K:[{t:.45,ua:-34,us:.72,fa:62,fs:.72,hx:-1,lean:-1}],K2:[{t:.5,ua:-50,us:.66,fa:140,fs:.85,hx:-2,lean:-2}]/* zurück auf kurzem Weg an die Wange */,eq:KFIST,tempo:[.34,.12,.36,.6],ph:["Haken","Deckung"]}},
   uppercut:{n:"Aufwärtshaken",sp:"boxen",z:"Beine · Hüfte · Schlaghand",lv:1,sec:120,dos:"2 × 1 min · je 15 Aufwärtshaken",
     t:"Leicht in die Knie gehen und die hintere Hüfte nach vorn drehen. Die Faust kommt von unten senkrecht nach oben, Handfläche zeigt zu dir, der Ellbogen bleibt gebeugt. Zurück in die Deckung.",
     b:"Beim Hochkommen ausatmen.",x:"Nicht weit ausholen und den Arm nicht fallen lassen. Knie zeigen in Richtung Zehen.",
@@ -70,9 +70,9 @@ const KF={
     b:"Beim Stoß ausatmen.",x:"Standbein leicht gebeugt, Oberkörper nur wenig zurück. Erst auf Bauchhöhe, nicht höher. Hüfte schmerzfrei halten.",
     an:{anchor:"hip",A:kfG(KH,KF1,KF2,84),B:kfG([-2,90],[-8,0],[62,70],98,{foot2:80,fw2:-1}),K:[{t:.45,...kfG([-2,90],[-8,0],[30,58],90,{foot2:20})}],eq:KFIST,floor:0,tempo:[.5,.2,.5,.6],ph:["Stoßen","Zurück"]}},
   lowkick:{n:"Low Kick zum Oberschenkel",sp:"muay",z:"Hüfte · Rumpfdrehung · Balance",lv:1,sec:120,dos:"2 × 1 min · je Seite 10",
-    t:"Mit dem hinteren Bein: Standfuß auf dem Ballen nach außen drehen, Hüfte dreht mit, das Schienbein schwingt fast gestreckt auf Oberschenkelhöhe nach vorn. Der Arm auf der Kickseite schwingt nach hinten, die andere Hand schützt das Kinn.",
+    t:"Mit dem hinteren Bein: Standfuß auf dem Ballen nach außen drehen (Ferse hebt leicht ab), Hüfte dreht mit, Oberkörper bleibt aufrecht. Das Schienbein schwingt fast gestreckt auf Oberschenkelhöhe des Gegners. Der Arm auf der Kickseite schwingt nach hinten, die andere Hand schützt das Kinn.",
     b:"Beim Treffpunkt ausatmen.",x:"Am Sack nur mit Schienbeinschonern. Locker anfangen, nicht voll durchziehen. Bei Hüftschmerz kleiner und langsamer.",
-    an:{anchor:"hip",A:kfG(KH,KF1,KF2,84),B:kfG([4,90],[62,24],KF2,98,{hand:[-10,-28],foot:-10}),K:[{t:.45,...kfG([3,90],[30,14],KF2,92,{hand:[10,-14]})}],eq:KFIST,floor:0,tempo:[.45,.15,.5,.6],ph:["Kick","Zurück"]}},
+    an:{anchor:"hip",A:kfG(KH,KF1,KF2,84),B:kfG([4,91],[76,50],[14,3],90,{hand:[-10,-28],foot:-10,foot2:-12}),K:[{t:.45,...kfG([3,90],[40,26],[14,2],88,{hand:[10,-14],foot2:-6})}],eq:KFIST,floor:0,tempo:[.45,.15,.5,.6],ph:["Kick","Zurück"]}},
   checkblock:{n:"Low Kick abblocken (Check)",sp:"muay",z:"Hüftbeuger · Balance",lv:1,sec:120,dos:"2 × 1 min · im Wechsel",
     t:"Das vordere Knie schnell anheben und leicht nach außen drehen, das Schienbein zeigt schräg nach vorn: So fängt es einen Low Kick ab. Die Deckung bleibt oben. Fuß zurück und wieder federn.",
     b:"Beim Anheben ausatmen.",x:"Auf dem Standbein stabil bleiben, Knie leicht gebeugt. Erst langsam, bis die Balance sicher ist.",
@@ -109,15 +109,15 @@ const KF={
   shrimp:{n:"Shrimp Hüftflucht am Boden",sp:"mma",z:"Hüfte · Rumpf · Bodenbewegung",lv:1,sec:60,dos:"2 × 30 s · ca. 6 je Seite",
     t:"Auf dem Rücken liegen, Füße aufgestellt. Über die Schulter auf die Seite drehen, mit dem Fuß abdrücken und die Hüfte weit nach hinten schieben, die Hände drücken einen gedachten Gegner weg. Zurück auf den Rücken, andere Seite.",
     b:"Beim Wegschieben ausatmen.",x:"Kopf nicht in den Boden drücken, Kinn leicht zur Brust. Auf einer Matte üben.",
-    an:{anchor:"hip",mat:1,A:{at:[0,9],torso:176,thigh:52,shin:-60,thigh2:58,shin2:-58,foot:0,foot2:0,neck:-20,hand:[20,24],hand2:[22,26]},B:{at:[-22,10],torso:172,thigh:20,shin:-20,thigh2:44,shin2:-56,foot:0,foot2:0,neck:-24,hand:[30,20],hand2:[32,22]},eq:[],floor:0,tempo:[.8,.3,.9,.4],ph:["Hüfte weg","Zurück"]}},
+    an:{anchor:"hip",mat:1,A:{at:[0,9],torso:176,thigh:52,shin:-60,thigh2:58,shin2:-58,foot:0,foot2:0,neck:-20,hand:[20,24],hand2:[22,26]},B:{at:[-38,12],torso:172,thigh:-4,shin:-8,thigh2:23.6,shin2:-27.8,foot:0,foot2:0,neck:-24,hand:[34,18],hand2:[36,20]},K:[{t:.4,at:[-14,14],torso:174,thigh:30,shin:-40,thigh2:44,shin2:-50,hand:[28,22],hand2:[30,24]}],eq:[],floor:0,tempo:[.9,.4,1,.4],ph:["Hüfte weg","Zurück"]}},
   techstand:{n:"Technisches Aufstehen",sp:"mma",z:"Ganzkörper · Hüfte · Schulter",lv:1,sec:60,dos:"2 × 30 s · ca. 4 je Seite",
     t:"Im Sitzen: eine Hand hinten aufstützen, den Fuß der anderen Seite aufstellen. Hüfte anheben, das freie Bein unter dem Körper nach hinten durchziehen und in einen sicheren Ausfallschritt kommen, Hände vor dem Gesicht. Wieder hinsetzen, andere Seite.",
     b:"Beim Anheben der Hüfte ausatmen.",x:"Stützhand mit gebeugtem Ellbogen, Schulter nicht überstrecken. Langsam üben, die Hüfte mit Kraft heben, nicht schwingen.",
     an:{anchor:"hip",mat:1,A:{at:[0,10],torso:120,thigh:38,shin:-52,thigh2:30,shin2:-40,foot:0,foot2:0,neck:-6,handAt:[-28,0],bend:1,hand2:[18,-12]},B:kfSt([-4,86],[24,0],[-26,0],84,{handAt:[16,147],bend:1,hand2:[15,8],neck:-4}),K:[{t:.3,...kfSt([8,32],[64,1],[42,10],108,{handAt:[-28,0],hand2:[20,-8],neck:-8})},{t:.47,...kfSt([0,52],[64,1],[0,0],96,{handAt:[-28,0],hand2:[20,-6],neck:-6}),thigh2:-40,shin2:175,foot2:180},{t:.62,...kfSt([-6,50],[40,0],[-70,4],76,{handAt:[-14,30],hand2:[18,0],neck:-4,foot2:180})},{t:.82,...kfSt([-5,68],[30,0],[-44,0],80,{handAt:[16,100],hand2:[18,4],neck:-4})}],eq:[],floor:0,tempo:[1.8,.4,1.4,.6],ph:["Aufstehen","Hinsetzen"]}},
-  gnp:{n:"Ground and Pound am Sack",sp:"mma",z:"Schulter · Rumpf · Kondition",lv:1,sec:120,nd:[["bag"]],dos:"2–3 × 1 min",
-    t:"Den Sack flach auf die Matte legen und daneben auf beide Knie gehen, Hüfte über den Knien. Abwechselnd mit den Fäusten von oben in den Sack schlagen, nach jedem Schlag Hand zurück und Oberkörper wieder aufrichten.",
+  gnp:{n:"Ground and Pound am Sack",sp:"mma",z:"Schulter · Rumpf · Kondition",lv:1,sec:120,nd:[["bag","gloves"]],dos:"2–3 × 1 min",
+    t:"Den Sack flach auf die Matte legen und davor auf beide Knie gehen (kniebreit auseinander), Hüfte über den Knien. Abwechselnd mit den Fäusten von oben in den Sack schlagen, nach jedem Schlag Hand zurück und Oberkörper wieder aufrichten.",
     b:"Bei jedem Schlag kurz ausatmen.",x:"Nur mit Handschuhen schlagen und nicht voll durchziehen bei Schmerzen in Handgelenk oder Schulter. Auf einer Matte knien, Knie weich polstern.",
-    an:{anchor:"hip",A:{at:[-4,53],torso:86,thigh:-92,shin:182,thigh2:-90,shin2:184,foot:182,foot2:184,neck:-14,hand:[14,8],hand2:[18,6]},B:{at:[-2,52],torso:50,thigh:-86,shin:182,thigh2:-86,shin2:184,foot:182,foot2:184,neck:-24,hand:[10,-56],hand2:[18,6]},eq:[{t:"kfbagF",x:14,w:86},...KGL],floor:0,tempo:[.22,.08,.3,.4],ph:["Schlag","Hoch"]}},
+    an:{anchor:"hip",A:{at:[-6,52],torso:86,thigh:-84,shin:184,thigh2:-100,shin2:182,foot:184,foot2:182,neck:-14,hand:[14,8],hand2:[18,6]},B:{at:[-4,51],torso:50,thigh:-80,shin:184,thigh2:-96,shin2:182,foot:184,foot2:182,neck:-24,hand:[10,-56],hand2:[18,6]},eq:[{t:"kfbagF",x:16,w:86},...KGL],floor:0,tempo:[.22,.08,.3,.4],ph:["Schlag","Hoch"]}},
   bridge:{n:"Brücke und Drehen (Upa)",sp:"mma",z:"Gesäß · Hüfte · Rumpf",lv:1,sec:60,dos:"2 × 30 s · ca. 6 je Seite",
     t:"Auf dem Rücken, Füße nah am Po aufgestellt. Die Hüfte explosiv hoch drücken und über eine Schulter nach hinten oben drehen, als würdest du jemanden abwerfen. Kontrolliert zurück und zur anderen Seite.",
     b:"Beim Hochdrücken ausatmen.",x:"Über die Schulter drehen, nicht auf den Nacken. Kein Hohlkreuz, das Gesäß arbeitet.",
@@ -135,11 +135,11 @@ const KF={
     t:"Frei boxen gegen einen gedachten Gegner: Jab, Cross, Haken, dazu Schritte, Abtauchen und Deckung. Locker und mit Tempo-Wechseln, die Technik bleibt sauber. Zur Rundenansage gibt es den Gong.",
     b:"Bei jedem Schlag kurz ausatmen, in den Bewegungspausen ruhig weiteratmen.",x:"Arme nie ganz durchstrecken. Bei Schulterschmerz nur gerade Schläge und langsamer.",
     an:{anchor:"hip",A:kfG(KH,KF1,KF2,84),B:kfG([10,86],[-10,0],[26,0],84,{neck:-6}),K:[{t:.15,...kfG([2,88],KF1,KF2,82,{hand2:[56,4]})},{t:.32,...kfG([4,88],[-18,4],KF2,80,{hand:[56,6],foot:-24})},{t:.5,...kfG([2,85],KF1,KF2,78,{neck:-10})},{t:.7,...kfG([6,87],KF1,[24,0],84)}],eq:KFIST,floor:0,tempo:[1.6,.2,1,.3],ph:["Kombination","Bewegen"]}},
-  bagrnd:{n:"Sandsack-Runde",sp:"kondi",z:"Technik · Kraftausdauer · Kondition",lv:1,sec:180,nd:[["bag","gloves"],["bag"]],dos:"Runden je 2–3 min · 1 min Pause",
+  bagrnd:{n:"Sandsack-Runde",sp:"kondi",z:"Technik · Kraftausdauer · Kondition",lv:1,sec:180,nd:[["bag","gloves"]],dos:"Runden je 2–3 min · 1 min Pause",
     t:"Mit Handschuhen am Sack: Kombinationen schlagen, nach jeder Kombination aus der Linie bewegen und den Sack umkreisen. Die App sagt pro Runde an, welche Techniken dran sind.",
     b:"Bei jedem Schlag kurz ausatmen.",x:"Immer mit Handschuhen und Bandagen schlagen, Faust fest, Handgelenk gerade. Nicht voll durchziehen bei Schmerzen. Kicks am Sack nur mit Schienbeinschonern.",
     an:{anchor:"hip",A:kfG([-4,88],[-24,0],[10,0],84),B:kfG([0,88],[-22,4],[10,0],80,{hand:[50,6],foot:-24}),K:[{t:.35,...kfG([-2,88],[-24,0],[10,0],82,{hand2:[48,4]})},{t:.7,...kfG([-4,88],[-24,0],[10,0],84)}],eq:[{t:"bag",x:62},...KGL],floor:0,tempo:[.6,.12,.35,.5],ph:["Kombination","Deckung"]}},
-  burnout:{n:"Tempo-Geraden am Sack",sp:"kondi",z:"Schultern · Kondition",lv:2,sec:60,nd:[["bag","gloves"],["bag"]],dos:"3 × 20 s Vollgas · 40 s Pause",
+  burnout:{n:"Tempo-Geraden am Sack",sp:"kondi",z:"Schultern · Kondition",lv:2,sec:60,nd:[["bag","gloves"]],dos:"3 × 20 s Vollgas · 40 s Pause",
     t:"Dicht am Sack, Füße fest: schnelle, kurze Geraden im Wechsel, so viele wie sauber möglich. Danach locker ausschütteln.",
     b:"Kurz und rhythmisch ausatmen.",x:"Kurze Schläge, nicht ganz durchstrecken. Mit Handschuhen. Bei Schulter- oder Handgelenkschmerz sofort locker werden.",
     an:{anchor:"hip",A:kfG([-4,86],[-24,0],[12,0],82,{hand:[38,8],hand2:[20,8]}),B:kfG([-4,86],[-24,0],[12,0],82,{hand:[14,10],hand2:[40,6]}),eq:[{t:"bag",x:50},...KGL],floor:0,tempo:[.14,0,.14,0],ph:["Links","Rechts"]}},
@@ -147,11 +147,11 @@ const KF={
   padjab:{n:"Pratzen Jab und Cross",sp:"boxen",pt:1,z:"Treffgenauigkeit · Timing",lv:1,sec:180,nd:[["partner","gloves"]],dos:"Runden je 2 min · 1 min Pause",
     t:"Der Partner hält die Pratzen auf Kopfhöhe vor sich. Er ruft „eins“ oder „eins zwei“, du schlägst Jab bzw. Jab und Cross mitten auf die Pratze und gehst sofort zurück in die Deckung.",
     b:"Bei jedem Schlag kurz ausatmen.",x:"Der Partner hält locker gegen, nicht entgegenschlagen. Mit Handschuhen, Arme nie ganz durchstrecken.",
-    an:{anchor:"hip",A:kfG(KH,KF1,KF2,84),B:kfG([4,88],[-18,4],KF2,80,{hand:[50,6],foot:-24}),K:[{t:.4,...kfG([2,88],KF1,KF2,82,{hand2:[50,4]})}],eq:[{t:"kfmitt",x:62,y:156},...KGL],floor:0,tempo:[.45,.12,.3,.6],ph:["Eins zwei","Deckung"]}},
+    an:{anchor:"hip",A:kfG(KH,KF1,KF2,84),B:kfG([4,88],[-18,4],KF2,80,{hand:[50,6],foot:-24}),K:[{t:.4,...kfG([2,88],KF1,KF2,82,{hand2:[52,5]})}],eq:[{t:"kfmitt",x:64,y:150},...KGL],floor:0,tempo:[.45,.12,.3,.6],ph:["Eins zwei","Deckung"]}},
   padcombo:{n:"Pratzen Haken-Kombinationen",sp:"boxen",pt:1,z:"Kombination · Rumpfdrehung",lv:2,sec:180,nd:[["partner","gloves"]],dos:"Runden je 2 min · 1 min Pause",
     t:"Der Partner dreht eine Pratze zur Seite: Jab, Cross und Haken auf die gedrehte Pratze. Er ruft die Kombination, du schlägst sauber und bewegst dich danach.",
     b:"Bei jedem Schlag kurz ausatmen.",x:"Haken eng schlagen, nicht ausholen. Partner hält locker gegen. Schulter schmerzfrei.",
-    an:{anchor:"hip",A:kfG(KH,KF1,KF2,84),B:kfG([1,88],KF1,KF2,84,{hand2:[30,6],bend2:1}),K:[{t:.3,...kfG([2,88],KF1,KF2,82,{hand2:[50,4]})},{t:.62,...kfG([4,88],[-18,4],KF2,80,{hand:[50,6],foot:-24})}],eq:[{t:"kfmitt",x:56,y:156},...KGL],floor:0,tempo:[.75,.12,.35,.6],ph:["Eins zwei drei","Deckung"]}},
+    an:{anchor:"hip",A:kfG(KH,KF1,KF2,84),B:kfG([1,88],KF1,KF2,84,{hand2:[30,6],bend2:1}),K:[{t:.3,...kfG([2,88],KF1,KF2,82,{hand2:[52,5]})},{t:.62,...kfG([4,88],[-18,4],KF2,80,{hand:[50,6],foot:-24})}],eq:[{t:"kfmitt",x:64,y:150},...KGL],floor:0,tempo:[.75,.12,.35,.6],ph:["Eins zwei drei","Deckung"]}},
   padslip:{n:"Pratzen Abtauchen und Kontern",sp:"boxen",pt:1,z:"Ausweichen · Reaktion",lv:2,sec:180,nd:[["partner","gloves"]],dos:"Runden je 2 min · 1 min Pause",
     t:"Der Partner schwingt die Pratze langsam auf Kopfhöhe nach dir. Du tauchst mit den Knien darunter weg und konterst sofort mit einem Cross auf die andere Pratze.",
     b:"Beim Abtauchen ausatmen, beim Konter kurz ausatmen.",x:"Der Partner schwingt langsam und kontrolliert, ohne zu treffen. Nicht mit dem Kopf voraus abtauchen.",
@@ -188,7 +188,7 @@ const KF={
   kosak:{n:"Kosaken-Verlagerung",sp:"mob",z:"Leiste · Hüfte · Sprunggelenke",lv:1,sec:60,dos:"60 s · langsam von Seite zu Seite",
     t:"Sehr breiter Stand, Fußspitzen leicht nach außen. Das Gewicht auf ein Bein verlagern und dort tief beugen, das andere Bein bleibt gestreckt. Über die Mitte zur anderen Seite. Hände in der Deckung.",
     b:"Beim Sinken ausatmen.",x:"Ferse des gebeugten Beins bleibt am Boden, Knie zeigt über die Zehen. Nur so tief, wie es angenehm ist.",wp:{d:"C",c:"C",s:1,g:"kosak",pos:2},
-    an:{view:"front",A:{yf:1,hx:-22,hy:62,aR:[38,0],aL:[-38,0],kL:[-42,34],kR:[18,32],hR:[9,154],hL:[-9,154],bR:1,bL:-1,lean:-4},B:{yf:1,hx:22,hy:62,aR:[38,0],aL:[-38,0],kR:[42,34],kL:[-18,32],hR:[9,154],hL:[-9,154],bR:1,bL:-1,lean:4},K:[{t:.5,hx:0,hy:80,kR:[30,42],kL:[-30,42],lean:0}],tempo:[1.8,.6,1.8,.6],ph:["Zur Seite","Zur anderen Seite"]}},
+    an:{view:"front",A:{yf:1,hx:-22,hy:62,aR:[38,0],aL:[-38,0],kL:[-42,34],kR:[18,32],ua:-96,us:.6,fa:100,fs:1,uaL:-84,usL:.6,faL:80,fsL:1,lean:-4},B:{yf:1,hx:22,hy:62,aR:[38,0],aL:[-38,0],kR:[42,34],kL:[-18,32],ua:-96,us:.6,fa:100,fs:1,uaL:-84,usL:.6,faL:80,fsL:1,lean:4},K:[{t:.5,hx:0,hy:80,kR:[30,42],kL:[-30,42],lean:0}],tempo:[1.8,.6,1.8,.6],ph:["Zur Seite","Zur anderen Seite"]}},
   hueftkreis:{n:"Hüftkreisen im Stand",sp:"mob",z:"Hüftgelenk · Balance",lv:1,sec:60,dos:"60 s · je Bein 5 Kreise pro Richtung",
     t:"Auf einem Bein stehen, eine Hand an Wand oder Türrahmen. Das andere Knie anheben und damit langsam einen großen Kreis malen: nach vorn, zur Seite, nach hinten. Danach Richtung und Bein wechseln.",
     b:"Ruhig weiteratmen.",x:"Langsam und kontrolliert, das Becken bleibt gerade. Kreis nur so groß, wie es schmerzfrei geht.",wp:{d:"C",c:"C",g:"beinpendel",pos:2},
@@ -198,13 +198,13 @@ const KF={
     b:"Ruhig weiteratmen.",x:"Sehr langsam und nur im schmerzfreien Bereich. Bei leichten Schulterproblemen den Kreis kleiner machen. Kein Hohlkreuz.",wp:{d:"AB",c:"A",g:"schulter",pos:2},
     an:{anchor:"foot",noBal:1,A:{shin:-90,thigh:-90,torso:88,upper:-95,fore:-95,hand2:[10,-20],bend2:-1,neck:-2},B:{shin:-90,thigh:-90,torso:88,upper:265,fore:265,hand2:[10,-20],bend2:-1,neck:-2},K:[{t:.25,upper:-5,fore:-5},{t:.5,upper:85,fore:85},{t:.75,upper:175,fore:175}],tempo:[6,0,.001,0],ph:["Kreisen","Kreisen"]}},
   openbook:{n:"Buch öffnen in Seitenlage",sp:"mob",z:"Brustwirbelsäule · Brust",lv:1,sec:60,dos:"60 s · je Seite 30 s",
-    t:"Auf der Seite liegen, Knie angewinkelt, Arme gestreckt nach vorn. Den oberen Arm in einem Bogen über oben nach hinten führen, Blick folgt der Hand. Kurz offen halten und zurück. Nach 30 s Seite wechseln.",
+    t:"Auf der Seite liegen, Beine leicht gebeugt übereinander, der untere Arm liegt lang als Kissen. Den oberen Arm vor der Brust ablegen und in einem Bogen über oben nach hinten führen, Blick folgt der Hand. Kurz offen halten und zurück. Nach 30 s Seite wechseln.",
     b:"Beim Öffnen einatmen, beim Schließen ausatmen.",x:"Die Knie bleiben zusammen am Boden. Nur so weit öffnen, wie die Schulter schmerzfrei bleibt.",wp:{d:"AB",c:"A",s:1,g:"bws",pos:0},
-    an:{anchor:"hip",at:[0,10],mat:1,A:{torso:178,thigh:30,shin:-40,foot:0,thigh2:28,shin2:-42,foot2:0,upper:-4,fore:-4,upper2:-6,fore2:-6,neck:-4},B:{torso:178,thigh:30,shin:-40,foot:0,thigh2:28,shin2:-42,foot2:0,upper:174,fore:174,upper2:-6,fore2:-6,neck:-20},K:[{t:.5,upper:90,fore:90,neck:-10}],tempo:[2,1,2,.6],ph:["Öffnen","Schließen"]}},
+    an:{view:"front",mat:1,A:{yf:1,hx:-10,hy:20,lean:90,aR:[-88,6],kR:[-48,12],aL:[-86,20],kL:[-46,27],ua:90,us:.9,fa:92,fs:.9,uaL:20,usL:.4,faL:20,fsL:.4,tilt:0},B:{yf:1,hx:-10,hy:20,lean:90,aR:[-88,6],kR:[-48,12],aL:[-86,20],kL:[-46,27],ua:90,us:.9,fa:92,fs:.9,uaL:200,usL:.45,faL:200,fsL:.45,tilt:-30},K:[{t:.5,uaL:180,usL:1,faL:180,fsL:1,tilt:-15}],tempo:[2,1,2,.6],ph:["Öffnen","Schließen"]}},
   guarddreh:{n:"Rumpfdrehen in der Deckung",sp:"mob",z:"Brustwirbelsäule · Rumpf",lv:1,sec:60,dos:"60 s · locker im Wechsel",
     t:"Grundstellung, Fäuste an den Wangen. Den Oberkörper locker nach links und rechts drehen, die Hüfte dreht ein wenig mit, die hintere Ferse hebt leicht ab.",
     b:"Gleichmäßig weiteratmen.",x:"Locker drehen, nicht reißen. Die Knie bleiben weich.",wp:{d:"ABC",g:"rumpf",pos:2},
-    an:{view:"front",A:{...KFG,hx:-2,hR:[2,157],hL:[-16,158],lean:-2},B:{...KFG,hx:2,hR:[16,158],hL:[-2,157],lean:2},tempo:[.9,.2,.9,.2],ph:["Drehen","Drehen"]}},
+    an:{view:"front",A:{...KFG,hx:-2,lean:-2,us:.5,usL:.7,ua:-100,faL:76},B:{...KFG,hx:2,lean:2,us:.7,usL:.5,uaL:-80,fa:104},tempo:[.9,.2,.9,.2],ph:["Drehen","Drehen"]}},
   nacken:{n:"Nacken Kinn einziehen und nicken",sp:"mob",z:"Nacken · obere Halswirbelsäule",lv:1,sec:60,dos:"60 s · 10–12 langsame Wiederholungen",
     t:"Aufrecht in der Deckung stehen. Das Kinn gerade nach hinten ziehen (Doppelkinn), dann langsam zur Brust nicken und wieder heben. Fighter brauchen einen stabilen Nacken.",
     b:"Beim Nicken ausatmen.",x:"Langsam und klein, nicht ruckartig. Bei Kribbeln in den Armen sofort aufhören.",wp:{d:"AB",g:"nacken",pos:2},
@@ -227,15 +227,17 @@ const KF={
     an:{anchor:"foot",noBal:1,A:{...KG,shin:-90,thigh:-90,torso:88,neck:-2},B:{shin:-90,thigh:-90,torso:90,neck:2,hand:[-50,8],hand2:[-46,10]},K:[{t:.5,hand:[-6,-26],hand2:[-2,-26]}],tempo:[1.5,.5,1.5,.4],ph:["Öffnen","Deckung"]}}
 };
 const KF_KEYS=Object.keys(KF);
-for(const k of KF_KEYS){const d=KF[k].an;const def={eq:[],floor:0,tempo:[1.2,.3,1.2,.3],ph:["",""],lag:.08,noLoop:1,_tn:1/* Tempi bleiben wie angelegt */,...d};def.A={...d.A};def.B={...d.B};if(d.K)def.K=d.K.map(x=>({...x}));AN["f_"+k]=def}
+for(const k of KF_KEYS){const d=KF[k].an;const def={eq:[],floor:0,tempo:[1.2,.3,1.2,.3],ph:["",""],lag:.08,noLoop:1,_tn:1/* Tempi bleiben wie angelegt */,...d};def.A={...d.A};def.B={...d.B};if(d.K)def.K=d.K.map(x=>({...x}));if(d.view!=="front")def.eq=[{t:"kfrim"},...def.eq];/* fernes Bein mit heller Kontur (dunkle Hose auf dunklem Grund) */AN["f_"+k]=def}
 /* ---------- Geräte-Zeichnung: Boxhandschuhe, Fäuste, Sack am Boden, Pratze ---------- */
 GRIP_ALL.add("kffist");GRIP_ALL.add("kfglove");GRIP_ALL.add("kfglove2");GRIP_ALL.add("kfgloveF");GRIP_ALL.add("kfbagF");
-Object.assign(EXTRA_EQ_LAYER,{kffist:"back",kfglove:"front",kfglove2:"back",kfgloveF:"front",kfbagF:"back",kfmitt:"back"});
+Object.assign(EXTRA_EQ_LAYER,{kfrim:"back",kffist:"back",kfglove:"front",kfglove2:"back",kfgloveF:"front",kfbagF:"back",kfmitt:"back"});
 {const _d=drawExtraEq;drawExtraEq=function(ctx,e,o,P,R,fl,front){
   const glove=(h,el)=>{if(!h||!el)return;const d=[h[0]-el[0],h[1]-el[1]],l=Math.hypot(d[0],d[1])||1,u=[d[0]/l,d[1]/l];const c=P([h[0]+u[0]*1.2,h[1]+u[1]*1.2]);const cf=P([h[0]-u[0]*3.6,h[1]-u[1]*3.6]);
     const a=Math.atan2(-(u[1]),u[0]);ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(a);const rx=R(5.4),ry=R(4.7);const g=ctx.createRadialGradient(-rx*.3,-ry*.4,ry*.1,0,0,rx*1.1);g.addColorStop(0,"#ff7a6b");g.addColorStop(.5,"#c8262a");g.addColorStop(1,"#5c0d10");
     ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();ctx.restore();ctx.save();ctx.strokeStyle="#f2f2f2";ctx.lineCap="round";ctx.lineWidth=Math.max(1.2,R(2.6));
     const n=[-u[1],u[0]];const q1=P([h[0]-u[0]*3.6+n[0]*3.2,h[1]-u[1]*3.6+n[1]*3.2]),q2=P([h[0]-u[0]*3.6-n[0]*3.2,h[1]-u[1]*3.6-n[1]*3.2]);ctx.beginPath();ctx.moveTo(q1[0],q1[1]);ctx.lineTo(q2[0],q2[1]);ctx.stroke();ctx.restore();void cf};
+  if(e.t==="kfrim"){if(!o.hip||!o.knee2||!o.ankle2)return;const a=P(o.hip),b=P(o.knee2),c=P(o.ankle2);ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="rgba(150,205,230,.34)";ctx.lineWidth=Math.max(2,R(12.5));
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.stroke();ctx.restore();return}
   if(e.t==="kffist")return;
   if(e.t==="kfglove"){glove(o.hand,o.elbow);return}
   if(e.t==="kfglove2"){glove(o.hand2,o.elbow2);return}
@@ -243,11 +245,12 @@ Object.assign(EXTRA_EQ_LAYER,{kffist:"back",kfglove:"front",kfglove2:"back",kfgl
   if(e.t==="kfbagF"){const w=e.w||86,h=e.h||30;const A=P([e.x,h]);ctx.save();const g=ctx.createLinearGradient(0,A[1],0,A[1]+R(h));g.addColorStop(0,"#2c3137");g.addColorStop(.45,"#15191c");g.addColorStop(1,"#050608");ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(A[0],A[1],R(w),R(h),R(h*.45)):ctx.rect(A[0],A[1],R(w),R(h));ctx.fill();
     ctx.fillStyle="rgba(200,60,45,.85)";const t=P([e.x+w-14,h-2]);ctx.fillRect(t[0],t[1],R(5),R(h-4));ctx.restore();return}
   if(e.t==="kfmitt"){const x=e.x,y=e.y;ctx.save();/* Arm des Partners kommt von rechts ins Bild, die Pratze zeigt zur Figur */
-    const a=P([x+5,y-2]),b=P([x+34,y-16]);ctx.strokeStyle="#3b4a5a";ctx.lineCap="round";ctx.lineWidth=R(7);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    const a=P([x+5,y-1]),b=P([x+30,y-12]),sh=P([x+40,y+14]);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#8a5a3c";ctx.lineWidth=R(6);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    ctx.strokeStyle="#33495c";ctx.lineWidth=R(8);ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(sh[0],sh[1]);ctx.stroke();/* Partner: Unterarm, Ärmel bis zur Schulter (rechts aus dem Bild) */
     const hw=e.v?13:5,hh=e.v?7:12;const A=P([x-hw/2,y+hh]);const g=ctx.createLinearGradient(A[0],0,A[0]+R(hw),0);g.addColorStop(0,"#f1d34a");g.addColorStop(1,"#9a7a12");ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(A[0],A[1],R(hw),R(hh*2),R(3)):ctx.rect(A[0],A[1],R(hw),R(hh*2));ctx.fill();
     ctx.fillStyle="#1a1d21";const c=P([x+(e.v?0:-hw/2+1.2),y]);ctx.beginPath();ctx.arc(c[0],c[1],R(e.v?3:2.4),0,7);ctx.fill();ctx.restore();return}
   return _d(ctx,e,o,P,R,fl,front)};
- const _b=extraBounds;extraBounds=function(e,o,inc){if(e.t==="kfbagF"){inc([e.x,0]);inc([e.x+(e.w||86),e.h||30]);return}if(e.t==="kfmitt"){inc([e.x-8,e.y-14]);inc([e.x+36,e.y+14]);return}
+ const _b=extraBounds;extraBounds=function(e,o,inc){if(e.t==="kfbagF"){inc([e.x,0]);inc([e.x+(e.w||86),e.h||30]);return}if(e.t==="kfmitt"){inc([e.x-8,e.y-14]);inc([e.x+44,e.y+18]);return}
   if(e.t==="kfglove"&&o.hand)inc(o.hand,7);if(e.t==="kfglove2"&&o.hand2)inc(o.hand2,7);if(e.t==="kfgloveF"){if(o.handR)inc(o.handR,7);if(o.handL)inc(o.handL,7)}return _b(e,o,inc)}}
 /* ---------- Geräte: Handschuhe/Bandagen, Schienbeinschoner, Trainingspartner (Springseil gibt es schon) ---------- */
 GEAR.push({id:"gloves",l:"Boxhandschuhe & Bandagen",d:"für Sack und Pratzen"},{id:"shin",l:"Schienbeinschoner",d:"für Kicks am Sack"},{id:"partner",l:"Trainingspartner mit Pratzen",d:"für Partner-Drills"});
@@ -282,7 +285,7 @@ function openFightSheet(k){const f=KF[k];const ok=kfCan(k);
    <div class="tagline"><span class="tag">${esc(KF_LVN[f.lv])}</span><span class="tag">${esc(f.dos)}</span><span class="tag">${esc(kfGear(k))}</span>${f.pt?`<span class="tag ktag">nur mit Partner</span>`:""}${f.wp?`<span class="tag wtag">auch im Aufwärmen</span>`:""}</div>
    <div><div class="label" style="margin-bottom:8px">So geht's</div><p style="margin:0">${esc(f.t)}</p></div>
    <div class="hint"><b>Atmung:</b> ${esc(f.b)}</div><div class="ywarn"><b>Achtung:</b> ${esc(f.x)}</div>
-   ${f.sp!=="mob"&&f.sp!=="mma"?`<div class="hint">${esc(KF_SAFE)}</div>`:""}
+   ${f.sp==="boxen"||f.sp==="muay"||f.sp==="kondi"||(f.nd||[]).flat().includes("bag")?`<div class="hint" id="kfSafeSheet">${esc(KF_SAFE)}</div>`:""}
    ${ok?"":`<div class="hint"><b>Gerät fehlt:</b> ${esc(kfGear(k))}. In der Kampf-Einheit wird diese Übung nicht eingeplant.</div>`}`);
   attachAnim($("#ksc"),"f_"+k,{phaseEl:$("#ksp")})}
 const KF_SAFE="Sicherheit am Sandsack: nur mit Handschuhen und Bandagen schlagen, Handgelenk gerade halten und bei Schmerzen nicht voll durchziehen.";
@@ -291,7 +294,7 @@ const KF_SAFE="Sicherheit am Sandsack: nur mit Handschuhen und Bandagen schlagen
 /* ================= KAMPF-EINHEIT (1× pro Woche, zusätzlich zum Kraftplan) ================= */
 /* S.fight = {v:1, log:[{date,dur,focus,stage,quick,partner,rounds,n,of}], high:false (hohe Kicks auf Wunsch), day:0–6 (Wunschtag, Mo = 0)}.
    Schwerpunkt und Stufe ergeben sich aus der Zahl der kompletten Einheiten (kein zweiter Zähler, Backups bleiben stimmig).
-   Kurz-Einheiten zählen für Woche, Verlauf und Statistik, schalten aber Schwerpunkt und Stufe nicht weiter (wie beim Kraftplan). */
+   Kurz-Einheiten zählen für Woche, Verlauf und Statistik und schalten den Schwerpunkt weiter (pro Kampf-Einheit), die Stufe zählt nur komplette Einheiten. */
 const KF_FOC=[["boxen","Boxen"],["muay","Muay Thai"],["mma","MMA"],["mix","Gemischt"]];
 const KF_STAGE=[null,{n:"Einsteiger",r:3,len:120},{n:"Grundlagen",r:4,len:120},{n:"Aufbau",r:4,len:150},{n:"Fortgeschritten",r:5,len:180}];
 const KF_REST=60,KF_PREP=8;
@@ -305,6 +308,8 @@ function kfNorm(f){const o={v:1,log:[],high:false,day:5};if(!f||typeof f!=="obje
 function kfS(){if(!S.fight||S.fight.v!==1||!Array.isArray(S.fight.log)||typeof S.fight.high!=="boolean"||!Number.isInteger(S.fight.day))S.fight=kfNorm(S.fight);return S.fight}
 {const b=JSON.stringify(S.fight===undefined?null:S.fight);kfS();if(JSON.stringify(S.fight)!==b)save()}
 function kfFull(){return kfS().log.filter(l=>!l.quick).length}
+function kfUnits(){return kfS().log.length}/* alle Kampf-Einheiten (auch Kurz): bestimmt den Schwerpunkt */
+function kfNextPlan(o){return kfPlan(kfFull(),{fi:kfUnits(),...(o||{})})}
 function kfFocusOf(n){return KF_FOC[((n%4)+4)%4][0]}
 function kfFocName(f){const x=KF_FOC.find(a=>a[0]===f);return x?x[1]:f}
 function kfStageOf(n){return Math.min(4,1+Math.floor(n/4))}
@@ -315,11 +320,13 @@ function kfOk(k,partner){const f=KF[k];return!!f&&kfCan(k)&&(!f.pt||!!partner)}
 function kfRot(a,s,c){if(!a.length)return[];const o=[];for(let i=0;i<a.length&&o.length<c;i++)o.push(a[(s+i)%a.length]);return o}
 const KF_TECH={boxen:["footwork","jab","cross","jabcross","hook","uppercut","combo3","slip","roll"],muay:["teep","lowkick","checkblock","knee","elbow","bodykick","highkick"],mma:["sprawl","levelchange","shrimp","techstand","bridge"],mix:["jabcross","teep","lowkick","sprawl","slip","knee","combo3","levelchange","bodykick"]};
 const KF_COMBO={
-  boxen:["Jab, doppelter Jab, Jab und Cross, nach jeder Kombination ein Schritt","Eins zwei, dann zur Seite raus","Eins zwei drei: Jab, Cross, Haken","Eins zwei, Abtauchen, eins zwei","Jab zum Körper, Jab zum Kopf, Cross","Eins zwei drei zwei, dazu Aufwärtshaken","Frei: alle Kombinationen, Tempo wechseln"],
+  boxen:["Jab, doppelter Jab, Jab und Cross, nach jeder Kombination ein Schritt","Eins zwei, dann zur Seite raus","Jab zum Körper, Jab zum Kopf, Cross","Eins zwei drei: Jab, Cross, Haken","Eins zwei, Abtauchen, eins zwei","Eins zwei drei zwei, dazu Aufwärtshaken","Frei: alle Kombinationen, Tempo wechseln"],
   muay:["Teep und Jab, Deckung oben","Eins zwei, Low Kick","Knie aus dem Clinch, Teep zum Abstand","Eins zwei, Knie, Ellbogen","Low Kick checken, sofort Konter mit Eins zwei","Eins zwei, Body Kick","Frei: Fäuste, Knie, Teep und Kicks"],
-  mma:["30 s Ground and Pound, aufstehen, zwei Sprawls","Eins zwei, Abtauchen, Sprawl","Shrimp, technisch aufstehen, Eins zwei","Ground and Pound, dann Brücke und Drehen","Sprawl, Ground and Pound, aufstehen","Abtauchen, Eins zwei, Knie","Frei: im Stand und am Boden wechseln"],
-  mix:["Eins zwei, Teep","Eins zwei, Low Kick, Sprawl","Jab, Cross, Haken, Knie","Abtauchen, Eins zwei, Low Kick","Teep, Eins zwei, Abtauchen","Eins zwei drei, Body Kick","Frei: alles gemischt"]};
-function kfComboFor(focus,stage,r,opt){const L=KF_COMBO[focus]||KF_COMBO.mix;const i=Math.min(L.length-1,(stage-1)+r);let t=L[i];
+  mma:["Eins zwei, Abtauchen, Sprawl","Abtauchen zum Takedown, dann Eins zwei","Sprawl, aufstehen, Eins zwei","Abtauchen, Eins zwei, Knie","Eins zwei, Sprawl, Level-Wechsel","Frei im Stand: Fäuste, Knie und Sprawls"],
+  mmag:["Ground and Pound locker, dann technisch aufstehen","Ground and Pound, aufstehen, zwei Sprawls, wieder runter","Shrimp, technisch aufstehen, Ground and Pound","Ground and Pound im Wechsel mit Brücke und Drehen","Frei am Boden: Ground and Pound und aufstehen"],
+  mix:["Eins zwei, Teep","Eins zwei, Low Kick, Sprawl","Teep, Eins zwei, Abtauchen","Jab, Cross, Haken, Knie","Abtauchen, Eins zwei, Low Kick","Eins zwei drei, Body Kick","Frei: alles gemischt"]};
+function kfComboFor(focus,stage,r,opt,kind){const g=focus==="mma"&&kind==="gnp";const L=g?KF_COMBO.mmag:(KF_COMBO[focus]||KF_COMBO.mix);/* MMA: Text passt zur Runde (Boden bzw. Stand) */
+  const i=Math.min(L.length-1,(stage-1)+(g?Math.floor(r/2):r));let t=L[i];
   if(!opt.high&&/Body Kick/.test(t)&&stage<2)t=t.replace("Body Kick","Low Kick");
   if((focus==="muay"||focus==="mix")&&/Kick/.test(t)&&!hasGear("shin"))t+=" (Kicks ohne Schienbeinschoner nur in der Luft)";
   return t}
@@ -328,7 +335,7 @@ function kfMobList(focus,cnt,seed,stretch){const hip=["f90","frosch","hydrant","
   let H=hip.filter(k=>kfOk(k)),U=up.filter(k=>kfOk(k));if(stretch){H=H.filter(k=>KF[k].wp&&KF[k].wp.s);U=U.filter(k=>KF[k].wp&&KF[k].wp.s)}
   const nh=Math.ceil(cnt/2);const a=kfRot(H,seed,nh),b=kfRot(U,seed,cnt-a.length);const o=[];for(let i=0;i<cnt;i++){const x=i%2?b[i>>1]:a[i>>1];if(x)o.push(x)}
   for(const k of[...a,...b])if(o.length<cnt&&!o.includes(k))o.push(k);return o.slice(0,cnt)}
-function kfPlan(n,opt){opt=opt||{};n=Number.isInteger(n)&&n>=0?n:kfFull();const quick=!!opt.quick,partner=!!opt.partner&&hasGear("partner");const focus=kfFocusOf(n),stage=kfStageOf(n),ST=KF_STAGE[stage];
+function kfPlan(n,opt){opt=opt||{};n=Number.isInteger(n)&&n>=0?n:kfFull();const quick=!!opt.quick,partner=!!opt.partner&&hasGear("partner");const fi=Number.isInteger(opt.fi)&&opt.fi>=0?opt.fi:n;/* Schwerpunkt pro Kampf-Einheit (auch Kurz), Stufe nach kompletten Einheiten */const focus=kfFocusOf(fi),stage=kfStageOf(n),ST=KF_STAGE[stage];
   const high=opt.high!=null?!!opt.high:kfS().high;const seed=Math.floor(n/4)+n;const steps=[];
   /* 1) Aufwärmen: Crosstrainer bzw. Springseil bzw. lockeres Schattenboxen, dann Fighter-Mobility */
   const cs=quick?180:300;
@@ -344,21 +351,21 @@ function kfPlan(n,opt){opt=opt||{};n=Number.isInteger(n)&&n>=0?n:kfFull();const 
   const bag=kfOk("bagrnd"),gnp=focus==="mma"&&kfOk("gnp");
   const pad=partner?(focus==="muay"&&kfOk("padknee",1)?"padknee":stage>=2&&focus==="mix"&&kfOk("padslip",1)?"padslip":stage>=2&&kfOk("padcombo",1)?"padcombo":kfOk("padjab",1)?"padjab":null):null;
   for(let r=0;r<rounds;r++){let k=bag?"bagrnd":"shadow";if(gnp&&r%2===1)k="gnp";if(pad&&r%2===1)k=pad;
-    steps.push(kfStep(k,len,"rounds",{round:r+1,rounds,txt:kfComboFor(focus,stage,r,{high})}));if(r<rounds-1)steps.push({k:"rest",an:null,n:"Rundenpause",sec:KF_REST,part:"rounds",rest:1,round:r+1,rounds})}
+    steps.push(kfStep(k,len,"rounds",{round:r+1,rounds,txt:kfComboFor(focus,stage,r,{high},k)}));if(r<rounds-1)steps.push({k:"rest",an:null,n:"Rundenpause",sec:KF_REST,part:"rounds",rest:1,round:r+1,rounds})}
   /* 4) Kondition in Intervallen */
   const iv=(k,w,p,c)=>{for(let i=0;i<c;i++){steps.push(kfStep(k,w,"kondi",{set:i+1,sets:c}));if(i<c-1)steps.push({k:"rest",an:null,n:"Kurze Pause",sec:p,part:"kondi",rest:1})}};
   if(kfOk("seil"))iv("seil",60,30,quick?2:3);else iv("shadow",60,30,quick?2:3);
   if(!quick){if((focus==="mma"||focus==="mix"||!kfOk("burnout")||stage<2))iv("sprawl",30,30,3);else iv("burnout",20,40,3)}
   /* 5) Cool-down: ruhige Fighter-Mobility zum Dehnen */
   for(const k of kfMobList(focus,quick?3:5,seed+3,true))steps.push(kfStep(k,60,"cool"));
-  const secs=kfSecs(steps);return{n,focus,stage,quick,partner,high,steps,secs,min:Math.round(secs/60),rounds}}
+  const secs=kfSecs(steps);return{n,fi,focus,stage,quick,partner,high,steps,secs,min:Math.round(secs/60),rounds}}
 function kfSecs(steps){return steps.reduce((a,s)=>a+s.sec+(s.rest?0:KF_PREP),0)}
 /* ---------- Ablauf (zeitstempelbasiert wie Yoga: holt nach, wenn die App kurz im Hintergrund war) ---------- */
 let KF_UI={quick:false,partner:false};/* Standard: komplett und solo; gilt nur für den nächsten Start */
 let kfT=null;
 function kfRunOk(r){return!!r&&typeof r==="object"&&Array.isArray(r.steps)&&r.steps.length>0&&Number.isInteger(r.i)&&r.i>=0&&r.i<=r.steps.length&&["prep","work","done"].includes(r.ph)&&typeof r.start==="number"&&r.steps.every(s=>s&&typeof s==="object"&&typeof s.sec==="number"&&s.sec>0)}
-function kfStart(opt){opt=opt||{};audio();const P=kfPlan(kfFull(),{quick:!!opt.quick,partner:!!opt.partner});const now=Date.now();
-  S.frun={plan:{n:P.n,focus:P.focus,stage:P.stage,quick:P.quick,partner:P.partner,rounds:P.rounds},title:"Kämpfen · "+kfFocName(P.focus),steps:P.steps,i:0,ph:"prep",end:now+KF_PREP*1000,paused:false,left:0,start:now,ann:"",cue:""};
+function kfStart(opt){opt=opt||{};audio();const P=kfNextPlan({quick:!!opt.quick,partner:!!opt.partner});const now=Date.now();
+  S.frun={plan:{n:P.n,fi:P.fi,focus:P.focus,stage:P.stage,quick:P.quick,partner:P.partner,rounds:P.rounds},title:"Kämpfen · "+kfFocName(P.focus),steps:P.steps,i:0,ph:"prep",end:now+KF_PREP*1000,paused:false,left:0,start:now,ann:"",cue:""};
   if(S.frun.steps[0].rest)S.frun.ph="work";save();kfOpen();kfAnnounce();return true}
 function kfOpen(){if(!S.frun)return;closeSheet();$("#fight").hidden=false;kfRender();clearInterval(kfT);kfT=setInterval(kfTick,250);nativeState(true)}
 function kfClose(){clearInterval(kfT);kfT=null;$("#fight").hidden=true;nativeState(true);if(TAB==="home")renderHome();else if(TAB==="hist")renderHist()}
@@ -401,7 +408,7 @@ function kfRender(){const r=S.frun;const el=$("#fightInner");if(!r||!el)return;
   if(r.ph==="done"){const rec=r.rec||{dur:0,n:0,rounds:0};
     el.innerHTML=`<div style="text-align:center;padding:18px 0 6px"><div class="donecheck">✓</div><h1 style="font-size:34px;margin-top:10px">Einheit geschafft</h1><p class="muted" style="margin:6px 0 0">${esc(r.title)} · Stufe ${r.plan.stage} ${esc(KF_STAGE[r.plan.stage].n)}${r.plan.quick?" · Kurz":""}${r.plan.partner?" · mit Partner":""}</p></div>
      <div class="stats">${statTile(mmss(rec.dur),"Dauer")}${statTile(rec.rounds,"Runden")}${statTile(rec.n+"/"+rec.of,"Übungen")}</div>
-     <div class="hint">Nächste Kampf-Einheit ab nächster Woche, Schwerpunkt <b>${esc(kfFocName(kfFocusOf(kfFull())))}</b>. Trinken, locker auslaufen, Handgelenke und Schultern ausschütteln.</div>
+     <div class="hint">Nächste Kampf-Einheit ab nächster Woche, Schwerpunkt <b>${esc(kfFocName(kfFocusOf(kfUnits())))}</b>. Trinken, locker auslaufen, Handgelenke und Schultern ausschütteln.</div>
      <button class="btn primary block" id="kfDone" style="margin-top:auto">Fertig</button>`;
     $("#kfDone").onclick=()=>{S.frun=null;save();kfClose();toast("Kampf-Einheit gespeichert")};return}
   const st=kfCur();const n=r.steps.length;const prep=r.ph==="prep";const nx=r.steps[r.i+1];const f=KF[st.k];
@@ -432,11 +439,11 @@ body.pip #fight{display:none!important}`;document.head.appendChild(st);
 /* ---------- Startbildschirm: Karte „Kampf-Einheit“ ---------- */
 function kfDueToday(){if(!S.profile||kfWeekDone()||S.session||S.frun)return false;if(trainedToday().length)return false;const wd=(new Date().getDay()+6)%7;
   const ws=weekStart(new Date());const kraft=S.history.filter(h=>h&&new Date(h.date)>=ws).length;return wd===kfS().day||kraft>=(+S.settings.goal||3)}/* Wunschtag oder Kraft-Wochenziel erreicht */
-function kfHomeCard(){const r=S.frun;const n=kfFull();const foc=kfFocusOf(n),stg=kfStageOf(n);const full=kfPlan(n,{quick:false,partner:KF_UI.partner}),qk=kfPlan(n,{quick:true,partner:KF_UI.partner});const tot=kfS().log.length;const tt=trainedToday().length;
+function kfHomeCard(){const r=S.frun;const n=kfFull(),u=kfUnits();const foc=kfFocusOf(u),stg=kfStageOf(n);const full=kfNextPlan({quick:false,partner:KF_UI.partner}),qk=kfNextPlan({quick:true,partner:KF_UI.partner});const tot=kfS().log.length;const tt=trainedToday().length;
   let main;
   if(r&&r.ph!=="done")main=`<div class="row between"><div><b class="ktitle">${esc(r.title)}</b><div class="muted" style="font-size:13px">läuft · Schritt ${Math.min(r.i+1,r.steps.length)} von ${r.steps.length}</div></div><button class="btn small" id="kfResume">Fortsetzen</button></div>`;
   else if(kfWeekDone())main=`<div><b class="ktitle">Kämpfen diese Woche erledigt ✓</b><div class="muted" style="font-size:13px">Nächste Einheit ab Montag · Schwerpunkt ${esc(kfFocName(foc))}</div></div>`;
-  else main=`<div style="min-width:0"><b class="ktitle">Woche ${n+1} · Schwerpunkt ${esc(kfFocName(foc))}</b><div class="muted" style="font-size:13px">Stufe ${stg} von 4 · ${esc(KF_STAGE[stg].n)} · ${tt?"heute war schon Krafttraining, lieber an einem freien Tag":kfDueToday()?"heute passt es gut":"am besten "+KF_DAYN[kfS().day]+" oder an einem anderen freien Tag"}</div></div>
+  else main=`<div style="min-width:0"><b class="ktitle">Einheit ${u+1} · Schwerpunkt ${esc(kfFocName(foc))}</b><div class="muted" style="font-size:13px">Stufe ${stg} von 4 · ${esc(KF_STAGE[stg].n)} · ${tt?"heute war schon Krafttraining, lieber an einem freien Tag":kfDueToday()?"heute passt es gut":"am besten "+KF_DAYN[kfS().day]+" oder an einem anderen freien Tag"}</div></div>
      <div class="seg" role="group" aria-label="Dauer"><button data-kfq="0" aria-pressed="${!KF_UI.quick}">Komplett · ${full.min} Min.</button><button data-kfq="1" aria-pressed="${KF_UI.quick}">Kurz · ${qk.min} Min.</button></div>
      ${hasGear("partner")?`<div class="seg" role="group" aria-label="Partner"><button data-kfp="0" aria-pressed="${!KF_UI.partner}">Solo</button><button data-kfp="1" aria-pressed="${KF_UI.partner}">Mit Partner</button></div>`:`<div class="muted" style="font-size:12.5px">Solo. Partner-Drills mit Pratzen gibt es, wenn „Trainingspartner mit Pratzen“ bei den Geräten an ist.</div>`}
      <button class="btn primary block" id="kfStartBtn">Kampf-Einheit starten</button>`;
@@ -446,11 +453,11 @@ function kfBindHome(){const b=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
   b("#kfStartBtn",()=>kfStart({quick:KF_UI.quick,partner:KF_UI.partner}));b("#kfResume",()=>{audio();kfOpen()});b("#kfPlanBtn",kfPlanSheet);
   for(const e of document.querySelectorAll("[data-kfq]"))e.onclick=()=>{KF_UI.quick=e.dataset.kfq==="1";renderHome()};
   for(const e of document.querySelectorAll("[data-kfp]"))e.onclick=()=>{KF_UI.partner=e.dataset.kfp==="1";renderHome()}}
-function kfPlanSheet(){const n=kfFull();const P=kfPlan(n,{quick:KF_UI.quick,partner:KF_UI.partner});const F=kfS();let part="";
+function kfPlanSheet(){const P=kfNextPlan({quick:KF_UI.quick,partner:KF_UI.partner});const F=kfS();let part="";
   const rows=P.steps.filter(s=>!s.rest).map(s=>{const h=s.part!==part?`<div class="label" style="margin-top:8px">${esc(KF_PARTN[s.part])}</div>`:"";part=s.part;return h+`<div class="row between" style="font-size:13.5px;padding:3px 0"><span>${esc(s.n)}${s.round?` <span class="tag">Runde ${s.round}</span>`:""}</span><span class="muted">${mmss(s.sec)}</span></div>${s.txt?`<div class="muted" style="font-size:12px;margin:-2px 0 2px">${esc(s.txt)}</div>`:""}`}).join("");
   openSheet(`<div class="row between"><h2 style="font-size:24px">Kampf-Plan</h2><button class="iconbtn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-   <p class="muted" style="margin:0;font-size:13.5px">Jede Woche wechselt der Schwerpunkt: Boxen → Muay Thai → MMA → Gemischt. Alle 4 Einheiten steigt die Stufe: mehr Runden, längere Runden, schwierigere Kombinationen. Runden-Timer mit Gong, 1 Minute Pause.</p>
-   <div class="card"><b>Diese Woche: ${esc(kfFocName(P.focus))} · Stufe ${P.stage} ${esc(KF_STAGE[P.stage].n)}</b><div class="muted" style="font-size:13px">${P.rounds} Runden × ${mmss(P.steps.find(s=>s.part==="rounds").sec)} · ca. ${P.min} Min.${P.quick?" · Kurz":""}${P.partner?" · mit Partner":""}</div>${rows}</div>
+   <p class="muted" style="margin:0;font-size:13.5px">Der Schwerpunkt wechselt pro Kampf-Einheit (auch nach einer Kurz-Einheit): Boxen → Muay Thai → MMA → Gemischt. Alle 4 kompletten Einheiten steigt die Stufe: mehr Runden, längere Runden, schwierigere Kombinationen. Runden-Timer mit Gong, 1 Minute Pause.</p>
+   <div class="card"><b>Nächste Einheit: ${esc(kfFocName(P.focus))} · Stufe ${P.stage} ${esc(KF_STAGE[P.stage].n)}</b><div class="muted" style="font-size:13px">${P.rounds} Runden × ${mmss(P.steps.find(s=>s.part==="rounds").sec)} · ca. ${P.min} Min.${P.quick?" · Kurz":""}${P.partner?" · mit Partner":""}</div>${rows}</div>
    <div class="label">Wunschtag</div><div class="row" style="flex-wrap:wrap;gap:6px">${KF_DAYN.map((d,i)=>`<button class="chip" data-kfday="${i}" aria-pressed="${F.day===i}">${d.slice(0,2)}</button>`).join("")}</div>
    <div class="label">Hohe Kicks</div><div class="seg"><button data-kfh="0" aria-pressed="${!F.high}">Aus</button><button data-kfh="1" aria-pressed="${F.high}">Ab Stufe 3 erlaubt</button></div>
    <div class="hint">Hohe Kicks nur auf Wunsch und erst ab Stufe 3. Am Anfang zählen Technik und Haltung, Teep und Low Kick kommen vor dem Body Kick. ${esc(KF_SAFE)}</div>`);
@@ -463,14 +470,14 @@ function kfPlanSheet(){const n=kfFull();const P=kfPlan(n,{quick:KF_UI.quick,part
 /* ---------- Kreidetafel der Start-Animation ---------- */
 {const _sp=splToday;splToday=function(){try{const r=S.frun;if(r&&r.ph!=="done")return["Heute: Kämpfen",kfFocName(r.plan.focus),"läuft · Stufe "+r.plan.stage];
     if(!S.session){if(kfToday().length&&!trainedToday().length)return["Heute: erledigt ✓","Kämpfen geschafft",""];
-      if(kfDueToday()){const n=kfFull();return["Heute: Kämpfen",kfFocName(kfFocusOf(n)),"Stufe "+kfStageOf(n)+" · ca. "+kfPlan(n).min+" Min."]}}}catch(e){}return _sp()}}
+      if(kfDueToday()){const n=kfFull();return["Heute: Kämpfen",kfFocName(kfFocusOf(kfUnits())),"Stufe "+kfStageOf(n)+" · ca. "+kfNextPlan().min+" Min."]}}}catch(e){}return _sp()}}
 /* ---------- Verlauf: Unterreiter „Kampf“, Kalender-Marke ---------- */
 HSUBS.push(["kampf","Kampf"]);
 function kfStreak(){const L=kfS().log;if(!L.length)return 0;const set=new Set(L.map(l=>weekStart(new Date(l.date)).getTime()));let w=weekStart(new Date());let n=0;if(!set.has(w.getTime()))w.setDate(w.getDate()-7);while(set.has(w.getTime())){n++;w.setDate(w.getDate()-7)}return n}
 function kfHistView(){const L=kfS().log;const mins=Math.round(L.reduce((a,l)=>a+l.dur,0)/60),rd=L.reduce((a,l)=>a+l.rounds,0);const n=kfFull();
   if(!L.length)return emptyCard("Noch keine Kampf-Einheit. Die erste startest du auf dem Startbildschirm, 1× pro Woche zusätzlich zum Kraftplan.","kfEmpty");
   return`<div class="card" id="kfStats"><div class="label">Kämpfen</div><div class="kpis"><div><span class="num">${L.length}</span><span class="kl">Einheiten</span></div><div><span class="num">${rd}</span><span class="kl">Runden</span></div><div><span class="num">${mins}</span><span class="kl">Minuten</span></div><div><span class="num">${kfStreak()}</span><span class="kl">Wochen in Folge</span></div></div>
-    <div class="muted fine">Stufe ${kfStageOf(n)} von 4 (${esc(KF_STAGE[kfStageOf(n)].n)}) · nächster Schwerpunkt ${esc(kfFocName(kfFocusOf(n)))}</div>
+    <div class="muted fine">Stufe ${kfStageOf(n)} von 4 (${esc(KF_STAGE[kfStageOf(n)].n)}) · nächster Schwerpunkt ${esc(kfFocName(kfFocusOf(kfUnits())))}</div>
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${KF_FOC.map(([k,l])=>`<span class="tag">${esc(l)}: ${L.filter(x=>x.focus===k).length}</span>`).join("")}</div></div>
    <div class="card"><div class="label">Letzte Einheiten</div>${L.slice(-12).reverse().map(l=>`<div class="row between" style="padding:5px 0;border-top:1px solid var(--line);font-size:13.5px"><span>${new Date(l.date).toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short"})} · <b>${esc(kfFocName(l.focus))}</b>${l.quick?` <span class="tag">kurz</span>`:""}${l.partner?` <span class="tag ktag">Partner</span>`:""}</span><span class="muted">${mmss(l.dur)} · ${l.rounds} Runden</span></div>`).join("")}</div>`}
 {const _hs=renderHsub;renderHsub=function(){if(HSUB==="kampf"){const el=$("#hsub");if(!el)return;el.innerHTML=kfHistView();return}_hs();
@@ -505,7 +512,8 @@ function ftNorm(t){const o={v:1,last:null,run:null};if(!t||typeof t!=="object"||
 function ftS(){if(!S.timer||S.timer.v!==1||!("run" in S.timer)||!("last" in S.timer))S.timer=ftNorm(S.timer);return S.timer}
 {const b=JSON.stringify(S.timer===undefined?null:S.timer);ftS();if(JSON.stringify(S.timer)!==b)save()}
 {const _san=sanitize3;sanitize3=function(st){_san(st);st.timer=ftNorm(st.timer);return st}}
-let FT={pc:0,open:false,cue:"",blink:0,lp:null,iv:null,wait:false};
+let FT={open:false,cue:"",blink:0,lp:null,iv:null,wait:false};
+function ftOtherEnd(){try{const ss=S.session;if(ss&&ss.restEnd&&!$("#rest").hidden)return ss.restEnd;if(S.yrun&&!S.yrun.paused&&S.yrun.ph!=="done"&&typeof yHoldEnd==="function")return yHoldEnd();if(S.frun&&!S.frun.paused&&S.frun.ph!=="done")return S.frun.end}catch(e){}return null}
 function ftLeft(){const r=ftS().run;if(!r)return 0;return r.paused?r.left:Math.max(0,(r.end-Date.now())/1000)}
 function ftStart(sec){if(!FT_VALS.includes(sec))return false;audio();const T=ftS();T.last=sec;T.run={dur:sec,end:Date.now()+sec*1000,paused:false,left:sec,fired:false};FT.open=false;FT.cue="";save();ftRender();nativeState(true);return true}
 function ftToggle(){const r=ftS().run;if(!r)return;if(r.fired){ftCancel();return}const now=Date.now();if(r.paused){r.end=now+r.left*1000;r.paused=false}else{r.left=Math.max(0,(r.end-now)/1000);r.paused=true}save();ftRender();nativeState(true)}
@@ -518,50 +526,50 @@ function ftEnd(){const T=ftS();const r=T.run;if(!r||r.fired)return;r.fired=true;
 /* sichtbar: in jeder aktiven Trainings-Ansicht; läuft ein Timer, auch sonst (damit er nie verloren geht) */
 function ftCtx(){const vis=id=>{const e=$(id);return!!e&&!e.hidden};if(vis("#onb")||!$("#ftimer"))return null;
   if(vis("#train")||vis("#rest")||vis("#yoga")||vis("#fight"))return"ov";if(vis("#sheetBg")&&document.querySelector("#sheet .stage"))return"sheet";
-  if(document.body.classList.contains("pip"))return null;return ftS().run?"tab":null}
+  return null}/* Startbildschirm & Co.: Timer läuft unsichtbar weiter, Ende mit Ton, Vibration und Hinweis */
 function ftRender(){const el=$("#ftimer");if(!el)return;const ctx=ftCtx();const T=ftS();const r=T.run;
   el.hidden=!ctx;document.body.classList.toggle("ftOn",!!ctx);if(!ctx){FT.open=false;return}
   el.dataset.ctx=ctx;el.classList.toggle("ftRun",!!r);el.classList.toggle("ftBlink",!!(r&&r.fired));
   if(!r){el.innerHTML=`${FT.open?`<div class="ftpick" role="dialog" aria-label="Timer wählen"><div class="label">Timer · @ Joschy</div><div class="ftgrid">${FT_VALS.map(v=>`<button class="chip" data-ft="${v}">${mmss(v)}</button>`).join("")}</div>${T.last?`<button class="btn small block" data-ft="${T.last}" id="ftAgain">Nochmal ${mmss(T.last)}</button>`:""}</div>`:""}
-      <button class="ftbtn" id="ftBtn" aria-label="${FT.open?"Timer-Auswahl schließen":"Freier Timer"}" aria-expanded="${FT.open}"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></button>`;
+      <span class="ftlbl">Timer</span><button class="ftbtn" id="ftBtn" aria-label="${FT.open?"Timer-Auswahl schließen":"Freier Timer"}" aria-expanded="${FT.open}"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></button>`;
     $("#ftBtn").onclick=()=>{audio();FT.open=!FT.open;ftRender()};for(const b of el.querySelectorAll("[data-ft]"))b.onclick=()=>ftStart(+b.dataset.ft);return}
   const left=ftLeft();const C=2*Math.PI*16;
-  el.innerHTML=`<div class="ftpill" role="timer" aria-live="off"><button class="ftmain" id="ftMain" aria-label="${r.fired?"Timer abgelaufen, schließen":r.paused?"Timer fortsetzen":"Timer pausieren"}"><svg class="ftring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="ftbg"/><circle cx="20" cy="20" r="16" class="ftfg" id="ftRing" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-left/r.dur)}"/></svg><span class="num" id="ftT">${r.fired?"0:00":mmss(Math.ceil(left))}</span>${r.paused?`<span class="ftp">II</span>`:""}</button>
+  el.innerHTML=`<span class="ftlbl">${r.fired?"Timer abgelaufen":r.paused?"Timer pausiert":"Timer"}</span><div class="ftpill" role="timer" aria-live="off"><button class="ftmain" id="ftMain" aria-label="${r.fired?"Timer abgelaufen, schließen":r.paused?"Timer fortsetzen":"Timer pausieren"}"><svg class="ftring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="ftbg"/><circle cx="20" cy="20" r="16" class="ftfg" id="ftRing" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-left/r.dur)}"/></svg><span class="num" id="ftT">${r.fired?"0:00":mmss(Math.ceil(left))}</span>${r.paused?`<span class="ftp">II</span>`:""}</button>
      <button class="ftx" id="ftRe" aria-label="Timer neu starten"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button><button class="ftx" id="ftX" aria-label="Timer abbrechen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   const m=$("#ftMain");let lp=false;m.onpointerdown=()=>{lp=false;clearTimeout(FT.lp);FT.lp=setTimeout(()=>{lp=true;vib(40);ftRestart()},650)};
   m.onpointerup=m.onpointerleave=m.onpointercancel=()=>clearTimeout(FT.lp);m.onclick=()=>{if(lp)return;audio();ftToggle()};
   $("#ftRe").onclick=()=>{audio();ftRestart()};$("#ftX").onclick=ftCancel}
-/* Platz suchen: unten rechts; verdeckt der Timer dort einen Knopf, weicht er in eine freie Ecke aus (unten links, oben rechts, oben links) */
-const FT_POS=["br","bl","tr","tl"];
-function ftRoot(){const vis=id=>{const e=$(id);return e&&!e.hidden?e:null};return vis("#train")||vis("#rest")||vis("#yoga")||vis("#fight")||(vis("#sheetBg")?$("#sheet"):null)||$("main")}
-function ftHits(el){const R=el.getBoundingClientRect();const root=ftRoot();if(!root||!R.width)return 0;let n=0;
-  for(const e of root.querySelectorAll("button,input,select,a,.chip,[role=button]")){if(el.contains(e))continue;const r=e.getBoundingClientRect();if(!r.width||r.bottom<=0||r.top>=innerHeight)continue;
-    if(Math.min(r.right,R.right)-Math.max(r.left,R.left)>1&&Math.min(r.bottom,R.bottom)-Math.max(r.top,R.top)>1)n++}return n}
-function ftPlace(){const el=$("#ftimer");if(!el||el.hidden||FT.open)return;const cur=el.dataset.pos||"br";if(!ftHits(el))return;
-  let best=cur,bn=1e9;for(const p of FT_POS){el.dataset.pos=p;const n=ftHits(el);if(n<bn){bn=n;best=p}if(!n)break}el.dataset.pos=best}
-function ftTick(){if(!$("#ftimer"))return;if(++FT.pc%2===0)ftPlace();const T=ftS();const r=T.run;const el=$("#ftimer");const ctx=ftCtx();if(!!ctx===(el&&el.hidden)){ftRender();return}if(el&&ctx&&el.dataset.ctx!==ctx)ftRender();
+function ftTick(){if(!$("#ftimer"))return;const T=ftS();const r=T.run;const el=$("#ftimer");const ctx=ftCtx();if(!!ctx===(el&&el.hidden)){ftRender();return}if(el&&ctx&&el.dataset.ctx!==ctx)ftRender();
   if(!r)return;if(r.fired)return;const left=ftLeft();
   if(!r.paused&&left<=0){ftEnd();return}
   if(!r.paused){const s=Math.ceil(left);const cue=r.end+":"+s;if(FT.cue!==cue){FT.cue=cue;if(s>=1&&s<=3&&!(typeof JAI!=="undefined"&&JAI.speaking)&&!nativeBg())beep(s===1?988:740,.1,.22)}}
   const t=$("#ftT");if(t)t.textContent=mmss(Math.ceil(left));const g=$("#ftRing");if(g)g.style.strokeDashoffset=String(2*Math.PI*16*(1-left/r.dur))}
-{const st=document.createElement("style");st.textContent=`#ftimer{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
-#ftimer[hidden]{display:none!important}#ftimer[data-ctx=tab]{bottom:calc(76px + env(safe-area-inset-bottom,0px))}#ftimer[data-pos=bl],#ftimer[data-pos=tl]{right:auto;left:calc(12px + env(safe-area-inset-left,0px));align-items:flex-start}#ftimer[data-pos=tr],#ftimer[data-pos=tl]{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px));flex-direction:column-reverse}#ftimer>*{pointer-events:auto}
-.ftbtn{width:52px;height:52px;border-radius:50%;border:1px solid var(--arc);background:var(--surface2);color:var(--fg);display:grid;place-items:center;box-shadow:0 4px 18px rgba(0,0,0,.45),0 0 12px rgba(var(--ac),.35);cursor:pointer}
+{const st=document.createElement("style");st.textContent=`#ftimer{position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(64px + env(safe-area-inset-bottom,0px));padding:0 calc(12px + env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) calc(12px + env(safe-area-inset-left,0px));
+  display:flex;align-items:center;justify-content:flex-end;background:var(--bg);border-top:1px solid var(--line2);box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+#ftimer[hidden]{display:none!important}#ftimer .ftlbl{margin-right:auto;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ftbtn{width:48px;height:48px;border-radius:50%;border:1px solid var(--arc);background:var(--surface2);color:var(--fg);display:grid;place-items:center;box-shadow:0 0 12px rgba(var(--ac),.3);cursor:pointer}
 .ftbtn svg,.ftx svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ftpick{background:linear-gradient(180deg,var(--sheet1),var(--sheet2));border:1px solid var(--arc);border-radius:12px;padding:10px;width:min(276px,calc(100vw - 24px));box-shadow:0 8px 30px rgba(0,0,0,.55);display:grid;gap:8px}
+.ftpick{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(100% + 8px);background:linear-gradient(180deg,var(--sheet1),var(--sheet2));border:1px solid var(--arc);border-radius:12px;padding:10px;width:min(276px,calc(100vw - 24px));box-shadow:0 8px 30px rgba(0,0,0,.55);display:grid;gap:8px}
 .ftgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ftgrid .chip{min-height:44px;padding:0;justify-content:center;font-size:15px;font-variant-numeric:tabular-nums}
-.ftpill{display:flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--arc);border-radius:30px;padding:4px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
-.ftmain{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--fg);padding:0 8px 0 0;cursor:pointer;position:relative}.ftmain .num{font-size:26px;min-width:3.1ch;text-align:left;font-variant-numeric:tabular-nums;color:var(--fg)}
-.ftring{width:40px;height:40px;transform:rotate(-90deg)}.ftbg{fill:none;stroke:var(--line);stroke-width:4}.ftfg{fill:none;stroke:var(--arc);stroke-width:4;stroke-linecap:round}
-.ftp{position:absolute;left:14px;top:11px;font-size:12px;font-weight:700;color:var(--fg)}.ftx{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.ftpill{display:flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--arc);border-radius:30px;padding:3px}
+.ftmain{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--fg);padding:0 8px 0 0;cursor:pointer;position:relative}.ftmain .num{font-size:24px;min-width:3.1ch;text-align:left;font-variant-numeric:tabular-nums;color:var(--fg)}
+.ftring{width:38px;height:38px;transform:rotate(-90deg)}.ftbg{fill:none;stroke:var(--line);stroke-width:4}.ftfg{fill:none;stroke:var(--arc);stroke-width:4;stroke-linecap:round}
+.ftp{position:absolute;left:13px;top:10px;font-size:12px;font-weight:700;color:var(--fg)}.ftx{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer}
 #ftimer.ftBlink .ftpill{animation:ftbl .5s ease-in-out 6;border-color:var(--red)}@keyframes ftbl{50%{background:var(--red);color:#fff}}
-body.ftOn .overlay>.inner{padding-bottom:84px}body.ftOn .sheet{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}body.ftOn main,body.ftOn .view{padding-bottom:150px}
+/* Platz für den Timer: Trainings-Ansichten und Blätter enden über der Timer-Leiste, nichts scrollt darunter */
+body.ftOn .overlay,body.ftOn .sheet-bg{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){#ftimer.ftBlink .ftpill{animation:none;background:var(--red)}}`;document.head.appendChild(st);
   const d=document.createElement("div");d.id="ftimer";d.hidden=true;d.setAttribute("aria-label","Freier Timer @ Joschy");document.body.appendChild(d);
   FT.iv=setInterval(ftTick,250);document.addEventListener("visibilitychange",()=>{if(!document.hidden)ftTick()});window.addEventListener("resize",()=>ftRender());
   /* Android: läuft kein Training, meldet der Timer sein Ende über die vorhandene Benachrichtigung (wie der Pausen-Timer) */
-  const _ns=nativeState;nativeState=function(force){const A=nat();const r=ftS().run;if(A&&r&&!r.paused&&!r.fired&&!S.session&&!S.yrun&&!S.frun){const o={active:true,pip:false,notif:S.settings.notif!==false,jai:false,sound:S.settings.sound!==false,start:r.end-r.dur*1000,phase:"rest",endTime:r.end,title:"Timer · "+mmss(r.dur),text:"Freier Timer läuft",alert:"Timer abgelaufen",endSeq:[]};
-      const j=JSON.stringify(o);if(!force&&j===nativeState._last)return;nativeState._last=j;window.__natLog&&window.__natLog.push(o);try{A.trainingState(j)}catch(e){}return}return _ns(force)};
+  /* Android: der freie Timer meldet sein Ende über die vorhandene Benachrichtigung (wie der Pausen-Timer), auch während eines Trainings:
+     es gewinnt das frühere Ende (Pause/Haltung/Runde des Trainings oder freier Timer); danach meldet sich wieder das Training */
+  const _ns=nativeState;nativeState=function(force){const A=nat();const r=ftS().run;
+    if(A&&r&&!r.paused&&!r.fired){const oe=ftOtherEnd();if(oe==null||r.end<=oe){const tr=S.session?"Kraft-Training":S.yrun?"Yoga":S.frun?"Kampf-Einheit":"";
+      const o={active:true,pip:false,notif:S.settings.notif!==false,jai:false,sound:S.settings.sound!==false,start:r.end-r.dur*1000,phase:"rest",endTime:r.end,title:"Timer · "+mmss(r.dur),text:tr?"Freier Timer · "+tr+" läuft":"Freier Timer läuft",alert:"Timer abgelaufen",endSeq:[],ftimer:true};
+      const j=JSON.stringify(o);if(!force&&j===nativeState._last)return;nativeState._last=j;window.__natLog&&window.__natLog.push(o);try{A.trainingState(j)}catch(e){}return}}
+    return _ns(force)};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&ftS().run)nativeState(true)});
   const r=ftS().run;if(r&&!r.paused&&!r.fired&&Date.now()>=r.end){r.fired=true;save()}/* beim Neustart abgelaufen: nur noch kurz anzeigen */
   if(r&&r.fired){setTimeout(()=>{const T=ftS();if(T.run&&T.run.fired){T.run=null;save();ftRender()}},4000)}
   setTimeout(ftRender,0)}

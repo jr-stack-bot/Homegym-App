@@ -1,7 +1,7 @@
 # Homegym 3.15 @ Joschy – t42: Freier Timer in allen aktiven Trainings-Ansichten
 # 1) Werte 0:30 bis 5:00 (10 Stück, 30-s-Schritte) als Tipp-Felder; Start sofort, Pille mit Restzeit und Ring
 # 2) Pause/Weiter, Abbruch (×), Neustart (Symbol und lang drücken), „Nochmal“ mit zuletzt gewählter Zeit
-# 3) (weicht in eine freie Ecke aus, wenn unten rechts ein Knopf liegt) sichtbar in Kraft-Einheit (Aufwärmen, Satz, Pause), Yoga, Dehnen, Hang, Kampf-Einheit, Übungsblatt (Kraft, Aufwärmen, Kämpfen),
+# 3) fest unten rechts in einer Timer-Leiste (Ansichten enden darüber, nichts scrollt darunter); sichtbar in Kraft-Einheit (Aufwärmen, Satz, Pause), Yoga, Dehnen, Hang, Kampf-Einheit, Übungsblatt (Kraft, Aufwärmen, Kämpfen),
 #    auch nach dem Scrollen; überlagert keine Bedienelemente (oben und unten gescrollt, 360 px); nicht auf dem Startbildschirm ohne Lauf
 # 4) Ende: Gong (beep) + Vibration + Blinken, 3-2-1-Piepser; während JAI spricht wird gewartet
 # 5) Restzeit nach simuliertem Hintergrund (Zeitstempel) und nach Neuladen; unabhängig vom Pausen-Timer der Kraft-Einheit
@@ -20,18 +20,26 @@ def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg,flush=True);(None if c else fails.append(msg))
 PROFILE="()=>{S.profile={name:'Joschy',gear:[...JOSCHYGEAR],preset:'joschy',gearV:3};S.settings.voiceMode='off';save();location.reload()}"
 # Timer sichtbar und im Bild? Überdeckt er sichtbare Bedienelemente (Knöpfe, Eingaben, Chips) des aktiven Bereichs?
-VIS="""(sel)=>{const t=document.querySelector('#ftimer');if(!t||t.hidden)return{vis:false};const R=t.getBoundingClientRect();const inView=R.top>=0&&R.left>=0&&R.bottom<=innerHeight&&R.right<=innerWidth&&R.width>0;
-  const root=document.querySelector(sel);const hit=[];if(root)for(const e of root.querySelectorAll('button,input,select,a,.chip,[role=button]')){if(t.contains(e))continue;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;const st=getComputedStyle(e);if(st.visibility==='hidden'||st.display==='none')continue;
-    if(r.bottom<=0||r.top>=innerHeight)continue;const ox=Math.min(r.right,R.right)-Math.max(r.left,R.left),oy=Math.min(r.bottom,R.bottom)-Math.max(r.top,R.top);if(ox>1&&oy>1)hit.push((e.id||e.textContent||e.className).trim().slice(0,24))}
-  return{vis:true,inView,hit}}"""
-async def ctxcheck(pg,name,sel,scroller,shots=None):
-    out=[]
-    for pos in ['top','bottom']:
-        await pg.evaluate("([s,p])=>{const e=document.querySelector(s);const sc=e?(e.scrollHeight>e.clientHeight?e:document.scrollingElement):document.scrollingElement;sc.scrollTop=p==='top'?0:1e6;window.scrollTo(0,p==='top'?0:1e6)}",[scroller,pos])
-        await pg.wait_for_timeout(700);r=await pg.evaluate(VIS,sel);out.append(r)
-        if shots and pos=='bottom':await pg.screenshot(path=shots)
-    ok=all(x['vis'] and x['inView'] and not x['hit'] for x in out)
-    chk(ok,f'{name}: Timer sichtbar (oben und nach dem Scrollen), verdeckt keine Bedienelemente {[ (x.get("inView"),x.get("hit")) for x in out]}')
+# Timer fest unten rechts? Überdeckt er sichtbare Inhalte (Knöpfe, Eingaben, Chips, Überschriften, Zahlen, Texte) des aktiven Bereichs?
+# Sichtbar = Schnitt des Elements mit dem Scroll-Bereich (Overlay bzw. Blatt) und dem Fenster.
+VIS="""([sel,clip])=>{const t=document.querySelector('#ftimer');if(!t||t.hidden)return{vis:false};const R=t.getBoundingClientRect();
+  const inView=R.top>=0&&R.left>=0&&R.bottom<=innerHeight+.5&&R.right<=innerWidth+.5&&R.width>0;const br=Math.abs(R.bottom-innerHeight)<1&&Math.abs(R.right-innerWidth)<1;
+  const btn=t.querySelector('#ftBtn,.ftpill');const B=btn?btn.getBoundingClientRect():R;const right=innerWidth-B.right<=40&&innerHeight-B.bottom<=40;
+  const root=document.querySelector(sel);const C=(document.querySelector(clip)||root).getBoundingClientRect();const hit=[];
+  if(root)for(const e of root.querySelectorAll('button,input,select,a,.chip,[role=button],h1,h2,.num,.label,p,.tag')){if(t.contains(e))continue;const st=getComputedStyle(e);if(st.visibility==='hidden'||st.display==='none')continue;
+    const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;const x0=Math.max(r.left,C.left,0),x1=Math.min(r.right,C.right,innerWidth),y0=Math.max(r.top,C.top,0),y1=Math.min(r.bottom,C.bottom,innerHeight);if(x1-x0<=1||y1-y0<=1)continue;
+    const ox=Math.min(x1,R.right)-Math.max(x0,R.left),oy=Math.min(y1,R.bottom)-Math.max(y0,R.top);if(ox>1&&oy>1)hit.push((e.id||e.textContent||e.className).trim().slice(0,24))}
+  return{vis:true,inView,br,right,hit}}"""
+async def ctxcheck(pg,name,sel,scroller,shots=None,clip=None):
+    clip=clip or scroller;out=[];bad=[]
+    h=await pg.evaluate("(s)=>{const e=document.querySelector(s);return e?Math.max(0,e.scrollHeight-e.clientHeight):0}",scroller)
+    steps=list(range(0,int(h)+60,60)) or [0]
+    for y in steps:
+        await pg.evaluate("([s,y])=>{const e=document.querySelector(s);if(e)e.scrollTop=y}",[scroller,y]);await pg.wait_for_timeout(60)
+        r=await pg.evaluate(VIS,[sel,clip]);out.append(r)
+        if not(r['vis'] and r['inView'] and r['br'] and r['right'] and not r['hit']):bad.append((y,r.get('br'),r.get('hit')))
+    if shots:await pg.screenshot(path=shots)
+    chk(not bad,f'{name}: Timer fest unten rechts und sichtbar beim Scrollen ({len(steps)} Positionen in 60-px-Schritten), verdeckt keine Inhalte {bad[:3]}')
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':360,'height':740},has_touch=True);pg=await ctx.new_page()
@@ -78,11 +86,11 @@ async def main():
         await pg.evaluate("()=>{startRest(90,false)}");await pg.wait_for_timeout(500)
         await ctxcheck(pg,'Kraft · Pause','#rest','#rest')
         await pg.evaluate("()=>{endRest();closeTrain();S.session=null;save();go('home')}");await pg.wait_for_timeout(400)
-        r=await pg.evaluate("()=>{const t=$('#ftimer');const R=t.getBoundingClientRect();const tb=document.querySelector('.tabs').getBoundingClientRect();return[!t.hidden,R.bottom<=tb.top]}")
-        chk(r==[True,True],f'läuft beim Wechsel auf den Startbildschirm weiter, sichtbar über der Leiste {r}')
+        r=await pg.evaluate("()=>[$('#ftimer').hidden,!!ftS().run,Math.round(ftLeft())]")
+        chk(r[0] and r[1] and r[2]>200,f'Startbildschirm: Timer läuft unsichtbar weiter {r}')
         await pg.evaluate("()=>{yStart('quick')}");await pg.wait_for_timeout(600);await ctxcheck(pg,'Yoga / Schnell-Dehnen','#yoga','#yoga')
         await pg.evaluate("()=>{S.yrun=null;save();yClose();yStart('post',{day:'A'})}");await pg.wait_for_timeout(600);await ctxcheck(pg,'Dehnen nach dem Training','#yoga','#yoga')
-        await pg.evaluate("()=>{S.yrun=null;save();yClose();hgRun('pause')}");await pg.wait_for_timeout(600);await ctxcheck(pg,'Hang','#sheet','#sheet')
+        await pg.evaluate("()=>{S.yrun=null;save();yClose();hgRun('pause')}");await pg.wait_for_timeout(600);await ctxcheck(pg,'Hang','#sheet','#sheet',clip='#sheet')
         await pg.evaluate("()=>{closeSheet();kfStart({})}");await pg.wait_for_timeout(600);await ctxcheck(pg,'Kampf-Einheit','#fight','#fight')
         await pg.evaluate("()=>{S.frun=null;save();kfClose();openExSheet('bench')}");await pg.wait_for_timeout(600);await ctxcheck(pg,'Übungsblatt Kraft','#sheet','#sheet')
         await pg.evaluate("()=>{closeSheet();openWarmSheet('weltbeste')}");await pg.wait_for_timeout(500);await ctxcheck(pg,'Übungsblatt Aufwärmen','#sheet','#sheet')
@@ -93,16 +101,22 @@ async def main():
         chk(r[0] and r2,f'ohne Lauf nur in Trainings-Ansichten, nicht auf dem Startbildschirm {r} {r2}')
         # Drehen: Querformat
         await pg.evaluate("()=>{startSession('B');openTrain();S.session.phase='work';save();renderTrain();ftStart(120)}");await pg.set_viewport_size({'width':740,'height':360});await pg.wait_for_timeout(900)
-        r=await pg.evaluate(VIS,'#train');l=await pg.evaluate("Math.round(ftLeft())");await pg.set_viewport_size({'width':360,'height':740});await pg.wait_for_timeout(300)
-        chk(r['vis'] and r['inView'] and not r['hit'] and l>=117 and await pg.evaluate("!!ftS().run"),f'Bildschirm drehen: Timer läuft weiter und bleibt im Bild {r} {l}')
+        r=await pg.evaluate(VIS,['#train','#train']);l=await pg.evaluate("Math.round(ftLeft())");await pg.set_viewport_size({'width':360,'height':740});await pg.wait_for_timeout(300)
+        chk(r['vis'] and r['inView'] and r['br'] and not r['hit'] and l>=117 and await pg.evaluate("!!ftS().run"),f'Bildschirm drehen: Timer läuft weiter und bleibt im Bild {r} {l}')
         # 5) Hintergrund und Neuladen
         r=await pg.evaluate("()=>{const D=Date.now;const off=50000;Date.now=()=>D()+off;try{ftTick();return[Math.round(ftLeft()),document.querySelector('#ftT').textContent]}finally{Date.now=D}}")
         chk(r[0] in (69,70) and r[1] in ('1:10','1:09'),f'nach simuliertem Hintergrund (50 s) stimmt die Restzeit {r}')
-        await pg.reload();await pg.wait_for_timeout(700);r=await pg.evaluate("[!!ftS().run,Math.round(ftLeft()),$('#ftimer').hidden]")
-        chk(r[0] and 110<=r[1]<=120 and not r[2],f'nach Neuladen läuft der Timer mit der echten Restzeit weiter {r}')
+        await pg.reload();await pg.wait_for_timeout(700);r=await pg.evaluate("(()=>{openTrain();return[!!ftS().run,Math.round(ftLeft()),$('#ftimer').hidden]})()");await pg.wait_for_timeout(300)
+        chk(r[0] and 110<=r[1]<=120,f'nach Neuladen läuft der Timer mit der echten Restzeit weiter {r}')
+        # 5c) Android: läuft ein Training, meldet sich der freie Timer trotzdem an die Benachrichtigung (früheres Ende gewinnt)
+        r=await pg.evaluate("""()=>{const L=[];window.Android={trainingState:j=>L.push(JSON.parse(j)),isVisible:()=>true};try{ftCancel();startSession('C');openTrain();S.session.phase='work';save();renderTrain();
+            ftStart(60);nativeState(true);const a=L[L.length-1];startRest(30,false);nativeState(true);const b=L[L.length-1];endRest();ftCancel();nativeState(true);const c=L[L.length-1];
+            yStart('quick');ftStart(300);nativeState(true);const d=L[L.length-1];ftCancel();S.yrun=null;save();yClose();closeTrain();S.session=null;save();
+            return{a:[a.endTime===null?null:a.alert,a.ftimer],b:[b.alert,!!b.ftimer],c:[!!c.ftimer,c.phase],d:[!!d.ftimer]}}finally{delete window.Android}}""")
+        chk(r['a']==['Timer abgelaufen',True] and r['b'][1] is False and r['c'][0] is False and r['d']==[False],f'Android: freies Timer-Ende geht auch während eines Trainings an die Benachrichtigung, das frühere Ende gewinnt {r}')
         # 4) Ende: Töne, Vibration, Blinken, JAI
         r=await pg.evaluate("""async()=>{const B=[],Vb=[];const kb=beep,kv=vib;beep=(f)=>B.push(Math.round(f));vib=(m)=>Vb.push(m);window.__ftLog=[];
-          try{ftCancel();ftStart(30);ftS().run.end=Date.now()+3300;await new Promise(r=>setTimeout(r,3900));const cd=B.slice();await new Promise(r=>setTimeout(r,900));
+          try{if(!S.session)startSession('A');openTrain();ftCancel();ftStart(30);ftS().run.end=Date.now()+3300;await new Promise(r=>setTimeout(r,3900));const cd=B.slice();await new Promise(r=>setTimeout(r,900));
             return{cd,all:B.slice(),vib:Vb.slice(),blink:document.querySelector('#ftimer').classList.contains('ftBlink'),fired:ftS().run&&ftS().run.fired,log:window.__ftLog.length,toast:$('#toast').textContent}}finally{beep=kb;vib=kv}}""")
         chk(r['cd'].count(740)>=2 and 988 in r['cd'] and 523 in r['all'] and r['vib'] and r['blink'] and r['fired'] and r['log']==1 and 'Timer' in r['toast'],f"Ende: 3-2-1-Piepser, Gong, Vibration, Blinken {r}")
         r=await pg.evaluate("""async()=>{const B=[];const kb=beep;beep=(f)=>B.push(Math.round(f));try{ftCancel();JAI.speaking=true;ftStart(30);ftS().run.end=Date.now()+2500;await new Promise(r=>setTimeout(r,3300));const during=B.slice();JAI.speaking=false;await new Promise(r=>setTimeout(r,800));return{during,after:B.slice()}}finally{beep=kb;JAI.speaking=false;ftCancel()}}""")
