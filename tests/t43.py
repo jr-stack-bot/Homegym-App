@@ -6,12 +6,16 @@
 # 3) Aufwärmen: Jetzt dehnen, Letzte Aufwärmübung, Als Nächstes auch für Fighter-Mobility, Aufwärmen beendet / übersprungen
 # 4) Yoga-Einheit mit Seitenwechsel, Dehnen nach dem Training, Schnelles Dehnen, Abschluss
 # 5) Hang-Pause und Hang-Test (Zahl + Sekunden frei gehangen, Bestwert)
+# 7) 3.17 Abnahme: Zeittreue mit echten Cliplängen (ffprobe auf out/jai): 3-2-1 und Satzstart ±0,2 s auch mit freiem Timer kurz vor Pausenende
+#    und Timer-„Noch 10 s“, Kampf-Übungsname direkt zum Arbeitsstart, Überspringen in der Einleitung (Kampf, Yoga) ohne veraltete Ansage,
+#    Hang-Countdown vollständig trotz wartender Timer-Ansage
 # 6) jede neue ID mindestens einmal gespielt, keine Überlagerung, nichts doppelt, JAI aus = still, fehlender Clip = kein Fehler
 # Aufruf: python3 -I tests/t43.py  (HOMEGYM_OUT = Ordner mit index.html + jai/, Standard out/)
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
 import asyncio,subprocess,time,sys,json
+from concurrent.futures import ThreadPoolExecutor
 from playwright.async_api import async_playwright
 srv=subprocess.Popen([sys.executable,'-m','http.server','8843','-d',_OUTDIR],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 U='http://127.0.0.1:8843/index.html?nosplash=1'
@@ -83,6 +87,60 @@ def check_fight(tag,plan,r,joschy=True):
     chk(log[-1]==dn and flat(log).count('kf_done')==1,f"{tag}: Abschluss {log[-1]}")
     chk(not r['ov'] and pl==flat(log),f"{tag}: alles vollständig in Reihenfolge gespielt, keine Überlagerung {r['ov'][:3]}")
     chk(not nodup(log),f"{tag}: nichts doppelt {nodup(log)[:3]}")
+
+def durs():
+    d=_os.path.join(_OUTDIR,'jai');fs=[f for f in _os.listdir(d) if f.endswith('.mp3')]
+    def one(f):
+        o=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',_os.path.join(d,f)],capture_output=True,text=True).stdout.strip()
+        return f[:-4],float(o or 0.8)
+    with ThreadPoolExecutor(16) as ex:return dict(ex.map(one,fs))
+FAKE_T="""(()=>{const D=%s;window.__ev=[];let cur=null;
+ HTMLMediaElement.prototype.play=function(){const id=(this.src||'').split('/').pop().replace('.mp3','');
+  if(cur&&cur!==this&&!cur.__end)window.__ev.push({t:Date.now(),ov:[cur.__id,id]});cur=this;this.__id=id;this.__end=false;window.__ev.push({t:Date.now(),play:id});
+  const me=this;clearTimeout(me.__t);me.__t=setTimeout(()=>{me.__end=true;window.__ev.push({t:Date.now(),end:id});me.onended&&me.onended()},Math.round((D[id]||0.8)*1000));return Promise.resolve()};
+ HTMLMediaElement.prototype.pause=function(){if(!this.__end)window.__ev.push({t:Date.now(),cut:this.__id});this.__end=true;clearTimeout(this.__t)};})()"""
+async def timing(b):
+    D=durs();ctx=await b.new_context(viewport={'width':390,'height':844});await ctx.add_init_script(FAKE_T%json.dumps(D));pg=await ctx.new_page()
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(800)
+    async def ev(t0):return [(round((x['t']-t0)/1000,2),('play',x['play']) if 'play' in x else ('cut',x['cut']) if 'cut' in x else ('end',x['end']) if 'end' in x else ('ov',x['ov'])) for x in await pg.evaluate("window.__ev.slice()")]
+    def at(E,id):return [t for t,(k,v) in E if k=='play' and v==id]
+    def near(E,id,t):return any(abs(x-t)<=0.2 for x in at(E,id))
+    # Kraft: Pause 14 s, freier Timer startet 4,3 s vor Ende bzw. Timer-„Noch 10 s“ ca. 0,3 s vor Satzstart
+    await pg.evaluate("(()=>{S.session=null;save();startSession('A');openTrain()})()");await pg.wait_for_timeout(500);await pg.click('#wSkipAll');await pg.wait_for_timeout(9000)
+    for tag,js in [('Timer-Start 4,3 s vor Pausenende',"setTimeout(()=>ftStart(150),9700)"),('Timer-„Noch 10 s“ ca. 0,3 s vor Satzstart',"ftStart(30);ftS().run.end=Date.now()+23650")]:
+        t0=await pg.evaluate("(()=>{window.__ev.length=0;startRest(14,false);"+js+";return S.session.restEnd-14000})()");await pg.wait_for_timeout(15500)
+        E=await ev(t0);ok=all(near(E,f'cd_{n}',14-n) for n in (3,2,1)) and near(E,'go',14) and not [x for x in E if x[1][0]=='ov']
+        chk(ok,f"Zeittreue Kraft ({tag}): 3-2-1 bei 11/12/13 s und Satzstart bei 14 s ±0,2 s {[x for x in E if x[0]>9]}")
+        await pg.evaluate("ftCancel()")
+    await pg.evaluate("(()=>{S.session=null;save();$('#train').hidden=true;$('#rest').hidden=true})()")
+    # Kampf: Übungsname direkt zum Arbeitsstart (nicht hinter einer verspäteten Einleitung)
+    await pg.evaluate("kfS().log.length=0;save()")
+    t0=await pg.evaluate("(()=>{window.__ev.length=0;window.__ws=null;kfStart({});const iv=setInterval(()=>{if(S.frun&&S.frun.ph==='work'){window.__ws=Date.now();clearInterval(iv)}},20);return Date.now()})()")
+    for _ in range(60):
+        await pg.wait_for_timeout(500)
+        if await pg.evaluate("!!window.__ws"):break
+    await pg.wait_for_timeout(2500);ws=(await pg.evaluate("window.__ws")-t0)/1000;E=await ev(t0)
+    nm=[t for t in at(E,'warm_cross') if t>=ws-0.2];ix=[t for t,(k,v) in E if k=='end' and v=='warm_cross' and t<ws]
+    chk(nm and abs(nm[0]-ws)<=0.2 and ix and ws-ix[-1]>=2.0 and not any(k=='cut' and t>0.3 for t,(k,v) in E),f"Zeittreue Kampf: Name beim Arbeitsstart ({ws:.2f} s) ±0,2 s, Einleitung vorher fertig (Ende {ix[-1] if ix else None} s), nichts abgeschnitten {[x for x in E if x[1][0]=='play'][-3:]} {[x for x in E if x[1][0]=='cut']}")
+    # Überspringen während der Einleitung: danach nur noch Ansagen zum aktuellen Schritt
+    t0=await pg.evaluate("(()=>{kfClose();S.frun=null;save();window.__ev.length=0;kfStart({});for(const t of[1000,1800,2600,3400])setTimeout(kfSkip,t);return Date.now()})()")
+    await pg.wait_for_timeout(9000);E=await ev(t0);cur=await pg.evaluate("kfJai(kfCur().k,kfCur())[0]")
+    late=[v for t,(k,v) in E if k=='play' and t>3.45];bad=[v for v in late if v not in ('u_als_naechstes',cur)]
+    chk(not bad and late.count('u_als_naechstes')<=1 and cur in late and not [1 for t,(k,v) in E if k=='cut' and t>3.45],f"Kampf: 4× Überspringen in der Einleitung, danach keine veraltete Ansage {late}")
+    await pg.evaluate("kfClose();S.frun=null;save()")
+    t0=await pg.evaluate("(()=>{window.__ev.length=0;yStart('plan');for(const t of[1000,1700,2400])setTimeout(ySkip,t);return Date.now()})()")
+    await pg.wait_for_timeout(9000);E=await ev(t0);cur=await pg.evaluate("jaiYoga(yCurStep().k)[0]")
+    late=[v for t,(k,v) in E if k=='play' and t>2.45];bad=[v for v in late if not (v in ('u_als_naechstes',cur,'u_sekunden_halten','halfway') or v.startswith('num_') or v.startswith('cd_'))]
+    chk(not bad and late.count('u_als_naechstes')<=1 and not [1 for t,(k,v) in E if k=='cut' and t>2.45],f"Yoga: 3× Überspringen in der Einleitung, danach keine veraltete Ansage {late}")
+    await pg.evaluate("S.yrun=null;save();yClose()")
+    # Hang-Test direkt nach einem Timer-Start: Countdown 3-2-1 vollständig, keine Timer-Ansage darüber
+    t0=await pg.evaluate("(()=>{window.__ev.length=0;hgS().tests=[];save();ftStart(150);hgRun('test');return Date.now()})()");await pg.wait_for_timeout(300);await pg.click('#hgGo');await pg.wait_for_timeout(10000)
+    E=await ev(t0);g=at(E,'hg_grip');h=at(E,'hg_hang');cd=[at(E,f'cd_{n}') for n in (3,2,1)]
+    mid=[v for t,(k,v) in E if k=='play' and g and h and g[0]<t<h[0] and not v.startswith('cd_')]
+    chk(g and h and all(len(c)==1 for c in cd) and abs(cd[1][0]-cd[0][0]-1)<=0.2 and abs(cd[2][0]-cd[1][0]-1)<=0.2 and abs(h[0]-cd[2][0]-1)<=0.2 and not mid,f"Hang-Test nach Timer-Start: 3-2-1 vollständig im Sekundentakt, keine Timer-Ansage im Countdown {[x for x in E if x[1][0]=='play']}")
+    await pg.evaluate("HGR=null;closeSheet();ftCancel()")
+    chk(not errs,'Zeittreue: keine JS-Fehler '+str(errs[:3]));await ctx.close()
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch()
@@ -134,7 +192,7 @@ async def main():
         await pg.evaluate("ftStart(90);setTimeout(()=>{S.frun.end=Date.now()+10},60)");await pg.wait_for_timeout(1200);await settle(pg);r=await grab(pg)
         fl=r['played'];i1=fl.index('kf_load');i2=fl.index('ft_start')
         chk(not r['ov'] and i2>fl.index('warm_cross')>i1,f"Timer während Kampf-Einleitung: erst Einleitung komplett, dann „Timer gestartet“ {fl[:12]}")
-        j=[k for k,x in enumerate(fl) if x=='ft_start'][1];chk(fl[j:j+3]==['ft_start','u_eine_minute','u_und_dreissig'] and 'warm_cross' in fl[j+3:],f"Trainingsansage während Timer-Ansage: Timer nicht abgeschnitten, Training danach {fl[j:j+5]}")
+        j=[k for k,x in enumerate(fl) if x=='ft_start'][1];chk(fl[j+1:j+2]==['warm_cross'] or fl[j+1:j+3]==['u_eine_minute','warm_cross'] or fl[j+1:j+4]==['u_eine_minute','u_und_dreissig','warm_cross'],f"3.17 Vorrang: Arbeitsstart unterbricht die (nachrangige) Timer-Ansage sofort, Timer-Rest verworfen {fl[j:j+5]}")
         chk(sorted(map(tuple,r['log']))==sorted(map(tuple,[s for s in r['log']])) and sum(1 for x in fl if x=='ft_start')==2,'jede Ansage genau einmal')
         await pg.evaluate("ftCancel();kfClose();S.frun=null;save()")
         # ---------- 3) Aufwärmen ----------
@@ -224,6 +282,8 @@ async def main():
         plan,r=await run_fight(pg2,"{quick:true}")
         chk(r['log'][-1]==['kf_done','kf_done_praise_neutral'] and r['log'][0][0].endswith('_neutral'),f"anderes Profil: „Gut gekämpft“ ohne Namen {r['log'][-1]}")
         chk(not errs2,'keine JS-Fehler (Profil Anna) '+str(errs2[:3]))
+        # ---------- 7) Zeittreue mit echten Cliplängen ----------
+        await timing(b)
         # ---------- 6) Abdeckung (über alle Abschnitte) ----------
         miss=[i for i in NEW if i not in ALL];chk(not miss,f"jede der 95 neuen IDs mindestens einmal gespielt {miss}")
         await b.close()

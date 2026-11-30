@@ -227,11 +227,11 @@ function hgRunRender(){const r=HGR;if(!r||!$("#hgBtns"))return;const test=r.kind
   hgTick()}
 function hgTick(){const r=HGR;const t=$("#hgT"),lbl=$("#hgLbl");if(!r||!t){clearInterval(holdT);return}const now=Date.now();const test=r.kind==="test";
   if(r.ph==="prep"){if(r.wait){lbl.textContent=test?"Greif die Stange":"Gleich: "+EX[r.ak].n;t.textContent=test?3:HG_PAUSE.prep;return}
-    const left=(r.end-now)/1000;if(left<=0){if(test){r.ph="run";r.t0=r.end;beep(990,.25);vib(120);announce("Frei hängen",["hg_hang"])}else{r.ph="hold";r.end+=HG_PAUSE.hold*1000;beep(880,.15);vib(80);announce("Halten",["hold"])}hgRunRender();return}
+    const left=(r.end-now)/1000;if(left<=0){if(test){r.ph="run";r.t0=r.end;beep(990,.25);vib(120);announce("Frei hängen",["hg_hang"],{urgent:true})}else{r.ph="hold";r.end+=HG_PAUSE.hold*1000;beep(880,.15);vib(80);announce("Halten",["hold"],{urgent:true})}hgRunRender();return}
     lbl.textContent=test?"Greif die Stange":"Gleich: "+EX[r.ak].n;const s=Math.ceil(left);t.textContent=s;if(s!==r.cd){r.cd=s;if(s<=3&&s>0)hgCd(s)}return}
   if(r.ph==="run"){lbl.textContent="Frei hängen";t.textContent=mmss((now-r.t0)/1000);return}
   if(r.ph==="hold"||r.ph==="rest"){let left=(r.end-now)/1000;
-    if(left<=0){if(r.ph==="hold"){r.done++;beep(990,.3);vib(250);if(r.done>=HG_PAUSE.n){r.rel=1;hgPauseEnd();return}r.ph="rest";r.end+=HG_PAUSE.rest*1000;announce("Und loslassen. Pause",["hg_release","rest"])}else{r.ph="hold";r.end+=HG_PAUSE.hold*1000;beep(880,.15);vib(80);announce("Halten",["hold"])}hgRunRender();return}
+    if(left<=0){if(r.ph==="hold"){r.done++;beep(990,.3);vib(250);if(r.done>=HG_PAUSE.n){r.rel=1;hgPauseEnd();return}r.ph="rest";r.end+=HG_PAUSE.rest*1000;announce("Und loslassen. Pause",["hg_release","rest"])}else{r.ph="hold";r.end+=HG_PAUSE.hold*1000;beep(880,.15);vib(80);announce("Halten",["hold"],{urgent:true})}hgRunRender();return}
     lbl.textContent=r.ph==="hold"?`Halten · ${r.done+1} von ${HG_PAUSE.n}`:"Pause";const s=Math.ceil(left);t.textContent=r.ph==="hold"?s+" s":mmss(left);if(s!==r.cd){r.cd=s;if(s<=3&&s>0){if(r.ph==="rest")hgCd(s);else beep(660,.08)}}}}
 /* 3-2-1 vor dem Hängen: mit JAI als Zahl-Clips (Stimme), sonst Piepser; Ende einer Haltung bleibt beim Piepser */
 function hgCd(s){if(jaiOn()&&JAI_IDS.has("cd_"+s)&&!nativeBg())jaiPlay(["cd_"+s]);else beep(660,.08)}

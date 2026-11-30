@@ -916,7 +916,7 @@ function yAnnounce(){const r=S.yrun;if(!r||r.ph==="done"||nativeBg())return;cons
   /* 3.17 (@ Joschy): Einleitung beim Start (Yoga-Einheit: Begrüßung + „Die Yoga-Einheit beginnt“, Dehnen: „Dehnen nach dem Training“ bzw. „Schnelles Dehnen“), geschützt: die erste Haltung wartet */
   const intro=r.i===0&&r.ph==="prep"&&!r.intro;if(intro)r.intro=1;const ij=intro?(r.kind==="post"?["y_start_post"]:r.kind==="quick"?["y_start_quick"]:[jaiGreet(),"y_start_plan"]):[];
   const it=intro?(r.kind==="post"?"Dehnen nach dem Training. ":r.kind==="quick"?"Schnelles Dehnen. ":"Die Yoga-Einheit beginnt. "):"";
-  if(r.ph==="hold"){beep(880,.12);vib(80);announce(`${p.n}. ${st.sec} Sekunden halten${st.side===1?", je Seite":""}`,[...hj,...(st.side===2?[]:jaiYoga(st.k)),...jaiNum(st.sec),"u_sekunden_halten",...(st.side===1?["u_je_seite"]:[])])}
+  if(r.ph==="hold"){beep(880,.12);vib(80);announce(`${p.n}. ${st.sec} Sekunden halten${st.side===1?", je Seite":""}`,[...hj,...(st.side===2?[]:jaiYoga(st.k)),...jaiNum(st.sec),"u_sekunden_halten",...(st.side===1?["u_je_seite"]:[])],{urgent:true})}
   else if(st.side===2){vib(60);announce("Seite wechseln",[...hj,"y_side"])}/* 3.17: eigener Clip „Seite wechseln“ */
   else{announce(`${it}Gleich: ${p.n}`,[...ij,...hj,"u_als_naechstes",...jaiYoga(st.k)],intro?{pling:true,protect:true}:undefined)}
   if(half&&!hj.length)setTimeout(()=>announce("Halbzeit",["halfway"],{interrupt:false}),1600)}
@@ -936,7 +936,7 @@ function yFinish(){const r=S.yrun;const y=yS();const now=Date.now();r.ph="done";
 function yPauseToggle(){const r=S.yrun;if(!r||r.ph==="done")return;const now=Date.now();
   if(r.paused){r.end=now+r.left*1000;r.paused=false;announce("Weiter",["resume"])}else{r.left=Math.max(0,(r.end-now)/1000);r.end=null;r.paused=true;announce("Pausiert",["paused"])}
   save();yRender();nativeState()}
-function yJump(i){const r=S.yrun;if(!r)return;r.i=i;if(r.i>=r.steps.length){yFinish();save();yRender();nativeState();return}r.ph="prep";const d=yPrepOf(r);if(r.paused)r.left=d;else r.end=Date.now()+d*1000;r.ann=-1;save();yRender();nativeState();yAnnounce()}
+function yJump(i){const r=S.yrun;if(!r)return;if(typeof jaiStop==="function")jaiStop();/* 3.17: Überspringen verwirft Ansagen */r.i=i;if(r.i>=r.steps.length){yFinish();save();yRender();nativeState();return}r.ph="prep";const d=yPrepOf(r);if(r.paused)r.left=d;else r.end=Date.now()+d*1000;r.ann=-1;save();yRender();nativeState();yAnnounce()}
 function ySkip(){const r=S.yrun;if(!r||r.ph==="done")return;const st=yCurStep();let j=r.i+1;if(st.side===1&&r.steps[j]&&r.steps[j].k===st.k&&r.steps[j].side===2)j++;yJump(j)}
 /* 3.2: swap the current Profi pose for its easier variant, only for this run (both sides, hold time kept) */
 function yUseAlt(){const r=S.yrun;if(!r||r.ph==="done")return;const st=yCurStep();const p=YP[st.k];const alt=p&&p.alt;if(!alt||!YP[alt])return;

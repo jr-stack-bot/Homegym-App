@@ -366,7 +366,8 @@ let kfT=null;
 function kfRunOk(r){return!!r&&typeof r==="object"&&Array.isArray(r.steps)&&r.steps.length>0&&Number.isInteger(r.i)&&r.i>=0&&r.i<=r.steps.length&&["prep","work","done"].includes(r.ph)&&typeof r.start==="number"&&r.steps.every(s=>s&&typeof s==="object"&&typeof s.sec==="number"&&s.sec>0)}
 function kfStart(opt){opt=opt||{};audio();const P=kfNextPlan({quick:!!opt.quick,partner:!!opt.partner});const now=Date.now();
   S.frun={plan:{n:P.n,fi:P.fi,focus:P.focus,stage:P.stage,quick:P.quick,partner:P.partner,rounds:P.rounds},title:"Kämpfen · "+kfFocName(P.focus),steps:P.steps,i:0,ph:"prep",end:now+KF_PREP*1000,paused:false,left:0,start:now,ann:"",cue:""};
-  if(S.frun.steps[0].rest)S.frun.ph="work";save();kfOpen();kfAnnounce();return true}
+  if(S.frun.steps[0].rest)S.frun.ph="work";else if(jaiOn()&&!nativeBg())S.frun.wait=1;/* 3.17: erste Vorbereitung beginnt erst nach der JAI-Einleitung */
+  save();kfOpen();kfAnnounce();return true}
 function kfOpen(){if(!S.frun)return;closeSheet();$("#fight").hidden=false;kfRender();clearInterval(kfT);kfT=setInterval(kfTick,250);nativeState(true)}
 function kfClose(){clearInterval(kfT);kfT=null;$("#fight").hidden=true;nativeState(true);if(TAB==="home")renderHome();else if(TAB==="hist")renderHist()}
 function kfCur(){const r=S.frun;return r&&r.steps[Math.min(r.i,r.steps.length-1)]}
@@ -386,19 +387,20 @@ function kfAnnounce(){const r=S.frun;if(!r||r.ph==="done"||nativeBg())return;con
   const pv=r.steps.slice(0,r.i).filter(x=>!x.rest).pop();const part=r.i===0?(st.part==="warm"?["warm_start"]:[]):pv&&pv.part!==st.part?["kf_part_"+st.part]:[];
   if(r.ph==="prep"){const intro=r.i===0&&!r.intro;if(intro)r.intro=1;
     announce(`${intro?"Kampf-Einheit wird geladen. ":""}Gleich: ${st.n}`,[...(intro?kfIntro(r):[]),...re,...part,"u_als_naechstes",...kfJai(st.k,st)],intro?{pling:true,protect:true}:undefined)}
-  else{beep(880,.12);vib(80);announce(st.round?`${st.round<st.rounds?`Runde ${st.round} von ${st.rounds}`:`Runde ${st.round}. Letzte Runde`}. ${st.n}`:st.n,[...re,...kfRoundSeq(st),...kfJai(st.k,st)])}}
+  else{beep(880,.12);vib(80);announce(st.round?`${st.round<st.rounds?`Runde ${st.round} von ${st.rounds}`:`Runde ${st.round}. Letzte Runde`}. ${st.n}`:st.n,[...re,...kfRoundSeq(st),...kfJai(st.k,st)],{urgent:true})}}
 function kfTick(){const r=S.frun;if(!r||$("#fight").hidden)return;if(r.ph==="done")return;const now=Date.now();let ch=false;
+  if(r.wait){if(!r.paused&&r.ph==="prep"&&JAI.speaking&&JAI.prot)r.end=Math.max(r.end,now+KF_PREP*1000);else r.wait=0}
   if(!r.paused){let n=0;const bg=nativeBg();while(r.ph!=="done"&&now>=r.end&&n<400){const last=now<r.end+1500;kfAdvance(bg||!last);n++;ch=true}}
   if(ch){save();kfRender();nativeState();return}
   const left=r.paused?r.left:(r.end-now)/1000;const st=kfCur();const s=Math.ceil(left);
   /* Ansagen: 10 s vor Rundenende Klopfzeichen, 3-2-1 vor jedem Start */
-  if(!r.paused){const cue=r.i+":"+r.ph+":"+s;if(r.cue!==cue){r.cue=cue;if(r.ph==="work"&&st.part==="rounds"&&!st.rest&&s===10&&st.sec>15){beep(1200,.06,.2);setTimeout(()=>beep(1200,.06,.2),180);setTimeout(()=>announce("Noch zehn Sekunden",["ten_left"],{interrupt:false}),420)}
+  if(!r.paused){const cue=r.i+":"+r.ph+":"+s;if(r.cue!==cue){r.cue=cue;if(r.ph==="work"&&st.part==="rounds"&&!st.rest&&s===10&&st.sec>15){beep(1200,.06,.2);setTimeout(()=>beep(1200,.06,.2),180);setTimeout(()=>announce("Noch zehn Sekunden",["ten_left"],{urgent:true}),420)}
     if(((r.ph==="prep")||(st.rest))&&s>=1&&s<=3)beep(s===1?988:740,.1,.22)}}
   const t=$("#kfTm");if(t)t.textContent=mmss(left);const c=$("#kfClock");if(c)c.textContent=mmss((now-r.start)/1000);
   const tot=r.ph==="prep"?KF_PREP:st.sec;const ring=$("#kfRing");if(ring)ring.style.strokeDashoffset=String(KF_C*(1-Math.max(0,Math.min(1,left/tot))))}
 const KF_C=2*Math.PI*44;
 function kfPause(){const r=S.frun;if(!r||r.ph==="done")return;const now=Date.now();if(r.paused){r.end=now+r.left*1000;r.paused=false}else{r.left=Math.max(0,(r.end-now)/1000);r.paused=true}save();kfRender();nativeState()}
-function kfSkip(){const r=S.frun;if(!r||r.ph==="done")return;const now=Date.now();if(r.ph==="prep"){r.ph="work";r.end=now+kfCur().sec*1000}else{r.end=now;kfAdvance(true);if(S.frun&&S.frun.ph!=="done"){const nx=kfCur();S.frun.end=now+(S.frun.ph==="prep"?KF_PREP:nx.sec)*1000}}
+function kfSkip(){const r=S.frun;if(!r||r.ph==="done")return;const now=Date.now();r.wait=0;jaiStop();/* Überspringen: laufende und wartende Ansagen verwerfen */if(r.ph==="prep"){r.ph="work";r.end=now+kfCur().sec*1000}else{r.end=now;kfAdvance(true);if(S.frun&&S.frun.ph!=="done"){const nx=kfCur();S.frun.end=now+(S.frun.ph==="prep"?KF_PREP:nx.sec)*1000}}
   if(S.frun&&S.frun.paused){S.frun.left=(S.frun.end-now)/1000}save();kfRender();kfAnnounce();nativeState()}
 function kfDoneCount(r){return r.steps.slice(0,Math.min(r.i,r.steps.length)).filter(s=>!s.rest).length}
 function kfFinish(early){const r=S.frun;if(!r)return;const of=r.steps.filter(s=>!s.rest).length;const n=early?kfDoneCount(r):of;const rd=r.steps.slice(0,early?r.i:r.steps.length).filter(s=>s.part==="rounds"&&!s.rest).length;
@@ -524,7 +526,8 @@ function ftOtherEnd(){try{const ss=S.session;if(ss&&ss.restEnd&&!$("#rest").hidd
 function ftLeft(){const r=ftS().run;if(!r)return 0;return r.paused?r.left:Math.max(0,(r.end-Date.now())/1000)}
 /* 3.17 (@ Joschy): JAI-Ansagen des freien Timers laufen über die Warteschlange (queue + protect): sie warten auf eine laufende Trainingsansage
    und werden selbst nicht abgeschnitten. Bei „JAI aus“ still (announce), fehlt ein Clip, entfällt er (jaiPlay filtert). */
-function ftSay(text,seq,o){announce(text,seq,{queue:true,protect:true,...(o||{})})}
+function ftK(){const r=ftS().run;return r?r.end+":"+r.paused+":"+r.fired:"-"}
+function ftSay(text,seq,o){announce(text,seq,{low:true,keyFn:ftK,...(o||{})})}/* nachrangig, nie geschützt, verfällt bei Timer-Änderung */
 function ftStart(sec,re){if(!FT_VALS.includes(sec))return false;audio();const T=ftS();T.last=sec;T.run={dur:sec,end:Date.now()+sec*1000,paused:false,left:sec,fired:false};FT.open=false;FT.cue="";save();ftRender();nativeState(true);
   if(re)ftSay("Timer neu gestartet",["ft_restart"]);else ftSay("Timer gestartet, "+ftDurTxt(sec),["ft_start",...jaiDur(sec)]);return true}
 function ftDurTxt(s){const m=Math.floor(s/60),h=s%60===30;return!m?s+" Sekunden":(m===1?"eine Minute":m+" Minuten")+(h?" und dreißig Sekunden":"")}
