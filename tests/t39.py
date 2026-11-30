@@ -1,8 +1,8 @@
-# Homegym 3.12 @ Joschy – t39: Start-Animation im Gym-Raum (5 s)
+# Homegym 3.16 @ Joschy – t39: Start-Animation im Gym-Raum (7,8 s)
 # 1) Raum vorhanden: Betonwand, Spot, Rack mit Figur aus dem Icon, Hantelablage (Canvas) mit 10 Paaren 2,5–25 kg + Scheibenständer,
 #    Chromglanz auf 20 Griffen, Boxsack, Kreidestaub, Schriftzug HOMEGYM + „by Joschy“; Wand: Neon „NEVER GIVE UP“, Uhr, Kreidetafel, Urkunde.
 #    Die App ist darunter schon aufgebaut. 22,5/25 kg nur in der Animation: App-Daten (JOSCHY_DB, Maße bis 20 kg) unverändert.
-# 2) Dauer 5 s ± 0,3 (alle endlichen Splash-Animationen enden bis 5 s), Tippen überspringt (früh und mitten drin), Neuladen zeigt sie nicht noch einmal
+# 2) Dauer 7,8 s ± 0,3 (3.16: Schriftzug steht ab 4,65 s ruhig bis 7,2 s, dann 0,6 s weiches Ausblenden), Tippen überspringt (früh, mitten drin, in der Haltephase), Neuladen zeigt sie nicht noch einmal
 # 3) Laufband, Crosstrainer, Bank, Lichtkegel und die Wand-Elemente ganz im Bild (nichts angeschnitten), Wand-Elemente überlappen sich nicht und sind lesbar
 # 4) Uhr zeigt die echte Uhrzeit (Stunden-/Minutenzeiger), Sekundenzeiger läuft
 # 5) Kreidetafel = nächstes/heutiges Training wie auf dem Startbildschirm; erledigt / Ruhetag / läuft; Urkunde mit und ohne Hang-Rekord
@@ -74,14 +74,14 @@ async def main():
         for w,h in[(360,780),(412,915),(1280,800)]:
             c,q,e=await fresh(w,h);await q.goto(UR);await q.wait_for_selector('#splash.run',timeout=2000)
             r=await q.evaluate(ROOM);home=await q.evaluate(HOME);await q.wait_for_function("[...document.querySelectorAll('#splash .splRoom image')].every(e=>e.getAttribute('href'))",timeout=3000);r['imgs']=await q.evaluate(IMGS);rk=await q.evaluate(RACK)
-            await q.wait_for_selector('#splash',state='detached',timeout=7000);dt=await q.evaluate("(window.__g-window.__r)/1000")
+            await q.wait_for_selector('#splash',state='detached',timeout=12000);dt=await q.evaluate("(window.__g-window.__r)/1000")
             kg=sorted(float(x) for x in (r['kg'] or '').split(',') if x)
             chk(r and r['icon'] and r['img']==2 and r['gl']==20 and kg==PAIRS and r['dust']>=8 and r['bag'] and r['txt']=='HOMEGYM' and r['by']=='by Joschy' and r['dark'] and r['app'] and r['w']==w,
                 f'{w}x{h}: Gym-Raum mit Rack/Figur, Ablage mit 10 Paaren 2,5–25 kg (20 Griffe glänzen), Staub, Schriftzug + by Joschy {dict((k,r[k]) for k in ("img","gl","dust","txt","by"))}')
             chk(r['neon']=='NEVER GIVE UP' and r['neonOff']=='NEVER GIVE UP' and r['clock'] and r['board'] and r['cert'],f'{w}x{h}: Wand: Neon, Uhr, Tafel „{r["board"]}“, Urkunde „{r["cert"]}“')
             chk(r['board']==' | '.join(x for x in home if x),f'{w}x{h}: Tafel = Startbildschirm {home}')
             chk(r['cert']=='Hang-Rekord: bald!',f'{w}x{h}: Urkunde ohne Hang-Test: {r["cert"]}')
-            chk(r['splT']==5000 and 4600<=r['end']<=5000 and 4.7<=dt<=5.3,f'{w}x{h}: Dauer {r["end"]:.0f} ms Animation, {dt:.2f} s bis weg ab Start (Soll 5 s ± 0,3)')
+            chk(r['splT']==7800 and 7500<=r['end']<=7800 and 7.5<=dt<=8.1,f'{w}x{h}: Dauer {r["end"]:.0f} ms Animation, {dt:.2f} s bis weg ab Start (Soll 7,8 s ± 0,3)')
             chk(r['reps'][0]=='2' and abs(r['reps'][1]-2)<.01 and abs(r['reps'][1]+2*r['reps'][2]-3.5)<.01 and r['inf']==['splSec'],f'{w}x{h}: zwei Wiederholungen 2–3,5 s {r["reps"]}, endlos nur der Sekundenzeiger {r["inf"]}')
             pa=r['parts'];ok=all(pa.get(k) and pa[k]['w']>8 and pa[k]['h']>8 for k in pa)
             inside=all(pa[k]['x0']>=0 and pa[k]['x1']<=w and pa[k]['y0']>=0 for k in pa if k!='splCone') and len(r['imgs'])==2 and all(i and i[0]>=0 and i[1]<=w for i in r['imgs'])
@@ -164,8 +164,21 @@ async def main():
         for _ in range(5):mit.append(await start(UR));ohne.append(await start(UR+'?nosplash=1'))
         m=sorted(x[0] for x in mit[1:])[1];o=sorted(x[0] for x in ohne[1:])[1]
         chk(all(x[1] and x[2] for x in mit) and not any(x[1] for x in ohne) and m-o<250,f'Ladezeit: App-Start mit Start-Animation {m:.0f} ms, ohne {o:.0f} ms (+{m-o:.0f} ms, Grenze +250 ms), App darunter fertig')
+        # 3.16: Haltephase 4,65–7,2 s (Schriftzug voll sichtbar, Szene ruhig), weiche Ausblendung 7,2–7,8 s, Tippen in der Haltephase überspringt
+        HOLD="""()=>{const s=document.getElementById('splash'),t=(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime,g=q=>{const e=s.querySelector(q),b=e.getBoundingClientRect();return{o:+getComputedStyle(e).opacity,w:b.width,h:b.height}};
+ const run=document.getAnimations().filter(a=>a.playState==='running'&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#splash')&&a.effect.target!==s);
+ return{t,sp:+getComputedStyle(s).opacity,txt:g('.splTxt'),by:g('.splBy'),moving:run.filter(a=>isFinite(a.effect.getTiming().iterations)).map(a=>a.animationName),inf:run.filter(a=>!isFinite(a.effect.getTiming().iterations)).map(a=>a.animationName)}}"""
+        c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.wait_for_function("(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime>=4900",timeout=8000);h1=await q.evaluate(HOLD)
+        await q.wait_for_function("(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime>=6600",timeout=8000);h2=await q.evaluate(HOLD)
+        fo=await q.evaluate("()=>{const s=document.getElementById('splash'),a=document.getAnimations().find(a=>a.animationName==='splOut'),t=a.effect.getTiming();return{d:t.duration,dl:t.delay,ease:getComputedStyle(s).animationTimingFunction}}")
+        await q.wait_for_function("(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime>=7500",timeout=8000);h3=await q.evaluate(HOLD)
+        for hh in(h1,h2):chk(hh['sp']==1 and all(hh[k]['o']==1 and hh[k]['w']>40 and hh[k]['h']>6 for k in('txt','by')) and not hh['moving'] and hh['inf']==['splSec'],f'Haltephase bei {hh["t"]/1000:.2f} s: Schriftzug + by Joschy voll sichtbar, Szene ruhig (nur der Sekundenzeiger läuft) {hh["moving"]} {hh["inf"]}')
+        chk(fo['d']==600 and fo['dl']==7200 and fo['ease'] not in('linear','ease-in','ease') and 0.02<h3['sp']<0.98 and h3['txt']['o']==1,f'weiche Ausblendung über 0,6 s ab 7,2 s ({fo["ease"]}), bei {h3["t"]/1000:.2f} s halb ausgeblendet (Deckkraft {h3["sp"]:.2f})')
+        await q.wait_for_selector('#splash',state='detached',timeout=3000);chk(not e,'Ende ohne Fehler');await c.close()
+        c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.wait_for_function("(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime>=5500",timeout=8000);t0=time.time();await q.mouse.click(180,400)
+        await q.wait_for_selector('#splash',state='detached',timeout=1000);chk(time.time()-t0<.5 and not e,f'Tippen in der Haltephase (5,5 s) überspringt ({time.time()-t0:.2f} s)');await c.close()
         # Tippen überspringt (früh und mitten in den Wiederholungen)
-        for wait in(200,2600):
+        for wait in(200,2600,6000):
             c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.wait_for_timeout(wait);t0=time.time();await q.mouse.click(180,400)
             await q.wait_for_selector('#splash',state='detached',timeout=1000);chk(time.time()-t0<.5 and not e,f'Tippen nach {wait} ms überspringt ({time.time()-t0:.2f} s)');await c.close()
         # reduced motion

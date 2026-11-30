@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.16
+- **Start-Animation endet weicher**: „HOMEGYM by Joschy“ bleibt nach dem Einblenden (ab ca. 4,65 s) rund 2,5 s ruhig voll sichtbar stehen, danach blendet die App über 0,6 s weich ein statt abrupt. Gesamtdauer 7,8 s (vorher 5 s); der Ablauf davor ist unverändert. Tippen überspringt weiterhin jederzeit, bei reduzierter Bewegung bleibt die Animation kurz (0,6 s), die App lädt wie bisher im Hintergrund darunter.
+- Tests: t37 und t39 an die neue Dauer angepasst (7,8 s ± 0,3, Schriftzug in der Haltephase sichtbar und Szene ruhig, weiche Ausblendung, Tippen auch in der Haltephase); Versionsprüfungen auf „3.16“.
+
 ## 3.15
 - **Neue Kategorie „Kämpfen“** als vierter Reiter der Übungsbibliothek (neben Kraft, Yoga & Dehnen und Aufwärmen): Filter nach Sportart (Boxen · Muay Thai/Kickboxen · MMA · Kondition · Mobility) und Solo/Partner, Übungsblatt mit Animation, Anleitung, Atmung, Achtung-Hinweis, Geräten, Stufe und Runden bzw. Wiederholungen.
 - **49 neue Übungen**: Boxen 13 (Grundstellung, Fußarbeit, Jab, Cross, Haken, Aufwärtshaken, Kombinationen, Slip, Abrollen, 3 Pratzen-Drills mit Partner) · Muay Thai/Kickboxen 9 (Teep, Low Kick, Check, Body Kick ab Stufe 2, hoher Kick nur optional, Knie, Clinch-Knie am Sack, Ellbogen, Pratzen-Knie) · MMA solo 6 (Sprawl, Level-Wechsel, Shrimp, technisches Aufstehen, Ground and Pound am Sack, Brücke und Drehen) · Kondition 5 (Springseil, Schattenbox- und Sandsack-Runden, Tempo-Geraden) · **Fighter-Mobility 16** für den ganzen Körper (Hüfte wie 90-90-Wechsel, Frosch-Schaukel, Hüftöffner im Vierfüßler, tiefer Ausfallschritt, Seitkick-Mobility, Beinschwung an der Wand; dazu Schultern, Brustwirbelsäule, Nacken, Sprunggelenke, Handgelenke). Jede mit eigener Animation (Mann/Frau, mit/ohne Kostüm), Boxhandschuhe, Sandsack (auch am Boden) und Pratze werden gezeichnet.
