@@ -43,7 +43,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(700)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.16',5],f'Version 3.16, Backup-Format 5 {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.17',5],f'Version 3.17, Backup-Format 5 {v}')
         # 1) Dauer und Crosstrainer zuerst
         r=await pg.evaluate("""()=>{const o=[];for(const d of DAYS)for(let n=0;n<12;n++)for(const q of [false,true])for(const ws of [false,true]){const l=warmList(q,ws,d,n);
           o.push({d,n,q,ws,sec:l.reduce((a,w)=>a+(w.sec||30),0),first:l[0].anim,fn:l[0].n,rest:l.slice(1).map(w=>w.k)})}
@@ -109,9 +109,9 @@ async def main():
           c.remove();return{bad,txt,blank,n:WPOOL.length}}""")
         chk(not r['bad'] and not r['txt'] and not r['blank'],f"alle {r['n']} Aufwärmübungen haben Animation (Mann/Frau, ohne/mit Kostüm), Anleitung, Atmung, Achtung {r['bad']} {r['txt']} {r['blank'][:4]}")
         # 8) JAI
-        r=await pg.evaluate("()=>{const miss=WPOOL.filter(w=>!w.kf&&!JAI_IDS.has(w.j)).map(w=>w.k);const seq=WPOOL.filter(w=>!JAI_IDS.has(w.j)).map(w=>jaiWarmSeq({...w,anim:w.an}).length);const ok=WPOOL.filter(w=>JAI_IDS.has(w.j)).every(w=>jaiWarmSeq({...w,anim:w.an})[0]===w.j);return{miss,seq,ok}}")
+        r=await pg.evaluate("()=>{const miss=WPOOL.filter(w=>!JAI_IDS.has(w.j)).map(w=>w.k);const seq=WPOOL.filter(w=>!JAI_IDS.has(w.j)).map(w=>jaiWarmSeq({...w,anim:w.an}).length);const ok=WPOOL.filter(w=>JAI_IDS.has(w.j)).every(w=>{const q=jaiWarmSeq({...w,anim:w.an});return q[w.s?1:0]===w.j&&(q[0]==='warm_stretch')===!!w.s});const nf=WPOOL.filter(w=>w.kf).length;const j0=(()=>{const x=JAI_IDS.has('warm_halo');JAI_IDS.delete('warm_halo');const q=jaiWarmSeq({...WPOOL.find(w=>w.j==='warm_halo')||{j:'warm_halo'},anim:'x'});if(x)JAI_IDS.add('warm_halo');return q.length})();return{miss,seq,ok,nf,j0}}")
         print('   ohne JAI-Clip:',r['miss'])
-        chk(all(x==0 for x in r['seq']) and r['ok'],'JAI: vorhandene Clips werden genutzt, ohne Clip bleibt JAI still')
+        chk(not r['miss'] and r['nf']>0 and all(x==0 for x in r['seq']) and r['ok'] and r['j0']==0,f"JAI 3.17: alle Pool-Übungen inkl. {r['nf']} Fighter-Mobility haben einen Clip (Dehnübungen mit „Jetzt dehnen“ davor), ohne Clip bleibt JAI still {r['miss'][:4]}")
         # 3.14: alle Aufwärmübungen (neue und bisherige im Pool) haben einen Clip; Datei vorhanden; Start und „Als Nächstes“ werden angesagt
         r2=await pg.evaluate("""async()=>{const ids=[...new Set(WPOOL.filter(w=>!w.kf).map(w=>w.j))];/* 3.15: Fighter-Mobility hat noch keine Clips (JAI-Liste v315), bleibt still */const bad=[];for(const id of ids){const x=await fetch('jai/'+id+'.mp3');const b=x.ok?(await x.arrayBuffer()).byteLength:0;if(b<3000)bad.push(id)}
           const keep=announce;const log=[];announce=(t,q)=>log.push([t,q]);try{const ss={warm:warmList(false,true,'C',3),wi:1};for(const left of [30,10.4,9.9,9.5,5])warmNext(ss,left);ss.wi=ss.warm.length-1;warmNext(ss,9)}finally{announce=keep}

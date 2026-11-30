@@ -212,20 +212,30 @@ function hgRunRender(){const r=HGR;if(!r||!$("#hgBtns"))return;const test=r.kind
   else{bt.innerHTML=test&&r.ph==="run"?B("hgStop","Losgelassen · Stopp",1):B("hgStop","Stopp")}
   const d=$("#hgDots");if(d)d.innerHTML=Array.from({length:HG_PAUSE.n},(_,i)=>`<i class="${i<r.done?"on":""}${i===r.done&&r.ph==="hold"?" cur":""}"></i>`).join("");
   const on=(id,f)=>{const e=$("#"+id);if(e)e.onclick=f};
-  on("hgGo",()=>{audio();r.ph="prep";r.end=Date.now()+(test?3:HG_PAUSE.prep)*1000;hgRunRender();hgTick();clearInterval(holdT);holdT=setInterval(hgTick,200)});
-  on("hgStop",()=>{clearInterval(holdT);if(test){if(r.ph==="run"){r.res=Math.max(0,Math.round((Date.now()-r.t0)/1000));r.ph="result";beep(990,.3);vib(200)}else{r.ph="ready"}hgRunRender()}else hgPauseEnd()});
+  /* 3.17 (@ Joschy): JAI-Ansagen. Start: „Die Hang-Pause beginnt“ bzw. „Hang-Test mit nur einem Versuch“ + „Greif die Stange“; mit JAI beginnt
+     der Countdown erst nach dieser Ansage (nichts überlagert sich), dann 3-2-1 als Clips statt Piepser. Fehlt ein Clip oder ist JAI aus: wie bisher. */
+  on("hgGo",()=>{audio();const prep=(test?3:HG_PAUSE.prep)*1000;r.ph="prep";r.end=Date.now()+prep;
+    const seq=[test?"hg_test_start":"hg_pause_start","hg_grip"];const txt=(test?"Hang-Test mit nur einem Versuch.":"Die Hang-Pause beginnt.")+" Greif die Stange.";
+    if(jaiOn()&&!nativeBg()&&seq.some(id=>JAI_IDS.has(id))){r.wait=1;r.end=Date.now()+60000;jaiPlay(seq,{protect:true}).then(()=>{if(HGR===r&&r.ph==="prep"&&r.wait){r.wait=0;r.end=Date.now()+prep;hgTick()}})}else announce(txt,seq);
+    hgRunRender();hgTick();clearInterval(holdT);holdT=setInterval(hgTick,200)});
+  on("hgStop",()=>{clearInterval(holdT);if(r.wait&&typeof jaiStop==="function"){r.wait=0;jaiStop()}if(test){if(r.ph==="run"){r.res=Math.max(0,Math.round((Date.now()-r.t0)/1000));r.ph="result";beep(990,.3);vib(200);
+      const best=hgS().tests.reduce((m,x)=>Math.max(m,x.s),0);const pr=best>0&&r.res>best;/* neuer Bestwert nur gegen einen früheren Test */
+      if(r.res>0)announce(`${r.res} Sekunden frei gehangen${pr?". Neuer Bestwert":""}`,[...jaiNum(r.res),"hg_result",...(pr?["pr"]:[])])}else{r.ph="ready";r.wait=0}hgRunRender()}else hgPauseEnd()});
   on("hgSave",()=>{const H=hgS();const d=todayKey();H.tests=H.tests.filter(x=>x.d!==d);H.tests.push({d,s:r.res});H.tests.sort((a,b)=>a.d<b.d?-1:1);save();HGR=null;closeSheet();hgRefresh();toast(`Hang-Test gespeichert: ${r.res} s`)});
   on("hgDrop",()=>{HGR=null;closeSheet();toast("Test verworfen")});
   on("hgOk",()=>{HGR=null;closeSheet();hgRefresh()});
   hgTick()}
 function hgTick(){const r=HGR;const t=$("#hgT"),lbl=$("#hgLbl");if(!r||!t){clearInterval(holdT);return}const now=Date.now();const test=r.kind==="test";
-  if(r.ph==="prep"){const left=(r.end-now)/1000;if(left<=0){if(test){r.ph="run";r.t0=r.end;beep(990,.25);vib(120)}else{r.ph="hold";r.end+=HG_PAUSE.hold*1000;beep(880,.15);vib(80)}hgRunRender();return}
-    lbl.textContent=test?"Greif die Stange":"Gleich: "+EX[r.ak].n;const s=Math.ceil(left);t.textContent=s;if(s!==r.cd){r.cd=s;if(s<=3)beep(660,.08)}return}
+  if(r.ph==="prep"){if(r.wait){lbl.textContent=test?"Greif die Stange":"Gleich: "+EX[r.ak].n;t.textContent=test?3:HG_PAUSE.prep;return}
+    const left=(r.end-now)/1000;if(left<=0){if(test){r.ph="run";r.t0=r.end;beep(990,.25);vib(120);announce("Frei hängen",["hg_hang"])}else{r.ph="hold";r.end+=HG_PAUSE.hold*1000;beep(880,.15);vib(80);announce("Halten",["hold"])}hgRunRender();return}
+    lbl.textContent=test?"Greif die Stange":"Gleich: "+EX[r.ak].n;const s=Math.ceil(left);t.textContent=s;if(s!==r.cd){r.cd=s;if(s<=3&&s>0)hgCd(s)}return}
   if(r.ph==="run"){lbl.textContent="Frei hängen";t.textContent=mmss((now-r.t0)/1000);return}
   if(r.ph==="hold"||r.ph==="rest"){let left=(r.end-now)/1000;
-    if(left<=0){if(r.ph==="hold"){r.done++;beep(990,.3);vib(250);if(r.done>=HG_PAUSE.n){hgPauseEnd();return}r.ph="rest";r.end+=HG_PAUSE.rest*1000}else{r.ph="hold";r.end+=HG_PAUSE.hold*1000;beep(880,.15);vib(80)}hgRunRender();return}
-    lbl.textContent=r.ph==="hold"?`Halten · ${r.done+1} von ${HG_PAUSE.n}`:"Pause";const s=Math.ceil(left);t.textContent=r.ph==="hold"?s+" s":mmss(left);if(s!==r.cd){r.cd=s;if(s<=3&&s>0)beep(660,.08)}}}
-function hgPauseEnd(){const r=HGR;clearInterval(holdT);if(!r)return;if(r.done>0){const H=hgS();const d=todayKey();const o=H.pauses.find(x=>x.d===d);if(o)o.n=Math.min(20,o.n+r.done);else H.pauses.push({d,n:r.done});H.pauses.sort((a,b)=>a.d<b.d?-1:1);save()}
+    if(left<=0){if(r.ph==="hold"){r.done++;beep(990,.3);vib(250);if(r.done>=HG_PAUSE.n){r.rel=1;hgPauseEnd();return}r.ph="rest";r.end+=HG_PAUSE.rest*1000;announce("Und loslassen. Pause",["hg_release","rest"])}else{r.ph="hold";r.end+=HG_PAUSE.hold*1000;beep(880,.15);vib(80);announce("Halten",["hold"])}hgRunRender();return}
+    lbl.textContent=r.ph==="hold"?`Halten · ${r.done+1} von ${HG_PAUSE.n}`:"Pause";const s=Math.ceil(left);t.textContent=r.ph==="hold"?s+" s":mmss(left);if(s!==r.cd){r.cd=s;if(s<=3&&s>0){if(r.ph==="rest")hgCd(s);else beep(660,.08)}}}}
+/* 3-2-1 vor dem Hängen: mit JAI als Zahl-Clips (Stimme), sonst Piepser; Ende einer Haltung bleibt beim Piepser */
+function hgCd(s){if(jaiOn()&&JAI_IDS.has("cd_"+s)&&!nativeBg())jaiPlay(["cd_"+s]);else beep(660,.08)}
+function hgPauseEnd(){const r=HGR;clearInterval(holdT);if(!r)return;if(r.done>0)announce((r.rel?"Und loslassen. ":"")+"Hang-Pause erledigt",[...(r.rel?["hg_release"]:[]),"hg_pause_done"]);if(r.done>0){const H=hgS();const d=todayKey();const o=H.pauses.find(x=>x.d===d);if(o)o.n=Math.min(20,o.n+r.done);else H.pauses.push({d,n:r.done});H.pauses.sort((a,b)=>a.d<b.d?-1:1);save()}
   if(r.done>0){r.ph="done";hgRunRender()}else{HGR=null;closeSheet();toast("Hang-Pause abgebrochen")}}
 function hgRefresh(){if(S.session&&!$("#train").hidden){renderTrain();return}if(TAB==="home")renderHome();else if(TAB==="hist")renderHist()}
 

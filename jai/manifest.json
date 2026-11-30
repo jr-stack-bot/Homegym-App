@@ -2737,6 +2737,578 @@
     "id": "warm_kniewand",
     "text": "Knie zur Wand."
    }
+  ],
+  "kampf317": [
+   {
+    "id": "fight_stance",
+    "text": "Grundstellung und Deckung.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_footwork",
+    "text": "Fußarbeit Schritt vor und zurück.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_jab",
+    "text": "Tschäb mit der Führhand.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_cross",
+    "text": "Kross mit der Schlaghand.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_jabcross",
+    "text": "Kombination Tschäb und Kross.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_hook",
+    "text": "Haken mit der Führhand.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_uppercut",
+    "text": "Aufwärtshaken.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_combo3",
+    "text": "Kombination Tschäb Kross Haken.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_slip",
+    "text": "Seitlich abtauchen.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_roll",
+    "text": "Abrollen unter dem Haken.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_teep",
+    "text": "Tiep Fußstoß nach vorn.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_lowkick",
+    "text": "Lou Kick zum Oberschenkel.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_checkblock",
+    "text": "Lou Kick abblocken.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_bodykick",
+    "text": "Boddi Kick zur Rippe.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_highkick",
+    "text": "Hoher Kick nach Wahl.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_knee",
+    "text": "Gerades Knie.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_clinchknee",
+    "text": "Klintsch-Knie am Sandsack.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_elbow",
+    "text": "Ellbogen waagerecht.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_sprawl",
+    "text": "Sprool.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_levelchange",
+    "text": "Abtauchen zum Täikdaun.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_shrimp",
+    "text": "Schrimp Hüftflucht am Boden.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_techstand",
+    "text": "Technisches Aufstehen.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_gnp",
+    "text": "Graund änd Paund am Sandsack.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_bridge",
+    "text": "Brücke und Drehen.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_seil",
+    "text": "Springseil Grundsprung.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_seilboxer",
+    "text": "Springseil Boxerschritt.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_shadow",
+    "text": "Runde Schattenboxen.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_bagrnd",
+    "text": "Runde am Sandsack.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_burnout",
+    "text": "Tempo-Geraden am Sandsack.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_padjab",
+    "text": "Pratzen Tschäb und Kross.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_padcombo",
+    "text": "Pratzen Haken-Kombinationen.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_padslip",
+    "text": "Pratzen Abtauchen und Kontern.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_padknee",
+    "text": "Pratzen Knie.",
+    "kategorie": "übung",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "fight_f90",
+    "text": "Neunzig-Neunzig-Wechsel im Sitzen.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_frosch",
+    "text": "Froschschaukel.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_hydrant",
+    "text": "Hüftöffner im Vierfüßler.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_tiefaus",
+    "text": "Tiefer Ausfallschritt mit Ellbogen nach innen.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_seitkick",
+    "text": "Seitkick-Mobilitti im Vierfüßler.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_schwungwand",
+    "text": "Beinschwung seitlich an der Wand.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_kosak",
+    "text": "Kosaken-Verlagerung.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_hueftkreis",
+    "text": "Hüftkreisen im Stand.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_schultercars",
+    "text": "Schulterkreisen mit langem Arm.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_openbook",
+    "text": "Buch öffnen in Seitenlage.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_guarddreh",
+    "text": "Rumpfdrehen in der Deckung.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_nacken",
+    "text": "Nacken Kinn einziehen und nicken.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_sprung",
+    "text": "Sprunggelenk-Wippen im Kniestand.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_handkreis",
+    "text": "Handgelenkkreisen mit verschränkten Fingern.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_handvf",
+    "text": "Unterarmdehnung im Kniestand.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "fight_brustoeffner",
+    "text": "Brustöffner aus der Deckung.",
+    "kategorie": "übung",
+    "bereich": "Kampf · Mobility"
+   },
+   {
+    "id": "kf_load",
+    "text": "Kampf-Einheit wird geladen.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_focus_boxen",
+    "text": "Heute Boxen.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_focus_muay",
+    "text": "Heute Muai Tai.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_focus_mma",
+    "text": "Heute Äm Äm A.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_focus_mix",
+    "text": "Heute alles gemischt.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_stage_1",
+    "text": "Stufe Einsteiger.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_stage_2",
+    "text": "Stufe Grundlagen.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_stage_3",
+    "text": "Stufe Aufbau.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_stage_4",
+    "text": "Stufe Fortgeschritten.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_partner",
+    "text": "Heute mit Partner.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_part_tech",
+    "text": "Jetzt kommt der Technikteil.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_part_rounds",
+    "text": "Jetzt kommen die Runden.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_part_kondi",
+    "text": "Jetzt kommt der Konditionsteil.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_part_cool",
+    "text": "Zum Abschluss locker dehnen.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_round_1",
+    "text": "Runde eins.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_round_2",
+    "text": "Runde zwei.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_round_3",
+    "text": "Runde drei.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_round_4",
+    "text": "Runde vier.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_round_5",
+    "text": "Runde fünf.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_round_last",
+    "text": "Letzte Runde.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_round_rest",
+    "text": "Rundenpause und durchatmen.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_round_end",
+    "text": "Runde vorbei.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_done",
+    "text": "Kampf-Einheit abgeschlossen.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_done_praise",
+    "text": "Gut gekämpft Joschy.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "kf_done_praise_neutral",
+    "text": "Gut gekämpft.",
+    "kategorie": "phrase",
+    "bereich": "Kampf"
+   },
+   {
+    "id": "ft_start",
+    "text": "Timer gestartet.",
+    "kategorie": "phrase",
+    "bereich": "Freier Timer"
+   },
+   {
+    "id": "u_eine_minute",
+    "text": "Eine Minute.",
+    "kategorie": "phrase",
+    "bereich": "Freier Timer"
+   },
+   {
+    "id": "u_minuten",
+    "text": "Minuten.",
+    "kategorie": "phrase",
+    "bereich": "Freier Timer"
+   },
+   {
+    "id": "u_und_dreissig",
+    "text": "und dreißig Sekunden.",
+    "kategorie": "phrase",
+    "bereich": "Freier Timer"
+   },
+   {
+    "id": "ft_end",
+    "text": "Timer abgelaufen.",
+    "kategorie": "phrase",
+    "bereich": "Freier Timer"
+   },
+   {
+    "id": "ft_restart",
+    "text": "Timer neu gestartet.",
+    "kategorie": "phrase",
+    "bereich": "Freier Timer"
+   },
+   {
+    "id": "ft_cancel",
+    "text": "Timer abgebrochen.",
+    "kategorie": "phrase",
+    "bereich": "Freier Timer"
+   },
+   {
+    "id": "warm_stretch",
+    "text": "Jetzt dehnen.",
+    "kategorie": "phrase",
+    "bereich": "Aufwärmen"
+   },
+   {
+    "id": "warm_last",
+    "text": "Letzte Aufwärmübung.",
+    "kategorie": "phrase",
+    "bereich": "Aufwärmen"
+   },
+   {
+    "id": "y_start_plan",
+    "text": "Die Yoga-Einheit beginnt.",
+    "kategorie": "phrase",
+    "bereich": "Yoga"
+   },
+   {
+    "id": "y_start_post",
+    "text": "Dehnen nach dem Training.",
+    "kategorie": "phrase",
+    "bereich": "Yoga"
+   },
+   {
+    "id": "y_start_quick",
+    "text": "Schnelles Dehnen.",
+    "kategorie": "phrase",
+    "bereich": "Yoga"
+   },
+   {
+    "id": "y_side",
+    "text": "Seite wechseln.",
+    "kategorie": "phrase",
+    "bereich": "Yoga"
+   },
+   {
+    "id": "y_done",
+    "text": "Yoga-Einheit abgeschlossen.",
+    "kategorie": "phrase",
+    "bereich": "Yoga"
+   },
+   {
+    "id": "hg_pause_start",
+    "text": "Die Hang-Pause beginnt.",
+    "kategorie": "phrase",
+    "bereich": "Hang"
+   },
+   {
+    "id": "hg_test_start",
+    "text": "Hang-Test mit nur einem Versuch.",
+    "kategorie": "phrase",
+    "bereich": "Hang"
+   },
+   {
+    "id": "hg_grip",
+    "text": "Greif die Stange.",
+    "kategorie": "phrase",
+    "bereich": "Hang"
+   },
+   {
+    "id": "hg_hang",
+    "text": "Frei hängen.",
+    "kategorie": "phrase",
+    "bereich": "Hang"
+   },
+   {
+    "id": "hg_release",
+    "text": "Und loslassen.",
+    "kategorie": "phrase",
+    "bereich": "Hang"
+   },
+   {
+    "id": "hg_result",
+    "text": "Sekunden frei gehangen.",
+    "kategorie": "phrase",
+    "bereich": "Hang"
+   },
+   {
+    "id": "hg_pause_done",
+    "text": "Hang-Pause erledigt.",
+    "kategorie": "phrase",
+    "bereich": "Hang"
+   }
   ]
  },
  "batches": {
@@ -2899,7 +3471,6 @@
    ],
    "discard_first": false,
    "discard_last": false,
-   "flow_node": "",
    "credits": 495.5,
    "takes": 1,
    "superseded": "Zahlen werden aus batch_07_zahlen geschnitten; Einheiten aus batch_02 sind nach batch_06 verschoben",
@@ -2998,9 +3569,6 @@
    "discard_first": true,
    "discard_last": true,
    "generated": true,
-   "flow_node": "",
-   "session": "",
-   "generation": "",
    "credits": 290,
    "takes": 1,
    "duration_s": 60.7,
@@ -3129,10 +3697,7 @@
    "discard_last": true,
    "generated": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "flow_node": "",
    "label": "JAI_batch_03",
-   "session": "",
-   "generation": "",
    "credits": 613,
    "takes": 1,
    "duration_s": 104.4,
@@ -3251,22 +3816,13 @@
    "discard_last": true,
    "generated": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "flow_node": "",
    "label": "JAI_batch_04",
    "credits": 583,
    "takes": 1,
    "duration_s": 152.5,
-   "pending": [
-    "warm_tread",
-    "warm_tread_kurz",
-    "warm_march",
-    "warm_armcircle",
-    "warm_pullapart",
-    "warm_armopen"
-   ],
-   "pending_reason": "ab 2:22 fehlerhaft (Joschy) bzw. Komma-Pausen im Eintrag; 2 Einträge davor sicherheitshalber",
    "clips_ok": 45,
-   "raw": "raw/batch_04.mp3"
+   "raw": "raw/batch_04.mp3",
+   "pending_nachgeholt": "alle Clips nachgeholt, Dateien vorhanden (Stand 3.17)"
   },
   "batch_05": {
    "chars": 816,
@@ -3338,18 +3894,13 @@
    "discard_last": true,
    "generated": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "flow_node": "",
    "label": "JAI_batch_05",
    "credits": 408,
    "takes": 1,
    "duration_s": 74.1,
-   "pending": [
-    "plan_b",
-    "plan_c"
-   ],
-   "pending_reason": "Grenzpause B/C nur 60 ms, nicht sauber trennbar",
    "clips_ok": 28,
-   "raw": "raw/batch_05.mp3"
+   "raw": "raw/batch_05.mp3",
+   "pending_nachgeholt": "alle Clips nachgeholt, Dateien vorhanden (Stand 3.17)"
   },
   "batch_06": {
    "chars": 900,
@@ -3433,7 +3984,6 @@
    "discard_last": true,
    "generated": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "flow_node": "",
    "label": "JAI_batch_06",
    "credits": 450,
    "takes": 1,
@@ -3657,30 +4207,14 @@
    "chars": 1766,
    "separator": "Eintrag + ' …' + Leerzeile",
    "generated": true,
-   "flow_node": "",
    "label": "JAI_batch_07_zahlen",
    "credits": 883,
    "takes": 1,
    "duration_s": 300.1,
    "warning": "Dauer 300,1 s: möglicherweise bei 5 min abgeschnitten; Ende (Komma fünf, Systemende) prüfen",
-   "pending": [
-    "num_091",
-    "num_092",
-    "num_093",
-    "num_094",
-    "num_095",
-    "num_096",
-    "num_097",
-    "num_098",
-    "num_099",
-    "num_100",
-    "num_200",
-    "num_hundert_prefix",
-    "u_komma_fuenf"
-   ],
-   "pending_reason": "ab 4:10 fehlerhaft (Joschy); 2 Einträge davor sicherheitshalber",
    "clips_ok": 90,
-   "raw": "raw/batch_07_zahlen.mp3"
+   "raw": "raw/batch_07_zahlen.mp3",
+   "pending_nachgeholt": "alle Clips nachgeholt, Dateien vorhanden (Stand 3.17)"
   },
   "batch_08_nachholen": {
    "order": [
@@ -3734,7 +4268,6 @@
    "separator": "Eintrag + ' …' + Leerzeile",
    "chars": 477,
    "generated": true,
-   "flow_node": "",
    "label": "JAI_batch_08_nachholen",
    "credits": 238.5,
    "takes": 1,
@@ -3813,7 +4346,7 @@
    "discard_first": true,
    "discard_last": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "generated": false,
+   "generated": true,
    "label": "JAI_batch_09",
    "credits": 495.0,
    "raw": "raw/batch_09.mp3"
@@ -3899,7 +4432,7 @@
    "discard_first": true,
    "discard_last": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "generated": false,
+   "generated": true,
    "label": "JAI_batch_10",
    "credits": 492.0,
    "raw": "raw/batch_10.mp3"
@@ -3981,7 +4514,7 @@
    "discard_first": true,
    "discard_last": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "generated": false,
+   "generated": true,
    "label": "JAI_batch_11",
    "credits": 487.5,
    "raw": "raw/batch_11.mp3"
@@ -4067,7 +4600,7 @@
    "discard_first": true,
    "discard_last": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "generated": false,
+   "generated": true,
    "label": "JAI_batch_12",
    "credits": 495.5,
    "raw": "raw/batch_12.mp3"
@@ -4135,7 +4668,7 @@
    "discard_first": true,
    "discard_last": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "generated": false,
+   "generated": true,
    "label": "JAI_batch_13",
    "credits": 344.0,
    "raw": "raw/batch_13.mp3"
@@ -4241,7 +4774,7 @@
    "discard_first": true,
    "discard_last": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "generated": false,
+   "generated": true,
    "label": "JAI_batch_14",
    "credits": 495.0,
    "raw": "raw/batch_14.mp3"
@@ -4353,7 +4886,7 @@
    "discard_first": true,
    "discard_last": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "generated": false,
+   "generated": true,
    "label": "JAI_batch_15",
    "credits": 485.5,
    "raw": "raw/batch_15.mp3"
@@ -4471,7 +5004,7 @@
    "discard_first": true,
    "discard_last": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "generated": false,
+   "generated": true,
    "label": "JAI_batch_16",
    "credits": 496.0,
    "raw": "raw/batch_16.mp3"
@@ -4495,7 +5028,7 @@
    "discard_first": true,
    "discard_last": true,
    "separator": "Eintrag + ' …' + Leerzeile",
-   "generated": false,
+   "generated": true,
    "label": "JAI_batch_17",
    "credits": 73.0,
    "raw": "raw/batch_17.mp3"
@@ -4631,10 +5164,257 @@
    "label": "JAI_batch_19",
    "credits": 360.5,
    "raw": "raw/batch_19.mp3"
+  },
+  "batch_20": {
+   "chars": 970,
+   "order": [
+    "fight_stance",
+    "fight_footwork",
+    "fight_jab",
+    "fight_cross",
+    "fight_jabcross",
+    "fight_hook",
+    "fight_uppercut",
+    "fight_combo3",
+    "fight_slip",
+    "fight_roll",
+    "fight_teep",
+    "fight_lowkick",
+    "fight_checkblock",
+    "fight_bodykick",
+    "fight_highkick",
+    "fight_knee",
+    "fight_clinchknee",
+    "fight_elbow",
+    "fight_sprawl",
+    "fight_levelchange",
+    "fight_shrimp",
+    "fight_techstand",
+    "fight_gnp",
+    "fight_bridge",
+    "fight_seil",
+    "fight_seilboxer",
+    "fight_shadow",
+    "fight_bagrnd",
+    "fight_burnout",
+    "fight_padjab",
+    "fight_padcombo",
+    "fight_padslip",
+    "fight_padknee",
+    "fight_f90",
+    "fight_frosch"
+   ],
+   "audio_order": [
+    "fight_stance",
+    "fight_footwork",
+    "fight_jab",
+    "fight_cross",
+    "fight_jabcross",
+    "fight_hook",
+    "fight_uppercut",
+    "fight_combo3",
+    "fight_slip",
+    "fight_roll",
+    "fight_teep",
+    "fight_lowkick",
+    "fight_checkblock",
+    "fight_bodykick",
+    "fight_highkick",
+    "fight_knee",
+    "fight_clinchknee",
+    "fight_elbow",
+    "fight_sprawl",
+    "fight_levelchange",
+    "fight_shrimp",
+    "fight_techstand",
+    "fight_gnp",
+    "fight_bridge",
+    "fight_seil",
+    "fight_seilboxer",
+    "fight_shadow",
+    "fight_bagrnd",
+    "fight_burnout",
+    "fight_padjab",
+    "fight_padcombo",
+    "fight_padslip",
+    "fight_padknee",
+    "fight_f90",
+    "fight_frosch"
+   ],
+   "discard_first": true,
+   "discard_last": true,
+   "separator": "Eintrag + ' …' + Leerzeile",
+   "generated": true,
+   "label": "JAI_batch_20",
+   "credits": 485.0,
+   "raw": "raw/batch_20.mp3",
+   "takes": 1,
+   "duration_s": 109.2,
+   "split_check": "Pausen >= 300 ms: 37, davon 1 innerhalb fight_footwork (0,64 s nach „Fußarbeit“) -> 36 Grenzen, 37 Segmente = 35 + Vor-/Nachlauf; Korrelation Dauer/Zeichen 0,89; Grenze Froschschaukel/Systemende nur 0,31 s; innere Kurzpausen seilboxer, padjab",
+   "clips_ok": 35,
+   "pruefung": "ohne Transkription (Proxy sperrt Modelle): Längen + Nachbarschaft"
+  },
+  "batch_21": {
+   "chars": 980,
+   "order": [
+    "fight_hydrant",
+    "fight_tiefaus",
+    "fight_seitkick",
+    "fight_schwungwand",
+    "fight_kosak",
+    "fight_hueftkreis",
+    "fight_schultercars",
+    "fight_openbook",
+    "fight_guarddreh",
+    "fight_nacken",
+    "fight_sprung",
+    "fight_handkreis",
+    "fight_handvf",
+    "fight_brustoeffner",
+    "kf_load",
+    "kf_focus_boxen",
+    "kf_focus_muay",
+    "kf_focus_mma",
+    "kf_focus_mix",
+    "kf_stage_1",
+    "kf_stage_2",
+    "kf_stage_3",
+    "kf_stage_4",
+    "kf_partner",
+    "kf_part_tech",
+    "kf_part_rounds",
+    "kf_part_kondi",
+    "kf_part_cool",
+    "kf_round_1",
+    "kf_round_2",
+    "kf_round_3",
+    "kf_round_4",
+    "kf_round_5",
+    "kf_round_last",
+    "kf_round_rest"
+   ],
+   "audio_order": [
+    "fight_hydrant",
+    "fight_tiefaus",
+    "fight_seitkick",
+    "fight_schwungwand",
+    "fight_kosak",
+    "fight_hueftkreis",
+    "fight_schultercars",
+    "fight_openbook",
+    "fight_guarddreh",
+    "fight_nacken",
+    "fight_sprung",
+    "fight_handkreis",
+    "fight_handvf",
+    "fight_brustoeffner",
+    "kf_load",
+    "kf_focus_boxen",
+    "kf_focus_muay",
+    "kf_focus_mma",
+    "kf_focus_mix",
+    "kf_stage_1",
+    "kf_stage_2",
+    "kf_stage_3",
+    "kf_stage_4",
+    "kf_partner",
+    "kf_part_tech",
+    "kf_part_rounds",
+    "kf_part_kondi",
+    "kf_part_cool",
+    "kf_round_1",
+    "kf_round_2",
+    "kf_round_3",
+    "kf_round_4",
+    "kf_round_5",
+    "kf_round_last",
+    "kf_round_rest"
+   ],
+   "discard_first": true,
+   "discard_last": true,
+   "separator": "Eintrag + ' …' + Leerzeile",
+   "generated": true,
+   "label": "JAI_batch_21",
+   "credits": 490.0,
+   "raw": "raw/batch_21.mp3",
+   "takes": 1,
+   "duration_s": 80.9,
+   "split_check": "Pausen >= 300 ms: 36 (alle >= 470 ms, nächste 180 ms) -> 37 Segmente = 35 + Vor-/Nachlauf; Korrelation Dauer/Zeichen 0,86",
+   "clips_ok": 35,
+   "pruefung": "ohne Transkription (Proxy sperrt Modelle): Längen + Nachbarschaft"
+  },
+  "batch_22": {
+   "chars": 598,
+   "order": [
+    "kf_round_end",
+    "kf_done",
+    "kf_done_praise",
+    "kf_done_praise_neutral",
+    "ft_start",
+    "u_eine_minute",
+    "u_minuten",
+    "u_und_dreissig",
+    "ft_end",
+    "ft_restart",
+    "ft_cancel",
+    "warm_stretch",
+    "warm_last",
+    "y_start_plan",
+    "y_start_post",
+    "y_start_quick",
+    "y_side",
+    "y_done",
+    "hg_pause_start",
+    "hg_test_start",
+    "hg_grip",
+    "hg_hang",
+    "hg_release",
+    "hg_result",
+    "hg_pause_done"
+   ],
+   "audio_order": [
+    "kf_round_end",
+    "kf_done",
+    "kf_done_praise",
+    "kf_done_praise_neutral",
+    "ft_start",
+    "u_eine_minute",
+    "u_minuten",
+    "u_und_dreissig",
+    "ft_end",
+    "ft_restart",
+    "ft_cancel",
+    "warm_stretch",
+    "warm_last",
+    "y_start_plan",
+    "y_start_post",
+    "y_start_quick",
+    "y_side",
+    "y_done",
+    "hg_pause_start",
+    "hg_test_start",
+    "hg_grip",
+    "hg_hang",
+    "hg_release",
+    "hg_result",
+    "hg_pause_done"
+   ],
+   "discard_first": true,
+   "discard_last": true,
+   "separator": "Eintrag + ' …' + Leerzeile",
+   "generated": true,
+   "label": "JAI_batch_22",
+   "credits": 299.0,
+   "raw": "raw/batch_22.mp3",
+   "takes": 1,
+   "duration_s": 51.9,
+   "split_check": "Pausen >= 300 ms: 26 (alle >= 620 ms, nächste 190 ms) -> 27 Segmente = 25 + Vor-/Nachlauf; Korrelation Dauer/Zeichen 0,90; warm_stretch etwas lang (1,17 s, Dehnung)",
+   "clips_ok": 25,
+   "pruefung": "ohne Transkription (Proxy sperrt Modelle): Längen + Nachbarschaft"
   }
  },
- "total_chars": 6736,
+ "total_chars": 19891,
  "note": "batch_03–07: jeder Eintrag 'Text …' getrennt durch Leerzeile; erste Zeile 'Systemstart. …', letzte 'Systemende. …' (verwerfen). batch_01/02 nur noch Referenz.",
- "total_chars_open": 5874,
- "credits_spent": 4808.0
+ "total_chars_open": 0,
+ "credits_spent": 9945.5
 }

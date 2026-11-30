@@ -898,8 +898,8 @@ function yStart(kind,opt={}){let items,title,week=null,day=null;
   else if(kind==="post"){day=opt.day||null;items=yPost(day).items;title="Dehnen nach dem Training"}
   else{kind="quick";items=yQuick().items;title="Schnell-Dehnen"}
   const now=Date.now();S.yrun={kind,week,day,title,steps:ySteps(items),i:0,ph:"prep",end:now+8000,paused:false,left:0,start:now,ann:-1,half:0};save();
-  if(jaiOn())jaiPreload(["hold","u_sekunden_halten","u_je_seite","cd_1","cd_2","cd_3","done_hold","good","paused","resume","halfway","u_als_naechstes",...new Set(S.yrun.steps.flatMap(s=>[...jaiNum(s.sec),...jaiYoga(s.k)]))]);
-  yOpen();return true}
+  if(jaiOn())jaiPreload(["hold","u_sekunden_halten","u_je_seite","cd_1","cd_2","cd_3","done_hold","good","paused","resume","halfway","u_als_naechstes","y_side","y_done","y_start_plan","y_start_post","y_start_quick",...new Set(S.yrun.steps.flatMap(s=>[...jaiNum(s.sec),...jaiYoga(s.k)]))]);
+  yOpen();yAnnounce();return true}
 function yOpen(){if(!S.yrun)return;closeSheet();$("#yoga").hidden=false;yRender();clearInterval(yT);yT=setInterval(yTick,250);nativeState(true)}
 function yClose(){clearInterval(yT);yT=null;$("#yoga").hidden=true;nativeState(true);if(TAB==="home")renderHome()}
 function yCurStep(){const r=S.yrun;return r&&r.steps[Math.min(r.i,r.steps.length-1)]}
@@ -913,9 +913,12 @@ function yAnnounce(){const r=S.yrun;if(!r||r.ph==="done"||nativeBg())return;cons
   /* 3.6 (@ Joschy): JAI says the pose name – in the pause "Als Nächstes" + name, at the start of the hold the name (not again for side 2).
      "Halbzeit" goes in front of the same sequence (JAI), so the announcements never overlap or cut each other off. */
   const half=!r.half&&r.i>=r.steps.length/2&&r.steps.length>5;if(half)r.half=1;const hj=half&&jaiOn()?["halfway"]:[];
+  /* 3.17 (@ Joschy): Einleitung beim Start (Yoga-Einheit: Begrüßung + „Die Yoga-Einheit beginnt“, Dehnen: „Dehnen nach dem Training“ bzw. „Schnelles Dehnen“), geschützt: die erste Haltung wartet */
+  const intro=r.i===0&&r.ph==="prep"&&!r.intro;if(intro)r.intro=1;const ij=intro?(r.kind==="post"?["y_start_post"]:r.kind==="quick"?["y_start_quick"]:[jaiGreet(),"y_start_plan"]):[];
+  const it=intro?(r.kind==="post"?"Dehnen nach dem Training. ":r.kind==="quick"?"Schnelles Dehnen. ":"Die Yoga-Einheit beginnt. "):"";
   if(r.ph==="hold"){beep(880,.12);vib(80);announce(`${p.n}. ${st.sec} Sekunden halten${st.side===1?", je Seite":""}`,[...hj,...(st.side===2?[]:jaiYoga(st.k)),...jaiNum(st.sec),"u_sekunden_halten",...(st.side===1?["u_je_seite"]:[])])}
-  else if(st.side===2){vib(60);announce("Seite wechseln",hj)}/* no JAI clip for this: stays silent */
-  else{announce(`Gleich: ${p.n}`,[...hj,"u_als_naechstes",...jaiYoga(st.k)])}
+  else if(st.side===2){vib(60);announce("Seite wechseln",[...hj,"y_side"])}/* 3.17: eigener Clip „Seite wechseln“ */
+  else{announce(`${it}Gleich: ${p.n}`,[...ij,...hj,"u_als_naechstes",...jaiYoga(st.k)],intro?{pling:true,protect:true}:undefined)}
   if(half&&!hj.length)setTimeout(()=>announce("Halbzeit",["halfway"],{interrupt:false}),1600)}
 function yTick(){const r=S.yrun;if(!r||$("#yoga").hidden)return;if(r.ph==="done"){return}
   const now=Date.now();let changed=false;
@@ -929,7 +932,7 @@ function yFinish(){const r=S.yrun;const y=yS();const now=Date.now();r.ph="done";
   const rec={date:new Date().toISOString(),kind:r.kind,week:r.week,dur:Math.round((now-r.start)/1000),n:new Set(r.steps.map(s=>s.k)).size};
   y.log.push(rec);if(y.log.length>300)y.log.splice(0,y.log.length-300);
   if(r.kind==="plan"&&r.week){y.done[r.week]=rec.date;if(!y.start)y.start=weekStart(new Date()).getTime()}
-  r.rec=rec;save();if(!nativeBg()){beep(990,.3);vib(300);setTimeout(()=>announce("Einheit geschafft. Sehr gut!",["done_hold","good"],{pling:true}),250)}}
+  r.rec=rec;save();if(!nativeBg()){beep(990,.3);vib(300);const yd=r.kind==="plan"||r.kind==="repeat";setTimeout(()=>announce(yd?"Yoga-Einheit abgeschlossen. Sehr gut!":"Einheit geschafft. Sehr gut!",yd?["y_done","done_hold","good"]:["done_hold","good"],{pling:true}),250)}}
 function yPauseToggle(){const r=S.yrun;if(!r||r.ph==="done")return;const now=Date.now();
   if(r.paused){r.end=now+r.left*1000;r.paused=false;announce("Weiter",["resume"])}else{r.left=Math.max(0,(r.end-now)/1000);r.end=null;r.paused=true;announce("Pausiert",["paused"])}
   save();yRender();nativeState()}

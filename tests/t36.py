@@ -51,7 +51,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.16',5],'Version 3.16, Backup-Format bleibt 5 '+str(v))
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.17',5],'Version 3.17, Backup-Format bleibt 5 '+str(v))
         # ---------- 1) coverage ----------
         r=await pg.evaluate("""async()=>{const exMiss=Object.keys(EX).filter(k=>!jaiEx(k).length),yMiss=Object.keys(YP).filter(k=>!jaiYoga(k).length);
           const prog=[...new Set(PROGRAM.flatMap(b=>b.days.flatMap(d=>[...d.items.map(x=>x[0]),d.fin[0]])))].filter(k=>!jaiEx(k).length);
@@ -66,8 +66,8 @@ async def main():
         chk(r['al']==['ex_sideplank','ex_plank','ex_superman'],'Yoga-Doppel nutzen vorhandene Clips '+str(r['al']))
         chk(r['nx'] and not r['files'],f"{r['ids']} Clip-IDs, jede Datei existiert {r['files'][:5]}")
         # 3.14: alle Aufwärmübungen (Kategorie „Aufwärmen“ und Pool) haben einen eigenen Namens-Clip, der beim Start der Übung gespielt wird
-        w=await pg.evaluate("()=>{const miss=WX_KEYS.filter(k=>!JAI_IDS.has('warm_'+k));const P=WPOOL.filter(x=>!x.kf)/* 3.15: Fighter-Mobility noch ohne Clips (JAI-Liste v315), bleibt still */;const pool=P.filter(x=>!JAI_IDS.has(x.j)).map(x=>x.k);const seq=P.filter(x=>jaiWarmSeq({...x,anim:x.an})[0]!==x.j).map(x=>x.k).concat(WPOOL.filter(x=>x.kf&&!JAI_IDS.has(x.j)&&jaiWarmSeq({...x,anim:x.an}).length).map(x=>x.k));return{n:WX_KEYS.length,p:P.length,miss,pool,seq}}")
-        chk(not w['miss'] and not w['pool'] and not w['seq'],f"alle {w['n']} neuen Aufwärmübungen und alle {w['p']} Pool-Übungen haben einen eigenen Clip, der beim Start angesagt wird {w['miss'][:5]} {w['pool'][:5]} {w['seq'][:5]}")
+        w=await pg.evaluate("()=>{const miss=WX_KEYS.filter(k=>!JAI_IDS.has('warm_'+k));const P=WPOOL/* 3.17: auch die Fighter-Mobility hat jetzt eigene Clips (fight_*) */;const pool=P.filter(x=>!JAI_IDS.has(x.j)).map(x=>x.k);const seq=P.filter(x=>{const q=jaiWarmSeq({...x,anim:x.an});return q[x.s?1:0]!==x.j||(q[0]==='warm_stretch')!==!!x.s}).map(x=>x.k);return{n:WX_KEYS.length,p:P.length,kf:P.filter(x=>x.kf).length,miss,pool,seq}}")
+        chk(not w['miss'] and not w['pool'] and not w['seq'],f"alle {w['n']} neuen Aufwärmübungen und alle {w['p']} Pool-Übungen (davon {w['kf']} Fighter-Mobility) haben einen eigenen Clip, der beim Start angesagt wird (Dehnübungen mit „Jetzt dehnen“ davor) {w['miss'][:5]} {w['pool'][:5]} {w['seq'][:5]}")
         disk=set(f[:-4] for f in _os.listdir(_os.path.join(_OUTDIR,'jai')) if f.endswith('.mp3'))
         ids=set(await pg.evaluate("[...JAI_IDS]"));chk(ids<=disk,f"alle IDs als Datei in jai/ ({len(disk)} Dateien)")
         # ---------- 2a) Kraft (Plan A) ----------
@@ -142,8 +142,9 @@ async def main():
             hold=[s for s in log if 'u_sekunden_halten' in s];prep=[s for s in log if 'u_als_naechstes' in s]
             okh=len(hold)==len(steps) and all((st['c'] in s)==(st['side']!=2) and s.count(st['c'])<=1 and (st['side']==2 or s.index(st['c'])<s.index('u_sekunden_halten')) for s,st in zip(hold,steps))
             chk(okh,f"Yoga {kind}: Name beim Start jeder Haltung (nicht erneut bei Seite 2)")
-            np_=[st for st in steps[1:] if st['side']!=2]  # erste Haltung: keine Pause davor
+            np_=[st for st in steps if st['side']!=2]  # 3.17: auch vor der ersten Haltung (Einleitung „Schnelles Dehnen“ / „Dehnen nach dem Training“ + Als Nächstes + Name)
             chk(len(prep)==len(np_) and all(s[-2:]==['u_als_naechstes',st['c']] for s,st in zip(prep,np_)),f"Yoga {kind}: in der Pause 'Als Nächstes' + Name")
+            chk(bool(prep) and prep[0][0]==('y_start_quick' if kind=='quick' else 'y_start_post') and sum(x.startswith('y_start_') for s in log for x in s)==1,f"Yoga {kind} 3.17: Einleitung genau einmal vor der ersten Haltung {prep[:1]}")
             chk(not ov,f"Yoga {kind}: keine überlappenden Ansagen {ov[:3]}")
             chk(not any('next_ex' in s for s in log) and all(s.count('u_als_naechstes')==1 for s in prep),f"Yoga {kind}: 'Als Nächstes' je Pause einmal, nie 'Nächste Übung'")
             chk(sum(s.count('halfway') for s in log)<=1,f"Yoga {kind}: Halbzeit höchstens einmal")

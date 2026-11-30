@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.17
+- **95 neue JAI-Ansagen** (batch_20–22, je mit „Systemstart“/„Systemende“ als Vor-/Nachlauf), geschnitten und mit der gleichen Effekt-Kette bearbeitet wie die vorhandenen Clips (64 kbit/s, 44,1 kHz, mono, ca. −16 LUFS); 740 Clips gesamt. Prüfung ohne Transkription über Segmentzahl, Längen und Nachbarschaft (Korrelation Dauer/Zeichen 0,86–0,90).
+- **Kampf-Einheit**: „Kampf-Einheit wird geladen“ mit Begrüßung, Schwerpunkt („Heute Boxen“ / Muay Thai / MMA / „alles gemischt“), Stufe, „Heute mit Partner“ bzw. Kurz-Hinweis; jede Kampf-Übung mit eigenem Namen bei „Als Nächstes“ und beim Start (Crosstrainer-Schritt mit dem vorhandenen Aufwärm-Clip); Abschnitte Technik, Runden, Kondition, Dehnen; „Runde eins von vier“ … bzw. „Runde vier. Letzte Runde“, „Noch 10 Sekunden“, „Runde vorbei“ + „Rundenpause und durchatmen“, „Pause“ in der Kondition; Ende „Kampf-Einheit abgeschlossen. Gut gekämpft Joschy“ (andere Profile ohne Namen, Abbruch ohne Lob).
+- **Freier Timer**: „Timer gestartet“ mit Dauer („Eine Minute und dreißig Sekunden“, „zwei Minuten“ …), „Noch 10 Sekunden“, pausiert/weiter, „Timer neu gestartet“, „Timer abgebrochen“ (nur echter Abbruch), „Timer abgelaufen“ nach dem Gong.
+- **Warteschlange für Ansagen**: Einleitungen und Timer-Ansagen werden nie abgeschnitten; was währenddessen kommt, folgt danach (gleiche Ansage nur einmal, veraltete Zähl-Clips verfallen). Nichts überlagert sich, „JAI aus“ bleibt still, ein fehlender Clip wird übersprungen.
+- **Aufwärmen**: „Jetzt dehnen“ vor Dehnübungen, „Letzte Aufwärmübung“, „Als Nächstes“ jetzt auch für die Fighter-Mobility, „Aufwärmen abgeschlossen“ bzw. „übersprungen“ vor der ersten Übung.
+- **Yoga**: „Die Yoga-Einheit beginnt“ (mit Begrüßung), „Dehnen nach dem Training“, „Schnelles Dehnen“, „Als Nächstes“ auch vor der ersten Haltung, „Seite wechseln“, „Yoga-Einheit abgeschlossen“.
+- **Hang-Pause und Hang-Test** mit Ansagen: „Die Hang-Pause beginnt“ bzw. „Hang-Test mit nur einem Versuch“, „Greif die Stange“ (der Countdown startet erst danach, 3-2-1 als Stimme), „Frei hängen“ bzw. „Halten“, „Und loslassen“, Ergebnis „42 Sekunden frei gehangen“ (+ „Neuer Bestwert“), „Hang-Pause erledigt“. Piepser bleiben am Ende jeder Haltung und ohne JAI.
+- Schlüssel „shrimp“ sauber getrennt: Kampf-Hüftflucht `fight_shrimp`, Shrimp Squat `ex_shrimp` (kein Rückgriff auf Kraft-Clips im Kampf).
+- Manifest bereinigt: Gruppe `kampf317`, batch_20–22 mit Schnittprüfung, erledigte pending-Listen entfernt, batch_09–17 als erzeugt markiert, leere Flow-/Sitzungsfelder entfernt (außer `voice_id` keine ElevenLabs-ID).
+- Version 3.17 (versionCode 32, als Text). Tests: t43 neu (Ansage-Reihenfolge Kampf solo/Partner/kurz, Timer, Aufwärmen, Yoga, Hang; alle 95 IDs gespielt), t36 deckt die Fighter-Mobility-Clips und die Yoga-Einleitung ab; Versionsprüfungen auf „3.17“.
+
 ## 3.16
 - **Start-Animation endet weicher**: „HOMEGYM by Joschy“ bleibt nach dem Einblenden (ab ca. 4,65 s) rund 2,5 s ruhig voll sichtbar stehen, danach blendet die App über 0,6 s weich ein statt abrupt. Gesamtdauer 7,8 s (vorher 5 s); der Ablauf davor ist unverändert. Tippen überspringt weiterhin jederzeit, bei reduzierter Bewegung bleibt die Animation kurz (0,6 s), die App lädt wie bisher im Hintergrund darunter.
 - Tests: t37 und t39 an die neue Dauer angepasst (7,8 s ± 0,3, Schriftzug in der Haltephase sichtbar und Szene ruhig, weiche Ausblendung, Tippen auch in der Haltephase); Versionsprüfungen auf „3.16“.

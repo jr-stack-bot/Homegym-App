@@ -373,19 +373,26 @@ function kfCur(){const r=S.frun;return r&&r.steps[Math.min(r.i,r.steps.length-1)
 function kfGong(n){for(let i=0;i<(n||1);i++)setTimeout(()=>{beep(523,.55,.32);setTimeout(()=>beep(784,.45,.18),60)},i*420);vib(n>1?[200,120,200]:250)}
 function kfAdvance(quiet){const r=S.frun;if(!r||r.ph==="done")return;const st=kfCur();
   if(r.ph==="prep"){r.ph="work";r.end=r.end+st.sec*1000;if(!quiet&&st.part==="rounds"&&!st.rest)kfGong(1)}
-  else{if(!quiet&&st.part==="rounds"&&!st.rest)kfGong(3);r.i++;if(r.i>=r.steps.length){kfFinish();return}const nx=kfCur();if(nx.rest){r.ph="work";r.end=r.end+nx.sec*1000}else{r.ph="prep";r.end=r.end+KF_PREP*1000}}
+  else{if(!quiet&&st.part==="rounds"&&!st.rest){kfGong(3);r.rEnd=1}r.i++;if(r.i>=r.steps.length){kfFinish();return}const nx=kfCur();if(nx.rest){r.ph="work";r.end=r.end+nx.sec*1000}else{r.ph="prep";r.end=r.end+KF_PREP*1000}}
   if(!quiet)kfAnnounce()}
-function kfJai(k){return k&&JAI_IDS.has("fight_"+k)?["fight_"+k]:[]}
+/* 3.17 (@ Joschy): Kampf-Ansagen. Clip-Schlüssel immer "fight_"+KF-Schlüssel (Kampf-Hüftflucht "shrimp" -> fight_shrimp,
+   der Shrimp Squat aus EX bleibt ex_shrimp: kein Rückgriff auf EX-Clips). Crosstrainer-Schritt "cardio" nutzt den Aufwärm-Clip. */
+function kfJai(k,st){if(k==="cardio"&&st&&typeof jaiWarmId==="function"){const id=jaiWarmId({anim:st.an,n:st.n});return id?[id]:[]}return k&&KF[k]&&JAI_IDS.has("fight_"+k)?["fight_"+k]:[]}
+function kfRoundSeq(st){if(!st.round)return[];return st.round<st.rounds?["kf_round_"+st.round,"u_von",...jaiNum(st.rounds)]:["kf_round_"+st.round,"kf_round_last"]}/* letzte: „Runde drei. Letzte Runde.“ */
+function kfIntro(r){const P=r.plan||{};return[jaiGreet(),"kf_load","kf_focus_"+P.focus,"kf_stage_"+P.stage,...(P.partner?["kf_partner"]:[]),...(P.quick?["quick"]:[])]}
 function kfAnnounce(){const r=S.frun;if(!r||r.ph==="done"||nativeBg())return;const st=kfCur();const key=r.i+":"+r.ph;if(r.ann===key)return;r.ann=key;
-  if(st.rest){const nx=r.steps[r.i+1];announce(st.part==="rounds"?"Rundenpause. Durchatmen.":"Kurze Pause",[]);return}
-  if(r.ph==="prep")announce(`Gleich: ${st.n}`,["u_als_naechstes",...kfJai(st.k)]);
-  else{beep(880,.12);vib(80);announce(st.round?`Runde ${st.round} von ${st.rounds}. ${st.n}`:st.n,kfJai(st.k))}}
+  const re=r.rEnd?["kf_round_end"]:[];r.rEnd=0;/* „Runde vorbei“ in derselben Ansage wie das Folgende: nichts schneidet sich ab */
+  if(st.rest){announce((re.length?"Runde vorbei. ":"")+(st.part==="rounds"?"Rundenpause. Durchatmen.":"Kurze Pause"),[...re,st.part==="rounds"?"kf_round_rest":"rest"]);return}
+  const pv=r.steps.slice(0,r.i).filter(x=>!x.rest).pop();const part=r.i===0?(st.part==="warm"?["warm_start"]:[]):pv&&pv.part!==st.part?["kf_part_"+st.part]:[];
+  if(r.ph==="prep"){const intro=r.i===0&&!r.intro;if(intro)r.intro=1;
+    announce(`${intro?"Kampf-Einheit wird geladen. ":""}Gleich: ${st.n}`,[...(intro?kfIntro(r):[]),...re,...part,"u_als_naechstes",...kfJai(st.k,st)],intro?{pling:true,protect:true}:undefined)}
+  else{beep(880,.12);vib(80);announce(st.round?`${st.round<st.rounds?`Runde ${st.round} von ${st.rounds}`:`Runde ${st.round}. Letzte Runde`}. ${st.n}`:st.n,[...re,...kfRoundSeq(st),...kfJai(st.k,st)])}}
 function kfTick(){const r=S.frun;if(!r||$("#fight").hidden)return;if(r.ph==="done")return;const now=Date.now();let ch=false;
   if(!r.paused){let n=0;const bg=nativeBg();while(r.ph!=="done"&&now>=r.end&&n<400){const last=now<r.end+1500;kfAdvance(bg||!last);n++;ch=true}}
   if(ch){save();kfRender();nativeState();return}
   const left=r.paused?r.left:(r.end-now)/1000;const st=kfCur();const s=Math.ceil(left);
   /* Ansagen: 10 s vor Rundenende Klopfzeichen, 3-2-1 vor jedem Start */
-  if(!r.paused){const cue=r.i+":"+r.ph+":"+s;if(r.cue!==cue){r.cue=cue;if(r.ph==="work"&&st.part==="rounds"&&!st.rest&&s===10){beep(1200,.06,.2);setTimeout(()=>beep(1200,.06,.2),180)}
+  if(!r.paused){const cue=r.i+":"+r.ph+":"+s;if(r.cue!==cue){r.cue=cue;if(r.ph==="work"&&st.part==="rounds"&&!st.rest&&s===10&&st.sec>15){beep(1200,.06,.2);setTimeout(()=>beep(1200,.06,.2),180);setTimeout(()=>announce("Noch zehn Sekunden",["ten_left"],{interrupt:false}),420)}
     if(((r.ph==="prep")||(st.rest))&&s>=1&&s<=3)beep(s===1?988:740,.1,.22)}}
   const t=$("#kfTm");if(t)t.textContent=mmss(left);const c=$("#kfClock");if(c)c.textContent=mmss((now-r.start)/1000);
   const tot=r.ph==="prep"?KF_PREP:st.sec;const ring=$("#kfRing");if(ring)ring.style.strokeDashoffset=String(KF_C*(1-Math.max(0,Math.min(1,left/tot))))}
@@ -399,7 +406,7 @@ function kfFinish(early){const r=S.frun;if(!r)return;const of=r.steps.filter(s=>
   r.rec={dur:Math.round((Date.now()-r.start)/1000),n,of,rounds:rd};
   kfS().log.push({date:new Date().toISOString(),dur:r.rec.dur,focus:r.plan.focus,stage:r.plan.stage,quick:!full,partner:!!r.plan.partner,rounds:rd,n,of});
   r.ph="done";r.i=Math.min(r.i,r.steps.length);save();beep(660,.15);setTimeout(()=>beep(880,.25),180);vib([120,80,240]);
-  announce("Kampf-Einheit geschafft",["done_hold"].filter(x=>JAI_IDS.has(x)));kfRender();nativeState(true)}
+  announce(early?"Kampf-Einheit abgeschlossen":"Kampf-Einheit abgeschlossen. Gut gekämpft",early?["kf_done"]:["kf_done",jaiNamed("kf_done_praise")],{interrupt:true});kfRender();nativeState(true)}
 function kfAskClose(){const r=S.frun;if(!r)return;if(r.ph==="done"){S.frun=null;save();kfClose();return}const n=kfDoneCount(r);
   openSheet(`<h2 style="font-size:24px">Kampf-Einheit beenden?</h2><p class="muted" style="margin:0">${n?`Bisher ${n} Übungen bzw. Runden geschafft. Speichern zählt für Verlauf und Statistik.`:"Noch nichts geschafft."}</p>
    ${n?`<button class="btn primary block" id="kfEndSave">Speichern und beenden</button>`:""}<button class="btn block" id="kfEndDrop">Verwerfen</button><button class="btn ghost block" data-close>Weiter trainieren</button>`);
@@ -515,13 +522,19 @@ function ftS(){if(!S.timer||S.timer.v!==1||!("run" in S.timer)||!("last" in S.ti
 let FT={open:false,cue:"",blink:0,lp:null,iv:null,wait:false};
 function ftOtherEnd(){try{const ss=S.session;if(ss&&ss.restEnd&&!$("#rest").hidden)return ss.restEnd;if(S.yrun&&!S.yrun.paused&&S.yrun.ph!=="done"&&typeof yHoldEnd==="function")return yHoldEnd();if(S.frun&&!S.frun.paused&&S.frun.ph!=="done")return S.frun.end}catch(e){}return null}
 function ftLeft(){const r=ftS().run;if(!r)return 0;return r.paused?r.left:Math.max(0,(r.end-Date.now())/1000)}
-function ftStart(sec){if(!FT_VALS.includes(sec))return false;audio();const T=ftS();T.last=sec;T.run={dur:sec,end:Date.now()+sec*1000,paused:false,left:sec,fired:false};FT.open=false;FT.cue="";save();ftRender();nativeState(true);return true}
-function ftToggle(){const r=ftS().run;if(!r)return;if(r.fired){ftCancel();return}const now=Date.now();if(r.paused){r.end=now+r.left*1000;r.paused=false}else{r.left=Math.max(0,(r.end-now)/1000);r.paused=true}save();ftRender();nativeState(true)}
+/* 3.17 (@ Joschy): JAI-Ansagen des freien Timers laufen über die Warteschlange (queue + protect): sie warten auf eine laufende Trainingsansage
+   und werden selbst nicht abgeschnitten. Bei „JAI aus“ still (announce), fehlt ein Clip, entfällt er (jaiPlay filtert). */
+function ftSay(text,seq,o){announce(text,seq,{queue:true,protect:true,...(o||{})})}
+function ftStart(sec,re){if(!FT_VALS.includes(sec))return false;audio();const T=ftS();T.last=sec;T.run={dur:sec,end:Date.now()+sec*1000,paused:false,left:sec,fired:false};FT.open=false;FT.cue="";save();ftRender();nativeState(true);
+  if(re)ftSay("Timer neu gestartet",["ft_restart"]);else ftSay("Timer gestartet, "+ftDurTxt(sec),["ft_start",...jaiDur(sec)]);return true}
+function ftDurTxt(s){const m=Math.floor(s/60),h=s%60===30;return!m?s+" Sekunden":(m===1?"eine Minute":m+" Minuten")+(h?" und dreißig Sekunden":"")}
+function ftToggle(){const r=ftS().run;if(!r)return;if(r.fired){ftCancel();return}const now=Date.now();if(r.paused){r.end=now+r.left*1000;r.paused=false;ftSay("Weiter",["resume"])}else{r.left=Math.max(0,(r.end-now)/1000);r.paused=true;ftSay("Timer pausiert",["paused"])}save();ftRender();nativeState(true)}
 function ftCancel(){const T=ftS();T.run=null;FT.blink=0;save();ftRender();nativeState(true)}
-function ftRestart(){const T=ftS();const d=T.run?T.run.dur:T.last;if(d)ftStart(d)}
+function ftRestart(){const T=ftS();const d=T.run?T.run.dur:T.last;if(d)ftStart(d,true)}
+function ftAbort(){const r=ftS().run;const user=!!r&&!r.fired;ftCancel();if(user)ftSay("Timer abgebrochen",["ft_cancel"])}/* nur echter Abbruch, nicht das Schließen nach Ablauf */
 function ftEnd(){const T=ftS();const r=T.run;if(!r||r.fired)return;r.fired=true;r.paused=false;save();FT.blink=Date.now();
   const ring=()=>{beep(523,.6,.34);setTimeout(()=>beep(784,.5,.22),70);setTimeout(()=>{beep(523,.6,.3);setTimeout(()=>beep(784,.6,.2),70)},520);vib([300,150,300]);window.__ftLog&&window.__ftLog.push({end:Date.now()})};
-  const go=(n)=>{if(typeof JAI!=="undefined"&&JAI.speaking&&n<40){setTimeout(()=>go(n+1),150);return}ring()};go(0);
+  const go=(n)=>{if(typeof JAI!=="undefined"&&JAI.speaking&&n<40){setTimeout(()=>go(n+1),150);return}ring();setTimeout(()=>ftSay("Timer abgelaufen",["ft_end"]),1250)};go(0);
   toast("Timer abgelaufen");ftRender();setTimeout(()=>{const T2=ftS();if(T2.run&&T2.run.fired&&Date.now()-FT.blink>=7900){T2.run=null;save();ftRender();nativeState(true)}},8000)}
 /* sichtbar: in jeder aktiven Trainings-Ansicht; läuft ein Timer, auch sonst (damit er nie verloren geht) */
 function ftCtx(){const vis=id=>{const e=$(id);return!!e&&!e.hidden};if(vis("#onb")||!$("#ftimer"))return null;
@@ -538,11 +551,11 @@ function ftRender(){const el=$("#ftimer");if(!el)return;const ctx=ftCtx();const 
      <button class="ftx" id="ftRe" aria-label="Timer neu starten"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button><button class="ftx" id="ftX" aria-label="Timer abbrechen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   const m=$("#ftMain");let lp=false;m.onpointerdown=()=>{lp=false;clearTimeout(FT.lp);FT.lp=setTimeout(()=>{lp=true;vib(40);ftRestart()},650)};
   m.onpointerup=m.onpointerleave=m.onpointercancel=()=>clearTimeout(FT.lp);m.onclick=()=>{if(lp)return;audio();ftToggle()};
-  $("#ftRe").onclick=()=>{audio();ftRestart()};$("#ftX").onclick=ftCancel}
+  $("#ftRe").onclick=()=>{audio();ftRestart()};$("#ftX").onclick=ftAbort}
 function ftTick(){if(!$("#ftimer"))return;const T=ftS();const r=T.run;const el=$("#ftimer");const ctx=ftCtx();if(!!ctx===(el&&el.hidden)){ftRender();return}if(el&&ctx&&el.dataset.ctx!==ctx)ftRender();
   if(!r)return;if(r.fired)return;const left=ftLeft();
   if(!r.paused&&left<=0){ftEnd();return}
-  if(!r.paused){const s=Math.ceil(left);const cue=r.end+":"+s;if(FT.cue!==cue){FT.cue=cue;if(s>=1&&s<=3&&!(typeof JAI!=="undefined"&&JAI.speaking)&&!nativeBg())beep(s===1?988:740,.1,.22)}}
+  if(!r.paused){const s=Math.ceil(left);const cue=r.end+":"+s;if(FT.cue!==cue){FT.cue=cue;if(s>=1&&s<=3&&!(typeof JAI!=="undefined"&&JAI.speaking)&&!nativeBg())beep(s===1?988:740,.1,.22);if(s===10&&r.dur>15)ftSay("Noch zehn Sekunden",["ten_left"],{maxAge:2500})}}
   const t=$("#ftT");if(t)t.textContent=mmss(Math.ceil(left));const g=$("#ftRing");if(g)g.style.strokeDashoffset=String(2*Math.PI*16*(1-left/r.dur))}
 {const st=document.createElement("style");st.textContent=`#ftimer{position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(64px + env(safe-area-inset-bottom,0px));padding:0 calc(12px + env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) calc(12px + env(safe-area-inset-left,0px));
   display:flex;align-items:center;justify-content:flex-end;background:var(--bg);border-top:1px solid var(--line2);box-shadow:0 -6px 18px rgba(0,0,0,.35)}
