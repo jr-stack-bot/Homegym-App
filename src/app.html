@@ -418,7 +418,7 @@ const EQUIPMENT = {
   "Power Rack mit Klimmzugstange, J-Hooks und Sicherheitsablagen",
   "2 Olympia-Langhanteln (20 kg), eine in Silber (Chrom) und eine in Gold, mit Klemmen",
   "Bumper Plates: 25 kg rot, 20 kg blau, 15 kg gelb, 10 kg grün, dazu kleine schwarze Scheiben",
-  "Kurzhantel-Set Gummi PRO (Gorilla Sports), feste Paare: 2,5 · 5 · 7,5 · 10 · 12,5 · 15 · 17,5 · 20 kg",
+  "Kurzhantel-Set Gummi PRO (Gorilla Sports), feste Paare: 2,5 · 5 · 7,5 · 10 · 12,5 · 15 · 17,5 · 20 · 22,5 · 25 kg",
   "Verstellbare Hantelbank mit Beinpolster",
   "Crosstrainer und Laufband"],
  "Zubehör":[
@@ -427,12 +427,16 @@ const EQUIPMENT = {
   "Liegestütz-Brett und drehbare Liegestütz-Griffe",
   "Boxsack, Gymnastikball, Faszienrolle, Yogamatte"]
 };
-/* 3.7: Joschys Kurzhantel-Paare (kg je Hand). Vorschläge und Steigerung springen nur zwischen diesen Paaren, 20 kg ist das Maximum. */
-const JOSCHY_DB=[2.5,5,7.5,10,12.5,15,17.5,20];
+/* 3.7: Joschys Kurzhantel-Paare (kg je Hand). Vorschläge und Steigerung springen nur zwischen diesen Paaren.
+   3.18 (@ Joschy): neu gekauft 22,5 und 25 kg, damit 10 Paare und 25 kg ist das Maximum. */
+const JOSCHY_DB=[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25];
+const JOSCHY_DB_OLD=[2.5,5,7.5,10,12.5,15,17.5,20];/* Stand 3.7–3.17, nur für die Umstellung dbMigrate318 */
 /* 3.8 (@ Joschy): so sehen Joschys Kurzhanteln aus (Set Gummi PRO, Maße laut Hersteller: Ø Kopf und Gesamtlänge in cm, Griff 15 cm):
    runde Köpfe aus schwarzem Gummi, Chrom-Griff mit Rändel, Chrom-Ring am Griff, Gewichtsplakette rot/schwarz mit der Zahl.
-   Die Köpfe werden mit dem Gewicht vor allem breiter (2,5 kg: 5,8 cm, 20 kg: 11,5 cm je Kopf), der Durchmesser wächst wenig. */
-const DB_LOOK={2.5:[13.5,26.5],5:[14.3,28],7.5:[14.3,31],10:[14.3,33],12.5:[14.3,35.5],15:[14.8,36.5],17.5:[15,38],20:[16,38]};
+   Die Köpfe werden mit dem Gewicht vor allem breiter (2,5 kg: 5,8 cm, 20 kg: 11,5 cm je Kopf), der Durchmesser wächst wenig.
+   3.18: 22,5 und 25 kg gleiche Bauart (Maße wie bisher in der Start-Animation). */
+const DB_LOOK={2.5:[13.5,26.5],5:[14.3,28],7.5:[14.3,31],10:[14.3,33],12.5:[14.3,35.5],15:[14.8,36.5],17.5:[15,38],20:[16,38],22.5:[16.6,40],25:[17.2,42]};
+const DB_MAX=Math.max(...Object.keys(DB_LOOK).map(Number));/* 3.18: schwerstes Paar (Platzbedarf der Animationen) */
 const DB_STD=10,BAR_STD=60;/* Standardgewicht, wenn eine Animation kein konkretes Gewicht kennt (Bibliothek, Vorschau) */
 function dbLook(kg){kg=+kg>0?+kg:DB_STD;const ks=Object.keys(DB_LOOK).map(Number).sort((a,b)=>a-b);let D,L;
   if(kg<=ks[0])[D,L]=DB_LOOK[ks[0]];else if(kg>=ks[ks.length-1])[D,L]=DB_LOOK[ks[ks.length-1]];
@@ -636,11 +640,20 @@ function dbMigrate(st){const pr=st&&st.profile;if(!pr||typeof pr!=="object"||pr.
   const g=[...pr.gear].sort().join(",");const byPreset=pr.preset==="joschy"||g===[...JOSCHYGEAR].sort().join(",")||g===[...OLDJOSCHY].sort().join(",");
   const oldList=cur.every(x=>x===5||x===7.5);/* leer = verstellbar, sonst nur die verkauften Paare */
   if(!pr.gear.includes("db")||!(byName||(byPreset&&oldList)))return false;/* nicht Joschys Liste: nichts ändern */
-  pr.db37=1;pr.weights={...(W||{}),db:JOSCHY_DB.slice()};
+  pr.db37=1;pr.db318=1;pr.weights={...(W||{}),db:JOSCHY_DB.slice()};
   const ss=st.session;if(ss&&Array.isArray(ss.items)&&Array.isArray(ss.log))ss.items.forEach((it,i)=>{const l=ss.log[i];const e=it&&EX[it.ex];
     if(!l||!Array.isArray(l.sets)||!e||e.type!=="db"||!(NEEDS[it.ex]||[]).flat().includes("db")||(NEEDS[it.ex]||[]).flat().includes("kb"))return;
     for(const x of l.sets)if(x&&!x.done&&+x.w>0)x.w=snapW(JOSCHY_DB,+x.w)});
   return true}
+/* 3.18 (@ Joschy): einmalige, idempotente Ergänzung der neuen Paare 22,5 und 25 kg. Nur wenn die gespeicherte Kurzhantel-Liste genau
+   Joschys bisheriges Set (8 Paare bis 20 kg) ist und es Joschys Profil ist (Name Joschy/Yoshi, Preset "joschy" oder schon umgestellt, db37).
+   Marke profile.db318: läuft nur einmal, spätere eigene Änderungen in der Liste bleiben. Offene Sätze bleiben unverändert. */
+function dbMigrate318(st){const pr=st&&st.profile;if(!pr||typeof pr!=="object"||pr.db318)return false;
+  const W=pr.weights&&typeof pr.weights==="object"&&!Array.isArray(pr.weights)?pr.weights:null;if(!W||!Array.isArray(W.db))return false;
+  const cur=[...new Set(W.db.map(Number).filter(x=>x>0))].sort((a,b)=>a-b);
+  const mine=/^(joschy|yoshi)$/i.test(String(pr.name||"").trim())||pr.preset==="joschy"||!!pr.db37;
+  if(!mine||cur.join(",")!==JOSCHY_DB_OLD.join(","))return false;
+  pr.db318=1;pr.weights={...W,db:JOSCHY_DB.slice()};return true}
 function save(){if(window.__hgLock)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
 
@@ -1045,7 +1058,7 @@ function boundsOf(def,g,still){const ck=(g||"_")+(still?"s":"");def._bb=def._bb|
   if(g&&typeof animPose==="function"&&typeof cycT==="function"){const st=phaseAt.still;if(still){phaseAt.still=true;try{poses.push(animPose(def,def.tempo[0]*.55,g).o)}catch(e){}}/* still preview: just the frame it shows (no lag tables for the library) */
     else{const T=cycT(def);phaseAt.still=false;for(let i=0;i<48;i++){try{poses.push(animPose(def,(i+.5)/48*T,g).o)}catch(e){}}}phaseAt.still=st}
   for(const o of poses){for(const k in o)if(Array.isArray(o[k])&&o[k].length===2&&typeof o[k][0]==="number")inc(o[k],bndR(k));
-    for(const e of def.eq){if(e.t==="plate"){const p=o[e.at];inc(p?add(p,[0,e.dy||0]):null,(e.r||21)+7)}if(e.t==="db"&&o[e.at]){const X=dbExtent(o,e.at,g,def.view==="front",20,e.dir);inc([X[0],X[1]]);inc([X[2],X[3]])}if(e.t==="bar"){inc([-44,-4]);inc([44,20])}if(e.t==="box"){inc([e.x,e.y]);inc([e.x+e.w,e.y])}if(e.t==="band")inc(e.from);if(e.t==="rackbar"){inc(e.at,6);inc([e.at[0],0]);inc([e.at[0]+10,e.at[1]+31])}if(e.t==="bag"){inc([e.x,40]);inc([e.x+34,178]);inc([e.x+17,215])}if(e.t==="tread"){inc([-62,0]);inc([66,0])}if(e.t==="wall"){inc([e.x-8,0]);inc([e.x,190])}if(typeof extraBounds==="function")extraBounds(e,o,inc)}}
+    for(const e of def.eq){if(e.t==="plate"){const p=o[e.at];inc(p?add(p,[0,e.dy||0]):null,(e.r||21)+7)}if(e.t==="db"&&o[e.at]){const X=dbExtent(o,e.at,g,def.view==="front",DB_MAX,e.dir);inc([X[0],X[1]]);inc([X[2],X[3]])}if(e.t==="bar"){inc([-44,-4]);inc([44,20])}if(e.t==="box"){inc([e.x,e.y]);inc([e.x+e.w,e.y])}if(e.t==="band")inc(e.from);if(e.t==="rackbar"){inc(e.at,6);inc([e.at[0],0]);inc([e.at[0]+10,e.at[1]+31])}if(e.t==="bag"){inc([e.x,40]);inc([e.x+34,178]);inc([e.x+17,215])}if(e.t==="tread"){inc([-62,0]);inc([66,0])}if(e.t==="wall"){inc([e.x-8,0]);inc([e.x,190])}if(typeof extraBounds==="function")extraBounds(e,o,inc)}}
   const fl=floorOf(def);if(fl!=null)y0=Math.min(y0,fl);if(def.padT)y1+=def.padT;
   def._bb[ck]={x0,y0,x1,y1};return{x0,y0,x1,y1}}
 /* 3.8 (@ Joschy): Umriss einer Kurzhantel (beide Köpfe) in Figur-Einheiten: Griffmitte wie beim Zeichnen (Faustmitte), Achse wie beim Zeichnen.
@@ -2970,7 +2983,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   <button class="btn ghost block" id="reset">Alle Daten löschen</button>
   <p class="muted" style="font-size:12px;text-align:center;margin:0" id="verLine">Homegym · Version ${APP_VER} · @ Joschy</p>`;
   const wDraft=weightsDraft();bindGear("s",gearDraft,()=>{if(gearDraft._picked==="joschy"&&!(wDraft.db||[]).length)wDraft.db=JOSCHY_DB.slice();renderWEd(gearDraft,wDraft)});
-  $("#gearSave").onclick=()=>{S.profile={...(S.profile||{}),gear:[...gearDraft],gearV:2,preset:gearDraft._picked||presetOf(gearDraft),weights:normWeights(wDraft),kbMix:wDraft._kbMix!==false,db37:1};const ch=adaptSession();save();toast(ch?"Plan an neue Geräte angepasst":"Geräte gespeichert");renderSet()};
+  $("#gearSave").onclick=()=>{S.profile={...(S.profile||{}),gear:[...gearDraft],gearV:2,preset:gearDraft._picked||presetOf(gearDraft),weights:normWeights(wDraft),kbMix:wDraft._kbMix!==false,db37:1,db318:1};const ch=adaptSession();save();toast(ch?"Plan an neue Geräte angepasst":"Geräte gespeichert");renderSet()};
   $("#bkBtn").onclick=openBackup;bindExtras();
   for(const b of document.querySelectorAll("[data-th]"))b.onclick=()=>{st.theme=b.dataset.th;save();applyTheme(st.theme);for(const t of document.querySelectorAll("[data-th]"))t.setAttribute("aria-checked",t.dataset.th===st.theme)};
   for(const b of document.querySelectorAll("[data-goal]"))b.onclick=()=>{st.goal=+b.dataset.goal;save();renderSet()};
@@ -3023,7 +3036,7 @@ function onbGear(a){const isJ=/^(joschy|yoshi)$/i.test(a.n);const sel=isJ?[...JO
   const info=()=>{const el=$("#onbGearInfo");if(el)el.textContent=sel.length?sel.length+" von "+GEAR.length+" Geräten ausgewählt":"Keine Geräte · Training nur mit Körpergewicht"};
   bindGear("o",sel,info);
   $("#onbBack").onclick=()=>{openOnboarding();const nmi=$("#onbName");if(nmi){nmi.value=a.n;nmi.dispatchEvent(new Event("input"))}};
-  $("#onbGearForm").onsubmit=e=>{e.preventDefault();S.profile={...(S.profile||{}),name:a.n,gear:[...sel],gearV:2,preset:sel._picked||presetOf(sel)};delete S.profile.db37;dbMigrate(S);S.settings.goal=a.goal;S.settings.fig=a.fig;
+  $("#onbGearForm").onsubmit=e=>{e.preventDefault();S.profile={...(S.profile||{}),name:a.n,gear:[...sel],gearV:2,preset:sel._picked||presetOf(sel)};delete S.profile.db37;delete S.profile.db318;dbMigrate(S);S.settings.goal=a.goal;S.settings.fig=a.fig;
     S.body=S.body||[];const d=todayKey();if(!S.body.some(b=>b.d===d))S.body.push({d,kg:a.kg});save();$("#onb").hidden=true;go("home");toast("Hallo, "+a.n+"!")}}
 const RENDER={home:renderHome,lib:renderLib,hist:renderHist,tips:renderTips,set:renderSet};
 
@@ -3075,7 +3088,7 @@ const MOTION={
 };
 for(const k in MOTION){const d=AN[k];if(!d)continue;const m=MOTION[k];for(const f in m){if(f==="A"||f==="B")Object.assign(d[f],m[f]);else d[f]=m[f]}}
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.17",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.18",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",
@@ -3604,9 +3617,8 @@ function splToday(){try{const p=prog(),ss=S.session,cw=ss?(ss.week||1):p.block,r
   return["Heute: "+nm[0],nm[1]||"","Block "+cw+" von 4"]}catch(e){return["Heute: Training","",""]}}
 /* 3.10 (@ Joschy): Urkunde = bester Hang-Test (S.hang.tests) */
 function splHang(){try{const T=typeof hgS==="function"?hgS().tests:[];const b=T.reduce((m,x)=>Math.max(m,+x.s||0),0);return b>0?"Hang-Rekord: "+b+" s":"Hang-Rekord: bald!"}catch(e){return"Hang-Rekord: bald!"}}
-/* 3.10: Maße der zwei schweren Paare, die es nur in der Start-Animation gibt (App bleibt bei max. 20 kg) */
-const SPL_DB={22.5:[16.6,40],25:[17.2,42]};
-function splDbDims(kg){const L=SPL_DB[kg],D=L?(()=>{const th=(L[1]-15)/2*.6;return{rr:L[0]/2*.78,th,off:4.5+th/2}})():dbDims(kg);
+/* 3.10: Maße der Kurzhanteln in der Start-Animation; 3.18: 22,5 und 25 kg stehen jetzt in DB_LOOK (Joschy hat sie gekauft) */
+function splDbDims(kg){const D=dbDims(kg);
   return{...D,rr:D.rr*(.86+.3*kg/25)}}/* Kopf je nach Gewicht etwas deutlicher (nur Start-Animation), damit 2,5 bis 25 kg auch klein gut zu unterscheiden sind */
 function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.querySelector(".spl-in svg");if(!ic)return null;
   const mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(at))e.setAttribute(k,v);if(par)par.appendChild(e);return e};
@@ -3774,8 +3786,7 @@ function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.qu
      unteren Querstrebe; oben hinten ein Doppelholm, davor und tiefer ein zweiter Doppelholm, beide mit V-förmigen Gummiauflagen. Die Holme liegen
      auf den Kopfplatten der Seitenteile, die Füße stehen auf dem Boden, jede Hantel liegt in ihren zwei V-Auflagen (Griff quer, Stirnseite mit
      Plakette zum Raum). Lage nach Joschys rotem Pfeil: vorn unten links beginnend, schräg nach hinten oben rechts Richtung linker Rack-Fuß, ohne
-     das Rack zu berühren. Vorn (zum Betrachter) die schweren Paare bis 25 kg, hinten die kleinen; 22,5 und 25 kg gibt es nur hier, die App selbst
-     bleibt bei Joschys 8 Paaren bis 20 kg. Auf der unteren Querstrebe des vorderen Seitenteils steht in Weiß „Joschy“.
+     das Rack zu berühren. Vorn (zum Betrachter) die schweren Paare bis 25 kg, hinten die kleinen; seit 3.18 sind das genau Joschys 10 Paare (JOSCHY_DB). Auf der unteren Querstrebe des vorderen Seitenteils steht in Weiß „Joschy“.
      Maße in cm am Gestell (l = entlang der Ablage nach hinten, d = quer zum Raum hin, h = Höhe), SM = Meter je cm in der Szene. */
   const RACK_KG=[],gl=[];{const SM=.0046,X0=-.69,Z0=1.93,PH=10*Math.PI/180,AL=[-Math.sin(PH),0,Math.cos(PH)],AD=[Math.cos(PH),0,Math.sin(PH)];
     const LEN=190,FA=8,FB=LEN-8,TW=5;
@@ -3890,7 +3901,7 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
 normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
 {const e=exNorm(S.extras);if(JSON.stringify(e)!==JSON.stringify(S.extras)){S.extras=e;save()}}/* 3.5 Extras (idempotent) */
-if(dbMigrate(S))save();/* 3.7: Joschys Kurzhanteln -> Set Gummi PRO (idempotent, läuft auch nach einem Backup-Import, der neu lädt) */
+{const m37=dbMigrate(S),m318=dbMigrate318(S);if(m37||m318)save()}/* 3.7: Joschys Kurzhanteln -> Set Gummi PRO; 3.18: + 22,5/25 kg (beide idempotent, laufen auch nach einem Backup-Import, der neu lädt) */
 migrate3();/* 3.0: plan position from completed units (idempotent; also runs after a backup import, which reloads) */
 applyTheme(curTheme());
 go("home");

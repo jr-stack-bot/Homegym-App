@@ -145,7 +145,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch()
         pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.17','string',5],f'Version 3.17 (Text), Backup-Format 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.18','string',5],f'Version 3.18 (Text), Backup-Format 5 {v}')
         r=await pg.evaluate("(ids)=>({miss:ids.filter(id=>!JAI_IDS.has(id)),sh:[kfJai('shrimp'),jaiEx('shrimp'),KF.shrimp.n,EX.shrimp.n],cardio:kfJai('cardio',{an:'cross',n:'Crosstrainer locker'})})",NEW)
         chk(len(NEW)==95 and not r['miss'],f"alle 95 neuen IDs in JAI_IDS {r['miss'][:5]}")
         chk(r['sh'][0]==['fight_shrimp'] and r['sh'][1]==['ex_shrimp'],f"„shrimp“ getrennt: Kampf {r['sh'][0]} ({r['sh'][2]}), Kraft {r['sh'][1]} ({r['sh'][3]})")

@@ -2,7 +2,7 @@
 
 ## Download
 
-**[Homegym 3.17 herunterladen (APK, ca. 9 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.17.apk)**
+**[Homegym 3.18 herunterladen (APK, ca. 9 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.18.apk)**
 
 Auf dem Android-Handy antippen, Datei öffnen und die Installation aus unbekannter Quelle einmalig erlauben. Ab Android 7.
 
@@ -66,7 +66,7 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 - Power Rack mit Klimmzugstange, J-Hooks und Sicherheitsablagen
 - 2 Olympia-Langhanteln (20 kg) mit Klemmen
 - Bumper Plates: 25 kg rot, 20 kg blau, 15 kg gelb, 10 kg grün, dazu kleine schwarze Scheiben
-- Kurzhantel-Set „Gummi PRO“ (Gorilla Sports), feste Paare: 2,5 · 5 · 7,5 · 10 · 12,5 · 15 · 17,5 · 20 kg
+- Kurzhantel-Set „Gummi PRO“ (Gorilla Sports), feste Paare: 2,5 · 5 · 7,5 · 10 · 12,5 · 15 · 17,5 · 20 · 22,5 · 25 kg
 - Verstellbare Hantelbank mit Beinpolster
 - Crosstrainer und Laufband
 
@@ -79,7 +79,7 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 - Trainingspartner mit Pratzen
 
 ## Installation
-1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.17.apk) laden (aktuell Version 3.17; ältere Versionen liegen im Ordner [`releases/`](releases/)).
+1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.18.apk) laden (aktuell Version 3.18; ältere Versionen liegen im Ordner [`releases/`](releases/)).
 2. Auf dem Handy öffnen und „Installation aus unbekannten Quellen“ erlauben.
 3. Beim ersten Training die Benachrichtigungen zulassen.
 
@@ -128,12 +128,13 @@ python3 tests/t29.py     # Figuren: Vergleich mit 3.0 (Gelenke/Griffpunkte gleic
 python3 tests/t30.py     # Yoga in 3 Stufen, 24-Wochen-Plan, Startstufe, Übernahme aus 3.1, Profi-Sicherheit, Übungen ohne Geräte, Hauptübungen wie in 3.1
 python3 tests/t32.py     # Griffkraft & Hängen: Stufen, Hang-Test, Hang-Pause, Farmer's Hold, 60-Minuten-Grenze, Migration, Backup
 python3 tests/t36.py     # JAI: Namen der Übungen/Haltungen: Pause einmal „Als Nächstes“ + Name, Start mit Name, nie „Nächste Übung“
-python3 tests/t37.py     # Kurzhantel-Set: Migration, Rundung auf vorhandene Paare, max. 20 kg, Plan wie 3.6; Start-Animation, Gold-Glanz
-python3 tests/t38.py     # Hanteln in den Animationen: Kurzhantel je Gewicht, Rand/Boden bei 20 kg, Scheiben + Farben, Stange Silber/Gold, Backup, Icon-Safe-Zone
+python3 tests/t37.py     # Kurzhantel-Set: Migration, Rundung auf vorhandene Paare, max. 25 kg, Plan wie 3.6; Start-Animation, Gold-Glanz
+python3 tests/t38.py     # Hanteln in den Animationen: Kurzhantel je Gewicht, Rand/Boden bei 25 kg, Scheiben + Farben, Stange Silber/Gold, Backup, Icon-Safe-Zone
 python3 tests/t39.py     # Start-Animation im Gym-Raum: Raum, Ablage mit 10 Paaren, Wand (Neon, Uhr, Tafel, Urkunde), Dauer 7,8 s, Haltephase, weiches Ausblenden, Tippen, reduzierte Bewegung, Ladezeit
 python3 tests/t40.py     # Aufwärmen 10 min: Crosstrainer zuerst, wechselnde Übungen je Tag, Neuladen, Geräte, Animationen, Hauptübungen wie 3.12, max. 59 min; Kategorie „Aufwärmen“ (Bibliothek, Dehnen, Pool, Ruck/Boden/Wand)
 python3 tests/t41.py     # Kämpfen: Kategorie/Übungsdaten, Animationen (Ruck/Boden/Sack), Kampf-Einheit 1×/Woche, <= 59 min, Kurz ~30, Schwerpunkt, Runden-Timer, Partner, Geräte, Migration/Backup, Kreidetafel, Kraftplan exakt wie 3.14
 python3 tests/t43.py     # JAI 3.17: Ansage-Reihenfolge Kampf (solo/Partner), Timer, Aufwärmen, Yoga, Hang; alle 95 neuen IDs, keine Überlagerung, JAI aus still
+python3 tests/t44.py     # Kurzhanteln 3.18: Paare 22,5/25 kg vorhanden, Plan steigert bis 25 kg, Migration 3.17 -> 3.18 idempotent, Backup v5
 python3 tests/t42.py     # Freier Timer: 0:30–5:00, Start/Pause/Abbruch/Neustart, alle Trainings-Ansichten, nichts verdeckt (360 px), Ende mit Ton/Vibration, Hintergrund, Backup
 HOMEGYM_EXTRAS_PW=… python3 tests/t35.py   # Extras: Freischaltung, Speicherung, Backup inkl. 3.2-Backup, Zufällig pro Training, Vorschau (Kennwort per Umgebungsvariable)
 ```
@@ -146,10 +147,11 @@ Screenshots landen in `/tmp/homegym-shots/` (änderbar über `HOMEGYM_SHOTS`).
 JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine Nachbildung einer realen Person). Die 276 Ansagen wurden einmalig erzeugt, mit `jai/split.py` geschnitten, mit der Effekt-Kette „leicht“ aus `jai/fx.md` bearbeitet und liegen fertig in `android/assets/jai/`. Die App setzt sie zur Laufzeit zusammen, etwa Zahl + „Komma fünf“ + „Kilo“.
 
 ## Versionen
-Aktuell: **3.17**. Details in [CHANGELOG.md](CHANGELOG.md).
+Aktuell: **3.18**. Details in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Wichtigste Neuerungen |
 |---|---|
+| 3.18 | Neue Kurzhantel-Paare 22,5 und 25 kg: Vorschläge, Steigerung und Animationen bis 25 kg, Migration für gespeicherte Daten |
 | 3.17 | 95 neue JAI-Ansagen: Kampf-Einheit, freier Timer, Aufwärmen, Yoga, Hang-Pause/-Test; Warteschlange, nichts überlagert sich |
 | 3.16 | Start-Animation: „HOMEGYM by Joschy“ steht 2,5 s länger, weiches Ausblenden (7,8 s gesamt) |
 | 3.15 | Neue Kategorie „Kämpfen“ (49 Übungen inkl. 16 Fighter-Mobility), Kampf-Einheit 1× pro Woche mit Runden-Timer, freier Timer in allen Trainings-Ansichten |

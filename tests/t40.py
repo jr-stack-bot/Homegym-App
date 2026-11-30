@@ -43,7 +43,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(700)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.17',5],f'Version 3.17, Backup-Format 5 {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.18',5],f'Version 3.18, Backup-Format 5 {v}')
         # 1) Dauer und Crosstrainer zuerst
         r=await pg.evaluate("""()=>{const o=[];for(const d of DAYS)for(let n=0;n<12;n++)for(const q of [false,true])for(const ws of [false,true]){const l=warmList(q,ws,d,n);
           o.push({d,n,q,ws,sec:l.reduce((a,w)=>a+(w.sec||30),0),first:l[0].anim,fn:l[0].n,rest:l.slice(1).map(w=>w.k)})}

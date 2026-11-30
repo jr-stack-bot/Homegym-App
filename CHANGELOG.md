@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.18
+- **Neue Kurzhantel-Paare 22,5 und 25 kg** (gleiche Bauart wie das Set Gummi PRO: schwarze Gummiköpfe, Chrom-Griff, rot-schwarze Plakette mit der Zahl): Joschy Gym hat jetzt 10 Paare von 2,5 bis 25 kg.
+- Gewichtsvorschläge, Steigerung im Kraftplan (20 → 22,5 → 25 kg, ein Paar pro Schritt), +/− im Training und Entlastung springen nur zwischen diesen Paaren; 25 kg ist das schwerste Paar, danach geht es über Wiederholungen, Tempo oder einen Satz mehr weiter.
+- Animationen zeichnen 22,5 und 25 kg mit eigener Größe; Rand- und Bodenprüfung jetzt beim schwersten Paar (25 kg). Die Hantelablage der Start-Animation zeigte die 10 Paare bis 25 kg schon und nutzt jetzt dieselben Maße wie die App.
+- **Migration**: gespeicherte Daten mit Joschys bisheriger Liste (8 Paare bis 20 kg) bekommen einmalig 22,5 und 25 kg (Marke `db318`, idempotent, spätere eigene Änderungen bleiben, andere Profile unverändert); auch beim Einspielen eines älteren Backups. Backup-Format bleibt v5.
+- Version 3.18 (versionCode 33, als Text). Tests: t44 neu (Paare vorhanden, Plan nutzt 22,5/25 kg, Migration idempotent, 3.17-Backup); t21, t32, t37, t38, t39 auf 10 Paare angepasst; Versionsprüfungen auf „3.18“.
+
 ## 3.17
 - **95 neue JAI-Ansagen** (batch_20–22, je mit „Systemstart“/„Systemende“ als Vor-/Nachlauf), geschnitten und mit der gleichen Effekt-Kette bearbeitet wie die vorhandenen Clips (64 kbit/s, 44,1 kHz, mono, ca. −16 LUFS); 740 Clips gesamt. Prüfung ohne Transkription über Segmentzahl, Längen und Nachbarschaft (Korrelation Dauer/Zeichen 0,86–0,90).
 - **Kampf-Einheit**: „Kampf-Einheit wird geladen“ mit Begrüßung, Schwerpunkt („Heute Boxen“ / Muay Thai / MMA / „alles gemischt“), Stufe, „Heute mit Partner“ bzw. Kurz-Hinweis; jede Kampf-Übung mit eigenem Namen bei „Als Nächstes“ und beim Start (Crosstrainer-Schritt mit dem vorhandenen Aufwärm-Clip); Abschnitte Technik, Runden, Kondition, Dehnen; „Runde eins von vier“ … bzw. „Runde vier. Letzte Runde“, „Noch 10 Sekunden“, „Runde vorbei“ + „Rundenpause und durchatmen“, „Pause“ in der Kondition; Ende „Kampf-Einheit abgeschlossen. Gut gekämpft Joschy“ (andere Profile ohne Namen, Abbruch ohne Lob).

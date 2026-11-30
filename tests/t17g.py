@@ -6,7 +6,7 @@ import asyncio,json,random,sys
 from playwright.async_api import async_playwright
 U='file://'+(sys.argv[1] if len(sys.argv)>1 else _os.path.join(_OUTDIR,'index.html'));OUT=_SHOTS
 CHECK="""()=>{const r=[];for(let w=1;w<=4;w++)for(const d of DAYS){const it=planItems(d,false,w);const main=it.filter(x=>!x.fin);const ks=it.map(x=>x.ex);
-  const bad=ks.filter(k=>!canDo(k));const dup=ks.length!==new Set(ks).size;const off=main.filter(x=>!DAYEX[d].includes(x.ex)).map(x=>x.ex);const fin=it.filter(x=>x.fin).map(x=>x.ex).filter(k=>!DAYFIN[d].includes(k));
+  const bad=ks.filter(k=>!canDo(k));const dup=ks.length!==new Set(ks).size;const off=main.filter(x=>!DAYEX[d].includes(x.ex)).map(x=>x.ex);const fin=it.filter(x=>x.fin&&!x.blk&&!(x.hfin?(DAYHOLD[d]||DAYHOLD.A):DAYFIN[d]).includes(x.ex)).map(x=>x.ex);/* 3.18: Halte-Finisher aus DAYHOLD, Hang-/Griff-Block (blk) eigener Pool */
   const min=(480+main.reduce((a,x)=>a+itemSecs(x),0))/60;const noanim=ks.filter(k=>!AN[animOf(k)]);
   const q=planItems(d,true,w);r.push({w,d,n:main.length,min:Math.round(min*10)/10,qn:q.length,bad,dup,off,fin,noanim,ks:ks.join(',')})}
   const warm=warmList(false).map(x=>x.anim).filter(a=>!AN[a]);return{r,warm,warmN:warmList(false)[0].n}}"""
@@ -45,7 +45,7 @@ async def main():
         print('only via swap/library:',[k for k in newex if k not in used])
         # swap pools machbar
         sw=await pg.evaluate("""(mixes)=>{const bad=[];for(const g of mixes){S.profile={name:'T',gear:g,gearV:2};for(let w=1;w<=4;w++)for(const d of DAYS){const it=planItems(d,false,w);S.session={plan:d,items:it};
-          for(const x of it){for(const k of swapPool(x,d)){if(!canDo(k))bad.push('nocan '+k);if(!x.fin&&!DAYEX[d].includes(k))bad.push(d+' off '+k);if(x.fin&&!DAYFIN[d].includes(k))bad.push(d+' finoff '+k)}}S.session=null}}return bad}""",[m[1] for m in mixes])
+          for(const x of it){for(const k of swapPool(x,d)){if(!canDo(k))bad.push('nocan '+k);if(!x.fin&&!DAYEX[d].includes(k))bad.push(d+' off '+k);if(x.fin&&k!==x.ex&&!(x.hfin?(DAYHOLD[d]||DAYHOLD.A):DAYFIN[d]).includes(k))bad.push(d+' finoff '+k)/* 3.18: Halte-Finisher (hfin) tauschen im Halte-Pool DAYHOLD, nicht in DAYFIN; der erste Eintrag ist die Übung selbst (z. B. Hang-/Griff-Block) */}}S.session=null}}return bad}""",[m[1] for m in mixes])
         print('swap problems',sw[:10],len(sw));ok&=not sw
         # migration
         mig=await pg.evaluate("""()=>{localStorage.setItem(KEY,JSON.stringify({settings:{},history:[{date:new Date().toISOString(),plan:'A',week:1,dur:100,log:[]}],profile:{name:'Joschy',gear:['barbell','rack','bench','db','pullbar','band','grips','bag','tread','cross']}}));load();
@@ -53,8 +53,10 @@ async def main():
           localStorage.setItem(KEY,JSON.stringify({settings:{},history:[],profile:{name:'Old'}}));load();const c=[...S.profile.gear].sort().join(',');
           localStorage.setItem(KEY,JSON.stringify({settings:{},history:[],profile:{name:'X',gearV:2,gear:['barbell','rack','bench','db','pullbar','band','grips','bag','tread','cross']}}));load();const d=S.profile.gear.length;
           localStorage.removeItem(KEY);load();return{a,b,c,d,j:[...JOSCHYGEAR].sort().join(',')}}""")
-        print('migration',mig);ok&=mig['a']==mig['j'] and mig['b']=='db,band' and mig['c']==mig['j'] and mig['d']==10
+        print('migration',mig);J2='bag,band,barbell,bench,cross,db,grips,gymball,pullbar,rack,roller,tread'  # 3.18: Stand nach load() (gearV 2); die Kampf-Ausrüstung (3.15, gearV 3) kommt beim App-Start dazu und wird in t32 geprüft
+        ok&=mig['a']==J2 and mig['b']=='db,band' and mig['c']==J2 and mig['d']==10
         print('errors',errs);ok&=not errs
         print('ALL OK' if ok else 'FAILED')
         await b.close()
-asyncio.run(main())
+        return ok
+sys.exit(0 if asyncio.run(main()) else 1)  # 3.18: Exit-Code wie die übrigen Tests

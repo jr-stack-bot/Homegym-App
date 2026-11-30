@@ -52,7 +52,7 @@ async def main():
         b=await p.chromium.launch()
         f31=await fixture31(b)
         ctx,pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.17',5],f'version 3.17, backup format 5 {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.18',5],f'version 3.18, backup format 5 {v}')
         # 1) exercises, library, details, needs
         r=await pg.evaluate("""()=>({n:HG_ALL.filter(k=>EX[k]&&AN[animOf(k)]&&CAT[k]==='griff').length,cat:CATS.some(c=>c[0]==='griff'),
           need:[canDo('deadhang'),NEEDS.farmerhold,NEEDS.kbfarmhold,!!NEEDS.jughold],safe:HG_ALL.every(k=>/Schmerz/.test(EX[k].safe)),mg:HG_ALL.every(k=>mgOf(k)==null)})""")
@@ -202,9 +202,9 @@ async def main():
         await pg.wait_for_timeout(500)
         s1=await pg.evaluate("localStorage.getItem(KEY)");n=json.loads(s1)
         # 3.7: Joschys 3.1-Profil wird umgestellt: weights exakt {db: Set Gummi PRO, kb/band unverändert}, Marke db37; offene Kurzhantel-Sätze 8,75 -> 7,5 (Gleichstand: leichter)
-        SET=[2.5,5,7.5,10,12.5,15,17.5,20];o31=f31['state']['profile']
+        SET=[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25];o31=f31['state']['profile']
         FG=[g for g in ['rope','gloves','shin','partner'] if g not in o31['gear']]  # 3.15: Joschys Liste bekommt einmalig die Kampfsport-Ausrüstung (gearV 3)
-        prof_ok=n['profile']=={**o31,'gear':o31['gear']+FG,'gearV':3,'weights':{'db':SET,'kb':[8,12,16],'band':[]},'db37':1}
+        prof_ok=n['profile']=={**o31,'gear':o31['gear']+FG,'gearV':3,'weights':{'db':SET,'kb':[8,12,16],'band':[]},'db37':1,'db318':1}
         dbi=await pg.evaluate("(its)=>its.map(it=>EX[it.ex].type==='db'&&(NEEDS[it.ex]||[]).flat().includes('db')&&!(NEEDS[it.ex]||[]).flat().includes('kb'))",f31['state']['session']['items'])
         exp=json.loads(json.dumps(f31['state']['session']))
         for i,isdb in enumerate(dbi):
@@ -224,7 +224,7 @@ async def main():
         chk(r[0]==4 and r[1] and json.loads(r[2])['block']==2,f'3.1 backup readable, plan position kept {r}')
         async with pg.expect_navigation():await pg.evaluate("t=>applyBackup(parseBackup(t).st)",f31['backup'])
         await pg.wait_for_timeout(500);r=await pg.evaluate("()=>{const p=JSON.parse(localStorage.getItem(KEY)).profile;return{w:p.weights,f:p.db37,bk:JSON.parse(backupText()).v}}")
-        chk(r=={'w':{'db':[2.5,5,7.5,10,12.5,15,17.5,20],'kb':[8,12,16],'band':[]},'f':1,'bk':5},f'3.1 backup eingespielt: weights exakt (db = Set Gummi PRO, kb/band unverändert), Backup bleibt v5 {r}')
+        chk(r=={'w':{'db':[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25],'kb':[8,12,16],'band':[]},'f':1,'bk':5},f'3.1 backup eingespielt: weights exakt (db = Set Gummi PRO, kb/band unverändert), Backup bleibt v5 {r}')
         chk(not errs,f'no JS errors (migration) {errs[:3]}')
         await ctx.close()
         # 12) animations of the new exercises: never at the canvas edge / under a label, all places, 3 viewports, man + woman

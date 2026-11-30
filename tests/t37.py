@@ -18,7 +18,7 @@ U='http://127.0.0.1:8853/index.html?nosplash=1';UR='http://127.0.0.1:8853/index.
 fails=[]
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg);(None if c else fails.append(msg))
-SET=[2.5,5,7.5,10,12.5,15,17.5,20]
+SET=[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25]  # 3.18: + 22,5 und 25 kg
 # alter Stand von Joschy (3.6): Preset Joschys Homegym, Kurzhanteln verstellbar (leere Liste), laufende Einheit mit Kurzhantel-Sätzen
 OLD="""()=>{const ago=d=>new Date(Date.now()-d*864e5).toISOString();return{settings:{...DEF.settings,voiceMode:'off'},next:0,protein:{d:'',g:0,log:[]},body:[{d:'2026-01-01',kg:82}],
   profile:{name:'Joschy',gear:[...JOSCHYGEAR],gearV:2,preset:'joschy',weights:{db:[],kb:[8,12,16],band:[]}},
@@ -35,14 +35,14 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.17',5,SET],f'Version 3.17, Backup-Format 5, Set {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.18',5,SET],f'Version 3.18, Backup-Format 5, Set {v}')
         # ---------- 1) Migration ----------
         await put(pg,OLD)
         r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return{w:st.profile.weights,f:st.profile.db37,gear:st.profile.gear,pre:st.profile.preset,log:st.session.log.map(l=>l.sets.map(s=>s.w)),h:st.history[0].log.map(l=>l.sets.map(s=>s.w))}}")
         print('migriert',r)
         chk(r['w']['db']==SET and r['w']['kb']==[8,12,16] and r['f']==1 and r['pre']=='joschy' and 'db' in r['gear'],'Joschys Kurzhanteln -> Set Gummi PRO, Kettlebells/Preset unverändert')
         chk(r['log'][0]==[8,7.5,7.5],'laufende Sätze Seitheben: erledigt bleibt 8, offen 8 -> 7,5 und 8,75 -> 7,5 (Gleichstand: abrunden) '+str(r['log'][0]))
-        chk(r['log'][1]==[20,10,10],'laufende Sätze Curls: 23 -> 20 (Maximum), 11 -> 10, 9 -> 10 (nächstes Paar) '+str(r['log'][1]))
+        chk(r['log'][1]==[22.5,10,10],'laufende Sätze Curls: 23 -> 22,5 (3.18), 11 -> 10, 9 -> 10 (nächstes Paar) '+str(r['log'][1]))
         chk(r['log'][2]==[62.5]*3 and r['log'][3]==[12,12],'Langhantel und Kettlebell bleiben unverändert')
         chk(r['h']==[[11,11],[8]],'Verlauf bleibt unverändert')
         raw1=await pg.evaluate("localStorage.getItem(KEY)")
@@ -81,14 +81,14 @@ async def main():
           const it={ex:'curl',sets:3,lo:10,hi:12};const o={};
           H('curl',5,[12,12,12],'ok');o.a=suggest(it);H('curl',5,[14,14,14],'ok');o.b=suggest(it);
           H('curl',15,[12,12,12],'ok');o.c=suggest(it);H('curl',10,[12,12,12],'easy');o.d=suggest(it);H('curl',10,[14,14,14],'easy');o.e=suggest(it);
-          H('curl',10,[12,11,12],'easy');o.f=suggest(it);H('curl',20,[12,12,12],'ok');o.g=suggest(it);H('curl',20,[15,15,15],'easy');o.h=suggest(it);
-          H('curl',8,[11,11,11],'ok');o.i=suggest(it);H('curl',24,[12,12,12],'ok');o.j=suggest(it);H('curl',7.5,[8,7,6],'hard');S.history.unshift({...S.history[0],date:new Date(Date.now()-6*864e5).toISOString()});o.k=suggest(it);
+          H('curl',10,[12,11,12],'easy');o.f=suggest(it);H('curl',25,[12,12,12],'ok');o.g=suggest(it);H('curl',25,[15,15,15],'easy');o.h=suggest(it);
+          H('curl',8,[11,11,11],'ok');o.i=suggest(it);H('curl',27,[12,12,12],'ok');o.j=suggest(it);H('curl',7.5,[8,7,6],'hard');S.history.unshift({...S.history[0],date:new Date(Date.now()-6*864e5).toISOString()});o.k=suggest(it);
           o.sets=initSets(it,o.a).map(s=>[s.w,s.r]);o.setsB=initSets(it,o.b).map(s=>[s.w,s.r]);
-          o.start=startW('goblet',null);o.step=[stepW(JOSCHY_DB,20,1),stepW(JOSCHY_DB,2.5,-1),stepW(JOSCHY_DB,7.5,1)];
-          /* alle Kurzhantel-Übungen x Gewichte x Ergebnisse: Vorschlag immer ein vorhandenes Paar, nie über 20 kg */
+          o.start=startW('goblet',null);o.step=[stepW(JOSCHY_DB,25,1),stepW(JOSCHY_DB,2.5,-1),stepW(JOSCHY_DB,7.5,1)];
+          /* alle Kurzhantel-Übungen x Gewichte x Ergebnisse: Vorschlag immer ein vorhandenes Paar, nie über 25 kg (3.18) */
           const bad=[];const dbx=Object.keys(EX).filter(k=>wGearOf(k)==='db'&&EX[k].type==='db'&&canDo(k));
           for(const k of dbx)for(let w=1;w<=30;w+=.5)for(const [rs,ef] of [[[12,12,12],'ok'],[[15,15,15],'easy'],[[12,11,12],'easy'],[[6,5,5],'hard'],[[20,20,20],'easy']]){
-            H(k,w,rs,ef);if(ef==='hard')S.history.unshift({...S.history[0]});const s=suggest({ex:k,sets:3,lo:8,hi:12});if(!JOSCHY_DB.includes(s.w)||s.w>20)bad.push([k,w,ef,s.w])}
+            H(k,w,rs,ef);if(ef==='hard')S.history.unshift({...S.history[0]});const s=suggest({ex:k,sets:3,lo:8,hi:12});if(!JOSCHY_DB.includes(s.w)||s.w>25)bad.push([k,w,ef,s.w])}
           S.settings.deload=true;H('dbbench',20,[12,12,12],'ok');o.dl=suggest({ex:'dbbench',sets:3,lo:8,hi:12}).w;S.settings.deload=false;
           S.history=[];return{...Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v&&v.w!=null?{w:v.w,mode:v.mode,rt:v.rt,why:v.why}:v])),bad:bad.slice(0,5),nbad:bad.length,ndb:dbx.length}}""")
         for k in 'abcdefghijk':print(' ',k,r[k])
@@ -97,12 +97,12 @@ async def main():
         chk(r['c']['w']==17.5,'15 kg, alle 12: kleiner Sprung (+17 %) -> direkt 17,5 kg')
         chk(r['d']['w']==10 and r['d']['rt']==14 and r['e']['w']==12.5,'leicht: nie zwei Paare auf einmal (10 -> erst 14 Wdh., dann 12,5)')
         chk(r['f']['w']==10 and r['f']['rt']==12,'leicht, aber nicht alle Wdh.: kein früher Sprung, erst die Wiederholungen voll')
-        chk(r['g']['w']==20 and r['g']['mode']=='top' and 'schwerstes Paar' in r['g']['why'] and r['h']['w']==20 and 'Tempo' in r['h']['why'],'20 kg ist das Maximum: weiter über Wiederholungen, Tempo oder Sätze')
-        chk(r['i']['w']==7.5 and r['j']['w']==20,'altes Gewicht wird aufs nächste Paar gerundet (8 -> 7,5, 24 -> 20)')
+        chk(r['g']['w']==25 and r['g']['mode']=='top' and 'schwerstes Paar' in r['g']['why'] and r['h']['w']==25 and 'Tempo' in r['h']['why'],'25 kg ist das Maximum (3.18): weiter über Wiederholungen, Tempo oder Sätze')
+        chk(r['i']['w']==7.5 and r['j']['w']==25,'altes Gewicht wird aufs nächste Paar gerundet (8 -> 7,5, 27 -> 25)')
         chk(r['k']['w']==5,'zweimal hart: ein Paar leichter (7,5 -> 5)')
         chk(r['sets']==[[5,14]]*3 and r['setsB']==[[7.5,10]]*3,'Sätze übernehmen Paar und Wiederholungsziel '+str(r['sets'][:1]+r['setsB'][:1]))
-        chk(r['start']==7.5 and r['step']==[20,2.5,10],'Startgewicht und +/- springen nur zwischen vorhandenen Paaren, nie über 20 kg '+str([r['start'],r['step']]))
-        chk(r['nbad']==0 and r['ndb']>=20,f"{r['ndb']} Kurzhantel-Übungen x Gewichte 1–30 kg x Ergebnisse: Vorschlag immer ein Paar aus dem Set, max. 20 kg {r['bad']}")
+        chk(r['start']==7.5 and r['step']==[25,2.5,10],'Startgewicht und +/- springen nur zwischen vorhandenen Paaren, nie über 25 kg '+str([r['start'],r['step']]))
+        chk(r['nbad']==0 and r['ndb']>=20,f"{r['ndb']} Kurzhantel-Übungen x Gewichte 1–30 kg x Ergebnisse: Vorschlag immer ein Paar aus dem Set, max. 25 kg {r['bad']}")
         chk(r['dl'] in SET and r['dl']==12.5,'Entlastung (60 %) landet ebenfalls auf einem Paar '+str(r['dl']))
         # ---------- 3) Plan wie in 3.6, <= 59 min ----------
         DUMP="""(db)=>{const keep=JSON.stringify(S);const o={};for(const c of [1,2,3])for(let w=1;w<=4;w++)for(const d of DAYS)for(const q of [false,true]){

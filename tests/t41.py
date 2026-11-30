@@ -41,7 +41,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'jai/' not in m.text and 'Failed to load' not in m.text else None)
         await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(800)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.17','string',5],f'Version 3.17 (Text), Backup-Format 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.18','string',5],f'Version 3.18 (Text), Backup-Format 5 {v}')
         # ---------- 1) Kategorie und Übungsdaten ----------
         r=await pg.evaluate("""()=>{const K=KF_KEYS.map(k=>({k,...KF[k]}));const cnt={};for(const f of K)cnt[f.sp]=(cnt[f.sp]||0)+1;
           const bad=K.filter(f=>!(f.n&&f.t&&f.b&&f.x&&f.dos&&f.z&&f.sec>0&&[1,2,3].includes(f.lv)&&KF_SP.some(s=>s[0]===f.sp)&&AN['f_'+f.k])).map(f=>f.k);
@@ -142,7 +142,7 @@ async def main():
           const p=parseBackup(t);const old=JSON.parse(t);delete old.state.fight;delete old.state.frun;delete old.state.timer;const po=parseBackup(JSON.stringify(old));
           const bad=JSON.parse(t);bad.state.fight={log:'x',day:'Mo'};bad.state.frun={steps:5};const pb=parseBackup(JSON.stringify(bad));
           return{v:d.v,app:d.appVer,f:JSON.stringify(p.st.fight)===JSON.stringify(S.fight),po:po.st.fight,pb:pb.st.fight,pbr:pb.st.frun}}""")
-        chk(r['v']==5 and r['app']=='3.17' and r['f'] and r['po']=={'v':1,'log':[],'high':False,'day':5} and r['pb']['log']==[] and r['pbr'] is None,f"Backup v5 enthält S.fight, alte Backups ohne Feld lesbar, kaputte Daten tolerant {r['po']} {r['pb']}")
+        chk(r['v']==5 and r['app']=='3.18' and r['f'] and r['po']=={'v':1,'log':[],'high':False,'day':5} and r['pb']['log']==[] and r['pbr'] is None,f"Backup v5 enthält S.fight, alte Backups ohne Feld lesbar, kaputte Daten tolerant {r['po']} {r['pb']}")
         keep=await pg.evaluate("JSON.stringify(S.fight)")
         await pg.evaluate("()=>{applyBackup(parseBackup(backupText()).st)}");await pg.wait_for_timeout(1200)
         r=await pg.evaluate("JSON.stringify(S.fight)");chk(r==keep,'Backup wiederherstellen: Kampf-Verlauf unverändert')

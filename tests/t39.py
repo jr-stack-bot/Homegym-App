@@ -1,7 +1,7 @@
 # Homegym 3.16 @ Joschy – t39: Start-Animation im Gym-Raum (7,8 s)
 # 1) Raum vorhanden: Betonwand, Spot, Rack mit Figur aus dem Icon, Hantelablage (Canvas) mit 10 Paaren 2,5–25 kg + Scheibenständer,
 #    Chromglanz auf 20 Griffen, Boxsack, Kreidestaub, Schriftzug HOMEGYM + „by Joschy“; Wand: Neon „NEVER GIVE UP“, Uhr, Kreidetafel, Urkunde.
-#    Die App ist darunter schon aufgebaut. 22,5/25 kg nur in der Animation: App-Daten (JOSCHY_DB, Maße bis 20 kg) unverändert.
+#    Die App ist darunter schon aufgebaut. 22,5/25 kg nur in der Animation: 3.18: App-Daten (JOSCHY_DB, DB_LOOK) jetzt ebenfalls bis 25 kg.
 # 2) Dauer 7,8 s ± 0,3 (3.16: Schriftzug steht ab 4,65 s ruhig bis 7,2 s, dann 0,6 s weiches Ausblenden), Tippen überspringt (früh, mitten drin, in der Haltephase), Neuladen zeigt sie nicht noch einmal
 # 3) Laufband, Crosstrainer, Bank, Lichtkegel und die Wand-Elemente ganz im Bild (nichts angeschnitten), Wand-Elemente überlappen sich nicht und sind lesbar
 # 4) Uhr zeigt die echte Uhrzeit (Stunden-/Minutenzeiger), Sekundenzeiger läuft
@@ -120,8 +120,8 @@ async def main():
             if w==360:
                 async with q.expect_navigation():await q.evaluate("location.reload()")
                 await q.wait_for_timeout(150);chk(await q.evaluate("!document.getElementById('splash')"),'nach Neuladen keine zweite Start-Animation')
-                v=await q.evaluate("[JOSCHY_DB.join(),JSON.stringify(dbDims(25))===JSON.stringify(dbDims(20)),Object.keys(DB_LOOK).map(Number).sort((a,b)=>a-b).join()]")
-                chk(v==['2.5,5,7.5,10,12.5,15,17.5,20',True,'2.5,5,7.5,10,12.5,15,17.5,20'],f'App unverändert: Joschys Kurzhanteln bis 20 kg, keine Maße über 20 kg {v}')
+                v=await q.evaluate("[JOSCHY_DB.join(),Object.keys(DB_LOOK).map(Number).sort((a,b)=>a-b).join()]")
+                chk(v==['2.5,5,7.5,10,12.5,15,17.5,20,22.5,25','2.5,5,7.5,10,12.5,15,17.5,20,22.5,25'],f'3.18: App-Daten = Ablage, Joschys 10 Kurzhantel-Paare bis 25 kg mit Maßen {v}')
             await c.close()
         # Zeitablauf: 0–1 s nur die Lampe flackert (Raum dunkel), 1–2 s Licht breitet sich aus, Neon flackert an, Wand wird sichtbar
         TL="""()=>{const s=document.getElementById('splash'),an=document.getAnimations().filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#splash'));

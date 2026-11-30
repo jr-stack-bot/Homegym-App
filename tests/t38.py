@@ -1,6 +1,6 @@
 # Homegym 3.8 @ Joschy – t38: Joschys Hanteln in den Animationen
 # 1) Kurzhanteln (Set Gummi PRO): Maße je Gewicht, Animation zeigt das Gewicht des Satzes / zuletzt benutzt / Standard 10 kg,
-#    Rand- und Bodenprüfung über alle Kurzhantel-Animationen beim größten Gewicht (20 kg), Mann/Frau, mit und ohne Kostüm.
+#    Rand- und Bodenprüfung über alle Kurzhantel-Animationen beim größten Gewicht (3.18: 25 kg), Mann/Frau, mit und ohne Kostüm.
 # 2) Langhantel: Scheiben laut Scheiben-Rechner (größte innen), Bumper-Farben je Gewicht (Standard + eigene Farbe je Scheibe),
 #    Stangenfarbe Silber/Gold/Abwechselnd pro Training (innerhalb einer Einheit gleich), Einstellungen, Speicherung, Backup v5,
 #    Migration idempotent (auch 3.7-Backup).
@@ -20,9 +20,9 @@ U='http://127.0.0.1:8858/index.html?nosplash=1';UR='http://127.0.0.1:8858/index.
 fails=[]
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg);(None if c else fails.append(msg))
-SET=[2.5,5,7.5,10,12.5,15,17.5,20]
+SET=[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25]  # 3.18: + 22,5 und 25 kg
 # Herstellermaße (Ø Kopf, Gesamtlänge in cm), Griff 15 cm
-DIMS={2.5:(13.5,26.5),5:(14.3,28),7.5:(14.3,31),10:(14.3,33),12.5:(14.3,35.5),15:(14.8,36.5),17.5:(15,38),20:(16,38)}
+DIMS={2.5:(13.5,26.5),5:(14.3,28),7.5:(14.3,31),10:(14.3,33),12.5:(14.3,35.5),15:(14.8,36.5),17.5:(15,38),20:(16,38),22.5:(16.6,40),25:(17.2,42)}
 BASE="()=>({settings:{...DEF.settings,voiceMode:'off'},history:[],next:0,session:null,body:[],profile:{name:'Joschy',gear:[...JOSCHYGEAR],gearV:2,preset:'joschy',db37:1,weights:{db:JOSCHY_DB.slice(),kb:[8,12,16],band:[]}}})"
 async def put(pg,js):
     async with pg.expect_navigation():await pg.evaluate("(st)=>{window.__hgLock=true;localStorage.setItem(KEY,JSON.stringify(st));location.reload()}",await pg.evaluate(js))
@@ -41,7 +41,7 @@ EDGE="""()=>{const keys=[...new Set(Object.keys(EX).map(k=>[k,animOf(k)]).filter
  window.drawFig0=function(ctx,def,o,tr,g,time,c){trc=tr;return df(ctx,def,o,tr,g,time,c)};
  try{for(const[a,ex]of keys){if(seen.has(a))continue;seen.add(a);const def=AN[a];
   for(const g of['m','f'])for(const cos of[null,0,3]){const cv=document.createElement('canvas');cv.style.cssText='width:300px;height:300px;display:block';document.body.appendChild(cv);
-   attachAnim(cv,a,{ex,kg:20,g});RUN.delete(cv);cv._cos={[g]:cos==null?null:cid[cos]};const T=cycT(def);let minGap=1e9,minEdge=1e9,n=0,kgs=new Set();
+   attachAnim(cv,a,{ex,kg:DB_MAX,g});RUN.delete(cv);cv._cos={[g]:cos==null?null:cid[cos]};const T=cycT(def);let minGap=1e9,minEdge=1e9,n=0,kgs=new Set();
    for(let i=0;i<40;i++){rec=[];trc=null;renderCanvas(cv,cv._t0+(i+.5)/40*T*1000/animSpd());const W=cv.clientWidth,H=cv.clientHeight;
      for(const r0 of rec){const r=r0.b;n++;kgs.add(r0.kg);minEdge=Math.min(minEdge,r[0],r[1],W-r[2],H-r[3]);if(trc&&trc.floor!=null)minGap=Math.min(minGap,trc.oy-trc.floor*trc.s-r[3])}}
    cv.remove();res.push({a,g,cos,n,kgs:[...kgs],minEdge,minGap:minGap>1e8?null:minGap})}}}finally{window.eqKit=ek;window.drawFig0=df}
@@ -50,7 +50,7 @@ FACE="""()=>{const keys=[...new Set(Object.keys(EX).map(k=>animOf(k)).filter(a=>
  for(const a of keys){const def=AN[a];for(const g of["m","f"]){const T=cycT(def);let worst=-1e9,wt=0;
   for(let i=0;i<80;i++){const t=(i+.5)/80*T;const o=animPose(def,t,g).o;const B=BODY[g];const e=def.eq.find(e=>e.t==="db");
    const u0=norm2(sub(o.sh,o.hip));let nF=[u0[1],-u0[0]];if(def.flip)nF=[-nF[0],-nF[1]];const face=nF[0]>=0?1:-1;
-   let h=o.hand;const v=norm2(sub(h,o.elbow));h=add(h,[v[0]*B.hand*.25,v[1]*B.hand*.25]);const ds=e.dir?norm2(e.dir):CAM;const d=[ds[0],-ds[1]];const D=dbDims(20);
+   let h=o.hand;const v=norm2(sub(h,o.elbow));h=add(h,[v[0]*B.hand*.25,v[1]*B.hand*.25]);const ds=e.dir?norm2(e.dir):CAM;const d=[ds[0],-ds[1]];const D=dbDims(DB_MAX);
    const c=[h[0]+d[0]*D.off,h[1]+d[1]*D.off];let ov=-1e9;for(const fy of[.3,0,-.3,-.6,-.9])for(const fx of[.5,.8,1]){const m=add(o.head,[face*B.head*fx,B.head*fy]);ov=Math.max(ov,D.rr+.5-Math.hypot(c[0]-m[0],c[1]-m[1]))}if(ov>worst){worst=ov;wt=+t.toFixed(2)}}
   if(worst>0)out.push([a,g,+worst.toFixed(1),wt])}}return out}"""
 async def main():
@@ -58,12 +58,12 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.17',5,SET],f'Version 3.17, Backup-Format 5, Set {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.18',5,SET],f'Version 3.18, Backup-Format 5, Set {v}')
         await put(pg,BASE)
         # ---------- 1) Kurzhanteln ----------
         r=await pg.evaluate("(ks)=>ks.map(k=>{const L=dbLook(k),D=dbDims(k);return[L.D,L.W,D.rr,D.th,D.off]})",SET)
         chk(all(abs(r[i][0]-DIMS[k][0])<1e-9 and abs(r[i][1]-(DIMS[k][1]-15)/2)<1e-9 for i,k in enumerate(SET)),'Maße je Gewicht wie beim Hersteller (Ø Kopf, Kopfbreite = (Länge − 15 cm Griff) / 2)')
-        chk(all(r[i+1][3]>=r[i][3] and r[i+1][2]>=r[i][2] for i in range(7)) and r[7][3]>1.9*r[0][3],'Köpfe wachsen mit dem Gewicht (Breite ×2 von 2,5 auf 20 kg, Durchmesser wächst mit)')
+        chk(all(r[i+1][3]>=r[i][3] and r[i+1][2]>=r[i][2] for i in range(len(SET)-1)) and r[7][3]>1.9*r[0][3],'Köpfe wachsen mit dem Gewicht (Breite ×2 von 2,5 auf 20 kg, Durchmesser wächst mit)')
         seen=await pg.evaluate("""()=>{const out=[];const ek=window.eqKit;window.eqKit=function(c,s,m){const K=ek(c,s,m);const rh=K.rubberHead;K.dumbbell=function(h,dim,d,part,kg){out.push(kg);return ek(c,s,m).dumbbell(h,dim,d,part,kg)};return K};
           try{for(const kg of JOSCHY_DB){const cv=document.createElement('canvas');cv.style.cssText='width:300px;height:300px';document.body.appendChild(cv);attachAnim(cv,'curl',{ex:'curl',kg});RUN.delete(cv);renderCanvas(cv,performance.now());cv.remove()}}finally{window.eqKit=ek}
           return out}""")
@@ -77,9 +77,9 @@ async def main():
         await pg.evaluate("()=>{S.session=null;save()}")
         res=await pg.evaluate(EDGE)
         bad=[x for x in res if x['n']==0 or x['minEdge']<1 or (x['minGap'] is not None and x['minGap']<-1)]
-        chk(len(res)>=200 and not bad and all(x['kgs']==[20] for x in res),f"Rand/Boden: {len(res)} Kurzhantel-Animationen (Mann/Frau, ohne/2 Kostüme) bei 20 kg ganz im Bild und nicht im Boden {[(x['a'],x['g'],x['cos'],round(x['minEdge'],1),x['minGap']) for x in bad][:6]}")
+        chk(len(res)>=200 and not bad and all(x['kgs']==[25] for x in res),f"Rand/Boden: {len(res)} Kurzhantel-Animationen (Mann/Frau, ohne/2 Kostüme) bei 25 kg (3.18: schwerstes Paar) ganz im Bild und nicht im Boden {[(x['a'],x['g'],x['cos'],round(x['minEdge'],1),x['minGap']) for x in bad][:6]}")
         r=await pg.evaluate(FACE)
-        chk(not r,f'vorderer Hantelkopf bei 20 kg nie vor Gesicht, Mund oder Kinn (Goblet Squat, Drücken, Z-Press, Thruster …) {r}')
+        chk(not r,f'vorderer Hantelkopf bei 25 kg nie vor Gesicht, Mund oder Kinn (Goblet Squat, Drücken, Z-Press, Thruster …) {r}')
         src=open(_os.path.join(_REPO,'src','app.html'),encoding='utf-8').read();blk=src[src.find('function rubberHead'):src.find('function dumbbell(')]
         chk(blk and 'Gorilla' not in blk and 'fillText(t' in blk and 'rr*.9' in blk and 'pw=rr*.62' in blk,'Kurzhantel-Stirnseite: schwarz, Chrom-Ring außen, kleine rote Plakette mit Gewichtszahl, kein Herstellerlogo')
         # ---------- 2) Langhantel ----------
