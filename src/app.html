@@ -1543,7 +1543,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
       const d2=norm2(sub(o.knee,o.hip)),su=[u[0]+d2[0],u[1]+d2[1]],sl=Math.hypot(su[0],su[1])||1,kk=smoother(sl/.9);
       let gd=norm2([-su[0]/sl*kk-nF[0]*(1-kk),-su[1]/sl*kk-nF[1]*(1-kk)]);if(-gd[0]*nF[0]-gd[1]*nF[1]<.3)gd=[-nF[0],-nF[1]];
       const Rg=tw(B.tb,.1)*.92;for(const a of[-.55,-.28,0,.28,.55]){const c_=Math.cos(a),s_=Math.sin(a),f_=Rg*(1-.07*Math.abs(a)/.28);pv.push(P(add(o.hip,[(gd[0]*c_-gd[1]*s_)*f_,(gd[0]*s_+gd[1]*c_)*f_])))}
-      PELV=chaikin(hull(pv),2);PELV_REG=[GAR];
+      PELV=chaikin(hull(pv),2);PELV_REG=[GAR];if(COS)CX.pelv={pts:PELV,ax,nF,tw,tp};/* 3.20: costumes blend jacket flap / wide trousers into the hip */
       x.beginPath();smooth(x,PELV);x.fillStyle=kit.base(K.bot);x.fill();kit.shadeR([PELV],PELV_REG);
       if(!mini){x.save();x.beginPath();smooth(x,tp);x.clip();const w0=P(add(wc,[nF[0]*14,nF[1]*14])),w1=P(add(wc,[-nF[0]*14,-nF[1]*14]));x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s*1.1);x.beginPath();x.moveTo(w0[0],w0[1]);x.lineTo(w1[0],w1[1]);x.stroke();x.restore()}}
     if(!mini&&g==="m"){x.save();x.beginPath();smooth(x,tp);x.clip();mGlow(x,P(add(ax(.73),[nF[0]*B.tf[5]*.55,nF[1]*B.tf[5]*.55])),R(6.5),.13);

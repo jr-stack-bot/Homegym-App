@@ -31,8 +31,8 @@ const COSL=[
  ["sambo","Sambo",{top:"#ad2b2b",bot:"#ad2b2b",sl:1,fsl:.9,jacket:1,lapel:"#962424",lw:1.2,belt:{c:"#ad2b2b",t0:.15,t1:.235,knot:1,ends:8},bl:.34,wide:.6,shoe:"#ad2b2b",sole:"#e9eef1",boot:"#ad2b2b"}],
  ["kungfu","Kung-Fu",{top:"#17191c",bot:"#17191c",sl:1,fsl:1,cuff:"#e8ebee",frog:"#e8ebee",bl:.96,wide:1.2,belt:{c:"#6b7177",t0:.12,t1:.25,knot:1,ends:12},shoe:"#121416",sole:"#e9eef1"}],
  ["capo","Capoeira",{top:"skin",bot:"#f0f1ee",bl:.96,wide:1.2,belt:{c:"#2f6aa8",t0:.19,t1:.215,knot:1,ends:15,cord:1},bare:1},{top:"#f0f1ee",sl:0}],
- ["kendo","Kendo",{top:"#2a3a5c",bot:"#2a3a5c",sl:1,fsl:.45,bl:.98,wide:3,hakama:1,armor:"do",ac:"#2a1e19",ac2:"#5b6470",skirt:{c:"#2a3a5c",len:.42,add:2.4,n:4},head:{t:"men",c:"#2a3a5c",c2:"#b8bec4"},glove:{t:"kote",c:"#2a3a5c",c2:"#3d4f73"},bare:1}],
- ["ninja","Ninja",{top:"#1b1f26",bot:"#1b1f26",sl:1,fsl:1,bl:.97,wide:1.3,belt:{c:"#3b4149",t0:.13,t1:.25,knot:1,ends:9},head:{t:"hood",c:"#1b1f26"},shin:{t:"wrap",c:"#2c3139"},glove:{t:"mma",c:"#2c3139"},shoe:"#16191e",sole:"#2a2f35"}],
+ ["kendo","Kendo",{top:"#2a3a5c",bot:"#2a3a5c",sl:1,fsl:.45,bl:.98,wide:3,hakama:1,armor:"do",ac:"#2a1e19",ac2:"#5b6470",skirt:{c:"#2a3a5c",len:.42,add:2.4,n:4},head:{t:"men",c:"#2a3a5c",c2:"#b8bec4"},noTail:1,glove:{t:"kote",c:"#2a3a5c",c2:"#3d4f73"},bare:1}],
+ ["ninja","Ninja",{top:"#1b1f26",bot:"#1b1f26",sl:1,fsl:1,bl:.97,wide:1.3,belt:{c:"#3b4149",t0:.13,t1:.25,knot:1,ends:9},head:{t:"hood",c:"#1b1f26"},noTail:1,shin:{t:"wrap",c:"#2c3139"},glove:{t:"mma",c:"#2c3139"},shoe:"#16191e",sole:"#2a2f35"}],
  ["samurai","Samurai",{top:"#3a4049",bot:"#2c323a",sl:1,fsl:.6,bl:.98,wide:2.6,hakama:1,armor:"samurai",ac:"#2b2521",ac2:"#8c7244",skirt:{c:"#2b2521",len:.46,add:2.6,n:4,plate:1},sode:1,head:{t:"kabuto",c:"#2b2521",c2:"#8c7244"},glove:{t:"kote",c:"#2b2521",c2:"#3a4049"},shoe:"#2b2521",sole:"#3b3029"}],
  ["glad","Gladiator",{top:"skin",bot:"#e4dac4",bl:.24,wide:1,armor:"glad",ac:"#6a4529",ac2:"#a7adb2",skirt:{c:"#6a4529",len:.3,add:1.5,n:5},manica:"#a7adb2",greave:"#a7adb2",head:{t:"galea",c:"#a7adb2"},glove:{t:"wrap",c:"#8a6a4b"},bare:1},{top:"#6a4529",sl:0}],
  ["krav","Krav Maga",{top:"#1a1c1f",bot:"#555a60",sl:.45,bl:.96,wide:1.1,shoe:"#1a1c1f",sole:"#e9eef1",glove:{t:"mma",c:"#2b2e33"}}],
@@ -93,11 +93,27 @@ function cosTorsoF(...a){return _cosTorsoF(...a)}
 function cosHeadF(...a){return _cosHeadF(...a)}
 /* ---------- side view ---------- */
 function _cosLeg(x,kit,H_,K_,A_,nT,nS,pT,pS,near){const C=COS,X=CX,K=LOOK[X.g],B=X.B,R=X.R,mini=X.mini;
+  /* 3.20 (@ Joschy): near leg: wide trousers and the jacket flap grow out of the pelvis (hull with the hip) instead of a square
+     cap at the hip joint (no box/step at the hip of the standing leg, e.g. teep) */
+  const PV=near&&!mini&&X.pelv&&!X.front?X.pelv:null;
+  const hipHull=(col,t1,ad,tor)=>{const pts=[];for(const t of[0,t1*.5,t1]){const c_=lerpP(H_,K_,t);const wf=kit.wOf(pT.f,t)+ad*X.s,wb=kit.wOf(pT.b,t)+ad*X.s;pts.push([c_[0]+nT[0]*wf,c_[1]+nT[1]*wf],[c_[0]-nT[0]*wb,c_[1]-nT[1]*wb])}
+    if(tor){const{ax,nF,tw}=PV;for(const t of tor)pts.push(X.P(add(ax(t),[nF[0]*(tw(B.tf,t)+ad*.5),nF[1]*(tw(B.tf,t)+ad*.5)])),X.P(add(ax(t),[-nF[0]*(tw(B.tb,t)+ad*.5),-nF[1]*(tw(B.tb,t)+ad*.5)])))}
+    if(col===K.bot)pts.push(...PV.pts);/* trousers/shorts cover the whole pelvis incl. the glute (band/belt redrawn below) */
+    const hh=chaikin(hull(pts),2);kit.blob(hh,col,X.P(PV.ax(.22)),lerpP(H_,K_,t1),R(B.th.f[0]+B.th.b[0]))};
+  if(PV&&C.wide&&C.bl>=.8)hipHull(K.bot,.3,C.wide,[-.06,.04,.12]);/* below the belt */
   if(C.wide&&C.bl>=.8){const w=C.wide,ws=C.hakama?w*1.3:w*.8;kit.limb(H_,K_,pT,nT,K.bot,0,1,w);kit.cap(K_,R(B.knee+w*.85),K.bot);kit.limb(K_,A_,pS,nS,K.bot,0,C.bl,ws);
     if(C.hakama&&!mini){for(const q of[-.45,.1,.6])cLine(x,kit,cLP(kit,H_,K_,pT,nT,.15,q,w),cLP(kit,K_,A_,pS,nS,.92,q,ws),"#000000",R(.5),.28)}}
-  else if(C.wide&&C.bl<.8)kit.limb(H_,K_,pT,nT,K.bot,0,C.bl,C.wide);
+  else if(C.wide&&C.bl<.8){if(PV)hipHull(K.bot,C.bl,C.wide,[-.06,.04,.12]);else kit.limb(H_,K_,pT,nT,K.bot,0,C.bl,near||X.front?C.wide:C.wide*.45)}/* 3.20: far leg slimmer, no dark flaps behind the hip */
   if(C.stripe&&!mini){cLine(x,kit,cLP(kit,H_,K_,pT,nT,.06,.8,C.wide),cLP(kit,H_,K_,pT,nT,.98,.8,C.wide),C.stripe,R(.9),.9);cLine(x,kit,cLP(kit,K_,A_,pS,nS,.02,.8,C.wide*.8),cLP(kit,K_,A_,pS,nS,.92,.8,C.wide*.8),C.stripe,R(.9),.9)}
-  if(C.jacket)kit.limb(H_,K_,pT,nT,K.top,0,.2,Math.max(C.wide||0,.6)+.5);
+  if(C.jacket){if(PV)hipHull(K.top,.2,Math.max(C.wide||0,.6)+.5,[.06,.14]);else kit.limb(H_,K_,pT,nT,K.top,0,.2,Math.max(C.wide||0,.6)+.5)}
+  if(PV&&!C.belt&&C.band&&C.wide){/* waistband stays on top of the new hip shape */const{ax,nF,tp}=PV;const PTb=(t,v)=>X.P(add(ax(t),[nF[0]*v,nF[1]*v]));x.save();x.beginPath();smooth(x,tp);x.clip();x.beginPath();x.rect(-1e4,-1e4,2e4,2e4);smooth(x,kit.limbPts(H_,K_,pT,nT,0,1,C.wide));x.clip("evenodd");
+    x.beginPath();polyPath(x,[PTb(.18,40),PTb(.245,40),PTb(.245,-40),PTb(.18,-40)]);x.fillStyle=kit.base(T3(C.band));x.fill();if(!mini){cLine(x,kit,PTb(.245,40),PTb(.245,-40),"#000000",R(.5),.3);cLine(x,kit,PTb(.18,40),PTb(.18,-40),"#000000",R(.5),.3)}x.restore()}
+  if(PV&&C.belt&&C.bl>=.8){/* belt band, knot and ends stay on top of the new hip shape (except where the near thigh is in front) */
+    const b=C.belt,tc=(b.t0+b.t1)/2,{ax,nF,tp}=PV;const PTb=(t,v)=>X.P(add(ax(t),[nF[0]*v,nF[1]*v]));x.save();x.beginPath();x.rect(-1e4,-1e4,2e4,2e4);smooth(x,kit.limbPts(H_,K_,pT,nT,.35,1,C.wide||0));x.clip("evenodd");
+    if(!b.cord){x.save();x.beginPath();smooth(x,tp);x.clip();x.beginPath();x.rect(-1e4,-1e4,2e4,2e4);smooth(x,kit.limbPts(H_,K_,pT,nT,0,1,C.wide||0));x.clip("evenodd");x.beginPath();polyPath(x,[PTb(b.t0,40),PTb(b.t1,40),PTb(b.t1,-40),PTb(b.t0,-40)]);x.fillStyle=kit.base(T3(b.c));x.fill();
+      if(!mini){cLine(x,kit,PTb(b.t1,40),PTb(b.t1,-40),"#000000",R(.5),.3);cLine(x,kit,PTb(b.t0,40),PTb(b.t0,-40),"#000000",R(.5),.3)}x.restore()}
+    const inP=(q,Pp)=>{let c=false;for(let i=0,j=Pp.length-1;i<Pp.length;j=i++){const a=Pp[i],d=Pp[j];if(((a[1]>q[1])!==(d[1]>q[1]))&&q[0]<(d[0]-a[0])*(q[1]-a[1])/(d[1]-a[1])+a[0])c=!c}return c};
+    const k=add(ax(tc),[nF[0]*(cTw(B.tf,tc)+.6),nF[1]*(cTw(B.tf,tc)+.6)]);if(b.knot&&!inP(X.P(k),kit.limbPts(H_,K_,pT,nT,-.1,1,(C.wide||0)+1.5))){kit.blob(cEll(X.P(k),R(b.cord?1.2:2.1),R(b.cord?1.2:1.6),0,8),T3(b.c));cEnds(x,kit,k,b.ends||9,b.c,b.cord?.9:1.7,b.cord)}x.restore()}
   if(C.mawashi)kit.limb(H_,K_,pT,nT,T3(C.mawashi),0,.13,1.7);
   if(C.skirt){const k=C.skirt;kit.limb(H_,K_,pT,nT,T3(k.c),0,k.len,k.add+(C.bl>=.8?C.wide||0:0));
     if(!mini){const ad=k.add+(C.bl>=.8?C.wide||0:0);if(k.plate){for(let i=1;i<=3;i++){const t=k.len*i/4;cLine(x,kit,cLP(kit,H_,K_,pT,nT,t,1,ad),cLP(kit,H_,K_,pT,nT,t,-1,ad),C.ac2||"#000",R(.55),.8)}}
