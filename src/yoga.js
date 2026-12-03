@@ -663,7 +663,12 @@ function ylSegInfo(A,B,mir,slide){const pin=(ylPinX?YL_PIN.concat(ylPinX):YL_PIN
     const sg=sa||sb||dflt,sg2=sb||sa||dflt;
     /* knee (or elbow) resting on the floor in both keyframes: the shin lies on the mat, plain FK + pin keeps it there */
     const midOn=e.startsWith("ankle")&&A[m][1]<9&&B[m][1]<9&&Math.hypot(A[m][0]-B[m][0],A[m][1]-B[m][1])<3;
-    return{e,m,r,toe,sg,sg2,d,a:A[e],b:B[e],mode:midOn?"free":on?(d<3?"fix":((slide&&slide.includes(e))||d<10)?"slide":"step"):"free",lift:Math.min(e.startsWith("hand")?70:12,3+d*.1+(e.startsWith("hand")?Math.max(0,d-50)*.6:0)),fa:A[e][1],fb:B[e][1]}});
+    /* 3.19: a foot that leaves the mat onto its toes a little higher up (lunge: back knee lifted) also steps instead of sliding */
+    const up=!on&&e.startsWith("ankle")&&Math.min(A[e][1],B[e][1])<t&&Math.max(A[e][1],B[e][1])<16&&d>=10&&Math.hypot(...sub(A[e],A[r]))>40&&Math.hypot(...sub(B[e],B[r]))>40/* a real step, not a foot folded under the seat */;
+    const far=Math.hypot(...sub(A[e],A[r]))>40&&Math.hypot(...sub(B[e],B[r]))>40;/* 3.19: foot away from the hip (a real step) */
+    return{e,m,r,toe,sg,sg2,d,far,a:A[e],b:B[e],mode:midOn?"free":up?"step":on?(d<3?"fix":((slide&&slide.includes(e))||d<10)?"slide":"step"):"free",lift:Math.min(e.startsWith("hand")?70:12,3+d*.1+(e.startsWith("hand")?Math.max(0,d-50)*.6:0)),fa:A[e][1],fb:B[e][1]}});
+  /* 3.19: lift-then-move only when one foot steps at a time (both feet stepping together would leave the body floating) */
+  {const st=eff.filter(E=>E.mode==="step"&&E.toe&&E.far);if(st.length>1)for(const E of st)E.far=false}
   const clr=YL_CLR.map(([k,r])=>[k,r,Math.min(0,A[k][1]-r),Math.min(0,B[k][1]-r)]);return{pin:pin&&pin[0],pa:pin&&A[pin[0]],pb:pin&&B[pin[0]],eff,clr}}
 function ylApplyS(o,I,t){if(I.pin){const tg=lerpP(I.pa,I.pb,t);ylMove(o,sub(tg,o[I.pin]))}
   const ik=new Set();for(const E of I.eff)if(E.mode!=="free")ik.add(E.m),ik.add(E.toe);
@@ -671,7 +676,11 @@ function ylApplyS(o,I,t){if(I.pin){const tg=lerpP(I.pa,I.pb,t);ylMove(o,sub(tg,o
   const LN=I.eff.map(E=>[Math.hypot(...sub(o[E.m],o[E.r])),Math.hypot(...sub(o[E.e],o[E.m])),E.toe?sub(o[E.toe],o[E.e]):null]);
   const solve=()=>{I.eff.forEach((E,j)=>{const[ln1,ln2,ft]=LN[j];let tg=null;
     if(E.mode==="fix")tg=lerpP(E.a,E.b,t);
-    else if(E.mode==="step"){const w=ylS((t-.06)/.88);tg=add(lerpP(E.a,E.b,w),[0,E.lift*Math.sin(Math.PI*w)])}
+    else if(E.mode==="step"){const w=ylS((t-.06)/.88);
+      /* 3.19 (@ Joschy): a stepping foot first lifts off (heel, then the toes), travels clear of the mat and sets down again:
+         the horizontal way starts a little later and ends a little earlier than the lift, the toes never drag along the floor */
+      const hw=E.toe&&E.far?ylS((t-.15)/.7):w;tg=add(lerpP(E.a,E.b,hw),[0,E.lift*Math.sin(Math.PI*w)]);
+      if(ft&&E.far){const cl=4*Math.sqrt(Math.sin(Math.PI*w)),ty=tg[1]+ft[1];if(ty<cl)tg=[tg[0],tg[1]+cl-ty]}}
     else if(E.mode==="slide")tg=lerpP(E.a,E.b,ylS(t));
     else{const fl=Math.min(lerp(E.fa,E.fb,t),E.toe?3.5:1.5);if(o[E.e][1]<fl)tg=[o[E.e][0],fl]}
     /* the foot rolls over the ball: if the toes would go into the floor, the ankle rises instead */
@@ -746,7 +755,7 @@ function ylBuild(def,g){const key=Object.keys(AN).find(k=>AN[k]===def)||"";const
     const xs=[0];for(let i=1;i<n;i++){let d=0;for(const p of front?["hipR","shR","head","ankR","ankL","handR","handL"]:["hip","sh","head","knee","ankle","ankle2","hand","hand2"]){const a=K[i-1][p],b=K[i][p];if(a&&b)d=Math.max(d,Math.hypot(a[0]-b[0],a[1]-b[1]))}xs.push(xs[i-1]+Math.pow(Math.max(12,d),.8)+6)}
     const tot=xs[n-1]||1;const xn=xs.map(x=>x/tot);const seg=[];for(let i=0;i<n-1;i++)seg.push(front?ylFrontSeg(K[i],K[i+1]):ylSegInfo(K[i],K[i+1],!!def.flip));
     return{K,vec,xn,seg,rf:C.map(c=>front?(c.T.rfirst||0):0),n}};
-  ylPinX=front?null:(YLP_PIN[YL_PATH[k]]||null);const E=mk(keys,keys.length-1),X=mk(keysX,0);ylPinX=null;const ns=keys.length-1;const L0={front,g};ylWarp(L0,E,YL_SLOW[k],1);ylWarp(L0,X,YL_SLOW[k],0);
+  ylPinX=front?null:(YLP_PIN[YL_PATH[k]]||null);const E=mk(keys,keys.length-1),X=mk(keysX,0);ylPinX=null;const ns=keys.length-1;def._m319=1;/* 3.19: every way in/out is re-timed (wider smoothing of the warp and the time filter, seamless hand-over to the hold) */const L0={front,g};ylWarp(L0,E,YL_SLOW[k],1);ylWarp(L0,X,YL_SLOW[k],0);
   const entry=Math.max(3,Math.min(4.5,2.2+.8*ns)),exit=Math.max(3,Math.min(4,entry-.4));/* the way back is at most ~12 % quicker than the way in */const T=YL.stand+entry+H.dur+exit;
   const L_={def,g,front,E,X,H,entry,exit,T,k};L_.b=ylBounds(L_);return L_}
 function ylPath(P,s){const n=P.n;let i=0;while(i<n-2&&s>P.xn[i+1])i++;const t=Math.max(0,Math.min(1,(s-P.xn[i])/((P.xn[i+1]-P.xn[i])||1)));
@@ -767,7 +776,8 @@ const ylEase=u=>{const a=.3;/* smooth velocity ramps over the first and last 30 
   const r=x=>x<=0?0:x>=a?x-a/2:(x*x*x/(a*a)-x*x*x*x/(2*a*a*a));return r(u)/(1-a)-(u>1-a?r(u-(1-a))/(1-a):0)};
 /* a short time filter (about +-0.03 s, shrinking to zero at both ends) rounds off the kinks where one keyframe segment
    hands over to the next; convex weights, so nothing that stays above the mat can dip into it */
-function ylTrans(L_,P,u){const D=Math.min(.007,u,1-u);if(D<1e-4)return ylTrans1(L_,P,u);const o=ylTrans1(L_,P,u),W=[.1,.2,.4,.2,.1];
+let YL_TF=.007;/* time filter half-width (a wider window would let lifted steps spread into the neighbouring contacts) */
+function ylTrans(L_,P,u){const D=Math.min(YL_TF,u,1-u);if(D<1e-4)return ylTrans1(L_,P,u);const o=ylTrans1(L_,P,u),W=[.1,.2,.4,.2,.1];
   const ss=[-2,-1,1,2].map(j=>ylTrans1(L_,P,u+j*D/2));ylPts(o,(v,k)=>{let x=v[0]*.4,y=v[1]*.4;for(let j=0;j<4;j++){const q=ss[j][k];const w=W[j<2?j:j+1];x+=q[0]*w;y+=q[1]*w}return[x,y]});return o}
 function ylTrans1(L_,P,u){let s;if(P.wc){const e=Math.max(0,Math.min(1,ylEase(u)));const c=P.wc,N=c.length-1;let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=e)lo=m;else hi=m}
     s=(lo+(e-c[lo])/((c[hi]-c[lo])||1))/N}else s=ylS(u);const{v,i,t}=ylPath(P,s);
@@ -775,13 +785,21 @@ function ylTrans1(L_,P,u){let s;if(P.wc){const e=Math.max(0,Math.min(1,ylEase(u)
   return ylApplyS(ylFKS(v),P.seg[i],t)}
 function ylStandO(L_,p){const br=Math.sin(Math.PI*p);/* one calm breath while standing, zero at both ends (no jump into the transition) */if(L_.front){const o=solveFrontY({...YLFR.st,br:br*.6},L_.g);o._br=br;return o}
   const o=ylFKS(L_.E.vec[0]);o._br=br;return o}
+/* 3.19 (@ Joschy): seamless phases. The way in ends exactly in the first frame of the hold and the way back starts exactly in its
+   last frame: the IK of a nearly straight leg could pick the other knee side (up to 4 units jump at the hand-over); the small
+   difference is blended in over the last (first) 30 % of the transition, so the motion stays continuous */
+function ylSeam(L_){if(L_._sm!==undefined)return L_._sm;const D=(a,b)=>{const d={};let m=0;const one=(A,B_,pre)=>{for(const k in A){const v=A[k],w=B_[k];if(Array.isArray(v)&&v.length===2&&typeof v[0]==="number"&&Array.isArray(w)){const q=[w[0]-v[0],w[1]-v[1]];d[pre+k]=q;m=Math.max(m,Math.hypot(q[0],q[1]))}}};
+    one(a,b,"");if(a.L&&b.L)one(a.L,b.L,"L.");return m>.02?d:null};
+  const st=phaseAt.still;phaseAt.still=false;const h0=animPose(L_.def,0,L_.g).o,h1=animPose(L_.def,L_.H.dur*L_.H.f,L_.g).o;L_._sm={e:D(ylTrans(L_,L_.E,1),h0),x:D(ylTrans(L_,L_.X,0),h1)};phaseAt.still=st;
+  if(L_._sm.e||L_._sm.x)L_.def._m319=1;return L_._sm}
+function ylAddD(o,d,w){if(!d||w<=0)return o;for(const k in d){const v=d[k];if(k.startsWith("L.")){const n=k.slice(2),q=o.L&&o.L[n];if(q)o.L[n]=[q[0]+v[0]*w,q[1]+v[1]*w]}else if(Array.isArray(o[k]))o[k]=[o[k][0]+v[0]*w,o[k][1]+v[1]*w]}return o}
 function yLoopPose(L_,time){const def=L_.def;const T=L_.T;let t=((time%T)+T)%T;const noEq={...def,eq:def.eq.filter(e=>e.t!=="ystrap")};
   if(reduce){const r=animPose(def,0,L_.g);return{o:r.o,ph:r.ph,dd:def}}
   const s0=YL.stand/2;/* the relaxed stand is split: first and last frame of every loop are the stand */
   if(t<s0||t>=T-s0)return{o:ylStandO(L_,t<s0?(t+s0)/(2*s0):(t-T+s0)/(2*s0)),lbl:"Ankommen · atmen",dd:noEq,ph:0,stage:"stand"};t-=s0;
-  if(t<L_.entry){const o=ylTrans(L_,L_.E,t/L_.entry);o._br=0;return{o,lbl:"Hineingehen",dd:noEq,ph:0,stage:"in"}}t-=L_.entry;
+  if(t<L_.entry){const u=t/L_.entry;const o=ylAddD(ylTrans(L_,L_.E,u),ylSeam(L_).e,ylS((u-.7)/.3));o._br=0;return{o,lbl:"Hineingehen",dd:noEq,ph:0,stage:"in"}}t-=L_.entry;
   if(t<L_.H.dur){const r=animPose(def,t*L_.H.f,L_.g);return{o:r.o,ph:r.ph,dd:def,stage:"hold"}}t-=L_.H.dur;
-  const o=ylTrans(L_,L_.X,Math.min(1,t/L_.exit));o._br=0;return{o,lbl:"Lösen · zurück",dd:noEq,ph:1,stage:"out"}}
+  const u=Math.min(1,t/L_.exit);const o=ylAddD(ylTrans(L_,L_.X,u),ylSeam(L_).x,1-ylS(u/.3));o._br=0;return{o,lbl:"Lösen · zurück",dd:noEq,ph:1,stage:"out"}}
 function ylBounds(L_){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const inc=(p,r)=>{x0=Math.min(x0,p[0]-r);x1=Math.max(x1,p[0]+r);y0=Math.min(y0,p[1]-r);y1=Math.max(y1,p[1]+r)};
   const was=reduce;for(let i=0;i<=144;i++){const{o}=yLoopPose(L_,i/144*L_.T+.001);for(const k in o){const v=o[k];if(Array.isArray(v)&&v.length===2&&typeof v[0]==="number")inc(v,bndR(k))}}
   const b0=boundsOf(L_.def,L_.g);/* 3.3: same margins as boundsOf (hand/foot outline, hair) */x0=Math.min(x0,b0.x0);x1=Math.max(x1,b0.x1);y1=Math.max(y1,b0.y1);y0=Math.min(y0,0);return{x0,y0,x1,y1}}

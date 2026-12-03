@@ -32,7 +32,7 @@ async def main():
         await pg.goto(U);await pg.wait_for_timeout(500)
         # ---------- 1) Ausrüstung ----------
         v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB,DB_MAX,EQUIPMENT['Joschy Gym'].join('|'),[22.5,25].map(k=>DB_LOOK[k]),dbDims(25).rr>dbDims(20).rr&&dbDims(22.5).th>dbDims(20).th]")
-        chk(v[0]=='3.18' and v[1]==5,f'Version 3.18 (Text), Backup-Format bleibt 5 {v[:2]}')
+        chk(v[0]=='3.19' and v[1]==5,f'Version 3.19 (Text), Backup-Format bleibt 5 {v[:2]}')
         chk(v[2]==SET and v[3]==25,f'Joschys Kurzhanteln: 10 Paare 2,5–25 kg, schwerstes 25 kg {v[2]} {v[3]}')
         chk('20 · 22,5 · 25 kg' in v[4],'Joschy Gym: Set mit 22,5 und 25 kg eingetragen')
         chk(v[5]==[[16.6,40],[17.2,42]] and v[6],f'Maße 22,5/25 kg in DB_LOOK, Köpfe größer als 20 kg {v[5]}')

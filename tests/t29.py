@@ -62,8 +62,8 @@ async def page(b,port):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pn,en=await page(b,NEW);po,eo=await page(b,OLD)
-        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.18',5,'number'],'version 3.18 / backup format 5 '+str(v))
-        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.18 · @ Joschy' in vl,vl)
+        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.19',5,'number'],'version 3.19 / backup format 5 '+str(v))
+        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.19 · @ Joschy' in vl,vl)
         # 1) joints + grip points identical to 3.0 (all strength animations + yoga loops incl. transitions, both figures, 5 moments)
         gn=await pn.evaluate(GEO);go=await po.evaluate(GEO)
         # 3.8 (@ Joschy): Goblet Squat und Kurzhantel-Schulterdrücken bewusst geändert (Hantelkopf vor dem Gesicht vorbei), daher ausgenommen
@@ -72,7 +72,11 @@ async def main():
         # 3.19 (@ Joschy): bewusst geändert und darum ausgenommen: Kopf zieht nach (neck/head überall), Zwischenposen bei Kniebeuge
         # und Kreuzheben, Langhantel vor den Beinen (Hände/Ellbogen/Griffpunkte der Hebe-Übungen mit langen Armen) und feste
         # Fußballen bei Hund und Delfin (Beine). Alle anderen Gelenke bleiben exakt wie in 3.0.
-        CH319=set(await pn.evaluate("()=>Object.keys(AN).filter(k=>{const d=AN[k];try{animPose(d,.5,'m')}catch(e){}const J=x=>JSON.stringify(x||null);return k==='squat'||k==='deadlift'||(d.K&&(J(d.K)===J(AN.squat.K)||J(d.K)===J(AN.deadlift.K)))||d._bc||d._hf})"))
+        # 3.19 (@ Joschy, Version 3.19): weitere bewusste Bewegungsänderungen tragen d._m319 (Hüfte zuerst bei der ganzen
+        # Kniebeugen-Familie, Pull-Through, Liegestütz-Hüfte beim Hochdrücken, Überkopfdrücken mit Stange vor dem Gesicht, Füße/Hände
+        # heben beim Umsetzen ab statt zu rutschen, Bodenschutz für Füße, Yoga-Übergänge ohne Sprung zwischen Weg und Halten und mit
+        # angehobenem Fuß beim Schritt); sie werden hier über mehrere Zeitpunkte bzw. den Yoga-Ablauf ermittelt
+        CH319=set(await pn.evaluate("()=>Object.keys(AN).filter(k=>{const d=AN[k];try{const T=cycT(d);for(let i=0;i<16;i++)animPose(d,i/16*T,'m');if(d.mat&&!d.noLoop&&typeof yLoopOf==='function')ylSeam(yLoopOf(d,'m'))}catch(e){}const J=x=>JSON.stringify(x||null);return k==='squat'||k==='deadlift'||(d.K&&(J(d.K)===J(AN.squat.K)||J(d.K)===J(AN.deadlift.K)))||d._bc||d._hf||d._m319})"))
         CH319|={'kbclean','kbgoblet','kbswing'}  # Kettlebell-Übungen mit Balance: der nachziehende Kopf verschiebt den Körperschwerpunkt minimal
         print('3.19 geänderte Animationen:',sorted(CH319))
         print('3.19 weitere Abweichungen:',sorted({k.split('|')[0] for k in go for q in go[k] if k.split('|')[0] not in CH38|CH319 and q not in('neck','head') and gn.get(k,{}).get(q)!=go[k][q]}))
