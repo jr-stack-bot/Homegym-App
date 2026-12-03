@@ -1150,7 +1150,7 @@ function bodyKit(x,tr,g,light,mini,dim){
   const shared={};
   const base=c=>{const k=c.join();if(shared[k])return shared[k];const C=pal(c);const gr=x.createLinearGradient(light.gx0,light.gy0,light.gx1,light.gy1);
     gr.addColorStop(0,mixHex(C[1],C[2],.55));gr.addColorStop(.5,C[1]);gr.addColorStop(1,mixHex(C[1],C[0],.6));return shared[k]=gr};
-  const over=(A,B,r,soft)=>{let n=norm2([-(B[1]-A[1]),B[0]-A[0]]);if(n[0]*light.lx+n[1]*light.ly<0)n=[-n[0],-n[1]];
+  const over=(A,B,r,soft,nd)=>{let n=norm2([-(B[1]-A[1]),B[0]-A[0]]);if(nd?n[0]*nd[0]+n[1]*nd[1]<0:n[0]*light.lx+n[1]*light.ly<0)n=[-n[0],-n[1]];/* 3.20: nd = forced lit side */
     const k=Math.abs(n[0]*light.lx+n[1]*light.ly);const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];
     const gr=x.createLinearGradient(m[0]+n[0]*r,m[1]+n[1]*r,m[0]-n[0]*r,m[1]-n[1]*r);
     gr.addColorStop(0,`rgba(255,236,214,${(dim?.04:.10+.14*k)*(soft||1)})`);/* 3.19: soft = matte fabric (trousers: no gloss stripe) */gr.addColorStop(.32,"rgba(255,236,214,0)");gr.addColorStop(.62,"rgba(0,0,0,0)");gr.addColorStop(1,`rgba(0,0,0,${dim?.25:.42})`);return gr};
@@ -1195,7 +1195,7 @@ function bodyKit(x,tr,g,light,mini,dim){
     const D=shapes.map(smoothPts);
     for(const r of regs){const hs=r.h||[];let any=false;x.beginPath();
       for(const d of D){let q=d;for(const h of hs){q=cutHalf(q,h);if(q.length<3)break}if(q.length>=3){polyPath(x,q);any=true}}
-      if(any){x.fillStyle=over(r.A,r.B,r.r,r.soft);x.fill()}}}
+      if(any){x.fillStyle=over(r.A,r.B,r.r,r.soft,r.nd);x.fill()}}}
   const rOf=pr=>wOf(pr.f,.4)+wOf(pr.b,.4);
   function chainRegs(A,J,C,p1,p2,end=2){const r=[{A,B:J,r:rOf(p1),h:end>1?[halfAt(J,A,C)]:[]}];if(end>1)r.push({A:J,B:C,r:rOf(p2),h:[halfAt(J,C,A)]});return r}
   function limb2(A,J,C,p1,p2,n1,n2,col,end,add1,add2,regs,beg){const pts=chainPts(A,J,C,p1,p2,n1,n2,end,add1,add2,beg);x.beginPath();smooth(x,pts);x.fillStyle=base(col);x.fill();
@@ -1689,13 +1689,13 @@ function drawFig0(ctx,def,o,tr,g,time,c){
       if(COS){cosLeg(x,kit,H_,K_,A_,nT,nS,thF,{f:B.sn.b,b:B.sn.f},sg>0);x.restore()}
       {/* 3.19: pelvis half of this side = hull of the torso below the waist (this side) and the top of the thigh; drawn after both legs */
         const lg=K.botLen>=.8,tm=Math.max(.02,Math.min(.25,K.botLen)),gr=lg?.45:.6;const hp=[[0,hipY+12],[0,hipY-13],[sg*(G.wa+.6),hipY+12],[sg*G.hi,hipY+6],[sg*(G.hi+1),hipY-6],[sg*(G.hi-4),hipY-12]].map(PT);
-        for(const t of[0,tm/2,tm]){const c_=lerpP(H_,K_,t);const wf=kit.wOf(thF.f,t)+gr*s,wb=kit.wOf(thF.b,t)+gr*s;hp.push([c_[0]+nT[0]*wf,c_[1]+nT[1]*wf],[c_[0]-nT[0]*wb,c_[1]-nT[1]*wb])}
+        for(const t of[0,tm/2,tm]){const c_=lerpP(H_,K_,t);const wf=kit.wOf(thF.f,t)+gr*s,wb=kit.wOf(thF.b,t)+gr*s;hp.push([c_[0]+nT[0]*wf,c_[1]+nT[1]*wf]);if(g!=="f"||t<.05)hp.push([c_[0]-nT[0]*wb,c_[1]-nT[1]*wb])}/* 3.20 f: inner side only at the very top (no seat-shaped lobe at the crotch) */
         /* groin line (crotch -> outer hip): below it the thigh cylinder, above it the pelvis (torso cylinder) */
         const C0=PT([0,hipY-13]),O0=PT([sg*(G.hi+2),hipY+8]);const hl=X_=>{const d=norm2(sub(O0,C0)),n_=[-d[1],d[0]];const sd_=(X_[0]-C0[0])*n_[0]+(X_[1]-C0[1])*n_[1]>=0?1:-1;const L_=1e4;
           return[[C0[0]-d[0]*L_,C0[1]-d[1]*L_],[C0[0]+d[0]*L_,C0[1]+d[1]*L_],[C0[0]+d[0]*L_+n_[0]*sd_*L_,C0[1]+d[1]*L_+n_[1]*sd_*L_],[C0[0]-d[0]*L_+n_[0]*sd_*L_,C0[1]-d[1]*L_+n_[1]*sd_*L_]]};
         /* 3.19 (@ Joschy): each leg's thigh cylinder runs on up to the waist (no hard light/shadow break at the groin), centre seam
            between the legs; the groin is a soft fold line instead */
-        const rg=kit.chainRegs(H_,K_,A_,thF,snF,lg?1+K.botLen:K.botLen);const cx=PT([0,hipY])[0],side=[[cx,-1e4],[cx,1e4],[cx+sg*1e4,1e4],[cx+sg*1e4,-1e4]];for(const r_ of rg){r_.h.push(side);r_.soft=.6}GAR.fold=(GAR.fold||[]).concat([[C0,O0]]);
+        const rg=kit.chainRegs(H_,K_,A_,thF,snF,lg?1+K.botLen:K.botLen);const cx=PT([0,hipY])[0],side=[[cx,-1e4],[cx,1e4],[cx+sg*1e4,1e4],[cx+sg*1e4,-1e4]];for(const r_ of rg){r_.h.push(side);r_.soft=.6;if(g==="f"&&r_===rg[0]){const dA=norm2(sub(K_,H_));const dc=Math.max(...[hipY+10,hipY,hipY-13,hipY-20].map(y=>{const cP=PT([0,y]);return Math.abs((cP[0]-H_[0])*dA[1]-(cP[1]-H_[1])*dA[0])}));r_.nd=[-sg,0];r_.r=Math.max(r_.r,dc/.28)}}if(g!=="f")GAR.fold=(GAR.fold||[]).concat([[C0,O0]]);else hp.push(PT([-sg*1.5,hipY-13]),PT([-sg*1.5,hipY+12]));/* 3.20 (@ Joschy) f: both legs lit towards the centre (no cleft at the centre seam), no lobes at the crotch, no groin fold */
         GAR.push({hp:kit.ccw(chaikin(hull(hp),2)),sp:kit.ccw(kit.chainPts(H_,K_,A_,thF,snF,nT,nS,lg?1+K.botLen:Math.max(K.botLen,tm),gr,.35,-.06)),rg})}
       // shoe seen from the front
       const sh0=[A_[0]+sg*R(2),A_[1]+R(1.2)];if(def.bare){x.beginPath();x.ellipse(sh0[0],sh0[1]+R(.6),R(3.6),R(3),0,0,7);x.fillStyle=kit.base(K.skin);x.fill()}else{x.beginPath();x.ellipse(sh0[0],sh0[1],R(5.4),R(3.4),0,0,7);x.fillStyle=kit.base(K.shoe);x.fill();
@@ -1716,14 +1716,14 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     const bx=(o._br||0)*.4;const shV=G.shV||G.sh;const fw=g==="f";const tor=[[shV+1,shY+2],[G.ch+1+bx,shY-12],...(fw?[[G.ch-.6,shY-19],[G.wa,shY-30],[G.wa+.3,shY-37]]:[[G.ch-1.4,shY-19],[G.wa,shY-31],[G.wa+.8,shY-38]]),[G.hi,hipY+6],[G.hi+1,hipY-6],[G.hi-4,hipY-12],[0,hipY-13],[-(G.hi-4),hipY-12],[-(G.hi+1),hipY-6],[-G.hi,hipY+6],...(fw?[[-(G.wa+.3),shY-37],[-G.wa,shY-30],[-(G.ch-.6),shY-19]]:[[-(G.wa+.8),shY-38],[-G.wa,shY-31],[-(G.ch-1.4),shY-19]]),[-(G.ch+1+bx),shY-12],[-(shV+1),shY+2],[-shV*.66,shY+5],[-6.2,shY+7],[6.2,shY+7],[shV*.66,shY+5]].map(P);/* 3.20: shoulder line slopes like the trapezius */
     kit.blob(tor,K.top,P([0,hipY]),P([0,shY]),R(G.sh));
     x.save();x.beginPath();smooth(x,tor);x.clip();const wy=P([0,hipY+12])[1];x.fillStyle=kit.base(K.bot);x.fillRect(0,wy,W,H);
-    if(!mini){x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(0,wy);x.lineTo(W,wy);x.stroke()}x.restore();
+    if(!mini&&g!=="f"){x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(0,wy);x.lineTo(W,wy);x.stroke()}x.restore();
     /* 3.19 (@ Joschy): pelvis + shorts of both legs as one garment over the torso bottom (world space): one fill, the pelvis
        shaded like the torso, each leg like its thigh below the groin line; the hips flow into the thighs */
     if(GAR.length&&!COS){/* costumes keep their own trousers/armour in the front view */x.save();x.setTransform(dpr,0,0,dpr,0,0);if(COS)cFloor(x);x.beginPath();garPath();x.fillStyle=kit.base(K.bot);x.fill();kit.shadeR(garSh,garReg);
       if(!mini&&GAR.fold){x.save();x.beginPath();garPath();x.clip();x.strokeStyle="rgba(0,0,0,.075)";x.lineWidth=Math.max(.6,R(1.3));x.lineCap="round";
         for(const[c0,o0]of GAR.fold){const m=lerpP(c0,o0,.36),ct=[(c0[0]*.6+m[0]*.4),Math.max(c0[1],m[1])-R(.4)];x.beginPath();x.moveTo(c0[0],c0[1]-R(.6));x.quadraticCurveTo(ct[0],ct[1],m[0],m[1]);x.stroke()}x.restore()}/* soft groin fold */
       if(COS)x.restore();
-      if(!mini){const w0=PT([-(G.wa+.6),hipY+12]),w1=PT([G.wa+.6,hipY+12]);x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(w0[0],w0[1]);x.lineTo(w1[0],w1[1]);x.stroke()}x.restore()}
+      if(!mini&&g!=="f"){const w0=PT([-(G.wa+.6),hipY+12]),w1=PT([G.wa+.6,hipY+12]);x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(w0[0],w0[1]);x.lineTo(w1[0],w1[1]);x.stroke()}x.restore()}
     if(!mini&&g!=="f"){/* 3.1 m: pecs, sternum, oblique hint */x.save();x.beginPath();smooth(x,tor);x.clip();
       for(const sx of[-1,1]){mLine(x,P([sx*.8,shY-17.5]),P([sx*9.5,shY-22]),P([sx*(G.ch-1.2),shY-11]),.3,.8);mGlow(x,P([sx*8.5,shY-9.5]),R(6.5),.12);mLine(x,P([sx*(G.ch-2.5),shY-24]),P([sx*(G.wa+1.5),shY-30]),P([sx*(G.wa+.5),shY-38]),.14,.6)}
       mLine(x,P([0,shY-5]),P([0,shY-11]),P([0,shY-17]),.16,.6);x.restore()}
