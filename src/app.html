@@ -1204,38 +1204,53 @@ function bodyKit(x,tr,g,light,mini,dim){
   const ccw=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length];a+=q[0]*r[1]-r[0]*q[1]}return a<0?p.slice().reverse():p};
   return{K,pal,base,over,limb,limbPts,cap,blob,occlude,ao,wOf,chainPts,limb2,shadeR,halfAt,chainRegs,rOf,ccw}}
 
-/* fist around a grip; h = hand (screen), e = elbow (screen) */
-function drawFist(x,kit,h,e,g,s,mini,col){const B=BODY[g];const f=norm2([h[0]-e[0],h[1]-e[1]]);const n=[-f[1],f[0]];const r=B.hand*s;
-  const c=[h[0]+f[0]*r*.15,h[1]+f[1]*r*.15];
-  const pts=[[c[0]-f[0]*r*1.05+n[0]*r*.82,c[1]-f[1]*r*1.05+n[1]*r*.82],[c[0]+f[0]*r*.6+n[0]*r*1.02,c[1]+f[1]*r*.6+n[1]*r*1.02],[c[0]+f[0]*r*1.18+n[0]*r*.5,c[1]+f[1]*r*1.18+n[1]*r*.5],
-    [c[0]+f[0]*r*1.22-n[0]*r*.45,c[1]+f[1]*r*1.22-n[1]*r*.45],[c[0]+f[0]*r*.55-n[0]*r*1.0,c[1]+f[1]*r*.55-n[1]*r*1.0],[c[0]-f[0]*r*1.05-n[0]*r*.78,c[1]-f[1]*r*1.05-n[1]*r*.78]];
-  kit.blob(pts,col,[c[0]-f[0]*r,c[1]-f[1]*r],[c[0]+f[0]*r,c[1]+f[1]*r],r*1.1);
+/* 3.20 (@ Joschy): anatomical hands. Fist: back of the hand runs on from the forearm, knuckle corner, curled fingers with the
+   middle-joint crease, thumb lying across the index finger; open: palm, knuckle bump, curled finger group, thumb; flat: heel of
+   the palm, back of the hand sloping to the knuckles, fingers flat on the floor. h = hand joint (screen), e = elbow (screen).
+   drawFist.fw: screen x of the facing direction (side view) - the back of the fist faces forward; 0 = front view (back faces up) */
+function drawFist(x,kit,h,e,g,s,mini,col){const B=BODY[g];const f=norm2([h[0]-e[0],h[1]-e[1]]);let n=[-f[1],f[0]];const fw=drawFist.fw||0;
+  if(fw?n[0]*fw<0:n[1]>0)n=[-n[0],-n[1]];const r=B.hand*s*1.04;const Q=(u,v)=>[h[0]+f[0]*u*r+n[0]*v*r,h[1]+f[1]*u*r+n[1]*v*r];
+  const pts=[Q(-1.05,.66),Q(-.45,.84),Q(.25,.96),Q(.8,.95),Q(1.14,.8),Q(1.36,.46),Q(1.42,.04),Q(1.34,-.42),Q(1.1,-.78),Q(.6,-.97),Q(0,-.96),Q(-.5,-.84),Q(-1.05,-.64)];
+  kit.blob(pts,col,Q(-.6,0),Q(1.3,0),r*1.05);
   if(mini)return;
-  // knuckle line + thumb over the grip
-  x.strokeStyle="rgba(40,20,10,.35)";x.lineWidth=Math.max(.6,r*.12);x.lineCap="round";
-  x.beginPath();x.moveTo(c[0]+f[0]*r*.75+n[0]*r*.7,c[1]+f[1]*r*.75+n[1]*r*.7);x.quadraticCurveTo(c[0]+f[0]*r*1.05,c[1]+f[1]*r*1.05,c[0]+f[0]*r*.8-n[0]*r*.7,c[1]+f[1]*r*.8-n[1]*r*.7);x.stroke();
-  const t0=[c[0]-f[0]*r*.35+n[0]*r*.55,c[1]-f[1]*r*.35+n[1]*r*.55],t1=[c[0]+f[0]*r*.65+n[0]*r*.15,c[1]+f[1]*r*.65+n[1]*r*.15];
-  x.beginPath();capsule(x,t0,t1,r*.36,r*.3);x.fillStyle=kit.base(col);x.fill();x.strokeStyle="rgba(40,20,10,.3)";x.lineWidth=Math.max(.5,r*.08);x.stroke()}
-
-/* 2.2 hands: "grip" closes around a bar/handle (fist), "open" = relaxed hand with fingers, "flat" = palm on the floor.
-   h = wrist (screen), e = elbow (screen), fr = screen side the fingers curl to (open) or the finger direction (flat) */
+  const ln=(a,c_,b,al,w)=>{x.strokeStyle=`rgba(40,20,10,${al})`;x.lineWidth=Math.max(.5,r*w);x.lineCap="round";x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(c_[0],c_[1],b[0],b[1]);x.stroke()};
+  /* index finger curled round the grip (inner contour, middle and end joint creases), knuckle highlight */
+  ln(Q(.74,.8),Q(1.14,.16),Q(.9,-.48),.3,.09);ln(Q(1.38,-.28),Q(1.24,-.22),Q(1.08,-.24),.24,.07);ln(Q(1.12,-.74),Q(1.0,-.62),Q(.94,-.5),.22,.07);
+  {const k=Q(1.02,.66);const rg=x.createRadialGradient(k[0],k[1],0,k[0],k[1],r*.5);rg.addColorStop(0,"rgba(255,236,214,.18)");rg.addColorStop(1,"rgba(255,236,214,0)");x.fillStyle=rg;x.beginPath();circ(x,k,r*.5);x.fill()}
+  /* thumb across the index finger: from the ball of the thumb near the wrist to the tip, with the nail */
+  const tp=[Q(-.8,-.18),Q(-.15,-.2),Q(.5,-.22),Q(.9,-.3),Q(.98,-.5),Q(.76,-.66),Q(.1,-.72),Q(-.62,-.88)];
+  x.beginPath();smooth(x,tp);x.fillStyle=kit.base(col);x.fill();
+  {const t=Q(.6,-.3);const rg=x.createRadialGradient(t[0],t[1],0,t[0],t[1],r*.55);rg.addColorStop(0,"rgba(255,236,214,.12)");rg.addColorStop(1,"rgba(255,236,214,0)");x.fillStyle=rg;x.beginPath();circ(x,t,r*.55);x.fill()}
+  ln(Q(-.55,-.22),Q(.4,-.16),Q(.9,-.34),.3,.08);ln(Q(-.3,-.72),Q(.45,-.74),Q(.84,-.6),.22,.07);
+  {const t=Q(.74,-.38),a=Math.atan2(f[1],f[0]);x.fillStyle="rgba(255,236,220,.26)";x.beginPath();x.ellipse(t[0],t[1],r*.17,r*.1,a,0,7);x.fill()}}
 function drawHand(x,kit,h,e,g,s,mini,col,mode,fr){if(mode!=="open"&&mode!=="flat")return drawFist(x,kit,h,e,g,s,mini,col);
   const B=BODY[g];const r=B.hand*s;const Q=(o_,a_,u,b_,v)=>[o_[0]+a_[0]*u*r+b_[0]*v*r,o_[1]+a_[1]*u*r+b_[1]*v*r];
-  if(mode==="flat"){const d=fr,up=[0,-1];const w=Q(h,d,0,up,0);
-    const pts=[Q(w,d,-.55,up,.55),Q(w,d,.35,up,.82),Q(w,d,1.55,up,.72),Q(w,d,2.75,up,.42),Q(w,d,3.3,up,.12),Q(w,d,3.2,up,-.3),Q(w,d,1.3,up,-.38),Q(w,d,-.45,up,-.32)];
-    kit.blob(pts,col,Q(w,d,0,up,0),Q(w,d,3,up,0),r*.6);if(mini)return;
-    x.beginPath();capsule(x,Q(w,d,.45,up,.52),Q(w,d,1.45,up,.78),r*.28,r*.22);x.fillStyle=kit.base(col);x.fill();
-    x.strokeStyle="rgba(40,20,10,.32)";x.lineWidth=Math.max(.5,r*.08);x.lineCap="round";x.beginPath();
-    for(const v of[.05,.22]){const a_=Q(w,d,2.35,up,v),b_=Q(w,d,3.05,up,v-.04);x.moveTo(a_[0],a_[1]);x.lineTo(b_[0],b_[1])}x.stroke();return}
-  /* open, relaxed: palm along the forearm, fingers slightly curled, thumb on the curl side */
+  const ln=(a,c_,b,al,w)=>{x.strokeStyle=`rgba(40,20,10,${al})`;x.lineWidth=Math.max(.5,r*w);x.lineCap="round";x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(c_[0],c_[1],b[0],b[1]);x.stroke()};
+  if(mode==="flat"){const d=fr,up=[0,-1];const w=h;const q=(u,v)=>Q(w,d,u,up,v);
+    /* heel of the palm and wrist, back of the hand down to the knuckles, fingers flat, rounded tips */
+    const pts=[q(-.7,.6),q(.2,.72),q(1.1,.6),q(1.8,.47),q(2.15,.36),q(2.7,.28),q(3.15,.22),q(3.4,.04),q(3.33,-.24),q(2.6,-.34),q(1.7,-.38),q(.6,-.42),q(-.3,-.36),q(-.72,.02)];
+    kit.blob(pts,col,q(0,0),q(3,0),r*.6);if(mini)return;
+    /* thumb forward along the floor */
+    x.beginPath();smooth(x,[q(.05,.34),q(.8,.28),q(1.45,.08),q(1.62,-.12),q(1.45,-.3),q(.7,-.3),q(.05,-.18)]);x.fillStyle=kit.base(col);x.fill();
+    ln(q(.25,.3),q(.95,.24),q(1.58,-.06),.28,.08);
+    /* knuckle bump, finger joints, nail */
+    {const k=q(1.85,.4);const rg=x.createRadialGradient(k[0],k[1],0,k[0],k[1],r*.45);rg.addColorStop(0,"rgba(255,236,214,.15)");rg.addColorStop(1,"rgba(255,236,214,0)");x.fillStyle=rg;x.beginPath();circ(x,k,r*.45);x.fill()}
+    for(const u of[2.45,2.95])ln(q(u,.28),q(u+.04,.12),q(u,-.02),.24,.07);
+    ln(q(2.05,.08),q(2.7,.02),q(3.25,-.08),.18,.07);
+    return}
+  /* open, relaxed: palm along the forearm, knuckle bump, fingers slightly curled as a group, thumb on the curl side */
   const f=norm2(sub(h,e));let n=[-f[1],f[0]];if(n[0]*fr[0]+n[1]*fr[1]<0)n=[-n[0],-n[1]];
   const cu=.62;const f2=norm2([f[0]*Math.cos(cu)+n[0]*Math.sin(cu),f[1]*Math.cos(cu)+n[1]*Math.sin(cu)]);let n2=[-f2[1],f2[0]];if(n2[0]*n[0]+n2[1]*n[1]<0)n2=[-n2[0],-n2[1]];
-  const K_=Q(h,f,1.45,n,.02);
-  const pts=[Q(h,f,-.3,n,-.66),Q(h,f,.7,n,-.8),Q(h,f,1.45,n,-.72),Q(K_,f2,.7,n2,-.52),Q(K_,f2,1.25,n2,-.32),Q(K_,f2,1.42,n2,-.02),Q(K_,f2,1.2,n2,.28),Q(K_,f2,.55,n2,.42),Q(h,f,1.2,n,.7),Q(h,f,.3,n,.74),Q(h,f,-.3,n,.62)];
-  kit.blob(pts,col,Q(h,f,0,n,0),Q(K_,f2,1.2,n2,0),r*.75);if(mini)return;
-  x.beginPath();capsule(x,Q(h,f,.4,n,.55),Q(h,f,1.25,n,.98),r*.3,r*.24);x.fillStyle=kit.base(col);x.fill();x.strokeStyle="rgba(40,20,10,.26)";x.lineWidth=Math.max(.5,r*.07);x.stroke();
-  x.strokeStyle="rgba(40,20,10,.3)";x.lineWidth=Math.max(.5,r*.08);x.lineCap="round";x.beginPath();
-  for(const v of[-.2,.08]){const a_=Q(K_,f2,.35,n2,v),b_=Q(K_,f2,1.12,n2,v*.6);x.moveTo(a_[0],a_[1]);x.lineTo(b_[0],b_[1])}x.stroke()}
+  const K_=Q(h,f,1.45,n,.02);const q=(u,v)=>Q(h,f,u,n,v),k=(u,v)=>Q(K_,f2,u,n2,v);
+  const pts=[q(-.35,-.68),q(.5,-.8),q(1.25,-.78),k(.2,-.6),k(.8,-.5),k(1.3,-.36),k(1.58,-.14),k(1.55,.12),k(1.25,.3),k(.7,.4),k(.15,.46),q(1.1,.68),q(.4,.74),q(-.35,.66)];
+  kit.blob(pts,col,q(0,0),k(1.2,0),r*.75);if(mini)return;
+  /* thumb */
+  x.beginPath();smooth(x,[q(.1,.5),q(.75,.62),q(1.2,.84),q(1.3,1.04),q(1.12,1.12),q(.7,.98),q(.1,.82)]);x.fillStyle=kit.base(col);x.fill();
+  ln(q(.2,.56),q(.8,.66),q(1.24,.92),.26,.07);
+  /* finger group: two separations, knuckle crease, nail */
+  for(const v of[-.22,.08])ln(k(.3,v),k(.75,v*.85),k(1.25,v*.6),.28,.075);
+  ln(q(1.2,-.72),k(.05,-.2),k(.1,.3),.16,.07);
+  {const t=k(1.42,-.2),a=Math.atan2(f2[1],f2[0]);x.fillStyle="rgba(255,236,220,.18)";x.beginPath();x.ellipse(t[0],t[1],r*.16,r*.09,a,0,7);x.fill()}}
 /* which hands hold something (static per animation) */
 const GRIP_ALL=new Set(["bar","rackbar","dipbars","grip","rings","abwheel","cross","rope","bag","bandHands","bandFront","band","machine"]);
 const GRIP_AT=new Set(["db","kb","mball","cable","ystrap","ezbar"]);
@@ -1370,6 +1385,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
   /* facing + light: key light from top-front, cyan rim from behind */
   let face=1;if(!front){const u0=norm2(sub(o.sh,o.hip));let nF=[u0[1],-u0[0]];if(def.flip)nF=[-nF[0],-nF[1]];face=nF[0]>=0?1:-1}
   const Ls=norm2([.55*face,-.85]);
+  drawFist.fw=front?0:face;/* 3.20: back of the fist faces forward (side view) */
   const light={lx:Ls[0],ly:Ls[1],gx0:face>0?W*.85:W*.15,gy0:0,gx1:face>0?W*.15:W*.85,gy1:H};
   if(COS)CX={o,def,P,R,B,g,s,mini,front,fl,dpr};/* 3.5 costume hooks (no-op without a costume) */
   /* floor */
@@ -1499,6 +1515,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
 }
     const x=offB;const kit=bodyKit(x,tr,g,light,mini,false);
     if(COS)cFloor(x);/* 3.5: costume figure lies on the floor, never in it (feet excluded) */
+    drawNeckSide(x,kit,ax,nF);/* 3.20: neck behind the torso (collar covers its base) */
     // torso
     const brc=(o._br||0)*.75,BRF=[0,0,0,.15,.55,.85,.6,.1];/* 2.2: chest expands with the breath */
     const tp=[];B.tt.forEach((t,i)=>{const w=B.tf[i]+brc*BRF[i];tp.push(P(add(ax(t),[nF[0]*w,nF[1]*w])))});
@@ -1578,42 +1595,73 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     const poly=L_.concat(Rr.reverse());x.beginPath();smooth(x,poly);x.fillStyle=kit.base(K.hair);x.fill();
     if(!mini){x.strokeStyle="rgba(255,255,255,.07)";x.lineWidth=Math.max(.5,R(.35));x.beginPath();const q=pts.map(P_);x.moveTo(q[1][0],q[1][1]);for(let i=2;i<q.length-1;i++)x.lineTo(q[i][0],q[i][1]);x.stroke();
       const ti=P_(pts[0]);x.beginPath();x.arc(ti[0],ti[1],R(r*.14),0,7);x.fillStyle=ACol(.85);x.fill()}}
+  /* 3.20 (@ Joschy): head frame of the side view (hu = up along the cervical line, hF = facing), shared by neck, head and gear */
+  function headFrame(){const hu=V(o._hA!=null?o._hA:o._torso+(def.A.neck||0)+(o._neckOff||0),1);let hF=[hu[1],-hu[0]];if(def.flip)hF=[-hF[0],-hF[1]];
+    const r=B.head,hd=o.head;const W_=(f,v)=>add(hd,[hF[0]*f*r+hu[0]*v*r,hF[1]*f*r+hu[1]*v*r]);return{hu,hF,r,W_,at:(f,v)=>P(W_(f,v))}}
+  /* 3.20 (@ Joschy): neck of the side view, drawn behind the torso: nape line flows down into the trapezius / upper back,
+     throat from under the jaw to the collar, sternocleidomastoid from behind the ear to the sternum (m: slight Adam's apple) */
+  function drawNeckSide(x,kit,ax,nF){const{W_,at}=headFrame();const fem=g==="f";
+    const tw=(arr,t)=>{const tt=B.tt;if(t<=tt[0])return arr[0];for(let i=0;i<tt.length-1;i++)if(t<=tt[i+1]){const k=(t-tt[i])/(tt[i+1]-tt[i]);return arr[i]+(arr[i+1]-arr[i])*k}return arr[arr.length-1]};
+    const sF=(t,k)=>add(ax(t),[nF[0]*tw(B.tf,t)*k,nF[1]*tw(B.tf,t)*k]),sB=(t,k)=>add(ax(t),[-nF[0]*tw(B.tb,t)*k,-nF[1]*tw(B.tb,t)*k]);
+    const bq=(a,c_,b,t)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*c_[0]+t*t*b[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*c_[1]+t*t*b[1]];
+    const a1=ax(1),dot=(p,n)=>(p[0]-a1[0])*n[0]+(p[1]-a1[1])*n[1];
+    const nape=W_(fem?-.6:-.64,fem?-.42:-.46),bk=sB(.9,.96),uj=W_(fem?.3:.3,fem?-.72:-.78),fr0=sF(.99,.82);
+    const dn=-dot(nape,nF),cb=add(ax(1.06),[-nF[0]*dn*1.04,-nF[1]*dn*1.04]);const dt=dot(uj,nF),ct=add(ax(1.08),[nF[0]*dt,nF[1]*dt]);
+    const pts=[ax(.84),bk,bq(bk,cb,nape,.35),bq(bk,cb,nape,.7),nape,W_(-.5,-.3),W_(-.1,-.42),W_(.15,-.6),uj];
+    for(const t of[.3,.55,.8]){let q=bq(uj,ct,fr0,t);if(!fem&&t===.55)q=add(q,[nF[0]*.55,nF[1]*.55]);pts.push(q)}
+    pts.push(fr0,sF(.88,.5));const sp=pts.map(P);
+    x.beginPath();smooth(x,sp);x.fillStyle=kit.base(K.skin);x.fill();if(mini)return;x.fillStyle=kit.over(P(a1),at(-.15,-.6),R(B.neck));x.fill();
+    x.save();x.globalCompositeOperation="source-atop";
+    /* sternocleidomastoid: shadow edge + soft light on the muscle */
+    const m0=at(-.28,-.42),m2=lerpP(fr0,ax(1),.25),m1=lerpP(lerpP(m0,P(m2),.5),P(bq(uj,ct,fr0,.5)),.25);
+    x.strokeStyle=`rgba(0,0,0,${fem?.05:.08})`;x.lineWidth=R(fem?1.1:1.5);x.lineCap="round";x.beginPath();x.moveTo(m0[0],m0[1]);x.quadraticCurveTo(m1[0],m1[1],P(m2)[0],P(m2)[1]);x.stroke();
+    x.restore()}
   function drawHeadSide(x,kit,nF){
-    const hu=V(o._hA!=null?o._hA:o._torso+(def.A.neck||0)+(o._neckOff||0),1);let hF=[hu[1],-hu[0]];if(def.flip)hF=[-hF[0],-hF[1]];hFw=hF;
-    const hd=o.head,r=B.head;const W_=(f,v)=>add(hd,[hF[0]*f*r+hu[0]*v*r,hF[1]*f*r+hu[1]*v*r]);const at=(f,v)=>P(W_(f,v));const fem=g==="f";
-    // ponytail behind the head (hangs with gravity, swings slightly)
-    // neck (3.1 f: slimmer, tapers to the skull)
-    {const N0=P(add(o.sh,[-hF[0]*1.2,-hF[1]*1.2])),N1=at(-.08,-.55);kit.limb(N0,N1,fem?{f:[B.neck*1.05,B.neck*.86,0,.5,.3],b:[B.neck*1.1,B.neck*.84,0,.5,.3]}:{f:[B.neck,B.neck*.9,0,.5,.3],b:[B.neck*1.05,B.neck*.85,0,.5,.3]},norm2([hF[0],-hF[1]]),K.skin)}
+    const{hu,hF,r,W_,at}=headFrame();hFw=hF;const fem=g==="f";
     // ponytail (f): lies against the back of the neck, hangs with gravity, swings slightly
     if(fem&&!(COS&&COS.noTail)){const d0=norm2([-hF[0]*.92+hu[0]*.06,-hF[1]*.92+hu[1]*.06]);drawTail(x,kit,tailChain(W_(-.84,.62),d0,r,false),r,P)}
-    // 3.1 f: the shadow under the jaw falls on the neck only (drawn before the face, so the chin stays clean)
-    if(fem)kit.ao(at(.15,-.98),R(r*.5),.14);
-    // skull + face profile as one smooth outline (f: smaller nose, soft narrow chin, higher jaw line)
-    const face=fem?[at(-.98,.15),at(-.8,.72),at(-.2,1.03),at(.45,.92),at(.82,.55),at(.88,.32),at(.97,.2),at(.95,.07),at(1.11,-.1),at(.95,-.2),at(.98,-.32),at(.93,-.43),at(.86,-.56),at(.7,-.71),at(.45,-.8),at(.15,-.72),at(-.18,-.52),at(-.55,-.45),at(-.95,-.22)]
-                  :[at(-.98,.15),at(-.8,.72),at(-.2,1.03),at(.45,.92),at(.84,.52),at(.9,.3),at(1.04,.2),at(.98,.06),at(1.22,-.12),at(.98,-.22),at(1.02,-.36),at(.98,-.48),at(.92,-.62),at(.66,-.86),at(.3,-.9),at(-.1,-.62),at(-.55,-.52),at(-.95,-.25)];
-    if(fem){/* f: no dark cylinder overlay on the face (it read as a beard): flat skin + soft light from the front-top, slightly darker only towards the back of the skull */
-      x.beginPath();smooth(x,face);x.fillStyle=kit.base(K.skin);x.fill();
-      if(!mini){const A_=at(.95,.45),B_=at(-1,-.05);const gr=x.createLinearGradient(A_[0],A_[1],B_[0],B_[1]);gr.addColorStop(0,"rgba(255,236,214,.16)");gr.addColorStop(.45,"rgba(255,236,214,0)");gr.addColorStop(1,"rgba(0,0,0,.10)");x.fillStyle=gr;x.fill();
-        const ck=at(.55,-.22);const rg=x.createRadialGradient(ck[0],ck[1],0,ck[0],ck[1],R(r*.3));rg.addColorStop(0,"rgba(214,110,96,.20)");rg.addColorStop(1,"rgba(214,110,96,0)");x.fillStyle=rg;x.fill()}}
-    else kit.blob(face,K.skin,at(-.5,0),at(.8,0),R(r));
-    // hair (f: pulled back into the ponytail, ends at the nape, nothing along the jaw)
-    const hair=!fem?[at(.62,.66),at(.42,1.02),at(-.2,1.16),at(-.82,.86),at(-1.08,.26),at(-.98,-.18),at(-.6,-.2),at(-.45,.18),at(-.05,.5),at(.4,.56)]
-                   :[at(.74,.6),at(.52,1.04),at(-.25,1.19),at(-.95,.86),at(-1.1,.22),at(-1.0,-.2),at(-.72,-.16),at(-.5,.14),at(0,.5),at(.48,.6)];
-    kit.blob(hair,K.hair,at(0,1),at(-1,-.2),R(r));
-    if(!mini){x.strokeStyle="rgba(255,255,255,.12)";x.lineWidth=Math.max(.6,R(.5));x.beginPath();const h0=at(.3,.95),h1=at(-.3,1.08),h2=at(-.85,.7);x.moveTo(h0[0],h0[1]);x.quadraticCurveTo(h1[0],h1[1],h2[0],h2[1]);x.stroke()}
+    // the shadow under the jaw falls on the neck (drawn before the face, so the chin stays clean)
+    kit.ao(at(.2,-1.0),R(r*.55),fem?.14:.2);
+    /* 3.20 (@ Joschy): skull + face profile: back of the head, crown, forehead, brow ridge, nose, lips, chin, under-jaw (no ball) */
+    const fo=fem?[[-.62,-.42],[-.84,-.18],[-.94,.14],[-.88,.55],[-.64,.9],[-.22,1.1],[.22,1.12],[.58,.98],[.8,.72],[.89,.46],[.91,.3],[.89,.18],[.95,.06],[1.03,-.08],[1.08,-.16],[1.04,-.22],[.94,-.25],[.96,-.32],[.99,-.4],[.94,-.44],[.97,-.49],[.94,-.54],[.88,-.6],[.9,-.68],[.87,-.78],[.77,-.87],[.6,-.9],[.38,-.85],[.15,-.74],[-.12,-.6],[-.38,-.52]]
+                :[[-.64,-.46],[-.86,-.22],[-.95,.12],[-.9,.54],[-.66,.9],[-.24,1.12],[.2,1.16],[.56,1.02],[.79,.74],[.9,.45],[.95,.26],[.92,.16],[.99,.04],[1.1,-.1],[1.19,-.18],[1.15,-.25],[1.0,-.28],[1.0,-.36],[1.03,-.44],[.98,-.5],[1.01,-.55],[.98,-.6],[.92,-.66],[.97,-.76],[.95,-.88],[.84,-.98],[.64,-1.04],[.4,-1.0],[.16,-.89],[-.1,-.7],[-.38,-.6]];
+    const face=fo.map(q=>at(q[0],q[1]));
+    x.beginPath();smooth(x,face);x.fillStyle=kit.base(K.skin);x.fill();
+    if(!mini){/* soft key light from the front-top, slightly darker towards the back of the skull (no dark band at the chin) */
+      const A_=at(.95,.5),B_=at(-1,-.1);const gr=x.createLinearGradient(A_[0],A_[1],B_[0],B_[1]);gr.addColorStop(0,"rgba(255,236,214,.17)");gr.addColorStop(.45,"rgba(255,236,214,0)");gr.addColorStop(1,`rgba(0,0,0,${fem?.1:.16})`);x.fillStyle=gr;x.fill();
+      const cb=at(.5,.0);const rg=x.createRadialGradient(cb[0],cb[1],0,cb[0],cb[1],R(r*.32));rg.addColorStop(0,"rgba(255,236,214,.12)");rg.addColorStop(1,"rgba(255,236,214,0)");x.fillStyle=rg;x.fill();
+      if(fem){const ck=at(.55,-.2);const rb=x.createRadialGradient(ck[0],ck[1],0,ck[0],ck[1],R(r*.28));rb.addColorStop(0,"rgba(214,110,96,.18)");rb.addColorStop(1,"rgba(214,110,96,0)");x.fillStyle=rb;x.fill()}}
+    // hair (m: short, sideburn in front of the ear; f: pulled back into the ponytail, ends at the nape, nothing along the jaw)
+    const ho=!fem?[[.68,.86],[.5,1.12],[.12,1.25],[-.36,1.2],[-.8,.92],[-1.02,.42],[-1.02,-.02],[-.86,-.32],[-.66,-.38],[-.5,-.14],[-.36,.12],[-.22,.27],[-.04,.29],[.03,.06],[.12,.03],[.2,.36],[.42,.62]]
+                 :[[.74,.8],[.56,1.1],[.12,1.24],[-.4,1.2],[-.85,.9],[-1.04,.36],[-1.0,-.08],[-.8,-.3],[-.62,-.24],[-.48,.0],[-.34,.2],[-.12,.32],[.12,.4],[.36,.6],[.56,.74]];
+    kit.blob(ho.map(q=>at(q[0],q[1])),K.hair,at(0,1),at(-1,-.2),R(r));
+    if(!mini){x.strokeStyle="rgba(255,255,255,.12)";x.lineWidth=Math.max(.6,R(.5));x.beginPath();const h0=at(.3,1.0),h1=at(-.3,1.14),h2=at(-.85,.72);x.moveTo(h0[0],h0[1]);x.quadraticCurveTo(h1[0],h1[1],h2[0],h2[1]);x.stroke();
+      x.strokeStyle="rgba(255,255,255,.06)";x.lineWidth=Math.max(.5,R(.3));x.beginPath();for(const[a,b,c_]of[[[.5,.85],[-.1,1.02],[-.7,.55]],[[.3,.6],[-.3,.78],[-.82,.2]]]){const p0=at(...a),p1=at(...b),p2=at(...c_);x.moveTo(p0[0],p0[1]);x.quadraticCurveTo(p1[0],p1[1],p2[0],p2[1])}x.stroke()}
     if(mini)return;
-    // beard shadow (m)
-    if(K.beard){x.save();x.beginPath();smooth(x,face);x.clip();x.beginPath();smooth(x,[at(-.45,-.15),at(.15,-.32),at(.7,-.42),at(1.05,-.5),at(.95,-.75),at(.6,-.98),at(.1,-.95),at(-.35,-.6)]);x.fillStyle="rgba(20,12,8,.5)";x.fill();x.restore()}
-    // ear
-    const ea=at(-.18,-.02);x.beginPath();x.ellipse(ea[0],ea[1],R(r*(fem?.14:.17)),R(r*(fem?.22:.26)),Math.atan2(-hu[1],hu[0])+Math.PI/2,0,7);x.fillStyle=mixHex(K.skin[0],K.skin[1],fem?.7:.5);x.fill();
-    // eye, brow, lips
-    const ey=at(.66,.14);x.fillStyle="#f2eee8";x.beginPath();x.ellipse(ey[0],ey[1],R(r*(fem?.12:.11)),R(r*(fem?.065:.06)),Math.atan2(-hu[1],hu[0])+Math.PI/2,0,7);x.fill();x.fillStyle="#140b07";x.beginPath();x.arc(ey[0]+(at(.72,.14)[0]-ey[0]),ey[1]+(at(.72,.14)[1]-ey[1]),R(r*.055),0,7);x.fill();
-    if(fem){/* upper lid with a small lash flick */x.strokeStyle="rgba(18,10,6,.85)";x.lineCap="round";x.lineWidth=Math.max(.6,R(r*.06));const l0=at(.56,.19),l1=at(.68,.24),l2=at(.79,.19),l3=at(.84,.23);x.beginPath();x.moveTo(l0[0],l0[1]);x.quadraticCurveTo(l1[0],l1[1],l2[0],l2[1]);x.lineTo(l3[0],l3[1]);x.stroke()}
-    x.strokeStyle="rgba(18,10,6,.8)";x.lineCap="round";x.lineWidth=Math.max(.7,R(r*(fem?.065:.08)));const b0=at(.48,.31),b1=at(.66,fem?.38:.36),b2=at(.86,fem?.33:.31);x.beginPath();x.moveTo(b0[0],b0[1]);x.quadraticCurveTo(b1[0],b1[1],b2[0],b2[1]);x.stroke();
-    if(fem){x.strokeStyle="rgba(150,58,56,.8)";x.lineWidth=Math.max(.7,R(r*.075));const m0=at(.8,-.33),m1=at(.97,-.31);x.beginPath();x.moveTo(m0[0],m0[1]);x.lineTo(m1[0],m1[1]);x.stroke()}
-    else{x.strokeStyle="rgba(40,20,14,.6)";x.lineWidth=Math.max(.6,R(r*.06));const m0=at(.78,-.42),m1=at(1.0,-.4);x.beginPath();x.moveTo(m0[0],m0[1]);x.lineTo(m1[0],m1[1]);x.stroke();
-    // jaw shadow + neck occlusion (m)
-    kit.ao(at(.1,-.9),R(r*.7),.2)}}
+    const ln=(pts,al,w,col)=>{const q=pts.map(p=>at(p[0],p[1]));x.strokeStyle=col||`rgba(40,20,14,${al})`;x.lineWidth=Math.max(.5,R(r*w));x.lineCap="round";x.beginPath();x.moveTo(q[0][0],q[0][1]);if(q.length===3)x.quadraticCurveTo(q[1][0],q[1][1],q[2][0],q[2][1]);else for(let i=1;i<q.length;i++)x.lineTo(q[i][0],q[i][1]);x.stroke()};
+    // short, neat beard (m): sideburn - jaw - chin - moustache, inside the face outline
+    if(K.beard){const bd=[[.02,.06],[.1,-.1],[.3,-.4],[.58,-.5],[.8,-.44],[.88,-.33],[1.04,-.33],[1.06,-.46],[1.0,-.52],[1.05,-.62],[1.03,-.95],[.78,-1.12],[.3,-1.02],[-.1,-.8],[-.12,-.5],[-.04,-.18]];
+      const bc=at(.72,-.78),bg=x.createRadialGradient(bc[0],bc[1],0,bc[0],bc[1],R(r*1.15));bg.addColorStop(0,"rgba(22,13,9,.32)");bg.addColorStop(.55,"rgba(22,13,9,.26)");bg.addColorStop(1,"rgba(22,13,9,.05)");
+      x.save();x.beginPath();smooth(x,face);x.clip();x.fillStyle=bg;x.beginPath();smooth(x,bd.map(q=>at(q[0],q[1])));x.fill();x.restore()}
+    // ear: helix, lobe, concha
+    {const c0=[-.19,-.03],k=fem?.84:1;const E=q=>at(c0[0]+(q[0]-c0[0])*k,c0[1]+(q[1]-c0[1])*k);const ep=[[-.07,.2],[-.2,.27],[-.31,.19],[-.34,.0],[-.29,-.17],[-.2,-.29],[-.1,-.31],[-.05,-.2],[-.09,-.06],[-.05,.08]].map(E);
+      x.beginPath();smooth(x,ep);x.fillStyle=kit.base(K.skin);x.fill();x.fillStyle=`rgba(90,40,25,${fem?.16:.2})`;x.fill();
+      const cc=E([-.15,-.03]);x.fillStyle="rgba(60,25,15,.28)";x.beginPath();x.ellipse(cc[0],cc[1],R(r*.06*k),R(r*.11*k),Math.atan2(-hu[1],hu[0])+Math.PI/2,0,7);x.fill();
+      const q0=E([-.11,.17]),q1=E([-.3,.2]),q2=E([-.25,-.16]);x.strokeStyle="rgba(60,25,15,.3)";x.lineWidth=Math.max(.5,R(r*.04));x.beginPath();x.moveTo(q0[0],q0[1]);x.quadraticCurveTo(q1[0],q1[1],q2[0],q2[1]);x.stroke()}
+    // m: jaw angle / nasolabial fold, very soft
+    if(!fem)ln([[.92,-.22],[.84,-.32],[.86,-.48]],.12,.05);
+    // eye (almond in profile, iris to the front), lid, brow
+    {const e0=at(fem?.7:.71,.12),e1=at(fem?.87:.86,.11),eu=at(.8,fem?.19:.18),ed=at(.79,.06);x.fillStyle="#f2eee8";x.beginPath();x.moveTo(e0[0],e0[1]);x.quadraticCurveTo(eu[0],eu[1],e1[0],e1[1]);x.quadraticCurveTo(ed[0],ed[1],e0[0],e0[1]);x.fill();
+      const ir=at(fem?.82:.81,.115);x.save();x.clip();x.fillStyle="#2a1810";x.beginPath();x.arc(ir[0],ir[1],R(r*.065),0,7);x.fill();x.fillStyle="#0c0604";x.beginPath();x.arc(ir[0],ir[1],R(r*.035),0,7);x.fill();x.restore();
+      x.strokeStyle="rgba(18,10,6,.85)";x.lineWidth=Math.max(.6,R(r*(fem?.05:.045)));x.lineCap="round";x.beginPath();x.moveTo(e0[0],e0[1]);x.quadraticCurveTo(eu[0],eu[1],e1[0],e1[1]);x.stroke();
+      if(fem)ln([[.86,.115],[.9,.15],[.92,.17]],.85,.045,"rgba(18,10,6,.85)");
+      ln([[.6,fem?.29:.28],[.76,fem?.35:.33],[.92,fem?.3:.29]],.8,fem?.06:.085,"rgba(18,10,6,.8)")}
+    // nose wing
+    ln([[.95,-.12],[.92,-.2],[1.0,-.24]],.3,.045);
+    // lips
+    if(fem){const l=[[.86,-.43],[.93,-.34],[.99,-.4],[.97,-.45],[.95,-.53],[.86,-.45]].map(q=>at(q[0],q[1]));x.beginPath();x.moveTo(l[0][0],l[0][1]);x.quadraticCurveTo(l[1][0],l[1][1],l[2][0],l[2][1]);x.lineTo(l[3][0],l[3][1]);x.quadraticCurveTo(l[4][0],l[4][1],l[5][0],l[5][1]);x.closePath();x.fillStyle="rgba(170,72,70,.6)";x.fill();
+      ln([[.86,-.44],[.93,-.44],[.98,-.445]],.45,.03)}
+    else{ln([[.86,-.5],[.93,-.505],[.99,-.5]],.6,.05);ln([[.9,-.58],[.95,-.6],[.98,-.58]],.18,.04)}}
 
   /* ===== front view ===== */
   function drawFront(x){const kit=bodyKit(x,tr,g,light,mini,false);const G=B.fr;const hipY=92,shY=o.shY;const Q=o.L||o;
@@ -1643,9 +1691,16 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     const garPath=()=>{for(const q of GAR){smooth(x,q.hp);smooth(x,q.sp)}},garSh=GAR.flatMap(q=>[q.hp,q.sp]),garReg=GAR.flatMap(q=>q.rg);if(GAR.up)garReg.push({A:P([0,hipY]),B:P([0,shY]),r:R(G.sh),h:GAR.up});
     if(o._T){const T=o._T;const pt=P([T.hx,T.hy]),pc=P([0,92]);x.save();x.translate(pt[0],pt[1]);x.rotate(rad(T.lean||0));x.translate(-pc[0],-pc[1])}
     if(COS)cFloor(x);
-    kit.limb(P([0,shY-4]),P(Q.neck),{f:[B.neck,B.neck*.9,0,.5,.3],b:[B.neck,B.neck*.9,0,.5,.3]},[1,0],K.skin);
+    /* 3.20 (@ Joschy): neck of the front view: narrower under the jaw, widens into the trapezius slope (torso + neckline cover its base),
+       sternocleidomastoid lines towards the sternum, shadow under the chin */
+    {const nw=B.neck,hx=Q.head[0],hy=Q.head[1],hb=B.head,jy=hy-.62*hb;const np=[[-nw*2.6,shY+5.4],[-nw*1.7,shY+7],[-nw*1.22,shY+8.6],[-nw*1.04,shY+10.2],[-nw*.98,jy-1.5],[-nw*.9,hy-.1*hb],[nw*.9,hy-.1*hb],[nw*.98,jy-1.5],[nw*1.04,shY+10.2],[nw*1.22,shY+8.6],[nw*1.7,shY+7],[nw*2.6,shY+5.4],[0,shY]].map(q=>P([hx+q[0],q[1]]));
+      x.beginPath();smooth(x,np);x.fillStyle=kit.base(K.skin);x.fill();
+      if(!mini){x.fillStyle=kit.over(P([hx,shY]),P([hx,hy]),R(nw));x.fill();x.save();x.globalCompositeOperation="source-atop";
+        x.strokeStyle=`rgba(0,0,0,${g==="f"?.06:.1})`;x.lineWidth=R(g==="f"?.9:1.2);x.lineCap="round";x.beginPath();
+        for(const sx of[-1,1]){const a=P([hx+sx*nw*.82,jy+.5]),c_=P([hx+sx*nw*.5,shY+8]),b=P([hx+sx*1.3,shY+5.5]);x.moveTo(a[0],a[1]);x.quadraticCurveTo(c_[0],c_[1],b[0],b[1])}x.stroke();
+        const cs=P([hx,hy-1.02*hb]),rr=R(hb*.75);const rg=x.createRadialGradient(cs[0],cs[1],0,cs[0],cs[1],rr);rg.addColorStop(0,"rgba(0,0,0,.28)");rg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=rg;x.fillRect(cs[0]-rr,cs[1]-rr,2*rr,2*rr);x.restore()}}
     // torso
-    const bx=(o._br||0)*.4;const shV=G.shV||G.sh;const fw=g==="f";const tor=[[shV+1,shY+2],[G.ch+1+bx,shY-12],...(fw?[[G.ch-.6,shY-19],[G.wa,shY-30],[G.wa+.3,shY-37]]:[[G.ch-1.4,shY-19],[G.wa,shY-31],[G.wa+.8,shY-38]]),[G.hi,hipY+6],[G.hi+1,hipY-6],[G.hi-4,hipY-12],[0,hipY-13],[-(G.hi-4),hipY-12],[-(G.hi+1),hipY-6],[-G.hi,hipY+6],...(fw?[[-(G.wa+.3),shY-37],[-G.wa,shY-30],[-(G.ch-.6),shY-19]]:[[-(G.wa+.8),shY-38],[-G.wa,shY-31],[-(G.ch-1.4),shY-19]]),[-(G.ch+1+bx),shY-12],[-(shV+1),shY+2],[-6,shY+7],[6,shY+7]].map(P);
+    const bx=(o._br||0)*.4;const shV=G.shV||G.sh;const fw=g==="f";const tor=[[shV+1,shY+2],[G.ch+1+bx,shY-12],...(fw?[[G.ch-.6,shY-19],[G.wa,shY-30],[G.wa+.3,shY-37]]:[[G.ch-1.4,shY-19],[G.wa,shY-31],[G.wa+.8,shY-38]]),[G.hi,hipY+6],[G.hi+1,hipY-6],[G.hi-4,hipY-12],[0,hipY-13],[-(G.hi-4),hipY-12],[-(G.hi+1),hipY-6],[-G.hi,hipY+6],...(fw?[[-(G.wa+.3),shY-37],[-G.wa,shY-30],[-(G.ch-.6),shY-19]]:[[-(G.wa+.8),shY-38],[-G.wa,shY-31],[-(G.ch-1.4),shY-19]]),[-(G.ch+1+bx),shY-12],[-(shV+1),shY+2],[-shV*.66,shY+5],[-6.2,shY+7],[6.2,shY+7],[shV*.66,shY+5]].map(P);/* 3.20: shoulder line slopes like the trapezius */
     kit.blob(tor,K.top,P([0,hipY]),P([0,shY]),R(G.sh));
     x.save();x.beginPath();smooth(x,tor);x.clip();const wy=P([0,hipY+12])[1];x.fillStyle=kit.base(K.bot);x.fillRect(0,wy,W,H);
     if(!mini){x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(0,wy);x.lineTo(W,wy);x.stroke()}x.restore();
@@ -1662,7 +1717,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
         x.save();x.beginPath();x.rect(c_[0]-R(8),c_[1]+R(.5),R(16),R(8));x.clip();const lg=x.createLinearGradient(0,c_[1]+R(1),0,c_[1]+R(5.6));lg.addColorStop(0,"rgba(0,0,0,0)");lg.addColorStop(.7,"rgba(0,0,0,.13)");lg.addColorStop(1,"rgba(0,0,0,0)");
         x.beginPath();x.ellipse(c_[0],c_[1],R(6.2),R(5),0,0,7);x.fillStyle=lg;x.fill();x.restore()}x.restore()}
     // neckline
-    {const n0=P([-B.neck*1.15,shY+6.5]),n1=P([0,shY+(g==="f"?-1:2.5)]),n2=P([B.neck*1.15,shY+6.5]);x.beginPath();x.moveTo(n0[0],n0[1]);x.quadraticCurveTo(n1[0],n1[1],n2[0],n2[1]);x.lineTo(n2[0],n0[1]-R(3));x.lineTo(n0[0],n0[1]-R(3));x.closePath();x.fillStyle=kit.base(K.skin);x.fill();
+    {const n0=P([-B.neck*1.15,shY+6.5]),n1=P([0,shY+(g==="f"?-1:2.5)]),n2=P([B.neck*1.15,shY+6.5]);x.beginPath();x.moveTo(n0[0],n0[1]);x.quadraticCurveTo(n1[0],n1[1],n2[0],n2[1]);x.lineTo(n2[0],n0[1]-R(.9));x.lineTo(n0[0],n0[1]-R(.9));/* 3.20: only the neckline opening, the neck itself is drawn behind the torso */x.closePath();x.fillStyle=kit.base(K.skin);x.fill();if(!mini){x.fillStyle=kit.over(P([Q.head[0],shY]),P(Q.head),R(B.neck));x.fill()}
       x.strokeStyle="rgba(0,0,0,.25)";x.lineWidth=Math.max(.7,s*.8);x.beginPath();x.moveTo(n0[0],n0[1]);x.quadraticCurveTo(n1[0],n1[1],n2[0],n2[1]);x.stroke()}
     if(COS)cosTorsoF(x,kit,tor,shY,hipY,G);
     if(o._T&&o._T.tilt){const pn=P([0,shY+6]);x.save();x.translate(pn[0],pn[1]);x.rotate(rad(o._T.tilt));x.translate(-pn[0],-pn[1])}
@@ -1670,22 +1725,39 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     /* 3.1 f: hair pulled back into a ponytail that swings out behind the head on one side (nothing hangs along the jaw) */
     if(fem&&!(COS&&COS.noTail)){const rt=[Q.head[0]+.32*B.head,Q.head[1]+.62*B.head];const th=rad(o._T?(o._T.lean||0)+(o._T.tilt||0):0);/* local frame is rotated by lean+tilt: world gravity in local units */
       const pts=tailChain(rt,norm2([.95,-.05]),B.head*1.02,true,[Math.sin(th),-Math.cos(th)]);drawTail(x,kit,pts,B.head*.95,P)}
-    x.fillStyle=kit.base(K.skin);for(const sx of[-1,1]){x.beginPath();x.ellipse(hd[0]+sx*hr*(fem?.86:.92),hd[1]+hr*.05,hr*(fem?.14:.18),hr*(fem?.22:.28),0,0,7);x.fill()}
-    const fpts=fem?[[0,-1.08],[.8,-.72],[.83,.1],[.64,.55],[.32,.9],[0,1.01],[-.32,.9],[-.64,.55],[-.83,.1],[-.8,-.72]]:[[0,-1.08],[.82,-.7],[.86,.2],[.6,.8],[0,1.12],[-.6,.8],[-.86,.2],[-.82,-.7]];
-    const fp=fpts.map(q=>[hd[0]+q[0]*hr,hd[1]+q[1]*hr]);
-    if(fem){x.beginPath();smooth(x,fp);x.fillStyle=kit.base(K.skin);x.fill();
-      if(!mini){/* f: soft light from above, no dark band at the chin (3.0 cylinder overlay read as a beard) */const gr=x.createLinearGradient(hd[0],hd[1]-hr,hd[0],hd[1]+hr);gr.addColorStop(0,"rgba(255,236,214,.13)");gr.addColorStop(.5,"rgba(255,236,214,0)");gr.addColorStop(1,"rgba(255,236,214,.03)");x.fillStyle=gr;x.fill();
-        for(const sx of[-1,1]){const ck=[hd[0]+sx*hr*.46,hd[1]+hr*.38];const rg=x.createRadialGradient(ck[0],ck[1],0,ck[0],ck[1],hr*.26);rg.addColorStop(0,"rgba(214,110,96,.2)");rg.addColorStop(1,"rgba(214,110,96,0)");x.fillStyle=rg;x.fill()}}}
-    else kit.blob(fp,K.skin,P([Q.head[0]-8,Q.head[1]]),P([Q.head[0]+8,Q.head[1]]),hr);
-    kit.blob(g==="m"?[[hd[0],hd[1]-hr*1.18],[hd[0]+hr*.9,hd[1]-hr*.8],[hd[0]+hr*.9,hd[1]-hr*.2],[hd[0]+hr*.6,hd[1]-hr*.45],[hd[0],hd[1]-hr*.55],[hd[0]-hr*.6,hd[1]-hr*.45],[hd[0]-hr*.9,hd[1]-hr*.2],[hd[0]-hr*.9,hd[1]-hr*.8]]
-                    :[[hd[0],hd[1]-hr*1.2],[hd[0]+hr*.94,hd[1]-hr*.78],[hd[0]+hr*.93,hd[1]-hr*.02],[hd[0]+hr*.8,hd[1]-hr*.3],[hd[0]+hr*.42,hd[1]-hr*.56],[hd[0]-hr*.1,hd[1]-hr*.64],[hd[0]-hr*.62,hd[1]-hr*.42],[hd[0]-hr*.8,hd[1]-hr*.3],[hd[0]-hr*.93,hd[1]-hr*.02],[hd[0]-hr*.94,hd[1]-hr*.78]],K.hair);
-    if(!mini){if(K.beard){x.save();x.beginPath();x.ellipse(hd[0],hd[1]+hr*.55,hr*.62,hr*.5,0,0,Math.PI);x.fillStyle="rgba(20,12,8,.42)";x.fill();x.restore()}
-      for(const sx of[-1,1]){x.fillStyle="#f2eee8";x.beginPath();x.ellipse(hd[0]+sx*hr*.34,hd[1]-hr*.02,hr*(fem?.14:.13),hr*(fem?.075:.07),0,0,7);x.fill();x.fillStyle="#140b07";x.beginPath();x.arc(hd[0]+sx*hr*.34,hd[1]-hr*.02,hr*.06,0,7);x.fill();
-        if(fem){x.strokeStyle="rgba(18,10,6,.85)";x.lineWidth=Math.max(.6,hr*.06);x.beginPath();x.moveTo(hd[0]+sx*hr*.19,hd[1]-hr*.04);x.quadraticCurveTo(hd[0]+sx*hr*.34,hd[1]-hr*.13,hd[0]+sx*hr*.5,hd[1]-hr*.05);x.lineTo(hd[0]+sx*hr*.55,hd[1]-hr*.1);x.stroke()}
-        x.strokeStyle="rgba(18,10,6,.8)";x.lineWidth=Math.max(.7,hr*(fem?.065:.08));x.beginPath();x.moveTo(hd[0]+sx*hr*.16,hd[1]-hr*.2);x.quadraticCurveTo(hd[0]+sx*hr*.34,hd[1]-hr*(fem?.3:.27),hd[0]+sx*hr*.52,hd[1]-hr*(fem?.22:.2));x.stroke()}
-      x.strokeStyle=fem?"rgba(60,30,20,.3)":"rgba(60,30,20,.45)";x.lineWidth=Math.max(.6,hr*.06);x.beginPath();x.moveTo(hd[0],hd[1]+hr*.05);x.lineTo(hd[0]-hr*.06,hd[1]+hr*.3);x.lineTo(hd[0]+hr*.06,hd[1]+hr*.32);x.stroke();
-      if(fem){x.fillStyle="rgba(165,64,62,.75)";x.beginPath();x.moveTo(hd[0]-hr*.19,hd[1]+hr*.53);x.quadraticCurveTo(hd[0],hd[1]+hr*.47,hd[0]+hr*.19,hd[1]+hr*.53);x.quadraticCurveTo(hd[0],hd[1]+hr*.64,hd[0]-hr*.19,hd[1]+hr*.53);x.fill()}
-      else{x.strokeStyle="rgba(40,20,14,.6)";x.beginPath();x.moveTo(hd[0]-hr*.2,hd[1]+hr*.55);x.quadraticCurveTo(hd[0],hd[1]+hr*.62,hd[0]+hr*.2,hd[1]+hr*.55);x.stroke()}}
+    /* 3.20 (@ Joschy): face of the front view: oval skull, temples, cheekbones, jaw narrower than the skull, chin (m: squarer jaw) */
+    const F_=q=>[hd[0]+q[0]*hr,hd[1]+q[1]*hr];const mir=a=>a.map(q=>[-q[0],q[1]]);
+    for(const sx of[-1,1]){const ec=F_([sx*(fem?.86:.9),.07]);x.beginPath();x.ellipse(ec[0],ec[1],hr*(fem?.12:.15),hr*(fem?.22:.27),sx*.12,0,7);x.fillStyle=kit.base(K.skin);x.fill();
+      if(!mini){x.fillStyle="rgba(90,40,25,.24)";x.beginPath();x.ellipse(ec[0]+sx*hr*.02,ec[1]+hr*.01,hr*(fem?.06:.075),hr*(fem?.13:.16),sx*.12,0,7);x.fill()}}
+    const half=fem?[[0,-1.12],[.46,-1.02],[.75,-.76],[.84,-.4],[.85,-.06],[.83,.15],[.76,.38],[.64,.6],[.47,.8],[.26,.95]]:[[0,-1.14],[.46,-1.04],[.76,-.78],[.87,-.42],[.88,-.08],[.87,.14],[.82,.36],[.75,.6],[.6,.8],[.4,.96],[.18,1.05]];
+    const fp=half.concat([[0,fem?1.01:1.07]],mir(half.slice(1).reverse())).map(F_);
+    x.beginPath();smooth(x,fp);x.fillStyle=kit.base(K.skin);x.fill();
+    if(!mini){const gr=x.createLinearGradient(hd[0],hd[1]-hr,hd[0],hd[1]+hr);gr.addColorStop(0,"rgba(255,236,214,.13)");gr.addColorStop(.5,"rgba(255,236,214,0)");gr.addColorStop(1,"rgba(255,236,214,.03)");x.fillStyle=gr;x.fill();
+      /* side planes of the face slightly darker, cheekbones catch the light */
+      const sg=x.createLinearGradient(hd[0]-hr*.9,0,hd[0]+hr*.9,0);sg.addColorStop(0,"rgba(0,0,0,.12)");sg.addColorStop(.24,"rgba(0,0,0,0)");sg.addColorStop(.76,"rgba(0,0,0,0)");sg.addColorStop(1,"rgba(0,0,0,.12)");x.fillStyle=sg;x.fill();
+      for(const sx of[-1,1]){const ck=F_([sx*.52,.14]);const rg=x.createRadialGradient(ck[0],ck[1],0,ck[0],ck[1],hr*.3);rg.addColorStop(0,fem?"rgba(214,110,96,.2)":"rgba(255,236,214,.1)");rg.addColorStop(1,fem?"rgba(214,110,96,0)":"rgba(255,236,214,0)");x.fillStyle=rg;x.fill()}}
+    {const hh=fem?[[0,-1.25],[.62,-1.13],[.96,-.76],[.97,-.12],[.86,-.3],[.74,-.6],[.42,-.76],[.1,-.8],[0,-.74]]:[[0,-1.27],[.58,-1.15],[.9,-.85],[.96,-.4],[.93,-.1],[.85,-.12],[.82,-.46],[.7,-.68],[.4,-.78],[0,-.8]];
+      kit.blob(hh.concat(mir(hh.slice(1,-1).reverse())).map(F_),K.hair);
+      if(!mini){x.strokeStyle="rgba(255,255,255,.1)";x.lineWidth=Math.max(.6,hr*.05);x.beginPath();const a=F_([-.5,-1.02]),c_=F_([0,-1.2]),b=F_([.55,-1.0]);x.moveTo(a[0],a[1]);x.quadraticCurveTo(c_[0],c_[1],b[0],b[1]);x.stroke()}}
+    if(!mini){const ln=(a,c_,b,al,w,col)=>{const A=F_(a),C=F_(c_),Bq=F_(b);x.strokeStyle=col||`rgba(40,20,14,${al})`;x.lineWidth=Math.max(.5,hr*w);x.lineCap="round";x.beginPath();x.moveTo(A[0],A[1]);x.quadraticCurveTo(C[0],C[1],Bq[0],Bq[1]);x.stroke()};
+      // short, neat beard (m): jaw, chin and moustache, soft towards the sideburns
+      if(K.beard){const bo=[[.86,-.12],[.87,.14],[.82,.36],[.75,.6],[.6,.8],[.4,.96],[.18,1.05]],bi=[[.78,-.1],[.73,.2],[.58,.44],[.36,.52],[.2,.47],[.07,.44]];
+        const bp=bo.concat([[0,1.08]],mir(bo.slice().reverse()),mir(bi),[[0,.45]],bi.slice().reverse()).map(F_);const bc=F_([0,.85]),bg=x.createRadialGradient(bc[0],bc[1],0,bc[0],bc[1],hr*1.05);
+        bg.addColorStop(0,"rgba(22,13,9,.3)");bg.addColorStop(.6,"rgba(22,13,9,.24)");bg.addColorStop(1,"rgba(22,13,9,.06)");x.save();x.beginPath();smooth(x,fp);x.clip();x.beginPath();smooth(x,bp);x.fillStyle=bg;x.fill();x.restore()}
+      for(const sx of[-1,1]){const i0=F_([sx*.18,-.01]),o0=F_([sx*.5,-.04]),up=F_([sx*.33,-.13]),dn=F_([sx*.34,.06]);
+        x.fillStyle="#f2eee8";x.beginPath();x.moveTo(i0[0],i0[1]);x.quadraticCurveTo(up[0],up[1],o0[0],o0[1]);x.quadraticCurveTo(dn[0],dn[1],i0[0],i0[1]);x.fill();
+        const ir=F_([sx*.34,-.025]);x.save();x.clip();x.fillStyle="#2a1810";x.beginPath();x.arc(ir[0],ir[1],hr*.075,0,7);x.fill();x.fillStyle="#0c0604";x.beginPath();x.arc(ir[0],ir[1],hr*.038,0,7);x.fill();x.restore();
+        x.strokeStyle="rgba(18,10,6,.85)";x.lineWidth=Math.max(.6,hr*(fem?.05:.045));x.lineCap="round";x.beginPath();x.moveTo(i0[0],i0[1]);x.quadraticCurveTo(up[0],up[1],o0[0],o0[1]);if(fem){const fl_=F_([sx*.56,-.1]);x.lineTo(fl_[0],fl_[1])}x.stroke();
+        if(fem)ln([sx*.16,-.22],[sx*.36,-.32],[sx*.54,-.24],.8,.06,"rgba(18,10,6,.8)");else ln([sx*.15,-.21],[sx*.34,-.29],[sx*.54,-.22],.8,.085,"rgba(18,10,6,.8)")}
+      // nose: bridge shadow, tip, wings and nostrils
+      ln([.08,-.02],[.11,.15],[.12,.3],fem?.1:.14,.05);
+      {const t=F_([0,.3]);const rg=x.createRadialGradient(t[0],t[1],0,t[0],t[1],hr*.12);rg.addColorStop(0,"rgba(255,236,214,.14)");rg.addColorStop(1,"rgba(255,236,214,0)");x.fillStyle=rg;x.beginPath();circ(x,t,hr*.12);x.fill()}
+      ln([-.15,.32],[-.13,.42],[0,.41],fem?.26:.34,.04);ln([.15,.32],[.13,.42],[0,.41],fem?.26:.34,.04);
+      x.fillStyle="rgba(40,18,10,.4)";for(const sx of[-1,1]){const n_=F_([sx*.07,.385]);x.beginPath();x.ellipse(n_[0],n_[1],hr*.035,hr*.018,0,0,7);x.fill()}
+      if(fem){const lp=(pts)=>{const q=pts.map(F_);x.beginPath();x.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i+=2)x.quadraticCurveTo(q[i][0],q[i][1],q[i+1][0],q[i+1][1]);x.closePath();x.fill()};
+        x.fillStyle="rgba(165,64,62,.72)";lp([[-.2,.585],[-.1,.52],[0,.55],[.1,.52],[.2,.585],[0,.605],[-.2,.585]]);x.fillStyle="rgba(165,64,62,.6)";lp([[-.18,.59],[0,.7],[.18,.59],[0,.61],[-.18,.59]]);
+        ln([-.18,.59],[0,.61],[.18,.59],.4,.025)}
+      else{ln([-.22,.6],[0,.64],[.22,.6],.55,.05);ln([-.12,.7],[0,.73],[.12,.7],.16,.04)}}
     if(COS)cosHeadF(x,kit,hd,hr);
     if(o._T&&o._T.tilt)x.restore();
     // arms
