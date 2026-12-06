@@ -658,8 +658,12 @@ const YL_EFF=[["ankle","knee","hip","toe",9],["ankle2","knee2","hip","toe2",9],[
 const YL_CLR=[["hip",7],["sh",6],["head",8.5],["neck",3],["knee",4],["knee2",4],["elbow",3],["elbow2",3],["toe",.3],["toe2",.3]];
 /* 3.20 (@ Joschy): per pose a higher floor tolerance for a foot that ends folded beside the other thigh (kopfknie: the foot slides
    in along the mat with the knee rising, instead of the shin swinging through the floor and the whole body lifting) */
-let ylOnX=null,ylKslX=false;const YL_ON={kopfknie:{ankle2:[11,1,[6,-.8]]}};/* [floor tolerance, knee side, end offset of a foot folded at the hip] */
-YL_PATH.kopfknie="sit";/* 3.20: from the seat with bent knees straight into the pose (no leg first stretched flat and bent again) */
+let ylOnX=null,ylKslX=false;const YL_ON={kopfknie:{ankle2:[11,1,null,1]}};/* [floor tolerance, knee side, end offset of a foot folded at the hip, knee turns round the hip (fold)] */
+/* upright seat with the legs of the pose: the knee is laid down / lifted while the trunk is upright, folding forward comes after */
+YLK.kku=P=>{const A=(a,b)=>ylAng(sub(b,a));return ylKF({hip:P.hip.slice(),torso:94,neck:-4,th1:A(P.hip,P.knee),sn1:A(P.knee,P.ankle),f1:A(P.ankle,P.toe),th2:A(P.hip,P.knee2),sn2:A(P.knee2,P.ankle2),f2:A(P.ankle2,P.toe2),
+  h1:[30,19],e1:[6,40],h2:[29,18],e2:[5,40],lum:-.3})};
+YLP_S.kk=[["st","ankle"],["sq","ankle"],["sitk","hip"],["kku","hip"]];
+YL_PATH.kopfknie="kk";/* 3.20: from the seat with bent knees straight into the pose (no leg first stretched flat and bent again) */
 function ylSegInfo(A,B,mir,slide){const pin=(ylPinX?YL_PIN.concat(ylPinX):YL_PIN).find(([k,t])=>A[k][1]<t&&B[k][1]<t&&Math.hypot(A[k][0]-B[k][0],A[k][1]-B[k][1])<3);
   const eff=YL_EFF.map(([e,m,r,toe,t])=>{const ox=ylOnX&&ylOnX[e];if(ox)t=ox[0];const on=A[e][1]<t&&B[e][1]<t;const d=Math.hypot(A[e][0]-B[e][0],A[e][1]-B[e][1]);
     const ca=ylCross(A[r],A[e],A[m]),cb=ylCross(B[r],B[e],B[m]);const dflt=(e.startsWith('ankle')?1:-1)*(mir?-1:1);const sa=Math.abs(ca)>25?Math.sign(ca):0,sb=Math.abs(cb)>25?Math.sign(cb):0;
@@ -675,7 +679,8 @@ function ylSegInfo(A,B,mir,slide){const pin=(ylPinX?YL_PIN.concat(ylPinX):YL_PIN
        mat on its circle round the hip, the shin follows flat (no knee popping up and kinking down again) */
     const ksl=YL_KSL&&ylKslX&&e.startsWith("ankle")&&!midOn&&A[m][1]<11&&B[m][1]<11&&A[e][1]<13&&B[e][1]<13&&Math.hypot(...sub(A[m],B[m]))>=3&&Math.abs(A[r][1]-B[r][1])>25/* hips go down to the mat or up from it */;
     const ksd=Math.sign((Math.abs(B[m][0]-B[r][0])>Math.abs(A[m][0]-A[r][0])?B[m][0]-B[r][0]:A[m][0]-A[r][0]))||1;
-    return{e,m,r,toe,sg,sg2,d,far,ksd,ka:A[m][1],kb:B[m][1],sa:ylAng(sub(A[e],A[m])),sb:ylAng(sub(B[e],B[m])),soft:YL_SOFTALL||A[r][1]>55&&B[r][1]>55/* standing steps only */,a:nr(A),b:nr(B),mode:ksl?"kslide":midOn?"free":up?"step":on?(d<3?"fix":((slide&&slide.includes(e))||d<10)?"slide":"step"):"free",lift:Math.min(e.startsWith("hand")?70:12,3+d*.1+(e.startsWith("hand")?Math.max(0,d-50)*.6:0)),fa:A[e][1],fb:B[e][1]}});
+    const fold=!!(ox&&ox[3]),nA=fold&&Math.hypot(...sub(A[e],A[r]))<6,nB=fold&&Math.hypot(...sub(B[e],B[r]))<6;
+    return{e,m,r,toe,sg,sg2,d,far,ksd,fold,nA,nB,kaA:ylAng(sub(A[m],A[r])),kaB:ylAng(sub(B[m],B[r])),ka:A[m][1],kb:B[m][1],sa:ylAng(sub(A[e],A[m])),sb:ylAng(sub(B[e],B[m])),soft:YL_SOFTALL||A[r][1]>55&&B[r][1]>55/* standing steps only */,a:nr(A),b:nr(B),mode:ksl?"kslide":midOn?"free":up?"step":on?(d<3?"fix":((slide&&slide.includes(e))||d<10)?"slide":"step"):"free",lift:Math.min(e.startsWith("hand")?70:12,3+d*.1+(e.startsWith("hand")?Math.max(0,d-50)*.6:0)),fa:A[e][1],fb:B[e][1]}});
   /* 3.19: lift-then-move only when one foot steps at a time (both feet stepping together would leave the body floating) */
   {const st=eff.filter(E=>E.mode==="step"&&E.toe&&E.far);if(st.length>1)for(const E of st)E.far=false}
   const clr=YL_CLR.map(([k,r])=>[k,r,Math.min(0,A[k][1]-r),Math.min(0,B[k][1]-r)]);
@@ -709,6 +714,10 @@ function ylApplyS(o,I,t){if(I.pin){const tg=lerpP(I.pa,I.pb,t);ylMove(o,sub(tg,o
     if(tg){
       if(E.sg===E.sg2)[o[E.m],o[E.e]]=ylIK(o[E.r],tg,ln1,ln2,o[E.m],E.sg);
       else{const p1=ylIK(o[E.r],tg,ln1,ln2,o[E.m],E.sg),p2=ylIK(o[E.r],tg,ln1,ln2,o[E.m],E.sg2);o[E.m]=lerpP(p1[0],p2[0],ylS(t));o[E.e]=tg.slice()}
+      if(E.fold&&(E.nA||E.nB)){/* 3.20 (@ Joschy): foot folded at the hip: the knee turns by its angle round the hip (down to the mat at the
+           end of the way in, up from it at the start of the way out), the foot stays put; the trunk is upright meanwhile */
+        const R_=o[E.r],aI=ylAng(sub(o[E.m],R_));let a0,wq;if(E.nA&&E.nB){a0=E.kaA+ylWrap(E.kaB-E.kaA,-180)*t;wq=1}else if(E.nB){a0=E.kaB;wq=smoother((t-.5)/.45)}else{a0=E.kaA;wq=1-smoother((t-.05)/.45)}
+        if(wq>0){const an=aI+ylWrap(a0-aI,-180)*wq;o[E.m]=add(R_,V(an,ln1));const ev=sub(tg,o[E.m]),el=Math.hypot(...ev)||1;o[E.e]=add(o[E.m],[ev[0]/el*ln2,ev[1]/el*ln2])}}
       /* a hand moving to a new spot follows an arc (IK); close to the shoulder it swings by joint angles instead */
       if(E.mode==="step"&&!E.toe&&E.d>40){const w=ylS((t-.06)/.88),D=Math.hypot(...sub(tg,o[E.r]));const bl=1-ylS((D-10)/16);/* only where the target passes the shoulder (IK would flip) */o[E.m]=lerpP(o[E.m],fm,bl);o[E.e]=lerpP(o[E.e],fe,bl);
         if(o[E.e][1]<1.5)o[E.e]=[o[E.e][0],1.5];if(o[E.m][1]<3)o[E.m]=[o[E.m][0],3]}if(ft)o[E.toe]=add(o[E.e],ft)}})};

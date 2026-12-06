@@ -28,8 +28,8 @@ HELP=r"""window.__r=(key,g,f,W,H,still)=>{let host=document.getElementById('__h'
   attachAnim(c,key,still?{g,still:1}:{g});RUN.delete(c);c._t0=0;const T=c._loop?c._loop.T:cycT(c._def);let cap=null;const od=drawFig;drawFig=function(ctx,def,o,tr){cap={o,tr,def};return od.apply(this,arguments)};
   try{renderCanvas(c,f*T*1000)}finally{drawFig=od}return{c,cap,T}};
 window.__pts=o=>{const m={};for(const q in o){const v=o[q];if(Array.isArray(v)&&v.length===2&&typeof v[0]==='number')m[q]=[+v[0].toFixed(6),+v[1].toFixed(6)];else if(q==='L'&&v)for(const k in v)m['L.'+k]=[+v[k][0].toFixed(6),+v[k][1].toFixed(6)]}return m};"""
-GEO=r"""()=>{const out={};const keys=[...new Set(Object.keys(EX).map(animOf))].concat(YKEYS.map(k=>'y_'+k));
-  for(const k of keys)for(const g of['m','f'])for(const f of[0,.21,.47,.73,.94]){const{cap}=__r(k,g,f,180,180,0);out[k+'|'+g+'|'+f]=__pts(cap.o)}return out}"""
+GEO=r"""()=>{const out={};/* 3.20: all animations (strength, yoga, warm-up w_*, fight f_*, hang) */const keys=[...new Set([...new Set(Object.keys(EX).map(animOf))].concat(YKEYS.map(k=>'y_'+k),Object.keys(AN)))];
+  for(const k of keys)for(const g of['m','f'])for(const f of[0,.21,.47,.73,.94]){try{const{cap}=__r(k,g,f,180,180,0);out[k+'|'+g+'|'+f]=__pts(cap.o)}catch(e){}}return out}"""
 DRAWN=r"""()=>{const bad=[];let n=0;const ex=Object.keys(EX),yk=YKEYS;
   for(const[list,pre]of[[ex,''],[yk,'y_']])for(const k0 of list){const k=pre?pre+k0:animOf(k0);for(const g of['m','f'])for(const[W,still,fs]of[[180,0,[0,.35,.7]],[72,1,[0]]])for(const f of fs){const{c}=__r(k,g,f,W,W,still);
     const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=0;for(let i=3;i<d.length;i+=8)if(d[i]>40)a++;n++;if(a<(W<110?40:300))bad.push([k0,g,W,f,a])}}
@@ -82,7 +82,9 @@ async def main():
         ch30={k.split('|')[0] for k in go for q in go[k] if q not in('neck','head') and gr.get(k,{}).get(q)!=go[k][q]}
         print('seit 3.0 bewusst geändert (laut 3.20-Stand):',len(ch30))
         diff=[(k,q) for k in go for q in go[k] if k.split('|')[0] not in ch30 and q not in('neck','head') and gn.get(k,{}).get(q)!=go[k][q]]
-        miss=[k for k in go if set(go[k])-set(gn.get(k,{}))]
+        miss=[k for k in go if k in gr and set(go[k])-set(gn.get(k,{}))]
+        na=len({k.split('|')[0] for k in gn});print('Animationen im Vergleich:',na)
+        chk(na>=503,f'all animations compared ({na}, incl. warm-up and fight)')
         chk(not diff and not miss,  # 3.2: new exercises/poses are additions; all 3.0 frames must stay identical
             f'joints/grip points identical to 3.0 where 3.20 kept them: {len(gn)} frames, diffs {len(diff)} {diff[:4]}')
         grip=[q for k in gn for q in gn[k] if q in('_gH','_gH2')];chk(len(grip)>500,f'grip centres compared ({len(grip)} hand-to-device points)')

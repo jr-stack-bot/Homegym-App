@@ -42,7 +42,7 @@ Testdaten für tests/t29.py (3.20)
 
 v320/index.html eingefrorener Referenzstand der Version 3.20 nach dem Feinschliff, byte-gleich zu
                 assets/index.html aus releases/Homegym-3.20.apk. t29 vergleicht alle Gelenke und Griffpunkte
-                aller Animationen (Kraft + Yoga-Abläufe, Mann und Frau, 5 Zeitpunkte, inkl. Kopf/Hals) mit
+                aller 503 Animationen (Kraft, Yoga-Abläufe, Aufwärmen, Kampf, Hang; Mann und Frau, 5 Zeitpunkte, inkl. Kopf/Hals) mit
                 diesem Stand; damit fallen künftige Pose-Fehler auch bei den seit 3.0 bewusst geänderten
                 Bewegungen auf (ersetzt die breite Ausnahme über die Marke _m319). Wer eine Bewegung bewusst
                 ändert, friert danach einen neuen Stand ein.
