@@ -1947,6 +1947,7 @@ function solveC(def,p){
 /* 3.19 (@ Joschy): a hand or foot that moves along the floor is lifted while it moves: the lift grows with its horizontal speed
    (it peels off as it starts, travels clear of the floor and sets down as it stops), a planted one stays down. Which hands/feet
    slide is found once per animation by sampling the stroke; sliders (towel, slide pads) and runs keep their own contact. */
+let LS_D=14,LS_D2=9,LS_S=16,LS_Z=0;/* 3.20: foot clearance ramp (units of travel), smoothing, dead zone */
 function liftStep(def,p,o){if(def._ls===undefined){def._ls=null;const fl=def.mat||def.gait||def.hop||def.noStep||def.plantToe||def.eq.some(e=>/towel|slide|tread/.test(e.t))?null:floorOf(def);
     if(fl!=null){const J=[["toe","ankle","knee",1.5],["toe2","ankle2","knee2",1.5],["hand","hand","elbow",4.5],["hand2","hand2","elbow2",4.5]];const L_=[];const N=80;const SS={};
       for(const dir of[1,-1]){const S=[];for(let i=0;i<=N;i++){const u=i/N;const q=poseAtU(def,u,u,dir,u);q.anchor=def.anchor;if(def.at&&!q.at)q.at=def.at;S.push(solveC(def,q))}SS[dir]=S;
@@ -1954,15 +1955,20 @@ function liftStep(def,p,o){if(def._ls===undefined){def._ls=null;const fl=def.mat
           if(mx>12&&!L_.some(z=>z.t===t))L_.push({t,a,k,foot:t.startsWith("toe"),h:Math.min(t.startsWith("toe")?9:9,3+mx*.15)})}}
       /* lift tables over the stroke (per direction): grows with the horizontal speed close to the floor, smoothed (no snaps) */
       for(const z of L_){z.tab={};for(const dir of[1,-1]){const S=SS[dir],raw=[];for(let i=0;i<=N;i++){const a=S[Math.max(0,i-1)][z.t],b=S[Math.min(N,i+1)][z.t];const v=Math.abs(b[0]-a[0])/((Math.min(N,i+1)-Math.max(0,i-1))/N);
-            const y0=Math.min(S[i][z.t][1],S[i][z.a][1])-fl;raw.push(z.h*smoother(v/18)*(1-smoother((y0-1)/(z.h+2))))}
+            const y0=Math.min(S[i][z.t][1],S[i][z.a][1])-fl;let r_=z.h*smoother(v/18)*(1-smoother((y0-1)/(z.h+2)));
+            /* 3.20 (@ Joschy): clearance by distance: once the foot/hand has left its spot at the start (or before it reaches its spot
+               at the end of the stroke) it is clear of the floor, growing with the distance (no dragging toes on quick steps) */
+            if(z.foot&&!def.lsOld){const d0_=Math.abs(S[i][z.t][0]-S[0][z.t][0]),d1_=Math.abs(S[i][z.t][0]-S[N][z.t][0]),d_=Math.min(d0_,d1_);const x_=Math.min(z.h,1.8+.2*d_)-y0;
+              r_=Math.min(z.h,(x_>6?x_:.6*Math.log1p(Math.exp(x_/.6)))*Math.min(smoother((d0_-LS_Z)/LS_D),smoother((d1_-LS_Z)/LS_D2)))/* soft max(0,x): no kink where the foot clears by itself */}
+            raw.push(Math.max(0,r_))}
           /* dilated first (the foot peels off a little before it travels and sets down a little after), then smoothed */
-          const dl=raw.map((_,i)=>{let m=0;for(let j=-6;j<=6;j++)m=Math.max(m,raw[Math.max(0,Math.min(N,i+j))]);return m});
-          const sm=dl.map((_,i)=>{let a=0,w=0;for(let j=-16;j<=16;j++){const q=dl[Math.max(0,Math.min(N,i+j))];const ww=Math.exp(-j*j/64);a+=q*ww;w+=ww}return a/w});
-          sm[0]=0;sm[N]=0;for(let i=1;i<4;i++){const f=smoother(i/4);sm[i]*=f;sm[N-i]*=f}z.tab[dir]=sm}}
+          const nf=z.foot&&!def.lsOld;const dl=nf?raw:raw.map((_,i)=>{let m=0;for(let j=-6;j<=6;j++)m=Math.max(m,raw[Math.max(0,Math.min(N,i+j))]);return m});/* 3.20: feet lift by clearance (no early peel) */
+          const sm=dl.map((_,i)=>{let a=0,w=0;for(let j=-16;j<=16;j++){const q=dl[Math.max(0,Math.min(N,i+j))];const ww=Math.exp(-j*j/(nf?LS_S:64));a+=q*ww;w+=ww}return a/w});
+          sm[0]=0;sm[N]=0;if(!nf)for(let i=1;i<4;i++){const f=smoother(i/4);sm[i]*=f;sm[N-i]*=f}z.tab[dir]=sm}}
       if(L_.length){def._ls=L_;def._m319=1}}}
   const L_=def._ls;if(!L_||p._u==null)return;const N=80,dir=p._dir<0?-1:1,x=Math.max(0,Math.min(1,p._u))*N;
   for(const z of L_){const T_=z.tab[dir],i=Math.min(N-1,Math.floor(x)),f=x-i;const c=(a,b,cc,d)=>.5*(2*b+(-a+cc)*f+(2*a-5*b+4*cc-d)*f*f+(-a+3*b-3*cc+d)*f*f*f);
-    const lift=Math.max(0,c(T_[Math.max(0,i-1)],T_[i],T_[i+1],T_[Math.min(N,i+2)]));if(lift<.02)continue;
+    const lift=Math.max(0,c(T_[Math.max(0,i-1)],T_[i],T_[i+1],T_[Math.min(N,i+2)]));if(lift<1e-4)continue;
     /* the hand/foot is raised by the lift and the knee/elbow by half of it: smooth (no IK side choice, no bend snap of a straight
        limb); the segment lengths change by a few tenths of the lift only */
     /* one smooth reaching pass that keeps both segment lengths: the knee/elbow moves towards its lifted spot (half the lift) on its
@@ -1970,7 +1976,17 @@ function liftStep(def,p,o){if(def._ls===undefined){def._ls=null;const fl=def.mat
        no bend snap of a straight limb, lengths exact) */
     const R_=z.foot?o.hip:o.sh,M=o[z.k],E=o[z.a],l1=Math.hypot(M[0]-R_[0],M[1]-R_[1]),l2=Math.hypot(E[0]-M[0],E[1]-M[1]);
     const q1=norm2(sub(add(M,[0,lift*.5]),R_)),mm=add(R_,[q1[0]*l1,q1[1]*l1]);const q2=norm2(sub(add(E,[0,lift]),mm)),ee=add(mm,[q2[0]*l2,q2[1]*l2]);
-    const ft=z.foot?sub(o[z.t],E):null;o[z.k]=mm;o[z.a]=ee;if(ft)o[z.t]=add(o[z.a],ft)}}
+    const ft=z.foot?sub(o[z.t],E):null;o[z.k]=mm;o[z.a]=ee;
+    if(z.foot&&!def.lsOld){/* 3.20 (@ Joschy): a nearly straight leg is lifted by bending the knee (two-bone IK, knee side kept, forward when straight):
+         rotating the shin round the knee only moved the foot sideways and the toes kept dragging */
+      const T_=add(E,[0,lift]),d=sub(T_,R_),D0=Math.hypot(d[0],d[1])||1e-6,D=Math.max(Math.abs(l1-l2)+.01,Math.min(l1+l2-.001,D0)),u_=[d[0]/D0,d[1]/D0];
+      const xa=(l1*l1-l2*l2+D*D)/(2*D),h_=Math.sqrt(Math.max(0,l1*l1-xa*xa));const c0=(E[0]-R_[0])*(M[1]-R_[1])-(E[1]-R_[1])*(M[0]-R_[0]);
+      const fw=(ft&&ft[0]<0)?-1:1;let sd=Math.abs(c0)>.06*l1*l2?Math.sign(c0):0;
+      const k1=[R_[0]+u_[0]*xa-u_[1]*h_,R_[1]+u_[1]*xa+u_[0]*h_],k2=[R_[0]+u_[0]*xa+u_[1]*h_,R_[1]+u_[1]*xa-u_[0]*h_];
+      const cr=k=>(T_[0]-R_[0])*(k[1]-R_[1])-(T_[1]-R_[1])*(k[0]-R_[0]);let kk=sd?(Math.sign(cr(k1))===sd?k1:k2):((k1[0]-R_[0])*fw>=(k2[0]-R_[0])*fw?k1:k2);
+      if(!sd){/* straight leg: from its own (maybe slightly overstretched) side over to the forward bend within the first lift units */const ko=(Math.sign(cr(k1))===(Math.sign(c0)||1)?k1:k2);if(ko!==kk){const b_=smoother(lift/2);kk=lerpP(ko,kk,b_);const q_=norm2(sub(kk,R_));kk=add(R_,[q_[0]*l1,q_[1]*l1])}}
+      const e_=norm2(sub(T_,kk));o[z.k]=kk;o[z.a]=add(kk,[e_[0]*l2,e_[1]*l2])}
+    if(ft)o[z.t]=add(o[z.a],ft)}}
 /* 3.19 (@ Joschy): floor guard. A foot that would swing through the floor (knee drive, kicks) is lifted onto it */
 function stepArc(def,p,o){
   /* floor guard: a foot that would swing through the floor (knee drive, kicks) is lifted onto it (leg IK, foot angle kept) */
@@ -3354,8 +3370,12 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
   if(AN.pullthrough){AN.pullthrough.K=[{t:.25,shin:-96,torso:77}];AN.pullthrough._m319=1}
   /* hands and feet leave the floor first instead of sliding along it (bird dog, donkey kick, mountain climber: the hips rise a
      little while the knee drives through under the body) */
-  const KX={birddog:{K:[{t:.25,upper:-72,fore:-44}]},climber:{K:[{t:.5,torso:13,thigh:268,shin:172,foot:-40}],K2:[{t:.5,torso:13,thigh:268,shin:172,foot:-40}]}};
+  const KX={birddog:{K:[{t:.25,upper:-72,fore:-44},{t:.3,thigh:-118,shin:168,foot:-125}],K2:[{t:.25,upper:-72,fore:-44},{t:.34,thigh:-120,shin:166,foot:-128}]},
+    /* 3.20 (@ Joschy): mountain climber: the hips rise a little more and the knee passes under the body with the foot up (no knee on the
+       floor, no toes dragging forward) */
+    climber:{K:[{t:.5,torso:5,thigh:266,shin:172,foot:-55}],K2:[{t:.5,torso:5,thigh:266,shin:172,foot:-55}]}};
   for(const k in KX){const d=AN[k];if(!d)continue;Object.assign(d,KX[k]);d.noStep=1;d._m319=1}
+  for(const k of["f_clinchknee","f_padknee"])if(AN[k])AN[k].lsOld=1;/* 3.20: knee strikes keep the 3.19 foot lift (the foot leaves the floor by itself) */
   for(const k of["curl","bbcurl","ezcurl","curlhold","concentration","inclinecurl","spidercurl","dragcurl","trxcurl","tablechin","packcurl"])if(AN[k])AN[k].under=1;
   for(const k of["ohp","bbpushpress"])if(AN[k])AN[k]._m319=1;/* bar path in front of the face (MOTION above) */
   /* push-up: chest leads on the way up, the hips follow by 2° (keyframe in the lower half); "Liegestütze mit Halt in der Mitte"
