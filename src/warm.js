@@ -132,7 +132,9 @@ const WX={
   fersepo:{n:"Ferse zum Po im Wechsel",r:"beine",s:1,z:"Oberschenkel vorn · Hüftbeuger",d:"C",pos:2,dos:"60 s · je Seite 2 s",
     t:"Aufrecht stehen, eine Ferse Richtung Po führen und den Fuß kurz mit der Hand fassen, 2 s, Knie zeigt nach unten. Abstellen, Seite wechseln.",
     b:"Gleichmäßig weiteratmen.",x:"Becken aufrichten, Po fest, kein Hohlkreuz. Bei Bedarf an der Wand festhalten.",
-    an:{anchor:"foot",noBal:1,A:{shin:-92,thigh:-86,torso:90,thigh2:-90,shin2:-92,foot2:0,hand2:[2,-56],bend2:1,upper:-75,fore:-55},B:{shin:-92,thigh:-86,torso:90,thigh2:-110,shin2:95,foot2:150,hand2:[-19.4,-55.6],bend2:1,upper:-60,fore:-35},K:[{t:.5,thigh2:-118,shin2:-170,foot2:-60,hand2:[-6,-56]}],tempo:[1.2,2,1.2,.6],ph:["Ferse zum Po","Abstellen"]}},
+    an:{anchor:"foot",noBal:1,A:{shin:-92,thigh:-86,torso:90,thigh2:-90,shin2:-92,foot2:0,hand2:[2,-56],bend2:1,upper:-75,fore:-55},B:{shin:-92,thigh:-86,torso:90,thigh2:-110,shin2:95,foot2:150,hand2:[-19.4,-55.6],bend2:1,upper:-60,fore:-35},K:[{t:.5,thigh2:-118,shin2:-170,foot2:-60,hand2:[-6,-56]}],
+      /* 3.20 (@ Joschy): setting the foot down: the knee comes under the hip first, then the heel lowers (no toes skidding forward) */
+      K2:[{t:.18,thigh2:-94,shin2:-128,foot2:-30},{t:.5,thigh2:-118,shin2:-170,foot2:-60,hand2:[-6,-56]}],tempo:[1.2,2,1.2,.6],ph:["Ferse zum Po","Abstellen"]}},
   fusspumpe:{n:"Fußgelenk-Pumpe auf der Bank",r:"beine",z:"Sprunggelenk · Waden · Schienbein",d:"C",pos:0,g:"fuss",nd:[["bench"]],dos:"20 Wiederholungen",
     t:"Auf die Bank setzen, Beine gestreckt, Fersen am Boden. Zehen kräftig zu dir anziehen, dann weit wegstrecken, in ruhigem Rhythmus.",
     b:"Gleichmäßig weiteratmen.",x:"Ohne Krampf, nur bis zu einem angenehmen Ziehen.",

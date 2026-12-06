@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.20
+- **Kostüme**: Teep/Gi-Hüfte und Muay-Thai-Shorts als weiche Hüllform (kein Kasten an der Standbein-Hüfte, Gürtel und Bund bleiben obenauf); Ninja und Kendo ohne Pferdeschwanz.
+- **Frontansicht Frau** ohne Gesäß-/Leistenlinien und ohne Bundlinie.
+- **Bogen (Yoga)**: in Bauchlage gehen die Hände erst neben die Hüfte, die Knie beugen sich ruhig (Fersen zum Po), die Hände fassen die Fußgelenke und halten sie (beim vollen Bogen beide Hände, das ferne Bein liegt sichtbar dahinter), erst dann heben Brust und Oberschenkel ab; kein Unterschenkel, der allein senkrecht hochsteht.
+- **Kopf-zum-Knie**: aus dem Sitz mit gebeugten Knien direkt in die Haltung, der Fuß gleitet mit gehobenem Knie zur Leiste (vorher schnellte der ganze Körper hoch). **Demütiger Krieger** und andere Schritt-Übergänge: weiche Reichweite, das Knie schnappt nicht mehr bei gestrecktem Bein; Übergabe in die Haltung führt Knie und Ellbogen über den Winkel (Knochen behalten ihre Länge).
+- **Schnelle Schritte**: der Fuß hebt mit dem Abstand vom Standort ab (Knie beugt sich, Zwei-Gelenk-Rechnung) – Band-Kickback, Ausfallschritte im Aufwärmen, Sprawl, Ferse zum Po, Skater, Fußarbeit, Bear Crawl rutschen kaum noch (Prüfwert z. B. 23 → 5–8) und laufen ruhiger (Skater, Fußarbeit, Bear Crawl: Ruck 17–38 → 4–7). Mountain Climber mit etwas höherer Hüfte, das Knie liegt nicht mehr auf, der Fuß schleift nicht (55 → 17); Vogel-Hund: das Bein hebt ab und setzt auf; Rückwärtsschritt mit Knieheben mit Zwischenposen (34 → 0).
+- **Bauchlage**: beim Ablegen und Hochdrücken gleiten die Knie auf der Matte (kein Hochknicken der Beine).
+- Tests: t29 vergleicht jetzt alle Gelenke aller Animationen mit dem eingefrorenen 3.20-Stand (`tests/fixtures/v320`, auch Kopf/Hals und die seit 3.0 geänderten Bewegungen) statt der breiten Ausnahme `_m319`; Versionsprüfungen auf „3.20“. Version 3.20 (versionCode 35, als Text). Renderzeit unverändert.
+
 ## 3.19
 - **Neue 2D-Figur in der ganzen App** (alle 503 Animationen: Kraft, Aufwärmen, Yoga, Kämpfen, Hang; Mann und Frau, mit und ohne Kostüm): Beine und Arme als je eine durchgehende Kontur (Knie/Ellbogen ohne Kreise), eigenes Becken/Gesäß, das in jeder Hüftstellung Rumpf und Oberschenkel verbindet, Hose als ein Kleidungsstück, weiche Schulter; anatomischer Kopf (Profil mit Stirn, Nase, Lippen, Kinn, Ohr; vorne ovaler Schädel, Wangen, Kiefer), Hals mit Nacken, Kehle und Kopfnicker, Hände als Faust (Griff), offen oder flach auf dem Boden.
 - **Flüssigere Bewegung**: Hüfte zuerst beim Absenken für die ganze Kniebeugen-Familie (auch Goblet mit Kettlebell, Box-/Stuhl-Kniebeuge, Pistol, Shrimp), Pull-Through wie RDL, Liegestütz mit leicht nachziehender Hüfte beim Hochdrücken („mit Halt in der Mitte“ bleibt eine starre Planke); Kopf und Hände ziehen leicht nach, Atmen und Gewichtsverlagern wie gehabt.

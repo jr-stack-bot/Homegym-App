@@ -760,14 +760,15 @@ function ylApplyF(v,I,t){const ix={ankR:22,ankL:24};let moved=null,fixed=null;
   return v}
 /* ---------- the loop ---------- */
 function ylHoldInfo(def){const T=cycT(def);const n=Math.max(1,Math.round(5/T));const dur=Math.max(YL.hold[0],Math.min(YL.hold[1],n*T));return{n,T,dur,f:n*T/dur}}
-const YL_XT={bogen:1,bogenvoll:1};
+const YL_XT={bogen:.5,bogenvoll:.5};
+const YLP_SKIPX={bow:["bowk"]};/* 3.20: on the way back the bow lets go and stretches the legs straight away */
 function ylBuild(def,g){const key=Object.keys(AN).find(k=>AN[k]===def)||"";const k=key.slice(2);const H=ylHoldInfo(def);
   const P0=animPose(def,0,g).o,P1=animPose(def,H.dur*H.f,g).o;const front=def.view==="front";let keys,keysX,segE,segX;
   if(front){const mids=ylFrontPath(k,P0,g);keys=[...mids,P0];keysX=[P1,...mids.slice().reverse()]}
   else{const mir=!!def.flip;const typ=YL_PATH[k]||"stand";const spec=YLP_S[typ];const Pm=mir?ylMir(P0):P0;
     const ks=spec.map(([n,,arg])=>YLK[n](Pm,arg));ks.push(Pm);
     for(let i=ks.length-2;i>=0;i--){const c=spec[i][1];ks[i]=ylMove({...ks[i]},[ks[i+1][c][0]-ks[i][c][0],0])}
-    const mids=ks.slice(0,-1).map(o=>mir?ylMir(o):o);keys=[...mids,P0];keysX=[P1,...mids.slice().reverse()]}
+    const mids=ks.slice(0,-1).map(o=>mir?ylMir(o):o);keys=[...mids,P0];const skX=YLP_SKIPX[typ]||[];keysX=[P1,...mids.filter((_,i)=>!skX.includes(spec[i][0])).reverse()]}
   const mk=(K,pi)=>{const n=K.length;const vec=[];let prev=null;const C=front?K.map(o=>ylCanF(o,g)):K.map(ylCanS);
     /* front elbows fold towards the body: a lowered arm folds behind the back, a raised arm behind the head */
     const W=front?[Math.sin(rad(C[pi].aR[0]))<-.2?-240:-120,Math.sin(rad(C[pi].aL[0]))<-.2?-120:-240]:null;
@@ -776,7 +777,7 @@ function ylBuild(def,g){const key=Object.keys(AN).find(k=>AN[k]===def)||"";const
     const tot=xs[n-1]||1;const xn=xs.map(x=>x/tot);const seg=[];for(let i=0;i<n-1;i++)seg.push(front?ylFrontSeg(K[i],K[i+1]):ylSegInfo(K[i],K[i+1],!!def.flip));
     return{K,vec,xn,seg,rf:C.map(c=>front?(c.T.rfirst||0):0),n}};
   ylPinX=front?null:(YLP_PIN[YL_PATH[k]]||null);ylOnX=front?null:(YL_ON[k]||null);ylKslX=!front&&/^(prone|proneb|bow)$/.test(YL_PATH[k]||"");const E=mk(keys,keys.length-1),X=mk(keysX,0);ylPinX=null;ylOnX=null;const ns=keys.length-1;def._m319=1;/* 3.19: every way in/out is re-timed (wider smoothing of the warp and the time filter, seamless hand-over to the hold) */const L0={front,g};ylWarp(L0,E,YL_SLOW[k],1);ylWarp(L0,X,YL_SLOW[k],0);
-  const xt=YL_XT[k]||0;/* 3.20: a longer way gets more time */const entry=Math.max(3,Math.min(4.5,2.2+.8*ns))+xt,exit=Math.max(3,Math.min(4,entry-xt-.4))+xt;/* the way back is at most ~12 % quicker than the way in */const T=YL.stand+entry+H.dur+exit;
+  const xt=YL_XT[k]||0;/* 3.20: a longer way gets more time (within the limits: in at most 5 s, back at most 4 s) */const entry=Math.min(5,Math.max(3,Math.min(4.5,2.2+.8*ns))+xt),exit=Math.max(3,Math.min(4,entry-xt-.4+xt));/* the way back is at most ~12 % quicker than the way in */const T=YL.stand+entry+H.dur+exit;
   const L_={def,g,front,E,X,H,entry,exit,T,k};L_.b=ylBounds(L_);return L_}
 function ylPath(P,s){const n=P.n;let i=0;while(i<n-2&&s>P.xn[i+1])i++;const t=Math.max(0,Math.min(1,(s-P.xn[i])/((P.xn[i+1]-P.xn[i])||1)));
   const v=P.vec[0].map((_,j)=>n===2?lerp(P.vec[0][j],P.vec[1][j],s):hermite(P.xn,P.vec.map(x=>x[j]),s));return{v,i,t}}
@@ -855,7 +856,7 @@ YLK.bowk=(P,flat)=>{const s={hip:[0,10],torso:flat?14:18,neck:-12,lum:-.3,tho:-.
   const o=ylKF(s);if(!flat)o._grip=1;return o};
 YLK.bowh=P=>YLK.bowk(P,1);
 YLP_S.bow=YLP_S.prone.concat([["bowh","hip"],["bowk","hip"]]);Object.assign(YL_PATH,{bogen:"bow",bogenvoll:"bow"});
-YL_SLOW.bogen=YL_SLOW.bogenvoll={w:2.2,wx:1.4,seg:2};/* the knees bend calmly (heel over to the buttock) */
+YL_SLOW.bogen=YL_SLOW.bogenvoll={w:2.2,wx:1,seg:2};/* the knees bend calmly (heel over to the buttock) */
 /* handstand: fold -> walk the feet in (hands planted) -> tuck over the hands; forearm stand: kneel -> all fours -> dolphin -> tuck */
 Object.assign(YLK,{
   hdog:()=>ylKF({hip:[-60,90],torso:-50,neck:-20,a1:[-70,0],k1:[-50,45],f1:0,a2:[-71,.2],k2:[-51,45],f2:0,h1:[0,0],e1:[-20,30],h2:[-1,.2],e2:[-21,30],lum:0,tho:-.4}),

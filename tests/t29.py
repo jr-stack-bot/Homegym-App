@@ -1,5 +1,5 @@
 # Homegym 3.1 @ Joschy – Figuren: kein "Bart" bei der Frau, weiblicheres Gesicht/Pferdeschwanz, Frau/Mann-Proportionen.
-# Vergleich gegen die eingefrorene 3.0 (tests/fixtures/v30/index.html = assets/index.html aus releases/Homegym-3.0.apk; anderer Ordner per HOMEGYM_V30): Gelenke + Griffpunkte identisch, Torso-Breiten verändert,
+# Vergleich gegen die eingefrorene 3.0 (tests/fixtures/v30/index.html = assets/index.html aus releases/Homegym-3.0.apk; anderer Ordner per HOMEGYM_V30): Gelenke + Griffpunkte identisch, Torso-Breiten verändert, 3.20: zusätzlich gegen den eingefrorenen 3.20-Stand (tests/fixtures/v320, HOMEGYM_V320).
 # Kinnbereich der Frau ohne dunkle Kontur (8 Designs, Seite + Front, stehend/liegend/Stütz), alle Übungen/Posen rendern, Tempo unverändert.
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -7,10 +7,15 @@ _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
 _SHOTS=_os.environ.get('HOMEGYM_SHOTS','/tmp/homegym-shots/');_os.makedirs(_SHOTS,exist_ok=True)
 _V30=_os.environ.get('HOMEGYM_V30',_os.path.join(_REPO,'tests','fixtures','v30'))
 if not _os.path.isfile(_os.path.join(_V30,'index.html')):raise SystemExit('FEHLT: 3.0-Vergleichsstand '+_V30+'/index.html (siehe tests/fixtures/README.txt)')
+# 3.20 (@ Joschy): eingefrorener Referenzstand nach dem Feinschliff 3.20 (tests/fixtures/v320/index.html = assets/index.html aus
+# releases/Homegym-3.20.apk; anderer Ordner per HOMEGYM_V320): alle Gelenke und Griffpunkte aller Animationen (auch Kopf/Hals und die
+# seit 3.0 bewusst geänderten Bewegungen) müssen exakt so bleiben. Ersetzt die breite Ausnahme über die Marke _m319.
+_V320=_os.environ.get('HOMEGYM_V320',_os.path.join(_REPO,'tests','fixtures','v320'))
+if not _os.path.isfile(_os.path.join(_V320,'index.html')):raise SystemExit('FEHLT: 3.20-Referenzstand '+_V320+'/index.html (siehe tests/fixtures/README.txt)')
 import asyncio,subprocess,time,json,sys,os
 from playwright.async_api import async_playwright
-NEW,OLD=8801,8802
-srvs=[subprocess.Popen([sys.executable,'-m','http.server',str(p),'-d',d],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) for p,d in[(NEW,_OUTDIR),(OLD,_V30)]];time.sleep(1)
+NEW,OLD,REF=8801,8802,8803
+srvs=[subprocess.Popen([sys.executable,'-m','http.server',str(p),'-d',d],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) for p,d in[(NEW,_OUTDIR),(OLD,_V30),(REF,_V320)]];time.sleep(1)
 THEMES=['arc','ironman','toxic','cyber','sunset','ice','stealth','day']
 FAIL=[]
 def chk(c,m):
@@ -62,28 +67,24 @@ async def page(b,port):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pn,en=await page(b,NEW);po,eo=await page(b,OLD)
-        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.19',5,'number'],'version 3.19 / backup format 5 '+str(v))
-        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.19 · @ Joschy' in vl,vl)
-        # 1) joints + grip points identical to 3.0 (all strength animations + yoga loops incl. transitions, both figures, 5 moments)
+        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.20',5,'number'],'version 3.20 / backup format 5 '+str(v))
+        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.20 · @ Joschy' in vl,vl)
+        # 1) joints + grip points (all strength animations + yoga loops incl. transitions, both figures, 5 moments)
         gn=await pn.evaluate(GEO);go=await po.evaluate(GEO)
-        # 3.8 (@ Joschy): Goblet Squat und Kurzhantel-Schulterdrücken bewusst geändert (Hantelkopf vor dem Gesicht vorbei), daher ausgenommen
-        CH38={'goblet','gobletpause','ohpdb'};d38=sorted({k.split('|')[0] for k in go for q in go[k] if gn.get(k,{}).get(q)!=go[k][q]})
-        print('3.8 geänderte Animationen:',d38)
-        # 3.19 (@ Joschy): bewusst geändert und darum ausgenommen: Kopf zieht nach (neck/head überall), Zwischenposen bei Kniebeuge
-        # und Kreuzheben, Langhantel vor den Beinen (Hände/Ellbogen/Griffpunkte der Hebe-Übungen mit langen Armen) und feste
-        # Fußballen bei Hund und Delfin (Beine). Alle anderen Gelenke bleiben exakt wie in 3.0.
-        # 3.19 (@ Joschy, Version 3.19): weitere bewusste Bewegungsänderungen tragen d._m319 (Hüfte zuerst bei der ganzen
-        # Kniebeugen-Familie, Pull-Through, Liegestütz-Hüfte beim Hochdrücken, Überkopfdrücken mit Stange vor dem Gesicht, Füße/Hände
-        # heben beim Umsetzen ab statt zu rutschen, Bodenschutz für Füße, Yoga-Übergänge ohne Sprung zwischen Weg und Halten und mit
-        # angehobenem Fuß beim Schritt); sie werden hier über mehrere Zeitpunkte bzw. den Yoga-Ablauf ermittelt
-        CH319=set(await pn.evaluate("()=>Object.keys(AN).filter(k=>{const d=AN[k];try{const T=cycT(d);for(let i=0;i<16;i++)animPose(d,i/16*T,'m');if(d.mat&&!d.noLoop&&typeof yLoopOf==='function')ylSeam(yLoopOf(d,'m'))}catch(e){}const J=x=>JSON.stringify(x||null);return k==='squat'||k==='deadlift'||(d.K&&(J(d.K)===J(AN.squat.K)||J(d.K)===J(AN.deadlift.K)))||d._bc||d._hf||d._m319})"))
-        CH319|={'kbclean','kbgoblet','kbswing'}  # Kettlebell-Übungen mit Balance: der nachziehende Kopf verschiebt den Körperschwerpunkt minimal
-        print('3.19 geänderte Animationen:',sorted(CH319))
-        print('3.19 weitere Abweichungen:',sorted({k.split('|')[0] for k in go for q in go[k] if k.split('|')[0] not in CH38|CH319 and q not in('neck','head') and gn.get(k,{}).get(q)!=go[k][q]}))
-        diff=[(k,q) for k in go for q in go[k] if k.split('|')[0] not in CH38|CH319 and q not in('neck','head') and gn.get(k,{}).get(q)!=go[k][q]]
+        pr,er=await page(b,REF);gr=await pr.evaluate(GEO);await pr.close()
+        # 3.20 (@ Joschy): a) gegen den eingefrorenen 3.20-Stand: jedes Gelenk jeder Animation (inkl. Kopf/Hals, inkl. der seit 3.0
+        # bewusst geänderten Bewegungen) bleibt exakt (Toleranz 1/1000 Einheit). Neue Animationen kommen nur hinzu.
+        def far(a,b_):return a is None or abs(a[0]-b_[0])>1e-3 or abs(a[1]-b_[1])>1e-3
+        d320=[(k,q) for k in gr for q in gr[k] if far(gn.get(k,{}).get(q),gr[k][q])]
+        print('Abweichungen gegen 3.20:',sorted({k.split('|')[0] for k,q in d320})[:40])
+        chk(len(gn)>=len(gr)>=150*2*5 and not d320,f'joints/grip points identical to frozen 3.20: {len(gr)} frames, diffs {len(d320)} {d320[:4]}')
+        # b) gegen 3.0: was im 3.20-Stand noch wie 3.0 ist (ohne Kopf/Hals, die seit 3.19 nachziehen), bleibt wie 3.0
+        ch30={k.split('|')[0] for k in go for q in go[k] if q not in('neck','head') and gr.get(k,{}).get(q)!=go[k][q]}
+        print('seit 3.0 bewusst geändert (laut 3.20-Stand):',len(ch30))
+        diff=[(k,q) for k in go for q in go[k] if k.split('|')[0] not in ch30 and q not in('neck','head') and gn.get(k,{}).get(q)!=go[k][q]]
         miss=[k for k in go if set(go[k])-set(gn.get(k,{}))]
-        chk(len(gn)>=len(go)>=150*2*5 and not diff and not miss,  # 3.2: new exercises/poses are additions; all 3.0 frames must stay identical
-            f'joints/grip points identical to 3.0: {len(gn)} frames, diffs {len(diff)} {diff[:4]}')
+        chk(not diff and not miss,  # 3.2: new exercises/poses are additions; all 3.0 frames must stay identical
+            f'joints/grip points identical to 3.0 where 3.20 kept them: {len(gn)} frames, diffs {len(diff)} {diff[:4]}')
         grip=[q for k in gn for q in gn[k] if q in('_gH','_gH2')];chk(len(grip)>500,f'grip centres compared ({len(grip)} hand-to-device points)')
         # 2) every exercise (111) + yoga pose (56) renders for both figures, big + 72 px preview
         r=await pn.evaluate(DRAWN);chk(r['n']>=(111+56)*2*4 and not r['bad'],f"all exercises/poses render: {r['n']} renders, empty {r['bad'][:5]}")

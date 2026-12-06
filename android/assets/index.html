@@ -1333,7 +1333,7 @@ function bodyKit(x,tr,g,light,mini,dim){
   const shared={};
   const base=c=>{const k=c.join();if(shared[k])return shared[k];const C=pal(c);const gr=x.createLinearGradient(light.gx0,light.gy0,light.gx1,light.gy1);
     gr.addColorStop(0,mixHex(C[1],C[2],.55));gr.addColorStop(.5,C[1]);gr.addColorStop(1,mixHex(C[1],C[0],.6));return shared[k]=gr};
-  const over=(A,B,r,soft)=>{let n=norm2([-(B[1]-A[1]),B[0]-A[0]]);if(n[0]*light.lx+n[1]*light.ly<0)n=[-n[0],-n[1]];
+  const over=(A,B,r,soft,nd)=>{let n=norm2([-(B[1]-A[1]),B[0]-A[0]]);if(nd?n[0]*nd[0]+n[1]*nd[1]<0:n[0]*light.lx+n[1]*light.ly<0)n=[-n[0],-n[1]];/* 3.20: nd = forced lit side */
     const k=Math.abs(n[0]*light.lx+n[1]*light.ly);const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];
     const gr=x.createLinearGradient(m[0]+n[0]*r,m[1]+n[1]*r,m[0]-n[0]*r,m[1]-n[1]*r);
     gr.addColorStop(0,`rgba(255,236,214,${(dim?.04:.10+.14*k)*(soft||1)})`);/* 3.19: soft = matte fabric (trousers: no gloss stripe) */gr.addColorStop(.32,"rgba(255,236,214,0)");gr.addColorStop(.62,"rgba(0,0,0,0)");gr.addColorStop(1,`rgba(0,0,0,${dim?.25:.42})`);return gr};
@@ -1378,7 +1378,7 @@ function bodyKit(x,tr,g,light,mini,dim){
     const D=shapes.map(smoothPts);
     for(const r of regs){const hs=r.h||[];let any=false;x.beginPath();
       for(const d of D){let q=d;for(const h of hs){q=cutHalf(q,h);if(q.length<3)break}if(q.length>=3){polyPath(x,q);any=true}}
-      if(any){x.fillStyle=over(r.A,r.B,r.r,r.soft);x.fill()}}}
+      if(any){x.fillStyle=over(r.A,r.B,r.r,r.soft,r.nd);x.fill()}}}
   const rOf=pr=>wOf(pr.f,.4)+wOf(pr.b,.4);
   function chainRegs(A,J,C,p1,p2,end=2){const r=[{A,B:J,r:rOf(p1),h:end>1?[halfAt(J,A,C)]:[]}];if(end>1)r.push({A:J,B:C,r:rOf(p2),h:[halfAt(J,C,A)]});return r}
   function limb2(A,J,C,p1,p2,n1,n2,col,end,add1,add2,regs,beg){const pts=chainPts(A,J,C,p1,p2,n1,n2,end,add1,add2,beg);x.beginPath();smooth(x,pts);x.fillStyle=base(col);x.fill();
@@ -1726,7 +1726,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
       const d2=norm2(sub(o.knee,o.hip)),su=[u[0]+d2[0],u[1]+d2[1]],sl=Math.hypot(su[0],su[1])||1,kk=smoother(sl/.9);
       let gd=norm2([-su[0]/sl*kk-nF[0]*(1-kk),-su[1]/sl*kk-nF[1]*(1-kk)]);if(-gd[0]*nF[0]-gd[1]*nF[1]<.3)gd=[-nF[0],-nF[1]];
       const Rg=tw(B.tb,.1)*.92;for(const a of[-.55,-.28,0,.28,.55]){const c_=Math.cos(a),s_=Math.sin(a),f_=Rg*(1-.07*Math.abs(a)/.28);pv.push(P(add(o.hip,[(gd[0]*c_-gd[1]*s_)*f_,(gd[0]*s_+gd[1]*c_)*f_])))}
-      PELV=chaikin(hull(pv),2);PELV_REG=[GAR];
+      PELV=chaikin(hull(pv),2);PELV_REG=[GAR];if(COS)CX.pelv={pts:PELV,ax,nF,tw,tp};/* 3.20: costumes blend jacket flap / wide trousers into the hip */
       x.beginPath();smooth(x,PELV);x.fillStyle=kit.base(K.bot);x.fill();kit.shadeR([PELV],PELV_REG);
       if(!mini){x.save();x.beginPath();smooth(x,tp);x.clip();const w0=P(add(wc,[nF[0]*14,nF[1]*14])),w1=P(add(wc,[-nF[0]*14,-nF[1]*14]));x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s*1.1);x.beginPath();x.moveTo(w0[0],w0[1]);x.lineTo(w1[0],w1[1]);x.stroke();x.restore()}}
     if(!mini&&g==="m"){x.save();x.beginPath();smooth(x,tp);x.clip();mGlow(x,P(add(ax(.73),[nF[0]*B.tf[5]*.55,nF[1]*B.tf[5]*.55])),R(6.5),.13);
@@ -1872,13 +1872,13 @@ function drawFig0(ctx,def,o,tr,g,time,c){
       if(COS){cosLeg(x,kit,H_,K_,A_,nT,nS,thF,{f:B.sn.b,b:B.sn.f},sg>0);x.restore()}
       {/* 3.19: pelvis half of this side = hull of the torso below the waist (this side) and the top of the thigh; drawn after both legs */
         const lg=K.botLen>=.8,tm=Math.max(.02,Math.min(.25,K.botLen)),gr=lg?.45:.6;const hp=[[0,hipY+12],[0,hipY-13],[sg*(G.wa+.6),hipY+12],[sg*G.hi,hipY+6],[sg*(G.hi+1),hipY-6],[sg*(G.hi-4),hipY-12]].map(PT);
-        for(const t of[0,tm/2,tm]){const c_=lerpP(H_,K_,t);const wf=kit.wOf(thF.f,t)+gr*s,wb=kit.wOf(thF.b,t)+gr*s;hp.push([c_[0]+nT[0]*wf,c_[1]+nT[1]*wf],[c_[0]-nT[0]*wb,c_[1]-nT[1]*wb])}
+        for(const t of[0,tm/2,tm]){const c_=lerpP(H_,K_,t);const wf=kit.wOf(thF.f,t)+gr*s,wb=kit.wOf(thF.b,t)+gr*s;hp.push([c_[0]+nT[0]*wf,c_[1]+nT[1]*wf]);if(g!=="f"||t<.05)hp.push([c_[0]-nT[0]*wb,c_[1]-nT[1]*wb])}/* 3.20 f: inner side only at the very top (no seat-shaped lobe at the crotch) */
         /* groin line (crotch -> outer hip): below it the thigh cylinder, above it the pelvis (torso cylinder) */
         const C0=PT([0,hipY-13]),O0=PT([sg*(G.hi+2),hipY+8]);const hl=X_=>{const d=norm2(sub(O0,C0)),n_=[-d[1],d[0]];const sd_=(X_[0]-C0[0])*n_[0]+(X_[1]-C0[1])*n_[1]>=0?1:-1;const L_=1e4;
           return[[C0[0]-d[0]*L_,C0[1]-d[1]*L_],[C0[0]+d[0]*L_,C0[1]+d[1]*L_],[C0[0]+d[0]*L_+n_[0]*sd_*L_,C0[1]+d[1]*L_+n_[1]*sd_*L_],[C0[0]-d[0]*L_+n_[0]*sd_*L_,C0[1]-d[1]*L_+n_[1]*sd_*L_]]};
         /* 3.19 (@ Joschy): each leg's thigh cylinder runs on up to the waist (no hard light/shadow break at the groin), centre seam
            between the legs; the groin is a soft fold line instead */
-        const rg=kit.chainRegs(H_,K_,A_,thF,snF,lg?1+K.botLen:K.botLen);const cx=PT([0,hipY])[0],side=[[cx,-1e4],[cx,1e4],[cx+sg*1e4,1e4],[cx+sg*1e4,-1e4]];for(const r_ of rg){r_.h.push(side);r_.soft=.6}GAR.fold=(GAR.fold||[]).concat([[C0,O0]]);
+        const rg=kit.chainRegs(H_,K_,A_,thF,snF,lg?1+K.botLen:K.botLen);const cx=PT([0,hipY])[0],side=[[cx,-1e4],[cx,1e4],[cx+sg*1e4,1e4],[cx+sg*1e4,-1e4]];for(const r_ of rg){r_.h.push(side);r_.soft=.6;if(g==="f"&&r_===rg[0]){const dA=norm2(sub(K_,H_));const dc=Math.max(...[hipY+10,hipY,hipY-13,hipY-20].map(y=>{const cP=PT([0,y]);return Math.abs((cP[0]-H_[0])*dA[1]-(cP[1]-H_[1])*dA[0])}));r_.nd=[-sg,0];r_.r=Math.max(r_.r,dc/.28)}}if(g!=="f")GAR.fold=(GAR.fold||[]).concat([[C0,O0]]);else hp.push(PT([-sg*1.5,hipY-13]),PT([-sg*1.5,hipY+12]));/* 3.20 (@ Joschy) f: both legs lit towards the centre (no cleft at the centre seam), no lobes at the crotch, no groin fold */
         GAR.push({hp:kit.ccw(chaikin(hull(hp),2)),sp:kit.ccw(kit.chainPts(H_,K_,A_,thF,snF,nT,nS,lg?1+K.botLen:Math.max(K.botLen,tm),gr,.35,-.06)),rg})}
       // shoe seen from the front
       const sh0=[A_[0]+sg*R(2),A_[1]+R(1.2)];if(def.bare){x.beginPath();x.ellipse(sh0[0],sh0[1]+R(.6),R(3.6),R(3),0,0,7);x.fillStyle=kit.base(K.skin);x.fill()}else{x.beginPath();x.ellipse(sh0[0],sh0[1],R(5.4),R(3.4),0,0,7);x.fillStyle=kit.base(K.shoe);x.fill();
@@ -1899,14 +1899,14 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     const bx=(o._br||0)*.4;const shV=G.shV||G.sh;const fw=g==="f";const tor=[[shV+1,shY+2],[G.ch+1+bx,shY-12],...(fw?[[G.ch-.6,shY-19],[G.wa,shY-30],[G.wa+.3,shY-37]]:[[G.ch-1.4,shY-19],[G.wa,shY-31],[G.wa+.8,shY-38]]),[G.hi,hipY+6],[G.hi+1,hipY-6],[G.hi-4,hipY-12],[0,hipY-13],[-(G.hi-4),hipY-12],[-(G.hi+1),hipY-6],[-G.hi,hipY+6],...(fw?[[-(G.wa+.3),shY-37],[-G.wa,shY-30],[-(G.ch-.6),shY-19]]:[[-(G.wa+.8),shY-38],[-G.wa,shY-31],[-(G.ch-1.4),shY-19]]),[-(G.ch+1+bx),shY-12],[-(shV+1),shY+2],[-shV*.66,shY+5],[-6.2,shY+7],[6.2,shY+7],[shV*.66,shY+5]].map(P);/* 3.20: shoulder line slopes like the trapezius */
     kit.blob(tor,K.top,P([0,hipY]),P([0,shY]),R(G.sh));
     x.save();x.beginPath();smooth(x,tor);x.clip();const wy=P([0,hipY+12])[1];x.fillStyle=kit.base(K.bot);x.fillRect(0,wy,W,H);
-    if(!mini){x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(0,wy);x.lineTo(W,wy);x.stroke()}x.restore();
+    if(!mini&&g!=="f"){x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(0,wy);x.lineTo(W,wy);x.stroke()}x.restore();
     /* 3.19 (@ Joschy): pelvis + shorts of both legs as one garment over the torso bottom (world space): one fill, the pelvis
        shaded like the torso, each leg like its thigh below the groin line; the hips flow into the thighs */
     if(GAR.length&&!COS){/* costumes keep their own trousers/armour in the front view */x.save();x.setTransform(dpr,0,0,dpr,0,0);if(COS)cFloor(x);x.beginPath();garPath();x.fillStyle=kit.base(K.bot);x.fill();kit.shadeR(garSh,garReg);
       if(!mini&&GAR.fold){x.save();x.beginPath();garPath();x.clip();x.strokeStyle="rgba(0,0,0,.075)";x.lineWidth=Math.max(.6,R(1.3));x.lineCap="round";
         for(const[c0,o0]of GAR.fold){const m=lerpP(c0,o0,.36),ct=[(c0[0]*.6+m[0]*.4),Math.max(c0[1],m[1])-R(.4)];x.beginPath();x.moveTo(c0[0],c0[1]-R(.6));x.quadraticCurveTo(ct[0],ct[1],m[0],m[1]);x.stroke()}x.restore()}/* soft groin fold */
       if(COS)x.restore();
-      if(!mini){const w0=PT([-(G.wa+.6),hipY+12]),w1=PT([G.wa+.6,hipY+12]);x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(w0[0],w0[1]);x.lineTo(w1[0],w1[1]);x.stroke()}x.restore()}
+      if(!mini&&g!=="f"){const w0=PT([-(G.wa+.6),hipY+12]),w1=PT([G.wa+.6,hipY+12]);x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(w0[0],w0[1]);x.lineTo(w1[0],w1[1]);x.stroke()}x.restore()}
     if(!mini&&g!=="f"){/* 3.1 m: pecs, sternum, oblique hint */x.save();x.beginPath();smooth(x,tor);x.clip();
       for(const sx of[-1,1]){mLine(x,P([sx*.8,shY-17.5]),P([sx*9.5,shY-22]),P([sx*(G.ch-1.2),shY-11]),.3,.8);mGlow(x,P([sx*8.5,shY-9.5]),R(6.5),.12);mLine(x,P([sx*(G.ch-2.5),shY-24]),P([sx*(G.wa+1.5),shY-30]),P([sx*(G.wa+.5),shY-38]),.14,.6)}
       mLine(x,P([0,shY-5]),P([0,shY-11]),P([0,shY-17]),.16,.6);x.restore()}
@@ -2130,6 +2130,7 @@ function solveC(def,p){
 /* 3.19 (@ Joschy): a hand or foot that moves along the floor is lifted while it moves: the lift grows with its horizontal speed
    (it peels off as it starts, travels clear of the floor and sets down as it stops), a planted one stays down. Which hands/feet
    slide is found once per animation by sampling the stroke; sliders (towel, slide pads) and runs keep their own contact. */
+let LS_D=14,LS_D2=9,LS_S=16,LS_Z=0,LS_R=1,LS_W=2;/* 3.20: foot clearance ramp (units of travel), smoothing, dead zone */
 function liftStep(def,p,o){if(def._ls===undefined){def._ls=null;const fl=def.mat||def.gait||def.hop||def.noStep||def.plantToe||def.eq.some(e=>/towel|slide|tread/.test(e.t))?null:floorOf(def);
     if(fl!=null){const J=[["toe","ankle","knee",1.5],["toe2","ankle2","knee2",1.5],["hand","hand","elbow",4.5],["hand2","hand2","elbow2",4.5]];const L_=[];const N=80;const SS={};
       for(const dir of[1,-1]){const S=[];for(let i=0;i<=N;i++){const u=i/N;const q=poseAtU(def,u,u,dir,u);q.anchor=def.anchor;if(def.at&&!q.at)q.at=def.at;S.push(solveC(def,q))}SS[dir]=S;
@@ -2137,15 +2138,20 @@ function liftStep(def,p,o){if(def._ls===undefined){def._ls=null;const fl=def.mat
           if(mx>12&&!L_.some(z=>z.t===t))L_.push({t,a,k,foot:t.startsWith("toe"),h:Math.min(t.startsWith("toe")?9:9,3+mx*.15)})}}
       /* lift tables over the stroke (per direction): grows with the horizontal speed close to the floor, smoothed (no snaps) */
       for(const z of L_){z.tab={};for(const dir of[1,-1]){const S=SS[dir],raw=[];for(let i=0;i<=N;i++){const a=S[Math.max(0,i-1)][z.t],b=S[Math.min(N,i+1)][z.t];const v=Math.abs(b[0]-a[0])/((Math.min(N,i+1)-Math.max(0,i-1))/N);
-            const y0=Math.min(S[i][z.t][1],S[i][z.a][1])-fl;raw.push(z.h*smoother(v/18)*(1-smoother((y0-1)/(z.h+2))))}
+            const y0=Math.min(S[i][z.t][1],S[i][z.a][1])-fl;let r_=z.h*smoother(v/18)*(1-smoother((y0-1)/(z.h+2)));
+            /* 3.20 (@ Joschy): clearance by distance: once the foot/hand has left its spot at the start (or before it reaches its spot
+               at the end of the stroke) it is clear of the floor, growing with the distance (no dragging toes on quick steps) */
+            if(z.foot&&!def.lsOld){const d0_=Math.abs(S[i][z.t][0]-S[0][z.t][0]),d1_=Math.abs(S[i][z.t][0]-S[N][z.t][0]),d_=Math.min(d0_,d1_);const x_=Math.min(z.h,1.8+.2*d_)-y0;
+              r_=Math.min(z.h,(x_>6?x_:.6*Math.log1p(Math.exp(x_/.6)))*Math.min(smoother((d0_-LS_Z)/(def.lsD||LS_D)),smoother((d1_-LS_Z)/(def.lsD2||LS_D2))))/* soft max(0,x): no kink where the foot clears by itself */}
+            raw.push(Math.max(0,r_))}
           /* dilated first (the foot peels off a little before it travels and sets down a little after), then smoothed */
-          const dl=raw.map((_,i)=>{let m=0;for(let j=-6;j<=6;j++)m=Math.max(m,raw[Math.max(0,Math.min(N,i+j))]);return m});
-          const sm=dl.map((_,i)=>{let a=0,w=0;for(let j=-16;j<=16;j++){const q=dl[Math.max(0,Math.min(N,i+j))];const ww=Math.exp(-j*j/64);a+=q*ww;w+=ww}return a/w});
-          sm[0]=0;sm[N]=0;for(let i=1;i<4;i++){const f=smoother(i/4);sm[i]*=f;sm[N-i]*=f}z.tab[dir]=sm}}
+          const nf=z.foot&&!def.lsOld;const dl=nf?raw:raw.map((_,i)=>{let m=0;for(let j=-6;j<=6;j++)m=Math.max(m,raw[Math.max(0,Math.min(N,i+j))]);return m});/* 3.20: feet lift by clearance (no early peel) */
+          const sm=dl.map((_,i)=>{let a=0,w=0;for(let j=-16;j<=16;j++){const q=dl[Math.max(0,Math.min(N,i+j))];const ww=Math.exp(-j*j/(nf?(def.lsS||LS_S):64));a+=q*ww;w+=ww}return a/w});
+          sm[0]=0;sm[N]=0;{const nr=nf?LS_R:4;for(let i=1;i<nr;i++){const f=smoother(i/nr);sm[i]*=f;sm[N-i]*=f}}z.tab[dir]=sm}}
       if(L_.length){def._ls=L_;def._m319=1}}}
   const L_=def._ls;if(!L_||p._u==null)return;const N=80,dir=p._dir<0?-1:1,x=Math.max(0,Math.min(1,p._u))*N;
   for(const z of L_){const T_=z.tab[dir],i=Math.min(N-1,Math.floor(x)),f=x-i;const c=(a,b,cc,d)=>.5*(2*b+(-a+cc)*f+(2*a-5*b+4*cc-d)*f*f+(-a+3*b-3*cc+d)*f*f*f);
-    const lift=Math.max(0,c(T_[Math.max(0,i-1)],T_[i],T_[i+1],T_[Math.min(N,i+2)]));if(lift<.02)continue;
+    const lift=Math.max(0,c(T_[Math.max(0,i-1)],T_[i],T_[i+1],T_[Math.min(N,i+2)]));if(lift<1e-4)continue;
     /* the hand/foot is raised by the lift and the knee/elbow by half of it: smooth (no IK side choice, no bend snap of a straight
        limb); the segment lengths change by a few tenths of the lift only */
     /* one smooth reaching pass that keeps both segment lengths: the knee/elbow moves towards its lifted spot (half the lift) on its
@@ -2153,7 +2159,19 @@ function liftStep(def,p,o){if(def._ls===undefined){def._ls=null;const fl=def.mat
        no bend snap of a straight limb, lengths exact) */
     const R_=z.foot?o.hip:o.sh,M=o[z.k],E=o[z.a],l1=Math.hypot(M[0]-R_[0],M[1]-R_[1]),l2=Math.hypot(E[0]-M[0],E[1]-M[1]);
     const q1=norm2(sub(add(M,[0,lift*.5]),R_)),mm=add(R_,[q1[0]*l1,q1[1]*l1]);const q2=norm2(sub(add(E,[0,lift]),mm)),ee=add(mm,[q2[0]*l2,q2[1]*l2]);
-    const ft=z.foot?sub(o[z.t],E):null;o[z.k]=mm;o[z.a]=ee;if(ft)o[z.t]=add(o[z.a],ft)}}
+    const ft=z.foot?sub(o[z.t],E):null;o[z.k]=mm;o[z.a]=ee;
+    if(z.foot&&!def.lsOld){/* 3.20 (@ Joschy): a nearly straight leg is lifted by bending the knee (two-bone IK, knee side kept, forward when straight):
+         rotating the shin round the knee only moved the foot sideways and the toes kept dragging */
+      const T_=add(E,[0,lift]),d=sub(T_,R_),D0=Math.hypot(d[0],d[1])||1e-6,D=Math.max(Math.abs(l1-l2)+.01,Math.min(l1+l2-.001,D0)),u_=[d[0]/D0,d[1]/D0];
+      const xa=(l1*l1-l2*l2+D*D)/(2*D),h_=Math.sqrt(Math.max(0,l1*l1-xa*xa));const c0=(E[0]-R_[0])*(M[1]-R_[1])-(E[1]-R_[1])*(M[0]-R_[0]);
+      const fw=(ft&&ft[0]<0)?-1:1;let sd=Math.abs(c0)>.06*l1*l2?Math.sign(c0):0;
+      const k1=[R_[0]+u_[0]*xa-u_[1]*h_,R_[1]+u_[1]*xa+u_[0]*h_],k2=[R_[0]+u_[0]*xa+u_[1]*h_,R_[1]+u_[1]*xa-u_[0]*h_];
+      const cr=k=>(T_[0]-R_[0])*(k[1]-R_[1])-(T_[1]-R_[1])*(k[0]-R_[0]);
+      /* own bend side; a straight (or slightly overstretched) leg goes over to the forward bend within the first lift units, continuously */
+      const ko=Math.sign(cr(k1))===(Math.sign(c0)||1)?k1:k2,kf=(k1[0]-R_[0])*fw>=(k2[0]-R_[0])*fw?k1:k2;let kk=ko;
+      if(kf!==ko){const wF=smoother(lift/LS_W)*(1-smoother(Math.abs(c0)/(.06*l1*l2)));if(wF>0){const q_=norm2(sub(lerpP(ko,kf,wF),R_));kk=add(R_,[q_[0]*l1,q_[1]*l1])}}
+      const e_=norm2(sub(T_,kk));o[z.k]=kk;o[z.a]=add(kk,[e_[0]*l2,e_[1]*l2])}
+    if(ft)o[z.t]=add(o[z.a],ft)}}
 /* 3.19 (@ Joschy): floor guard. A foot that would swing through the floor (knee drive, kicks) is lifted onto it */
 function stepArc(def,p,o){
   /* floor guard: a foot that would swing through the floor (knee drive, kicks) is lifted onto it (leg IK, foot angle kept) */
@@ -3537,8 +3555,12 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
   if(AN.pullthrough){AN.pullthrough.K=[{t:.25,shin:-96,torso:77}];AN.pullthrough._m319=1}
   /* hands and feet leave the floor first instead of sliding along it (bird dog, donkey kick, mountain climber: the hips rise a
      little while the knee drives through under the body) */
-  const KX={birddog:{K:[{t:.25,upper:-72,fore:-44}]},climber:{K:[{t:.5,torso:13,thigh:268,shin:172,foot:-40}],K2:[{t:.5,torso:13,thigh:268,shin:172,foot:-40}]}};
+  const KX={birddog:{K:[{t:.25,upper:-72,fore:-44},{t:.3,thigh:-118,shin:168,foot:-125}],K2:[{t:.25,upper:-72,fore:-44},{t:.34,thigh:-120,shin:166,foot:-128}]},
+    /* 3.20 (@ Joschy): mountain climber: the hips rise a little more and the knee passes under the body with the foot up (no knee on the
+       floor, no toes dragging forward) */
+    climber:{K:[{t:.5,torso:5,thigh:266,shin:172,foot:-55}],K2:[{t:.5,torso:5,thigh:266,shin:172,foot:-55}]}};
   for(const k in KX){const d=AN[k];if(!d)continue;Object.assign(d,KX[k]);d.noStep=1;d._m319=1}
+  for(const k of["f_clinchknee","f_padknee"])if(AN[k])AN[k].lsOld=1;if(AN.w_fersepo)AN.w_fersepo.lsD=18;if(AN.w_ausfalldreh)AN.w_ausfalldreh.lsD=24;if(AN.skater){AN.skater.lsD=5;AN.skater.lsD2=5;}/* calmer landing *//* 3.20: knee strikes keep the 3.19 foot lift (the foot leaves the floor by itself) */
   for(const k of["curl","bbcurl","ezcurl","curlhold","concentration","inclinecurl","spidercurl","dragcurl","trxcurl","tablechin","packcurl"])if(AN[k])AN[k].under=1;
   for(const k of["ohp","bbpushpress"])if(AN[k])AN[k]._m319=1;/* bar path in front of the face (MOTION above) */
   /* push-up: chest leads on the way up, the hips follow by 2° (keyframe in the lower half); "Liegestütze mit Halt in der Mitte"
@@ -3546,7 +3568,7 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
   {const d=AN.pushup;if(d){const m=(f)=>d.A[f]+(d.B[f]-d.A[f])*.75;d.K2=[{t:.75,torso:m("torso"),thigh:m("thigh")-2,shin:m("shin")-2}];d._m319=1}}
   if(AN.bbpushpress){const d=AN.bbpushpress;d.A.neck=0;d.B.neck=4;d.K=[{t:.22,neck:-14,hand:[16,14]},{t:.5,neck:-7,hand:[11.5,34]}]}/* bar in front of the face like the press */}
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.19",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.20",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",
@@ -4437,7 +4459,7 @@ Object.assign(YP,{
     an:{anchor:"hip",at:[0,10],flip:1,A:{torso:176,thigh:0,shin:0,foot:-12,thigh2:14,shin2:14,foot2:-4,upper:2,fore:2,neck:-6},B:{torso:176,thigh:0,shin:0,foot:-12,thigh2:17,shin2:17,foot2:-4,upper:2,fore:2,neck:-6}}},
   bogenvoll:{n:"Bogen",sa:"Dhanurasana",lv:3,r:"brust",z:"Brust · Hüftbeuger · Schultern",sec:15,alt:"bogen",risk:"back",
     c:["Bauchlage, Knie beugen, mit beiden Händen die Fußgelenke fassen","Füße in die Hände drücken, Brust und Oberschenkel heben","Knie nicht weiter als hüftbreit, Nacken lang"],a:"Einatmen heben, oben ruhig weiteratmen, ausatmen ablegen.",
-    an:{anchor:"hip",at:[0,10],flip:1,A:{torso:138,thigh:16,shin:132,foot:150,thigh2:16,shin2:132,foot2:150,handAt:[14,57],bend:-1,neck:-10},B:{torso:135,thigh:19,shin:130,foot:148,thigh2:19,shin2:130,foot2:148,handAt:[14,60],bend:-1,neck:-12}}},
+    an:{anchor:"hip",at:[0,10],flip:1,A:{torso:138,thigh:16,shin:132,foot:150,handAt:[14,57],bend:-1,neck:-10},B:{torso:135,thigh:19,shin:130,foot:148,handAt:[14,60],bend:-1,neck:-12}}},/* 3.20: far leg (= near leg offset like the far arm) is held by the far hand */
   frosch:{n:"Frosch",sa:"Bhekasana",lv:3,r:"beine",z:"Oberschenkel vorn · Knie · Brust",sec:15,alt:"bogen",risk:"knee",
     c:["Bauchlage, auf die Unterarme stützen","Beide Knie beugen, die Hände auf die Fußrücken legen","Füße sanft Richtung Boden neben die Hüfte drücken, Brust hebt sich"],a:"Ruhig weiteratmen, nicht ruckartig drücken.",
     an:{anchor:"hip",at:[0,10],flip:1,A:{torso:152,thigh:0,shin:165,foot:200,thigh2:0,shin2:163,foot2:198,handAt:[-2,26],bend:1,neck:-8},B:{torso:154,thigh:0,shin:167,foot:202,thigh2:0,shin2:165,foot2:200,handAt:[-2,25],bend:1,neck:-9}}},
@@ -4651,31 +4673,49 @@ function ylFKS(v){const a=[];for(let i=0;i<13;i++)a.push(v[2+i]);const o={hip:[v
 const YL_PIN=[["hip",12],["knee",9],["knee2",9],["ankle",9],["ankle2",9],["hand",7],["hand2",7]];
 const YL_EFF=[["ankle","knee","hip","toe",9],["ankle2","knee2","hip","toe2",9],["hand","elbow","sh",null,10],["hand2","elbow2","sh",null,10]];
 const YL_CLR=[["hip",7],["sh",6],["head",8.5],["neck",3],["knee",4],["knee2",4],["elbow",3],["elbow2",3],["toe",.3],["toe2",.3]];
+/* 3.20 (@ Joschy): per pose a higher floor tolerance for a foot that ends folded beside the other thigh (kopfknie: the foot slides
+   in along the mat with the knee rising, instead of the shin swinging through the floor and the whole body lifting) */
+let ylOnX=null,ylKslX=false;const YL_ON={kopfknie:{ankle2:[11,1,[6,-.8]]}};/* [floor tolerance, knee side, end offset of a foot folded at the hip] */
+YL_PATH.kopfknie="sit";/* 3.20: from the seat with bent knees straight into the pose (no leg first stretched flat and bent again) */
 function ylSegInfo(A,B,mir,slide){const pin=(ylPinX?YL_PIN.concat(ylPinX):YL_PIN).find(([k,t])=>A[k][1]<t&&B[k][1]<t&&Math.hypot(A[k][0]-B[k][0],A[k][1]-B[k][1])<3);
-  const eff=YL_EFF.map(([e,m,r,toe,t])=>{const on=A[e][1]<t&&B[e][1]<t;const d=Math.hypot(A[e][0]-B[e][0],A[e][1]-B[e][1]);
+  const eff=YL_EFF.map(([e,m,r,toe,t])=>{const ox=ylOnX&&ylOnX[e];if(ox)t=ox[0];const on=A[e][1]<t&&B[e][1]<t;const d=Math.hypot(A[e][0]-B[e][0],A[e][1]-B[e][1]);
     const ca=ylCross(A[r],A[e],A[m]),cb=ylCross(B[r],B[e],B[m]);const dflt=(e.startsWith('ankle')?1:-1)*(mir?-1:1);const sa=Math.abs(ca)>25?Math.sign(ca):0,sb=Math.abs(cb)>25?Math.sign(cb):0;
     /* bend side per keyframe (a nearly straight limb takes the side of the other keyframe); if the sides differ the elbow/knee swings over (2D projection of a rotation) */
-    const sg=sa||sb||dflt,sg2=sb||sa||dflt;
+    const sg=ox?ox[1]:sa||sb||dflt,sg2=ox?ox[1]:sb||sa||dflt;
     /* knee (or elbow) resting on the floor in both keyframes: the shin lies on the mat, plain FK + pin keeps it there */
     const midOn=e.startsWith("ankle")&&A[m][1]<9&&B[m][1]<9&&Math.hypot(A[m][0]-B[m][0],A[m][1]-B[m][1])<3;
     /* 3.19: a foot that leaves the mat onto its toes a little higher up (lunge: back knee lifted) also steps instead of sliding */
     const up=!on&&e.startsWith("ankle")&&Math.min(A[e][1],B[e][1])<t&&Math.max(A[e][1],B[e][1])<16&&d>=10&&Math.hypot(...sub(A[e],A[r]))>40&&Math.hypot(...sub(B[e],B[r]))>40/* a real step, not a foot folded under the seat */;
     const far=Math.hypot(...sub(A[e],A[r]))>40&&Math.hypot(...sub(B[e],B[r]))>40;/* 3.19: foot away from the hip (a real step) */
-    return{e,m,r,toe,sg,sg2,d,far,a:A[e],b:B[e],mode:midOn?"free":up?"step":on?(d<3?"fix":((slide&&slide.includes(e))||d<10)?"slide":"step"):"free",lift:Math.min(e.startsWith("hand")?70:12,3+d*.1+(e.startsWith("hand")?Math.max(0,d-50)*.6:0)),fa:A[e][1],fb:B[e][1]}});
+    const nr=(P_)=>ox&&ox[2]&&Math.hypot(...sub(P_[e],P_[r]))<4?add(P_[e],ox[2]):P_[e];/* folded foot: the step ends a little in front of the hip (knee up), the hand-over blend lays the knee down */
+    /* 3.20 (@ Joschy): knee and shin both on the mat at both ends but the knee travels (all fours <-> belly): the knee slides along the
+       mat on its circle round the hip, the shin follows flat (no knee popping up and kinking down again) */
+    const ksl=YL_KSL&&ylKslX&&e.startsWith("ankle")&&!midOn&&A[m][1]<11&&B[m][1]<11&&A[e][1]<13&&B[e][1]<13&&Math.hypot(...sub(A[m],B[m]))>=3&&Math.abs(A[r][1]-B[r][1])>25/* hips go down to the mat or up from it */;
+    const ksd=Math.sign((Math.abs(B[m][0]-B[r][0])>Math.abs(A[m][0]-A[r][0])?B[m][0]-B[r][0]:A[m][0]-A[r][0]))||1;
+    return{e,m,r,toe,sg,sg2,d,far,ksd,ka:A[m][1],kb:B[m][1],sa:ylAng(sub(A[e],A[m])),sb:ylAng(sub(B[e],B[m])),soft:YL_SOFTALL||A[r][1]>55&&B[r][1]>55/* standing steps only */,a:nr(A),b:nr(B),mode:ksl?"kslide":midOn?"free":up?"step":on?(d<3?"fix":((slide&&slide.includes(e))||d<10)?"slide":"step"):"free",lift:Math.min(e.startsWith("hand")?70:12,3+d*.1+(e.startsWith("hand")?Math.max(0,d-50)*.6:0)),fa:A[e][1],fb:B[e][1]}});
   /* 3.19: lift-then-move only when one foot steps at a time (both feet stepping together would leave the body floating) */
   {const st=eff.filter(E=>E.mode==="step"&&E.toe&&E.far);if(st.length>1)for(const E of st)E.far=false}
-  const clr=YL_CLR.map(([k,r])=>[k,r,Math.min(0,A[k][1]-r),Math.min(0,B[k][1]-r)]);return{pin:pin&&pin[0],pa:pin&&A[pin[0]],pb:pin&&B[pin[0]],eff,clr}}
+  const clr=YL_CLR.map(([k,r])=>[k,r,Math.min(0,A[k][1]-r),Math.min(0,B[k][1]-r)]);
+  /* 3.20 (@ Joschy): a hand that holds a foot in both keyframes (bow) keeps holding it on the way (IK onto the ankle) */
+  let grip=null;if(A._grip||B._grip)for(const[h,e]of[["hand","elbow"],["hand2","elbow2"]])for(const a of["ankle","ankle2"]){const da=sub(A[h],A[a]),db=sub(B[h],B[a]);
+    if(Math.hypot(...da)<8&&Math.hypot(...db)<8){const ca=ylCross(A.sh,A[h],A[e]),cb=ylCross(B.sh,B[h],B[e]);(grip=grip||[]).push([h,e,a,da,db,Math.sign(B._grip?ca:cb)||1]);break}}
+  return{pin:pin&&pin[0],pa:pin&&A[pin[0]],pb:pin&&B[pin[0]],eff,clr,grip}}
 function ylApplyS(o,I,t){if(I.pin){const tg=lerpP(I.pa,I.pb,t);ylMove(o,sub(tg,o[I.pin]))}
   const ik=new Set();for(const E of I.eff)if(E.mode!=="free")ik.add(E.m),ik.add(E.toe);
   const liftBy=all=>{let lift=0;for(const[k,r,ca,cb]of I.clr){if(all?(k==='toe'||k==='toe2'||k.startsWith('elbow')):ik.has(k))continue;const alw=lerp(ca,cb,t)-.2;const c=o[k][1]-r;if(c<alw)lift=Math.max(lift,alw-c)}return lift};
   const LN=I.eff.map(E=>[Math.hypot(...sub(o[E.m],o[E.r])),Math.hypot(...sub(o[E.e],o[E.m])),E.toe?sub(o[E.toe],o[E.e]):null]);
   const solve=()=>{I.eff.forEach((E,j)=>{const[ln1,ln2,ft]=LN[j];let tg=null;
+    if(E.mode==="kslide"){const R_=o[E.r],ky=lerp(E.ka,E.kb,ylS(t)),dy=R_[1]-ky,dx=Math.sqrt(Math.max(0,ln1*ln1-dy*dy));const kf=dy>=ln1?[R_[0],R_[1]-ln1]:[R_[0]+E.ksd*dx,ky],wv=smoother((ln1-dy)/10);/* near a vertical thigh the circle is steep: follow the plain joint angles there */
+      const kq=lerpP(o[E.m],kf,wv),qn=norm2(sub(kq,R_));o[E.m]=add(R_,[qn[0]*ln1,qn[1]*ln1]);
+      let da=E.sb-E.sa;while(da>180)da-=360;while(da<-180)da+=360;o[E.e]=add(o[E.m],V(E.sa+da*ylS(t),ln2));if(ft)o[E.toe]=add(o[E.e],ft);return}
     if(E.mode==="fix")tg=lerpP(E.a,E.b,t);
     else if(E.mode==="step"){const w=ylS((t-.06)/.88);
       /* 3.19 (@ Joschy): a stepping foot first lifts off (heel, then the toes), travels clear of the mat and sets down again:
          the horizontal way starts a little later and ends a little earlier than the lift, the toes never drag along the floor */
       const hw=E.toe&&E.far?ylS((t-.15)/.7):w;tg=add(lerpP(E.a,E.b,hw),[0,E.lift*Math.sin(Math.PI*w)]);
-      if(ft&&E.far){const cl=4*Math.sqrt(Math.sin(Math.PI*w)),ty=tg[1]+ft[1];if(ty<cl)tg=[tg[0],tg[1]+cl-ty]}}
+      if(ft&&E.far){const cl=4*Math.sqrt(Math.sin(Math.PI*w)),ty=tg[1]+ft[1];if(ty<cl)tg=[tg[0],tg[1]+cl-ty]}
+      /* 3.20 (@ Joschy): soft reach: a foot in the air never pulls its leg fully straight (no knee snap at full extension) */
+      if(E.soft){const sr=YL_SOFT*Math.sin(Math.PI*w),r=o[E.r],dv=sub(tg,r),D=Math.hypot(dv[0],dv[1]),M=ln1+ln2-sr;if(sr>.05&&D>M){const Dn=M+sr*(1-Math.exp(-(D-M)/sr));tg=add(r,[dv[0]*Dn/D,dv[1]*Dn/D])}}}
     else if(E.mode==="slide")tg=lerpP(E.a,E.b,ylS(t));
     else{const fl=Math.min(lerp(E.fa,E.fb,t),E.toe?3.5:1.5);if(o[E.e][1]<fl)tg=[o[E.e][0],fl]}
     /* the foot rolls over the ball: if the toes would go into the floor, the ankle rises instead */
@@ -4692,6 +4732,7 @@ function ylApplyS(o,I,t){if(I.pin){const tg=lerpP(I.pa,I.pb,t);ylMove(o,sub(tg,o
   let l=liftBy(false);if(l)ylMove(o,[0,l]);const keep={};for(const E of I.eff)keep[E.e]=o[E.e].slice();solve();
   l=liftBy(true);if(l>.05){ylMove(o,[0,l]);for(const E of I.eff){o[E.e]=keep[E.e].slice()}solve()}
   for(const[k,r,ca,cb]of I.clr)if(k.startsWith('elbow')){const fl=r+lerp(ca,cb,t);if(o[k][1]<fl)o[k]=[o[k][0],fl]}/* an elbow never digs into the mat */
+  if(I.grip)for(const[h,e,a,da,db,sg]of I.grip){const tg=add(o[a],lerpP(da,db,t));[o[e],o[h]]=ylIK(o.sh,tg,L.ua,L.fa,o[e],sg)}
   return o}
 /* ---------- front view ---------- */
 function ylCanF(o,g){const T=o._T||{hx:0,hy:92,lean:0,tilt:0,rfirst:0};const Q=o.L;
@@ -4736,13 +4777,15 @@ function ylApplyF(v,I,t){const ix={ankR:22,ankL:24};let moved=null,fixed=null;
   return v}
 /* ---------- the loop ---------- */
 function ylHoldInfo(def){const T=cycT(def);const n=Math.max(1,Math.round(5/T));const dur=Math.max(YL.hold[0],Math.min(YL.hold[1],n*T));return{n,T,dur,f:n*T/dur}}
+const YL_XT={bogen:.5,bogenvoll:.5};
+const YLP_SKIPX={bow:["bowk"]};/* 3.20: on the way back the bow lets go and stretches the legs straight away */
 function ylBuild(def,g){const key=Object.keys(AN).find(k=>AN[k]===def)||"";const k=key.slice(2);const H=ylHoldInfo(def);
   const P0=animPose(def,0,g).o,P1=animPose(def,H.dur*H.f,g).o;const front=def.view==="front";let keys,keysX,segE,segX;
   if(front){const mids=ylFrontPath(k,P0,g);keys=[...mids,P0];keysX=[P1,...mids.slice().reverse()]}
   else{const mir=!!def.flip;const typ=YL_PATH[k]||"stand";const spec=YLP_S[typ];const Pm=mir?ylMir(P0):P0;
     const ks=spec.map(([n,,arg])=>YLK[n](Pm,arg));ks.push(Pm);
     for(let i=ks.length-2;i>=0;i--){const c=spec[i][1];ks[i]=ylMove({...ks[i]},[ks[i+1][c][0]-ks[i][c][0],0])}
-    const mids=ks.slice(0,-1).map(o=>mir?ylMir(o):o);keys=[...mids,P0];keysX=[P1,...mids.slice().reverse()]}
+    const mids=ks.slice(0,-1).map(o=>mir?ylMir(o):o);keys=[...mids,P0];const skX=YLP_SKIPX[typ]||[];keysX=[P1,...mids.filter((_,i)=>!skX.includes(spec[i][0])).reverse()]}
   const mk=(K,pi)=>{const n=K.length;const vec=[];let prev=null;const C=front?K.map(o=>ylCanF(o,g)):K.map(ylCanS);
     /* front elbows fold towards the body: a lowered arm folds behind the back, a raised arm behind the head */
     const W=front?[Math.sin(rad(C[pi].aR[0]))<-.2?-240:-120,Math.sin(rad(C[pi].aL[0]))<-.2?-120:-240]:null;
@@ -4750,8 +4793,8 @@ function ylBuild(def,g){const key=Object.keys(AN).find(k=>AN[k]===def)||"";const
     const xs=[0];for(let i=1;i<n;i++){let d=0;for(const p of front?["hipR","shR","head","ankR","ankL","handR","handL"]:["hip","sh","head","knee","ankle","ankle2","hand","hand2"]){const a=K[i-1][p],b=K[i][p];if(a&&b)d=Math.max(d,Math.hypot(a[0]-b[0],a[1]-b[1]))}xs.push(xs[i-1]+Math.pow(Math.max(12,d),.8)+6)}
     const tot=xs[n-1]||1;const xn=xs.map(x=>x/tot);const seg=[];for(let i=0;i<n-1;i++)seg.push(front?ylFrontSeg(K[i],K[i+1]):ylSegInfo(K[i],K[i+1],!!def.flip));
     return{K,vec,xn,seg,rf:C.map(c=>front?(c.T.rfirst||0):0),n}};
-  ylPinX=front?null:(YLP_PIN[YL_PATH[k]]||null);const E=mk(keys,keys.length-1),X=mk(keysX,0);ylPinX=null;const ns=keys.length-1;def._m319=1;/* 3.19: every way in/out is re-timed (wider smoothing of the warp and the time filter, seamless hand-over to the hold) */const L0={front,g};ylWarp(L0,E,YL_SLOW[k],1);ylWarp(L0,X,YL_SLOW[k],0);
-  const entry=Math.max(3,Math.min(4.5,2.2+.8*ns)),exit=Math.max(3,Math.min(4,entry-.4));/* the way back is at most ~12 % quicker than the way in */const T=YL.stand+entry+H.dur+exit;
+  ylPinX=front?null:(YLP_PIN[YL_PATH[k]]||null);ylOnX=front?null:(YL_ON[k]||null);ylKslX=!front&&/^(prone|proneb|bow)$/.test(YL_PATH[k]||"");const E=mk(keys,keys.length-1),X=mk(keysX,0);ylPinX=null;ylOnX=null;const ns=keys.length-1;def._m319=1;/* 3.19: every way in/out is re-timed (wider smoothing of the warp and the time filter, seamless hand-over to the hold) */const L0={front,g};ylWarp(L0,E,YL_SLOW[k],1);ylWarp(L0,X,YL_SLOW[k],0);
+  const xt=YL_XT[k]||0;/* 3.20: a longer way gets more time (within the limits: in at most 5 s, back at most 4 s) */const entry=Math.min(5,Math.max(3,Math.min(4.5,2.2+.8*ns))+xt),exit=Math.max(3,Math.min(4,entry-xt-.4+xt));/* the way back is at most ~12 % quicker than the way in */const T=YL.stand+entry+H.dur+exit;
   const L_={def,g,front,E,X,H,entry,exit,T,k};L_.b=ylBounds(L_);return L_}
 function ylPath(P,s){const n=P.n;let i=0;while(i<n-2&&s>P.xn[i+1])i++;const t=Math.max(0,Math.min(1,(s-P.xn[i])/((P.xn[i+1]-P.xn[i])||1)));
   const v=P.vec[0].map((_,j)=>n===2?lerp(P.vec[0][j],P.vec[1][j],s):hermite(P.xn,P.vec.map(x=>x[j]),s));return{v,i,t}}
@@ -4763,7 +4806,9 @@ function ylTransRaw(L_,P,s){const{v,i,t}=ylPath(P,s);if(L_.front){ylApplyF(v,P.s
 const YL_SLOW={bogen:{w:2.2,wx:1.4}};
 function ylWarp(L_,P,slow,isEntry){const N=360,pts=o=>{const m=[];for(const q in o){const v=o[q];if(Array.isArray(v)&&v.length===2&&typeof v[0]==="number")m.push(v)}return m};
   let prev=pts(ylTransRaw(L_,P,0));const d=[0];for(let i=1;i<=N;i++){const m=pts(ylTransRaw(L_,P,i/N));let mx=0;for(let j=0;j<m.length;j++)mx=Math.max(mx,Math.hypot(m[j][0]-prev[j][0],m[j][1]-prev[j][1]));d.push(mx);prev=m}
-  if(slow){const b=isEntry?P.xn[P.n-2]:P.xn[1];for(let i=1;i<=N;i++){const x=i/N,r=ylS(((isEntry?x-b:b-x)+.04)/.08);d[i]*=1+((isEntry?slow.w:slow.wx)-1)*r}}
+  if(slow&&slow.seg){/* 3.20: slow down one stretch (counted from the pose: 1 = the last one before the hold) */const q=slow.seg;const b0=isEntry?P.xn[P.n-1-q]:P.xn[q-1],b1=isEntry?P.xn[P.n-q]:P.xn[q];
+    for(let i=1;i<=N;i++){const x=i/N,r=ylS((x-b0+.04)/.08)*(1-ylS((x-b1+.04)/.08));d[i]*=1+((isEntry?slow.w:slow.wx)-1)*r}}
+  else if(slow){const b=isEntry?P.xn[P.n-2]:P.xn[1];for(let i=1;i<=N;i++){const x=i/N,r=ylS(((isEntry?x-b:b-x)+.04)/.08);d[i]*=1+((isEntry?slow.w:slow.wx)-1)*r}}
   const sm=d.map((_,i)=>{if(!i)return 0;let a=0,n=0;for(let j=Math.max(1,i-4);j<=Math.min(N,i+4);j++){a+=d[j];n++}return a/n});
   const tot=sm.reduce((a,b)=>a+b,0)||1;const c=[0];for(let i=1;i<=N;i++)c.push(c[i-1]+sm[i]+tot*.15/N);
   const C=c[N];P.wc=c.map(x=>x/C)}
@@ -4784,10 +4829,17 @@ function ylStandO(L_,p){const br=Math.sin(Math.PI*p);/* one calm breath while st
    last frame: the IK of a nearly straight leg could pick the other knee side (up to 4 units jump at the hand-over); the small
    difference is blended in over the last (first) 30 % of the transition, so the motion stays continuous */
 function ylSeam(L_){if(L_._sm!==undefined)return L_._sm;const D=(a,b)=>{const d={};let m=0;const one=(A,B_,pre)=>{for(const k in A){const v=A[k],w=B_[k];if(Array.isArray(v)&&v.length===2&&typeof v[0]==="number"&&Array.isArray(w)){const q=[w[0]-v[0],w[1]-v[1]];d[pre+k]=q;m=Math.max(m,Math.hypot(q[0],q[1]))}}};
-    one(a,b,"");if(a.L&&b.L)one(a.L,b.L,"L.");return m>.02?d:null};
+    one(a,b,"");if(a.L&&b.L)one(a.L,b.L,"L.");if(m<=.02)return null;
+    for(const k in YL_ROOT){const r=YL_ROOT[k];if(!Array.isArray(a[k])||!Array.isArray(b[k])||!a[r]||!b[r])continue;const va=sub(a[k],a[r]),vb=sub(b[k],b[r]);
+      let da=Math.atan2(vb[1],vb[0])-Math.atan2(va[1],va[0]);while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;d["@"+k]=[da,Math.hypot(...vb)-Math.hypot(...va)]}return d};
   const st=phaseAt.still;phaseAt.still=false;const h0=animPose(L_.def,0,L_.g).o,h1=animPose(L_.def,L_.H.dur*L_.H.f,L_.g).o;L_._sm={e:D(ylTrans(L_,L_.E,1),h0),x:D(ylTrans(L_,L_.X,0),h1)};phaseAt.still=st;
   if(L_._sm.e||L_._sm.x)L_.def._m319=1;return L_._sm}
-function ylAddD(o,d,w){if(!d||w<=0)return o;for(const k in d){const v=d[k];if(k.startsWith("L.")){const n=k.slice(2),q=o.L&&o.L[n];if(q)o.L[n]=[q[0]+v[0]*w,q[1]+v[1]*w]}else if(Array.isArray(o[k]))o[k]=[o[k][0]+v[0]*w,o[k][1]+v[1]*w]}return o}
+const YL_ROOT={knee:"hip",knee2:"hip",elbow:"sh",elbow2:"sh"};let YL_SOFT=3,YL_SOFTALL=0,YL_KSL=1;
+function ylAddD(o,d,w){if(!d||w<=0)return o;/* 3.20 (@ Joschy): knees and elbows are blended by angle and length around hip/shoulder (a knee that ends on the
+     other side swings over instead of cutting through, the bones keep their length) */const pol={};
+  for(const k in YL_ROOT){const r=YL_ROOT[k],q=d["@"+k];if(!q||!Array.isArray(o[k])||!Array.isArray(o[r]))continue;const dr=d[r]||[0,0];
+    const a=sub(o[k],o[r]),an=Math.atan2(a[1],a[0])+q[0]*w,ln=Math.hypot(...a)+q[1]*w;pol[k]=add(add(o[r],[dr[0]*w,dr[1]*w]),[Math.cos(an)*ln,Math.sin(an)*ln])}
+  for(const k in d){if(pol[k]||k[0]==="@")continue;const v=d[k];if(k.startsWith("L.")){const n=k.slice(2),q=o.L&&o.L[n];if(q)o.L[n]=[q[0]+v[0]*w,q[1]+v[1]*w]}else if(Array.isArray(o[k]))o[k]=[o[k][0]+v[0]*w,o[k][1]+v[1]*w]}for(const k in pol)o[k]=pol[k];return o}
 function yLoopPose(L_,time){const def=L_.def;const T=L_.T;let t=((time%T)+T)%T;const noEq={...def,eq:def.eq.filter(e=>e.t!=="ystrap")};
   if(reduce){const r=animPose(def,0,L_.g);return{o:r.o,ph:r.ph,dd:def}}
   const s0=YL.stand/2;/* the relaxed stand is split: first and last frame of every loop are the stand */
@@ -4809,6 +4861,19 @@ Object.assign(YL_PATH,{stab:"lsit",schneidervor:"sit",marichi1:"lsit",marichi3:"
   bogenvoll:"prone",frosch:"prone",spagat:"split",ohrendruck:"ss",halbschulter:"ss",schildkroete:"lsit",reiher:"sit",zehenboot:"sit",pfau:"crow",handstand:"hand",unterarmstand:"pin",
   kopfkniestand:"stand",drehvorbeuge:"fold"});
 YL_SLOW.bogenvoll=YL_SLOW.bogen;YL_SLOW.frosch=YL_SLOW.bogen;
+/* 3.20 (@ Joschy): bow: lying on the belly the knees bend (heels over the buttocks) while the hands reach back and take the
+   ankles (both hands in the full bow), only then chest and thighs lift; no shin standing up on its own, the hands never let go */
+YLK.bowk=(P,flat)=>{const s={hip:[0,10],torso:flat?14:18,neck:-12,lum:-.3,tho:-.6};const ang=(a,b)=>ylAng(sub(b,a));
+  [["ankle","toe"],["ankle2","toe2"]].forEach(([A,T],i)=>{const n=i+1;if(P[A][1]>20&&!flat){s["th"+n]=181-i*.6;s["sn"+n]=26+i*.6;s["f"+n]=ang(P[A],P[T])}else{s["th"+n]=181-i;s["sn"+n]=180;s["f"+n]=191-i*2}});
+  const o0=ylKF({...s,h1:[50,2.5],e1:[36,30],h2:[49,2.4],e2:[35,30]});
+  [["hand","elbow"],["hand2","elbow2"]].forEach(([H,E],i)=>{const n=i+1;const a=["ankle","ankle2"].find(a=>Math.hypot(...sub(P[H],P[a]))<8);
+    if(!a){/* the other hand stays planted under the shoulder (push-up hand, elbow up and back) */s["h"+n]=[o0.sh[0]-9-i,2.4+i*.1];s["e"+n]=[o0.sh[0]-23-i,o0.sh[1]+17];return}
+    s["h"+n]=flat?[10-i,8+i*.2]:add(o0[a],sub(P[H],P[a]));/* flat: the hands first reach back beside the hips; elbow on the same side of the shoulder-hand line as in the pose */
+    const d=sub(s["h"+n],o0.sh),l=Math.hypot(...d)||1,sd=Math.sign(ylCross(P.sh,P[H],P[E]))||1;s["e"+n]=flat?add(lerpP(o0.sh,s["h"+n],.5),[0,20]):add(lerpP(o0.sh,s["h"+n],.5),[-d[1]/l*sd*20,d[0]/l*sd*20])});
+  const o=ylKF(s);if(!flat)o._grip=1;return o};
+YLK.bowh=P=>YLK.bowk(P,1);
+YLP_S.bow=YLP_S.prone.concat([["bowh","hip"],["bowk","hip"]]);Object.assign(YL_PATH,{bogen:"bow",bogenvoll:"bow"});
+YL_SLOW.bogen=YL_SLOW.bogenvoll={w:2.2,wx:1,seg:2};/* the knees bend calmly (heel over to the buttock) */
 /* handstand: fold -> walk the feet in (hands planted) -> tuck over the hands; forearm stand: kneel -> all fours -> dolphin -> tuck */
 Object.assign(YLK,{
   hdog:()=>ylKF({hip:[-60,90],torso:-50,neck:-20,a1:[-70,0],k1:[-50,45],f1:0,a2:[-71,.2],k2:[-51,45],f2:0,h1:[0,0],e1:[-20,30],h2:[-1,.2],e2:[-21,30],lum:0,tho:-.4}),
@@ -6091,8 +6156,8 @@ const COSL=[
  ["sambo","Sambo",{top:"#ad2b2b",bot:"#ad2b2b",sl:1,fsl:.9,jacket:1,lapel:"#962424",lw:1.2,belt:{c:"#ad2b2b",t0:.15,t1:.235,knot:1,ends:8},bl:.34,wide:.6,shoe:"#ad2b2b",sole:"#e9eef1",boot:"#ad2b2b"}],
  ["kungfu","Kung-Fu",{top:"#17191c",bot:"#17191c",sl:1,fsl:1,cuff:"#e8ebee",frog:"#e8ebee",bl:.96,wide:1.2,belt:{c:"#6b7177",t0:.12,t1:.25,knot:1,ends:12},shoe:"#121416",sole:"#e9eef1"}],
  ["capo","Capoeira",{top:"skin",bot:"#f0f1ee",bl:.96,wide:1.2,belt:{c:"#2f6aa8",t0:.19,t1:.215,knot:1,ends:15,cord:1},bare:1},{top:"#f0f1ee",sl:0}],
- ["kendo","Kendo",{top:"#2a3a5c",bot:"#2a3a5c",sl:1,fsl:.45,bl:.98,wide:3,hakama:1,armor:"do",ac:"#2a1e19",ac2:"#5b6470",skirt:{c:"#2a3a5c",len:.42,add:2.4,n:4},head:{t:"men",c:"#2a3a5c",c2:"#b8bec4"},glove:{t:"kote",c:"#2a3a5c",c2:"#3d4f73"},bare:1}],
- ["ninja","Ninja",{top:"#1b1f26",bot:"#1b1f26",sl:1,fsl:1,bl:.97,wide:1.3,belt:{c:"#3b4149",t0:.13,t1:.25,knot:1,ends:9},head:{t:"hood",c:"#1b1f26"},shin:{t:"wrap",c:"#2c3139"},glove:{t:"mma",c:"#2c3139"},shoe:"#16191e",sole:"#2a2f35"}],
+ ["kendo","Kendo",{top:"#2a3a5c",bot:"#2a3a5c",sl:1,fsl:.45,bl:.98,wide:3,hakama:1,armor:"do",ac:"#2a1e19",ac2:"#5b6470",skirt:{c:"#2a3a5c",len:.42,add:2.4,n:4},head:{t:"men",c:"#2a3a5c",c2:"#b8bec4"},noTail:1,glove:{t:"kote",c:"#2a3a5c",c2:"#3d4f73"},bare:1}],
+ ["ninja","Ninja",{top:"#1b1f26",bot:"#1b1f26",sl:1,fsl:1,bl:.97,wide:1.3,belt:{c:"#3b4149",t0:.13,t1:.25,knot:1,ends:9},head:{t:"hood",c:"#1b1f26"},noTail:1,shin:{t:"wrap",c:"#2c3139"},glove:{t:"mma",c:"#2c3139"},shoe:"#16191e",sole:"#2a2f35"}],
  ["samurai","Samurai",{top:"#3a4049",bot:"#2c323a",sl:1,fsl:.6,bl:.98,wide:2.6,hakama:1,armor:"samurai",ac:"#2b2521",ac2:"#8c7244",skirt:{c:"#2b2521",len:.46,add:2.6,n:4,plate:1},sode:1,head:{t:"kabuto",c:"#2b2521",c2:"#8c7244"},glove:{t:"kote",c:"#2b2521",c2:"#3a4049"},shoe:"#2b2521",sole:"#3b3029"}],
  ["glad","Gladiator",{top:"skin",bot:"#e4dac4",bl:.24,wide:1,armor:"glad",ac:"#6a4529",ac2:"#a7adb2",skirt:{c:"#6a4529",len:.3,add:1.5,n:5},manica:"#a7adb2",greave:"#a7adb2",head:{t:"galea",c:"#a7adb2"},glove:{t:"wrap",c:"#8a6a4b"},bare:1},{top:"#6a4529",sl:0}],
  ["krav","Krav Maga",{top:"#1a1c1f",bot:"#555a60",sl:.45,bl:.96,wide:1.1,shoe:"#1a1c1f",sole:"#e9eef1",glove:{t:"mma",c:"#2b2e33"}}],
@@ -6153,11 +6218,27 @@ function cosTorsoF(...a){return _cosTorsoF(...a)}
 function cosHeadF(...a){return _cosHeadF(...a)}
 /* ---------- side view ---------- */
 function _cosLeg(x,kit,H_,K_,A_,nT,nS,pT,pS,near){const C=COS,X=CX,K=LOOK[X.g],B=X.B,R=X.R,mini=X.mini;
+  /* 3.20 (@ Joschy): near leg: wide trousers and the jacket flap grow out of the pelvis (hull with the hip) instead of a square
+     cap at the hip joint (no box/step at the hip of the standing leg, e.g. teep) */
+  const PV=near&&!mini&&X.pelv&&!X.front?X.pelv:null;
+  const hipHull=(col,t1,ad,tor)=>{const pts=[];for(const t of[0,t1*.5,t1]){const c_=lerpP(H_,K_,t);const wf=kit.wOf(pT.f,t)+ad*X.s,wb=kit.wOf(pT.b,t)+ad*X.s;pts.push([c_[0]+nT[0]*wf,c_[1]+nT[1]*wf],[c_[0]-nT[0]*wb,c_[1]-nT[1]*wb])}
+    if(tor){const{ax,nF,tw}=PV;for(const t of tor)pts.push(X.P(add(ax(t),[nF[0]*(tw(B.tf,t)+ad*.5),nF[1]*(tw(B.tf,t)+ad*.5)])),X.P(add(ax(t),[-nF[0]*(tw(B.tb,t)+ad*.5),-nF[1]*(tw(B.tb,t)+ad*.5)])))}
+    if(col===K.bot)pts.push(...PV.pts);/* trousers/shorts cover the whole pelvis incl. the glute (band/belt redrawn below) */
+    const hh=chaikin(hull(pts),2);kit.blob(hh,col,X.P(PV.ax(.22)),lerpP(H_,K_,t1),R(B.th.f[0]+B.th.b[0]))};
+  if(PV&&C.wide&&C.bl>=.8)hipHull(K.bot,.3,C.wide,[-.06,.04,.12]);/* below the belt */
   if(C.wide&&C.bl>=.8){const w=C.wide,ws=C.hakama?w*1.3:w*.8;kit.limb(H_,K_,pT,nT,K.bot,0,1,w);kit.cap(K_,R(B.knee+w*.85),K.bot);kit.limb(K_,A_,pS,nS,K.bot,0,C.bl,ws);
     if(C.hakama&&!mini){for(const q of[-.45,.1,.6])cLine(x,kit,cLP(kit,H_,K_,pT,nT,.15,q,w),cLP(kit,K_,A_,pS,nS,.92,q,ws),"#000000",R(.5),.28)}}
-  else if(C.wide&&C.bl<.8)kit.limb(H_,K_,pT,nT,K.bot,0,C.bl,C.wide);
+  else if(C.wide&&C.bl<.8){if(PV)hipHull(K.bot,C.bl,C.wide,[-.06,.04,.12]);else kit.limb(H_,K_,pT,nT,K.bot,0,C.bl,near||X.front?C.wide:C.wide*.45)}/* 3.20: far leg slimmer, no dark flaps behind the hip */
   if(C.stripe&&!mini){cLine(x,kit,cLP(kit,H_,K_,pT,nT,.06,.8,C.wide),cLP(kit,H_,K_,pT,nT,.98,.8,C.wide),C.stripe,R(.9),.9);cLine(x,kit,cLP(kit,K_,A_,pS,nS,.02,.8,C.wide*.8),cLP(kit,K_,A_,pS,nS,.92,.8,C.wide*.8),C.stripe,R(.9),.9)}
-  if(C.jacket)kit.limb(H_,K_,pT,nT,K.top,0,.2,Math.max(C.wide||0,.6)+.5);
+  if(C.jacket){if(PV)hipHull(K.top,.2,Math.max(C.wide||0,.6)+.5,[.06,.14]);else kit.limb(H_,K_,pT,nT,K.top,0,.2,Math.max(C.wide||0,.6)+.5)}
+  if(PV&&!C.belt&&C.band&&C.wide){/* waistband stays on top of the new hip shape */const{ax,nF,tp}=PV;const PTb=(t,v)=>X.P(add(ax(t),[nF[0]*v,nF[1]*v]));x.save();x.beginPath();smooth(x,tp);x.clip();x.beginPath();x.rect(-1e4,-1e4,2e4,2e4);smooth(x,kit.limbPts(H_,K_,pT,nT,0,1,C.wide));x.clip("evenodd");
+    x.beginPath();polyPath(x,[PTb(.18,40),PTb(.245,40),PTb(.245,-40),PTb(.18,-40)]);x.fillStyle=kit.base(T3(C.band));x.fill();if(!mini){cLine(x,kit,PTb(.245,40),PTb(.245,-40),"#000000",R(.5),.3);cLine(x,kit,PTb(.18,40),PTb(.18,-40),"#000000",R(.5),.3)}x.restore()}
+  if(PV&&C.belt&&C.bl>=.8){/* belt band, knot and ends stay on top of the new hip shape (except where the near thigh is in front) */
+    const b=C.belt,tc=(b.t0+b.t1)/2,{ax,nF,tp}=PV;const PTb=(t,v)=>X.P(add(ax(t),[nF[0]*v,nF[1]*v]));x.save();x.beginPath();x.rect(-1e4,-1e4,2e4,2e4);smooth(x,kit.limbPts(H_,K_,pT,nT,.35,1,C.wide||0));x.clip("evenodd");
+    if(!b.cord){x.save();x.beginPath();smooth(x,tp);x.clip();x.beginPath();x.rect(-1e4,-1e4,2e4,2e4);smooth(x,kit.limbPts(H_,K_,pT,nT,0,1,C.wide||0));x.clip("evenodd");x.beginPath();polyPath(x,[PTb(b.t0,40),PTb(b.t1,40),PTb(b.t1,-40),PTb(b.t0,-40)]);x.fillStyle=kit.base(T3(b.c));x.fill();
+      if(!mini){cLine(x,kit,PTb(b.t1,40),PTb(b.t1,-40),"#000000",R(.5),.3);cLine(x,kit,PTb(b.t0,40),PTb(b.t0,-40),"#000000",R(.5),.3)}x.restore()}
+    const inP=(q,Pp)=>{let c=false;for(let i=0,j=Pp.length-1;i<Pp.length;j=i++){const a=Pp[i],d=Pp[j];if(((a[1]>q[1])!==(d[1]>q[1]))&&q[0]<(d[0]-a[0])*(q[1]-a[1])/(d[1]-a[1])+a[0])c=!c}return c};
+    const k=add(ax(tc),[nF[0]*(cTw(B.tf,tc)+.6),nF[1]*(cTw(B.tf,tc)+.6)]);if(b.knot&&!inP(X.P(k),kit.limbPts(H_,K_,pT,nT,-.1,1,(C.wide||0)+1.5))){kit.blob(cEll(X.P(k),R(b.cord?1.2:2.1),R(b.cord?1.2:1.6),0,8),T3(b.c));cEnds(x,kit,k,b.ends||9,b.c,b.cord?.9:1.7,b.cord)}x.restore()}
   if(C.mawashi)kit.limb(H_,K_,pT,nT,T3(C.mawashi),0,.13,1.7);
   if(C.skirt){const k=C.skirt;kit.limb(H_,K_,pT,nT,T3(k.c),0,k.len,k.add+(C.bl>=.8?C.wide||0:0));
     if(!mini){const ad=k.add+(C.bl>=.8?C.wide||0:0);if(k.plate){for(let i=1;i<=3;i++){const t=k.len*i/4;cLine(x,kit,cLP(kit,H_,K_,pT,nT,t,1,ad),cLP(kit,H_,K_,pT,nT,t,-1,ad),C.ac2||"#000",R(.55),.8)}}
@@ -6422,7 +6503,9 @@ const WX={
   ruecksknie:{n:"Rückwärtsschritt mit Knieheben",r:"beine",z:"Hüftbeuger · Gesäß · Knie",d:"C",pos:2,g:"lunge",dos:"8 je Seite",
     t:"Kleiner Schritt nach hinten in einen flachen Ausfallschritt, dann das hintere Bein nach vorn holen und das Knie bis etwa Hüfthöhe heben. Arme schwingen gegengleich mit.",
     b:"Einatmen beim Schritt zurück, ausatmen beim Knieheben.",x:"Ruhig, ohne Sprung. Flacher Schritt, das vordere Knie zeigt über den Fuß.",
-    an:{noStep:1,/* 3.19: Schritt ist mit Zwischenposen angelegt */anchor:"foot",noBal:1,A:{shin:-100,thigh:-40,torso:85,thigh2:-115,shin2:-142.5,foot2:-25,upper:-60,fore:-30,upper2:-120,fore2:-100},B:{shin:-90,thigh:-90,torso:86,thigh2:-5,shin2:-95,foot2:-10,upper:-120,fore:-100,upper2:-50,fore2:-20},K:[{t:.5,shin:-92,thigh:-88,torso:88,thigh2:-80,shin2:-112,foot2:-20,upper:-90,fore:-70,upper2:-90,fore2:-70}],tempo:[1.4,.4,1.4,.3],ph:["Knie hoch","Schritt zurück"]}},
+    an:{noStep:1,/* 3.19: Schritt ist mit Zwischenposen angelegt */anchor:"foot",noBal:1,A:{shin:-100,thigh:-40,torso:85,thigh2:-115,shin2:-142.5,foot2:-25,upper:-60,fore:-30,upper2:-120,fore2:-100},B:{shin:-90,thigh:-90,torso:86,thigh2:-5,shin2:-95,foot2:-10,upper:-120,fore:-100,upper2:-50,fore2:-20},K:[{t:.2,thigh2:-112,shin2:-152,foot2:-38},{t:.5,shin:-92,thigh:-88,torso:88,thigh2:-72,shin2:-124,foot2:-20,upper:-90,fore:-70,upper2:-90,fore2:-70}],
+      /* 3.20 (@ Joschy): stepping back the foot swings back clear of the floor and sets down behind (no toes dragging backwards) */
+      K2:[{t:.25,thigh2:-110,shin2:-150,foot2:-32},{t:.5,shin:-92,thigh:-88,torso:88,thigh2:-96,shin2:-140,foot2:-30,upper:-90,fore:-70,upper2:-90,fore2:-70}],tempo:[1.4,.4,1.4,.3],ph:["Knie hoch","Schritt zurück"]}},
   squatstand:{n:"Hocke zum Stand",r:"beine",s:1,z:"Beinrückseite · Hüfte · Adduktoren",d:"C",pos:2,g:"ham",dos:"8 Wiederholungen",
     t:"Füße schulterbreit, Knie weich, nach vorn beugen und die Schienbeine oder Zehen greifen. In eine echte Hocke sinken, Brust aufrecht, die Ellbogen drücken innen die Knie nach außen. Dann mit den Händen an den Beinen die Beine wieder strecken.",
     b:"Ausatmen beim Strecken der Beine.",x:"Nur so tief in die Hocke, wie die Hüfte frei bleibt. Hände dürfen auch an die Schienbeine.",
@@ -6430,7 +6513,9 @@ const WX={
   fersepo:{n:"Ferse zum Po im Wechsel",r:"beine",s:1,z:"Oberschenkel vorn · Hüftbeuger",d:"C",pos:2,dos:"60 s · je Seite 2 s",
     t:"Aufrecht stehen, eine Ferse Richtung Po führen und den Fuß kurz mit der Hand fassen, 2 s, Knie zeigt nach unten. Abstellen, Seite wechseln.",
     b:"Gleichmäßig weiteratmen.",x:"Becken aufrichten, Po fest, kein Hohlkreuz. Bei Bedarf an der Wand festhalten.",
-    an:{anchor:"foot",noBal:1,A:{shin:-92,thigh:-86,torso:90,thigh2:-90,shin2:-92,foot2:0,hand2:[2,-56],bend2:1,upper:-75,fore:-55},B:{shin:-92,thigh:-86,torso:90,thigh2:-110,shin2:95,foot2:150,hand2:[-19.4,-55.6],bend2:1,upper:-60,fore:-35},K:[{t:.5,thigh2:-118,shin2:-170,foot2:-60,hand2:[-6,-56]}],tempo:[1.2,2,1.2,.6],ph:["Ferse zum Po","Abstellen"]}},
+    an:{anchor:"foot",noBal:1,A:{shin:-92,thigh:-86,torso:90,thigh2:-90,shin2:-92,foot2:0,hand2:[2,-56],bend2:1,upper:-75,fore:-55},B:{shin:-92,thigh:-86,torso:90,thigh2:-110,shin2:95,foot2:150,hand2:[-19.4,-55.6],bend2:1,upper:-60,fore:-35},K:[{t:.5,thigh2:-118,shin2:-170,foot2:-60,hand2:[-6,-56]}],
+      /* 3.20 (@ Joschy): setting the foot down: the knee comes under the hip first, then the heel lowers (no toes skidding forward) */
+      K2:[{t:.18,thigh2:-94,shin2:-128,foot2:-30},{t:.5,thigh2:-118,shin2:-170,foot2:-60,hand2:[-6,-56]}],tempo:[1.2,2,1.2,.6],ph:["Ferse zum Po","Abstellen"]}},
   fusspumpe:{n:"Fußgelenk-Pumpe auf der Bank",r:"beine",z:"Sprunggelenk · Waden · Schienbein",d:"C",pos:0,g:"fuss",nd:[["bench"]],dos:"20 Wiederholungen",
     t:"Auf die Bank setzen, Beine gestreckt, Fersen am Boden. Zehen kräftig zu dir anziehen, dann weit wegstrecken, in ruhigem Rhythmus.",
     b:"Gleichmäßig weiteratmen.",x:"Ohne Krampf, nur bis zu einem angenehmen Ziehen.",

@@ -37,3 +37,15 @@ v33/index.html  eingefrorener Stand der Version 3.3, byte-gleich zu android/asse
 
 Neu erzeugen:   git show b0555ef:android/assets/index.html > tests/fixtures/v33/index.html
 Anderer Ordner: Umgebungsvariable HOMEGYM_V33=<ordner mit index.html>
+
+Testdaten für tests/t29.py (3.20)
+
+v320/index.html eingefrorener Referenzstand der Version 3.20 nach dem Feinschliff, byte-gleich zu
+                assets/index.html aus releases/Homegym-3.20.apk. t29 vergleicht alle Gelenke und Griffpunkte
+                aller Animationen (Kraft + Yoga-Abläufe, Mann und Frau, 5 Zeitpunkte, inkl. Kopf/Hals) mit
+                diesem Stand; damit fallen künftige Pose-Fehler auch bei den seit 3.0 bewusst geänderten
+                Bewegungen auf (ersetzt die breite Ausnahme über die Marke _m319). Wer eine Bewegung bewusst
+                ändert, friert danach einen neuen Stand ein.
+
+Neu erzeugen:   unzip -p releases/Homegym-3.20.apk assets/index.html > tests/fixtures/v320/index.html
+Anderer Ordner: Umgebungsvariable HOMEGYM_V320=<ordner mit index.html>
