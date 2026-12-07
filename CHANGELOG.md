@@ -1,7 +1,7 @@
 # Changelog
 
 ## 3.20
-- **Kostüme**: Teep/Gi-Hüfte und Muay-Thai-Shorts als weiche Hüllform (kein Kasten an der Standbein-Hüfte, Gürtel und Bund bleiben obenauf); Kostüme mit Rüstung oder Rock (Gladiator, Kendo, Samurai) behalten ihre Hüftform, der Lendenschurz des Gladiators bleibt schlank mit sichtbarem Nietengürtel; Ninja und Kendo ohne Pferdeschwanz.
+- **Kostüme**: Teep/Gi-Hüfte und Muay-Thai-Shorts als weiche Hüllform (kein Kasten an der Standbein-Hüfte, Gürtel und Bund bleiben obenauf); Kostüme mit Rock oder Hakama (Gladiator, Kendo, Samurai) behalten ihre Hüftform (Taekwondo trotz Brustweste mit neuer Hüfte), der Lendenschurz des Gladiators bleibt schlank mit sichtbarem Nietengürtel; Ninja und Kendo ohne Pferdeschwanz.
 - **Frontansicht Frau** ohne Gesäß-/Leistenlinien und ohne Bundlinie.
 - **Bogen (Yoga)**: in Bauchlage gehen die Hände erst neben die Hüfte, die Knie beugen sich ruhig (Fersen zum Po), die Hände fassen die Fußgelenke und halten sie (beim vollen Bogen beide Hände, das ferne Bein liegt sichtbar dahinter), erst dann heben Brust und Oberschenkel ab; kein Unterschenkel, der allein senkrecht hochsteht.
 - **Kopf-zum-Knie**: aus dem Sitz mit gebeugten Knien, der Fuß gleitet mit gehobenem Knie zur Leiste und das Knie legt sich im aufrechten Sitz ab, erst dann beugt der Oberkörper vor (zurück umgekehrt); vorher schnellte der ganze Körper hoch. **Demütiger Krieger** und andere Schritt-Übergänge: weiche Reichweite, das Knie schnappt nicht mehr bei gestrecktem Bein; Übergabe in die Haltung führt Knie und Ellbogen über den Winkel (Knochen behalten ihre Länge).

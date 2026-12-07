@@ -95,7 +95,7 @@ function cosHeadF(...a){return _cosHeadF(...a)}
 function _cosLeg(x,kit,H_,K_,A_,nT,nS,pT,pS,near){const C=COS,X=CX,K=LOOK[X.g],B=X.B,R=X.R,mini=X.mini;
   /* 3.20 (@ Joschy): near leg: wide trousers and the jacket flap grow out of the pelvis (hull with the hip) instead of a square
      cap at the hip joint (no box/step at the hip of the standing leg, e.g. teep) */
-  const PV=near&&!mini&&X.pelv&&!X.front&&!C.armor&&!C.skirt?X.pelv:null;/* not under armour/skirts (gladiator loincloth, hakama): those keep their 3.19 shape */
+  const PV=near&&!mini&&X.pelv&&!X.front&&!C.skirt&&!C.hakama?X.pelv:null;/* not under skirts/hakama (gladiator loincloth, kendo, samurai): those keep their 3.19 shape; a chest guard (tkd hogu) does not matter */
   const hipHull=(col,t1,ad,tor)=>{const pts=[];for(const t of[0,t1*.5,t1]){const c_=lerpP(H_,K_,t);const wf=kit.wOf(pT.f,t)+ad*X.s,wb=kit.wOf(pT.b,t)+ad*X.s;pts.push([c_[0]+nT[0]*wf,c_[1]+nT[1]*wf],[c_[0]-nT[0]*wb,c_[1]-nT[1]*wb])}
     if(tor){const{ax,nF,tw}=PV;for(const t of tor)pts.push(X.P(add(ax(t),[nF[0]*(tw(B.tf,t)+ad*.5),nF[1]*(tw(B.tf,t)+ad*.5)])),X.P(add(ax(t),[-nF[0]*(tw(B.tb,t)+ad*.5),-nF[1]*(tw(B.tb,t)+ad*.5)])))}
     if(col===K.bot)pts.push(...PV.pts);/* trousers/shorts cover the whole pelvis incl. the glute (band/belt redrawn below) */

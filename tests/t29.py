@@ -29,7 +29,7 @@ HELP=r"""window.__r=(key,g,f,W,H,still)=>{let host=document.getElementById('__h'
   try{renderCanvas(c,f*T*1000)}finally{drawFig=od}return{c,cap,T}};
 window.__pts=o=>{const m={};for(const q in o){const v=o[q];if(Array.isArray(v)&&v.length===2&&typeof v[0]==='number')m[q]=[+v[0].toFixed(6),+v[1].toFixed(6)];else if(q==='L'&&v)for(const k in v)m['L.'+k]=[+v[k][0].toFixed(6),+v[k][1].toFixed(6)]}return m};"""
 GEO=r"""()=>{const out={};/* 3.20: all animations (strength, yoga, warm-up w_*, fight f_*, hang) */const keys=[...new Set([...new Set(Object.keys(EX).map(animOf))].concat(YKEYS.map(k=>'y_'+k),Object.keys(AN)))];
-  for(const k of keys)for(const g of['m','f'])for(const f of[0,.21,.47,.73,.94]){try{const{cap}=__r(k,g,f,180,180,0);out[k+'|'+g+'|'+f]=__pts(cap.o)}catch(e){}}return out}"""
+  for(const k of keys)for(const g of['m','f'])for(const f of[0,.21,.47,.73,.94]){try{const{cap}=__r(k,g,f,180,180,0);out[k+'|'+g+'|'+f]=__pts(cap.o)}catch(e){(window.__geoErr=window.__geoErr||[]).push(k+'|'+g+'|'+f+': '+e)}}return out}"""
 DRAWN=r"""()=>{const bad=[];let n=0;const ex=Object.keys(EX),yk=YKEYS;
   for(const[list,pre]of[[ex,''],[yk,'y_']])for(const k0 of list){const k=pre?pre+k0:animOf(k0);for(const g of['m','f'])for(const[W,still,fs]of[[180,0,[0,.35,.7]],[72,1,[0]]])for(const f of fs){const{c}=__r(k,g,f,W,W,still);
     const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=0;for(let i=3;i<d.length;i+=8)if(d[i]>40)a++;n++;if(a<(W<110?40:300))bad.push([k0,g,W,f,a])}}
@@ -72,6 +72,7 @@ async def main():
         # 1) joints + grip points (all strength animations + yoga loops incl. transitions, both figures, 5 moments)
         gn=await pn.evaluate(GEO);go=await po.evaluate(GEO)
         pr,er=await page(b,REF);gr=await pr.evaluate(GEO);await pr.close()
+        ge=await pn.evaluate("()=>window.__geoErr||[]");chk(not ge,f'every animation frame draws without error ({len(ge)} errors) {ge[:3]}')
         # 3.20 (@ Joschy): a) gegen den eingefrorenen 3.20-Stand: jedes Gelenk jeder Animation (inkl. Kopf/Hals, inkl. der seit 3.0
         # bewusst geänderten Bewegungen) bleibt exakt (Toleranz 1/1000 Einheit). Neue Animationen kommen nur hinzu.
         def far(a,b_):return a is None or abs(a[0]-b_[0])>1e-3 or abs(a[1]-b_[1])>1e-3
