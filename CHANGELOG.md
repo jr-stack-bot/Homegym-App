@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.21
+- **60 neue Kraft- und Körpergewichtsübungen** für Joschys Homegym (Langhantel, Power Rack, Bank, Kurzhanteln bis 25 kg, Klimmzugstange, Crosstrainer, Laufband) und ohne Geräte: u. a. Meadows-, T-Bar- und Yates-Rudern, Langhantel-High-Pull, Hang Clean, Überkopf- und Hackenschmidt-Kniebeuge, Defizit- und B-Stance-Kreuzheben, JM/Tate Press, Zottman-/Waiter-Curls, Scaption, Cuban Press, Dragon Flag, L-Sitz, L-Hang, gehockter Front Lever, Copenhagen-Seitstütz, Muschel, Hüftstrecken im Kniestand, Crosstrainer-Intervalle, Laufband bergauf. Jede mit Anleitung, Fehlern, Atmung, Stufe, leichterer Variante, Muskeln, Geräten und Animation (Mann und Frau); in Bibliothek, Filtern und beim Tauschen. Die Pläne (Wechselzyklus, Finisher) bleiben exakt wie 3.20.
+- **61 neue Yoga-Haltungen, Atemübungen und Flows** (Halber Sonnengruß, Tanzender Krieger, Hund-Brett-Flow, Kobra-/Brücken-/Kamel-Flow, Gedrehter Seitwinkel, Schlafende Taube, Zuckerrohr, Wildes Ding, Krieger-Waage-Flow, Ujjayi-, Box- und Blasebalg-Atmung …) mit ganzem Weg hinein und zurück; jede kommt einmal im 24-Wochen-Plan vor (Hauptteil, passend zur Stufe, Zeit wie bisher).
+- **JAI**: Namen der 121 neuen Übungen als `batch_23`–`batch_26` vorbereitet (`jai/manifest.json`, Gruppe `neu321`, noch nicht erzeugt). Der Build aktiviert nur Clips, die schon unter `android/assets/jai` liegen; bis dahin bleibt der Name still, Sätze/Wiederholungen bzw. Haltezeit werden weiter angesagt.
+- Prüfskript über alle 624 Animationen: neue ohne Befunde, alte unverändert (0 schlechter, t29 gegen den eingefrorenen 3.20-Stand ohne Abweichung); danach neuer Referenzstand `tests/fixtures/v321` für t29. Neuer Test t45, Tests auf 3.21 und 215 Haltungen angepasst (t36 lässt die vorbereiteten neu321-Namen bis zur Lieferung still zu). Version 3.21 (versionCode 36, als Text).
+
 ## 3.20
 - **Kostüme**: Teep/Gi-Hüfte und Muay-Thai-Shorts als weiche Hüllform (kein Kasten an der Standbein-Hüfte, Gürtel und Bund bleiben obenauf); Kostüme mit Rock oder Hakama (Gladiator, Kendo, Samurai) behalten ihre Hüftform (Taekwondo trotz Brustweste mit neuer Hüfte), der Lendenschurz des Gladiators bleibt schlank mit sichtbarem Nietengürtel; Ninja und Kendo ohne Pferdeschwanz.
 - **Frontansicht Frau** ohne Gesäß-/Leistenlinien und ohne Bundlinie.

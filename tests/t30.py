@@ -26,10 +26,10 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},accept_downloads=True);pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await setup(pg,U)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.20',5],'version 3.20, backup format 5 '+str(v))
-        await pg.evaluate("go('set')");vl=await pg.text_content('#verLine');chk('Version 3.20 · @ Joschy' in vl,vl)
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.21',5],'version 3.21, backup format 5 '+str(v))
+        await pg.evaluate("go('set')");vl=await pg.text_content('#verLine');chk('Version 3.21 · @ Joschy' in vl,vl)
         bv=await pg.evaluate("()=>{const d=JSON.parse(backupText());return[d.appVer,typeof d.appVer,parseBackup(backupText()).st?1:0]}")
-        chk(bv==['3.20','string',1],f'3.20 bleibt im Backup ein Text und ist lesbar {bv}')
+        chk(bv==['3.21','string',1],f'3.21 bleibt im Backup ein Text und ist lesbar {bv}')
         # 1) catalogue
         r=await pg.evaluate("""()=>{const lv=[1,2,3].map(l=>YKEYS.filter(k=>YP[k].lv===l).length);const bad=YKEYS.filter(k=>{const p=YP[k];return!p.n||!p.sa&&p.lv>1&&false||!(p.c.length>=2&&p.c.length<=3)||!p.a||!YREG.some(x=>x[0]===p.r)||!(p.sec>0)||!AN['y_'+k]});
           const prof=YKEYS.filter(k=>YP[k].lv===3);const noAlt=prof.filter(k=>!YP[k].alt||!YP[YP[k].alt]||YP[YP[k].alt].lv>=3);
@@ -37,7 +37,7 @@ async def main():
           const names=Object.keys(EX).map(k=>EX[k].n.toLowerCase());const dup=names.filter((n,i)=>names.indexOf(n)!==i);
           return{n:YKEYS.length,lv,bad,noAlt,bw:bw.length,bwBad,dup,ex:Object.keys(EX).length,days:['A','B','C'].map(d=>bw.filter(k=>DAYEX[d].includes(k)).length)}}""")
         print('catalogue',r)
-        chk(150<=r['n']<=160 and r['lv'][2]>=36 and r['lv'][2]<=44 and not r['bad'],f"{r['n']} yoga poses, levels {r['lv']}, all complete")
+        chk(210<=r['n']<=220 and r['lv'][2]>=36 and r['lv'][2]<=48 and not r['bad'],f"{r['n']} yoga poses, levels {r['lv']}, all complete")
         chk(not r['noAlt'],'every Profi pose has an easier (non-Profi) variant')
         chk(r['bw']>=30 and not r['bwBad'] and not r['dup'] and min(r['days'])>=8,f"{r['bw']} new bodyweight exercises (A/B/C {r['days']}), complete, no duplicates")
         # 2) everything renders for both figures (big + library preview)

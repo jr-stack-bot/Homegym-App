@@ -676,6 +676,9 @@ for(const id of "u_als_naechstes ex_pushpause ex_benchpause ex_lateralhold ex_hi
 const JAI_ALIAS={yoga_seitstuetz:"ex_sideplank",yoga_unterarmstuetz:"ex_plank",yoga_superman:"ex_superman"};
 /* 3.17 (@ Joschy): 95 neue Clips (batch_20–22): Kampf-Übungen fight_*, Kampf-Einheit kf_*, freier Timer ft_*, Dauer u_eine_minute/u_minuten/u_und_dreissig, Aufwärmen warm_stretch/warm_last, Yoga y_*, Hang hg_* */
 for(const id of "fight_stance fight_footwork fight_jab fight_cross fight_jabcross fight_hook fight_uppercut fight_combo3 fight_slip fight_roll fight_teep fight_lowkick fight_checkblock fight_bodykick fight_highkick fight_knee fight_clinchknee fight_elbow fight_sprawl fight_levelchange fight_shrimp fight_techstand fight_gnp fight_bridge fight_seil fight_seilboxer fight_shadow fight_bagrnd fight_burnout fight_padjab fight_padcombo fight_padslip fight_padknee fight_f90 fight_frosch fight_hydrant fight_tiefaus fight_seitkick fight_schwungwand fight_kosak fight_hueftkreis fight_schultercars fight_openbook fight_guarddreh fight_nacken fight_sprung fight_handkreis fight_handvf fight_brustoeffner kf_load kf_focus_boxen kf_focus_muay kf_focus_mma kf_focus_mix kf_stage_1 kf_stage_2 kf_stage_3 kf_stage_4 kf_partner kf_part_tech kf_part_rounds kf_part_kondi kf_part_cool kf_round_1 kf_round_2 kf_round_3 kf_round_4 kf_round_5 kf_round_last kf_round_rest kf_round_end kf_done kf_done_praise kf_done_praise_neutral ft_start u_eine_minute u_minuten u_und_dreissig ft_end ft_restart ft_cancel warm_stretch warm_last y_start_plan y_start_post y_start_quick y_side y_done hg_pause_start hg_test_start hg_grip hg_hang hg_release hg_result hg_pause_done".split(" "))JAI_IDS.add(id);
+/* 3.21 (@ Joschy): Namen der 121 neuen Übungen/Haltungen (manifest.json Gruppe "neu321", batch_23–26). tools/build_html.py setzt hier nur die
+   IDs ein, deren Clip schon unter android/assets/jai liegt; bis zur Lieferung bleibt die Liste leer und die Ansage an dieser Stelle still wie bisher. */
+for(const id of "/*JAI321*/".split(" "))if(id)JAI_IDS.add(id);
 function jaiYoga(k){const id="yoga_"+k;if(JAI_IDS.has(id))return[id];const a=JAI_ALIAS[id];return a&&JAI_IDS.has(a)?[a]:[]}
 const JAI={cache:{},gen:0,speaking:false,cur:null,prot:false,q:[]};
 window.__jaiLog=window.__jaiLog||[];
@@ -3385,7 +3388,7 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
   {const d=AN.pushup;if(d){const m=(f)=>d.A[f]+(d.B[f]-d.A[f])*.75;d.K2=[{t:.75,torso:m("torso"),thigh:m("thigh")-2,shin:m("shin")-2}];d._m319=1}}
   if(AN.bbpushpress){const d=AN.bbpushpress;d.A.neck=0;d.B.neck=4;d.K=[{t:.22,neck:-14,hand:[16,14]},{t:.5,neck:-7,hand:[11.5,34]}]}/* bar in front of the face like the press */}
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.20",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.21",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",

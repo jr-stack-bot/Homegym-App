@@ -10,8 +10,10 @@ if not _os.path.isfile(_os.path.join(_V30,'index.html')):raise SystemExit('FEHLT
 # 3.20 (@ Joschy): eingefrorener Referenzstand nach dem Feinschliff 3.20 (tests/fixtures/v320/index.html = assets/index.html aus
 # releases/Homegym-3.20.apk; anderer Ordner per HOMEGYM_V320): alle Gelenke und Griffpunkte aller Animationen (auch Kopf/Hals und die
 # seit 3.0 bewusst geänderten Bewegungen) müssen exakt so bleiben. Ersetzt die breite Ausnahme über die Marke _m319.
-_V320=_os.environ.get('HOMEGYM_V320',_os.path.join(_REPO,'tests','fixtures','v320'))
-if not _os.path.isfile(_os.path.join(_V320,'index.html')):raise SystemExit('FEHLT: 3.20-Referenzstand '+_V320+'/index.html (siehe tests/fixtures/README.txt)')
+# 3.21 (@ Joschy): neu eingefroren nach 3.21 (alle 503 alten Animationen vorher gegen v320 ohne Abweichung bestätigt), enthält auch die 121 neuen;
+# tests/fixtures/v321/index.html = Build von src (Branch v321), anderer Ordner per HOMEGYM_V321
+_V320=_os.environ.get('HOMEGYM_V321',_os.path.join(_REPO,'tests','fixtures','v321'))
+if not _os.path.isfile(_os.path.join(_V320,'index.html')):raise SystemExit('FEHLT: 3.21-Referenzstand '+_V320+'/index.html (siehe tests/fixtures/README.txt)')
 import asyncio,subprocess,time,json,sys,os
 from playwright.async_api import async_playwright
 NEW,OLD,REF=8801,8802,8803
@@ -67,8 +69,8 @@ async def page(b,port):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pn,en=await page(b,NEW);po,eo=await page(b,OLD)
-        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.20',5,'number'],'version 3.20 / backup format 5 '+str(v))
-        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.20 · @ Joschy' in vl,vl)
+        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.21',5,'number'],'version 3.21 / backup format 5 '+str(v))
+        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.21 · @ Joschy' in vl,vl)
         # 1) joints + grip points (all strength animations + yoga loops incl. transitions, both figures, 5 moments)
         gn=await pn.evaluate(GEO);go=await po.evaluate(GEO)
         pr,er=await page(b,REF);gr=await pr.evaluate(GEO);await pr.close()
@@ -77,15 +79,15 @@ async def main():
         # bewusst geänderten Bewegungen) bleibt exakt (Toleranz 1/1000 Einheit). Neue Animationen kommen nur hinzu.
         def far(a,b_):return a is None or abs(a[0]-b_[0])>1e-3 or abs(a[1]-b_[1])>1e-3
         d320=[(k,q) for k in gr for q in gr[k] if far(gn.get(k,{}).get(q),gr[k][q])]
-        print('Abweichungen gegen 3.20:',sorted({k.split('|')[0] for k,q in d320})[:40])
-        chk(len(gn)>=len(gr)>=150*2*5 and not d320,f'joints/grip points identical to frozen 3.20: {len(gr)} frames, diffs {len(d320)} {d320[:4]}')
+        print('Abweichungen gegen den eingefrorenen Stand (3.21):',sorted({k.split('|')[0] for k,q in d320})[:40])
+        chk(len(gn)>=len(gr)>=150*2*5 and not d320,f'joints/grip points identical to frozen 3.21: {len(gr)} frames, diffs {len(d320)} {d320[:4]}')
         # b) gegen 3.0: was im 3.20-Stand noch wie 3.0 ist (ohne Kopf/Hals, die seit 3.19 nachziehen), bleibt wie 3.0
         ch30={k.split('|')[0] for k in go for q in go[k] if q not in('neck','head') and gr.get(k,{}).get(q)!=go[k][q]}
         print('seit 3.0 bewusst geändert (laut 3.20-Stand):',len(ch30))
         diff=[(k,q) for k in go for q in go[k] if k.split('|')[0] not in ch30 and q not in('neck','head') and gn.get(k,{}).get(q)!=go[k][q]]
         miss=[k for k in go if k in gr and set(go[k])-set(gn.get(k,{}))]
         na=len({k.split('|')[0] for k in gn});print('Animationen im Vergleich:',na)
-        chk(na>=503,f'all animations compared ({na}, incl. warm-up and fight)')
+        chk(na>=624,f'all animations compared ({na}, incl. warm-up and fight)')
         chk(not diff and not miss,  # 3.2: new exercises/poses are additions; all 3.0 frames must stay identical
             f'joints/grip points identical to 3.0 where 3.20 kept them: {len(gn)} frames, diffs {len(diff)} {diff[:4]}')
         grip=[q for k in gn for q in gn[k] if q in('_gH','_gH2')];chk(len(grip)>500,f'grip centres compared ({len(grip)} hand-to-device points)')

@@ -12,11 +12,11 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 
 ## Was die App kann
 - **4-Wochen-Trainingsplan** mit 12 Einheiten, der **nach erledigten Einheiten** weiterläuft (keine Einheit fällt aus, leichter Wiedereinstieg nach 14 Tagen Pause), als Push/Pull/Beine-Split (A Drücken · B Ziehen · C Beine), jede Muskelgruppe mit einer Woche Erholung. Komplett- oder Kurzversion, max. 60 Minuten inkl. Aufwärmen.
-- **259 animierte Kraft-Übungen** mit Technik-Hinweisen; Figuren abwechselnd Mann/Frau mit menschlichen Bewegungsabläufen: weiches Tempo (1 s hoch, 2 s runter), Atmung, Gewichtsverlagerung, Hände mit Fingern und abrollende Füße.
+- **319 animierte Kraft-Übungen** mit Technik-Hinweisen; Figuren abwechselnd Mann/Frau mit menschlichen Bewegungsabläufen: weiches Tempo (1 s hoch, 2 s runter), Atmung, Gewichtsverlagerung, Hände mit Fingern und abrollende Füße.
 - **Halte-Übungen und Bonus-Finisher**: jede Einheit endet mit einer Halte-Übung als Bonus, weiterhin max. 60 Minuten.
 - **Anpassung an die eigenen Geräte** (28 Geräte, Presets inkl. „Joschys Homegym“): Trainings passen sich automatisch an, „Tauschen“ bietet nur machbare Übungen derselben Muskelfunktion.
 - **Geräte-Editor**: Geräte jederzeit ändern, Gewichtslisten je Gerät (Kurzhanteln, Kettlebells, Bänder) für passende Gewichtsvorschläge, Kettlebells wahlweise in den Plan einmischen oder nur als Ersatz. Bei festen Kurzhantel-Paaren erst mehr Wiederholungen, dann das nächste Paar; das schwerste Paar ist die Obergrenze.
-- **Yoga & Dehnen** als Zusatz: **154 Haltungen in drei Stufen** (Anfänger, Fortgeschritten, Profi) mit Animation und Atem-Hinweisen, beim Wiederholen einer Woche wechseln Haltungen, Knopf „Andere Haltung“, jede als ganzer Weg Stehen → Haltung → Stehen; 24-Wochen-Plan mit einer Einheit pro Woche, **Startstufe wählbar** (Profi erst nach Sicherheitsabfrage), bei Profi-Haltungen **Sicherheits-Hinweise** und eine **leichtere Variante** auf Knopfdruck; Schnell-Dehnen und Dehnen nach dem Training.
+- **Yoga & Dehnen** als Zusatz: **215 Haltungen und Flows in drei Stufen** (Anfänger, Fortgeschritten, Profi) mit Animation und Atem-Hinweisen, beim Wiederholen einer Woche wechseln Haltungen, Knopf „Andere Haltung“, jede als ganzer Weg Stehen → Haltung → Stehen; 24-Wochen-Plan mit einer Einheit pro Woche, **Startstufe wählbar** (Profi erst nach Sicherheitsabfrage), bei Profi-Haltungen **Sicherheits-Hinweise** und eine **leichtere Variante** auf Knopfdruck; Schnell-Dehnen und Dehnen nach dem Training.
 - **41 neue Übungen ohne Geräte** in den Stufen leicht / mittel / schwer, teils mit Alltagsgegenständen (Wand, Stuhl, Tisch, Handtuch, Rucksack, Wasserflaschen); die Steigerung schlägt die nächst schwerere Variante vor, das Preset „Ohne Geräte“ bietet 12 abwechslungsreiche Einheiten.
 - **Griffkraft & Hängen**: Block am Zieh-Tag in 4 Stufen bis zum Handtuch-Hang (Zeit steigt automatisch), Farmer's Hold am Beintag, Hang-Test alle 4 Wochen mit Kurve (Ziel 1–2 Minuten frei hängen) und freiwillige Hang-Pause an freien Tagen.
 - **Animationstempo** in den Einstellungen anpassbar.
@@ -135,6 +135,7 @@ python3 tests/t40.py     # Aufwärmen 10 min: Crosstrainer zuerst, wechselnde Ü
 python3 tests/t41.py     # Kämpfen: Kategorie/Übungsdaten, Animationen (Ruck/Boden/Sack), Kampf-Einheit 1×/Woche, <= 59 min, Kurz ~30, Schwerpunkt, Runden-Timer, Partner, Geräte, Migration/Backup, Kreidetafel, Kraftplan exakt wie 3.14
 python3 tests/t43.py     # JAI 3.17: Ansage-Reihenfolge Kampf (solo/Partner), Timer, Aufwärmen, Yoga, Hang; alle 95 neuen IDs, keine Überlagerung, JAI aus still
 python3 tests/t44.py     # Kurzhanteln 3.18: Paare 22,5/25 kg vorhanden, Plan steigert bis 25 kg, Migration 3.17 -> 3.18 idempotent, Backup v5
+python3 tests/t45.py     # 3.21: 60 neue Kraft-Übungen + 61 Yoga-Haltungen/Flows (Daten, Animation m/f, Geräte, Plan), JAI neu321 vorbereitet (ohne Clip still)
 python3 tests/t42.py     # Freier Timer: 0:30–5:00, Start/Pause/Abbruch/Neustart, alle Trainings-Ansichten, nichts verdeckt (360 px), Ende mit Ton/Vibration, Hintergrund, Backup
 HOMEGYM_EXTRAS_PW=… python3 tests/t35.py   # Extras: Freischaltung, Speicherung, Backup inkl. 3.2-Backup, Zufällig pro Training, Vorschau (Kennwort per Umgebungsvariable)
 ```

@@ -49,3 +49,12 @@ v320/index.html eingefrorener Referenzstand der Version 3.20 nach dem Feinschlif
 
 Neu erzeugen:   unzip -p releases/Homegym-3.20.apk assets/index.html > tests/fixtures/v320/index.html
 Anderer Ordner: Umgebungsvariable HOMEGYM_V320=<ordner mit index.html>
+
+Testdaten für tests/t29.py (3.21)
+
+v321/index.html eingefrorener Stand nach Version 3.21 (Build von src auf Branch v321, vor dem Einfrieren
+                lieferte t29 gegen v320 für alle 503 alten Animationen 0 Abweichungen). t29 vergleicht seit
+                3.21 alle 624 Animationen mit diesem Stand. v320/index.html bleibt als älterer Stand liegen.
+
+Neu erzeugen:   python3 tools/build_html.py tests/fixtures/v321/index.html (nur nach bewusster Änderung)
+Anderer Ordner: Umgebungsvariable HOMEGYM_V321=<ordner mit index.html>

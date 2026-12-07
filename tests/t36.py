@@ -6,6 +6,8 @@
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
+import json as _json
+PEND=[e['id'] for e in _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),'jai','manifest.json'),encoding='utf-8'))['groups'].get('neu321',[]) if e.get('pending')]
 import asyncio,subprocess,time,sys
 from playwright.async_api import async_playwright
 srv=subprocess.Popen([sys.executable,'-m','http.server','8836','-d',_OUTDIR],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
@@ -51,15 +53,16 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.20',5],'Version 3.20, Backup-Format bleibt 5 '+str(v))
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.21',5],'Version 3.21, Backup-Format bleibt 5 '+str(v))
         # ---------- 1) coverage ----------
-        r=await pg.evaluate("""async()=>{const exMiss=Object.keys(EX).filter(k=>!jaiEx(k).length),yMiss=Object.keys(YP).filter(k=>!jaiYoga(k).length);
+        r=await pg.evaluate("""async(PEND)=>{const pe=new Set(PEND);/* 3.21: Namen der neuen Übungen (manifest neu321) sind noch nicht aufgenommen, bis dahin still */const exMiss=Object.keys(EX).filter(k=>!jaiEx(k).length&&!pe.has('ex_'+k)),yMiss=Object.keys(YP).filter(k=>!jaiYoga(k).length&&!pe.has('yoga_'+k));
           const prog=[...new Set(PROGRAM.flatMap(b=>b.days.flatMap(d=>[...d.items.map(x=>x[0]),d.fin[0]])))].filter(k=>!jaiEx(k).length);
-          const kx=Object.keys(KXD).filter(k=>!jaiEx(k).length),hg=HG_ALL.filter(k=>!jaiEx(k).length);
-          const own=Object.keys(EX).filter(k=>jaiEx(k)[0]!=='ex_'+k);
+          const kx=Object.keys(KXD).filter(k=>!jaiEx(k).length&&!pe.has('ex_'+k)),hg=HG_ALL.filter(k=>!jaiEx(k).length);
+          const own=Object.keys(EX).filter(k=>!pe.has('ex_'+k)&&jaiEx(k)[0]!=='ex_'+k);
           const files=[];for(const id of JAI_IDS){const r=await fetch('jai/'+id+'.mp3',{method:'HEAD'});if(!r.ok)files.push(id)}
           return{ex:Object.keys(EX).length,yp:Object.keys(YP).length,exMiss,yMiss,prog,kx,hg,own,files,ids:JAI_IDS.size,nx:JAI_IDS.has('u_als_naechstes'),
-            al:['seitstuetz','unterarmstuetz','superman'].map(k=>jaiYoga(k)[0])}}""")
+            al:['seitstuetz','unterarmstuetz','superman'].map(k=>jaiYoga(k)[0]),pend:PEND.filter(id=>JAI_IDS.has(id)||(id.startsWith('ex_')?jaiEx(id.slice(3)).length:jaiYoga(id.slice(5)).length)).length}}""",PEND)
+        chk(len(PEND)==121 and r['pend']==0,f"3.21: {len(PEND)} neue Namen vorbereitet (neu321), ohne Datei still ({r['pend']} aktiv)")
         chk(not r['exMiss'] and not r['prog'] and not r['kx'] and not r['hg'],f"alle {r['ex']} Übungen (program/kraft/hang) haben einen Namens-Clip {r['exMiss'][:5]}")
         chk(not r['own'],f"jede Übung hat ihren eigenen Clip (kein Ausweichen auf die Basisübung) {r['own'][:5]}")
         chk(not r['yMiss'],f"alle {r['yp']} Yoga-Haltungen haben einen Namens-Clip {r['yMiss'][:5]}")
