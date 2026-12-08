@@ -6705,7 +6705,7 @@
    "pruefung": "Schnitt per Wort-Zeitstempel + Energie-Feintrimm (Rand < -44 dB, nichts abgeschnitten), fx_apply (leicht, -16 LUFS); Stichprobe Längen/Reihenfolge"
   }
  },
- "total_chars": 19891,
+ "total_chars": 22975,
  "note": "batch_03–07: jeder Eintrag 'Text …' getrennt durch Leerzeile; erste Zeile 'Systemstart. …', letzte 'Systemende. …' (verwerfen). batch_01/02 nur noch Referenz.",
  "total_chars_open": 0,
  "credits_spent": 11485.5

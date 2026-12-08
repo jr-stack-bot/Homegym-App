@@ -6,6 +6,8 @@
 #    (Mann + Frau), jede genau einmal im 24-Wochen-Plan, Plan-Dauer bleibt bei der Zielzeit.
 # 3) JAI: 121 Einträge in manifest.json (Gruppe neu321, batch_23–26, erzeugt und geschnitten); alle IDs sind in JAI_IDS, jede Datei
 #    existiert, Ansage = Name + Sätze/Wiederholungen bzw. Haltezeit.
+# 4) Abnahme 3.21: Hackenschmidt (Stange hinter den Beinen), Halbes Kamel (Hand an der Ferse), Uttana Padasana (Scheitel auf
+#    der Matte), Handgelenk-Curls (Unterarme auf den Oberschenkeln), Jefferson Curl (Sicherheitshinweis).
 # Aufruf: python3 -I tests/t45.py  (HOMEGYM_OUT = Ordner mit index.html, Standard out/)
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -32,6 +34,10 @@ JS=r"""([KX,YK])=>{const r={};const c=document.createElement('canvas');c.style.c
  const inPlan={};for(let w=1;w<=YN;w++)for(const it of yPlan(w).items)inPlan[it.k]=(inPlan[it.k]||0)+1;r.yplan=YK.filter(k=>inPlan[k]!==1);
  r.ytime=[];for(let w=1;w<=YN;w++){const p=yPlan(w);if(Math.abs(p.secs-yTarget(w))>90)r.ytime.push([w,p.secs,yTarget(w)])}
  const names=Object.keys(EX).map(k=>EX[k].n.toLowerCase()).concat(Object.keys(YP).map(k=>YP[k].n.toLowerCase()));const nn=KX.map(k=>EX[k].n.toLowerCase()).concat(YK.map(k=>YP[k].n.toLowerCase()));r.dups=nn.filter(n=>names.filter(x=>x===n).length>1);
+ const so=(d,P)=>solve({...d[P],anchor:d.anchor,at:d[P].at||d.at});{const d=AN.hackensq,a=so(d,'A'),b=so(d,'B');r.hack=[a.hand[0]<a.knee[0]-12&&a.hand[0]>a.hip[0]&&a.hand[1]<a.hip[1],b.hand[0]<b.hip[0]-6,d._bc===0]}
+ {const d=YP.halbkamel.an,o=so(d,'A');r.kamel=Math.hypot(o.hand[0]-o.ankle[0],o.hand[1]-o.ankle[1])}
+ {const d=YP.uttanapad.an,o=so(d,'A');r.utt=[o.head[1],o.hip[1]]}
+ r.wrist=['wristcurl','revwrist'].map(k=>{const d=AN[k],o=so(d,'A');return o.elbow[0]>o.hip[0]+15&&o.elbow[0]<o.knee[0]&&Math.abs(o.elbow[1]-o.hip[1]-9)<5&&o.hand[0]>o.knee[0]});r.jeff=EX.jeffcurl.note||'';
  r.nEX=Object.keys(EX).length;r.nYP=YKEYS.length;r.nAN=Object.keys(AN).length;
  r.jai=[...KX.map(k=>'ex_'+k),...YK.map(k=>'yoga_'+k)].filter(id=>JAI_IDS.has(id));r.ids=JAI_IDS.size;
  S.profile={name:'Joschy',gear:[...JOSCHYGEAR],preset:'joschy'};const it={ex:KX[0],sets:3,lo:8,hi:12};r.seq=jaiExSeq(it,{sets:[{w:0}]});
@@ -49,6 +55,11 @@ async def main():
         chk(not r['ybad'],f"Yoga: alle Felder + Weg-Animation m/f {r['ybad'][:5]}")
         chk(not r['yplan'],f"Yoga: jede neue Haltung genau einmal im 24-Wochen-Plan {r['yplan'][:5]}")
         chk(not r['ytime'],f"Yoga: Plan-Dauer bleibt bei der Zielzeit {r['ytime'][:3]}")
+        chk(all(r['hack']),f"Hackenschmidt: Stange hinter den Beinen (unten hinter dem Knie, oben hinter dem Oberschenkel, nicht vor die Schienbeine geschoben) {r['hack']}")
+        chk(r['kamel']<14,f"Halbes Kamel: Hand an der Ferse (Abstand {r['kamel']:.1f})")
+        chk(r['utt'][0]<14,f"Uttana Padasana: Scheitel auf der Matte (Kopf {r['utt'][0]:.1f}, Hüfte {r['utt'][1]:.1f})")
+        chk(all(r['wrist']),f"Handgelenk-Curls: Unterarme liegen auf den Oberschenkeln, Handgelenke über den Knien {r['wrist']}")
+        chk('leichtes Gewicht' in r['jeff'] and 'Rückenbeschwerden' in r['jeff'],f"Jefferson Curl: Sicherheitshinweis ({r['jeff']})")
         chk(not r['dups'],f"neue Namen kommen nur einmal vor {r['dups'][:5]}")
         chk(r['nEX']>=259+60 and r['nYP']>=154+60 and r['nAN']>=503+120,f"Bestand {r['nEX']} Übungen, {r['nYP']} Haltungen, {r['nAN']} Animationen")
         files=set(f[:-4] for f in _os.listdir(_os.path.join(_OUTDIR,'jai'))) if _os.path.isdir(_os.path.join(_OUTDIR,'jai')) else set()
