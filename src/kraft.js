@@ -893,4 +893,13 @@ Object.assign(AN,{
 const KX321=new Set(["dbbenchuni", "pushplus", "handrelease", "deficitpush", "isopress", "scaption", "lhspu", "cubanpress", "halfkneelpress", "bbseatpress", "bbhighpull", "meadows", "tbarrow", "yatesrow", "frontlever", "zottman", "waitercurl", "jmpress", "tatepress", "wristcurl", "revwrist", "curlpress", "latstep", "skatersq", "cyclistsq", "ohsquat", "hackensq", "revnordic", "squatcalf", "ohlunge", "bstance", "deficitdl", "suitcasedl", "clamshell", "adduction", "copenhagen", "jeffcurl", "dbswing", "dragonflag", "lsit", "hollowrock", "bearhold", "toetouch", "windmill", "sideplankreach", "kneelthrust", "obliquecrunch", "hanglsit", "ohcarry", "rackcarry", "squatthrust", "crossint", "inclwalk", "hangclean", "jumplunge", "tuckjump", "squatjack", "lathop", "fastfeet", "starjump"]);
 {const _rp=kxRotPool;kxRotPool=function(d,it){return _rp(d,it).filter(k=>!KX321.has(k))}}
 for(const D of DAYS)DAYFIN[D]=DAYFIN[D].filter(k=>!KX321.has(k));
+/* 3.21: Tauschen bietet zusätzlich bis zu 2 der neuen Übungen an (gleicher Tag, gleiches Muster, Geräte vorhanden). Nur der Dialog,
+   Wechselzyklus/Finisher/Pläne bleiben unverändert; die Auswahl wechselt je nach Ausgangsübung und Kalenderwoche (fester Hash, keine Zufallszahl). */
+{const _sp=swapPool;swapPool=function(it,day){const base=_sp(it,day);if(!it||it.hfin||it.blk||it.fin||!EX[it.ex])return base;day=day||(S.session&&S.session.plan)||"A";
+  const have=base.filter(k=>KX321.has(k)).length;if(have>=2)return base;const used=new Set((S.session&&S.session.items||[]).map(x=>x.ex));
+  const isT=k=>EX[k].type==="time";const sub=SUB[it.ex];const rear=it.ex==="facepull"||sub==="rear";const lv=k=>EX[k].lvl||2,l0=lv(it.ex);
+  const wk=(S.session&&S.session.week)||0;const hs=k=>{let h=7;for(const ch of it.ex+"|"+k+"|"+wk)h=(h*31+ch.charCodeAt(0))%1000003;return h};
+  const add_=[...KX321].filter(k=>EX[k]&&!base.includes(k)&&!used.has(k)&&k!==it.ex&&(DAYEX[day]||[]).includes(k)&&(rear?["rear","rowp"].includes(SUB[k]):SUB[k]===sub)&&isT(k)===isT(it.ex)&&!isHoldEx(k)&&canDo(k)&&AN[animOf(k)])
+    .sort((a,b)=>(!!EX[a].jr)-(!!EX[b].jr)||(lv(a)>l0+1)-(lv(b)>l0+1)||hs(a)-hs(b));
+  return[...base,...add_.slice(0,2-have)]}}
 

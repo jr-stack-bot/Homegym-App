@@ -284,3 +284,131 @@ Korrigiert (batch_05 neu geschnitten): last_set, pr, inc_weight, same_weight, se
 
 ## Ausreißer
 - keine
+
+## 3.21: Namen der neuen Übungen und Haltungen (batch_23–26, 121 Clips)
+Schnitt nach ElevenLabs-Wort-Zeitstempeln (Text je Eintrag wortgleich zum Manifest), Feintrimm per Energiehülle (-38 dB, 25 ms Rand), Gegenprobe: Sprechpausen >= 300 ms ergeben dieselben Segmente (einzige innere Pause: ex_clamshell „Muschel. Kläm-Schells.“). Clipränder < -44 dB, keine Überlappung. Ohne ASR (kein Modell offline); Inhalt über die Wort-Zeitstempel gesichert.
+Verhältnis Sprechzeit/erwartet: 0.71–2.21; außerhalb 0,6–1,6: yoga_hundbrett, ex_cyclistsq, ex_clamshell, ex_squatthrust. Erklärt und in Ordnung: Silbenmodell unterschätzt Konsonantenhäufungen („Skwott Srasts“, „Hund-Brett-Flow“), ex_cyclistsq und ex_clamshell haben eine Satzpause im Text; die Clipdauer liegt bei allen innerhalb der Wortspanne + Rand (kein Nachbar-Wort im Clip).
+
+| id | Batch | Silben | Dauer s | Sprechzeit s | erwartet s | Verhältnis | Text |
+|---|---|---|---|---|---|---|---|
+| yoga_gebet | 23 | 4 | 0.89 | 0.69 | 0.82 | 0.85 | Gebetshaltung. |
+| yoga_halbsonne | 23 | 5 | 1.18 | 0.97 | 0.95 | 1.02 | Halber Sonnengruß. |
+| yoga_stuhlflow | 23 | 2 | 0.94 | 0.75 | 0.54 | 1.38 | Stuhl-Flow. |
+| yoga_goettinflow | 23 | 3 | 0.91 | 0.71 | 0.68 | 1.04 | Göttin-Flow. |
+| yoga_ujjayi | 23 | 4 | 1.10 | 0.90 | 0.82 | 1.10 | Udschai-Atmung. |
+| yoga_boxatmung | 23 | 3 | 1.04 | 0.84 | 0.68 | 1.24 | Box-Atmung. |
+| yoga_siddhasana | 23 | 5 | 1.23 | 1.02 | 0.95 | 1.07 | Vollkommener Sitz. |
+| yoga_palming | 23 | 5 | 1.23 | 1.02 | 0.95 | 1.07 | Augen-Palmieren. |
+| yoga_sufi | 23 | 4 | 1.12 | 0.91 | 0.82 | 1.12 | Sufi-Kreisen. |
+| yoga_muehle | 23 | 4 | 0.97 | 0.76 | 0.82 | 0.93 | Mühle drehen. |
+| yoga_rudern | 23 | 5 | 1.25 | 1.05 | 0.95 | 1.10 | Rudern im Sitzen. |
+| yoga_seilziehen | 23 | 6 | 1.54 | 1.35 | 1.09 | 1.24 | Seilziehen im Sitzen. |
+| yoga_rueckenschaukel | 23 | 4 | 0.97 | 0.76 | 0.82 | 0.93 | Rückenschaukel. |
+| yoga_beinedecke | 23 | 5 | 1.07 | 0.88 | 0.95 | 0.92 | Beine zur Decke. |
+| yoga_radfahren | 23 | 6 | 1.41 | 1.21 | 1.09 | 1.11 | Radfahren im Liegen. |
+| yoga_beinkreisen | 23 | 6 | 1.36 | 1.16 | 1.09 | 1.07 | Beinkreisen im Liegen. |
+| yoga_bauchatmung | 23 | 6 | 1.38 | 1.19 | 1.09 | 1.09 | Bauchatmung im Liegen. |
+| yoga_brueckeflow | 23 | 3 | 0.97 | 0.77 | 0.68 | 1.13 | Brücken-Flow. |
+| yoga_kobraflow | 23 | 3 | 1.04 | 0.84 | 0.68 | 1.24 | Kobra-Flow. |
+| yoga_fischflattern | 23 | 4 | 1.07 | 0.87 | 0.82 | 1.07 | Flatternder Fisch. |
+| yoga_sonnenvogel | 23 | 4 | 0.97 | 0.76 | 0.82 | 0.93 | Sonnenvogel. |
+| yoga_katzenkreise | 23 | 4 | 1.15 | 0.96 | 0.82 | 1.18 | Katzenkreise. |
+| yoga_lungeflow | 23 | 5 | 1.23 | 1.02 | 0.95 | 1.07 | Ausfallschritt-Welle. |
+| yoga_knieschaukel | 23 | 8 | 1.72 | 1.51 | 1.36 | 1.11 | Knie-Kreisen in Rückenlage. |
+| yoga_bhastrika | 23 | 5 | 1.41 | 1.20 | 0.95 | 1.26 | Blasebalg-Atmung. |
+| yoga_fusskreisen | 23 | 6 | 1.72 | 1.53 | 1.09 | 1.41 | Fußkreisen im Langsitz. |
+| yoga_ellbogenbeugen | 23 | 8 | 1.57 | 1.36 | 1.36 | 1.00 | Ellbogenbeugen im Sitzen. |
+| yoga_sitzflow | 23 | 7 | 1.65 | 1.45 | 1.22 | 1.18 | Sitzender Vorbeuge-Flow. |
+| yoga_mondflow | 23 | 6 | 1.80 | 1.61 | 1.09 | 1.48 | Halbmond-Seitbeuge-Flow. |
+| yoga_tanzkrieger | 23 | 5 | 1.12 | 0.93 | 0.95 | 0.98 | Tanzender Krieger. |
+| yoga_kriegerwinkel | 24 | 6 | 1.59 | 1.40 | 1.09 | 1.29 | Krieger-Seitwinkel-Flow. |
+| yoga_skandaflow | 24 | 6 | 1.49 | 1.28 | 1.09 | 1.18 | Seitlicher Ausfall-Flow. |
+| yoga_bootwippe | 24 | 4 | 0.78 | 0.58 | 0.82 | 0.71 | Boot-Wippe. |
+| yoga_kamelflow | 24 | 3 | 0.97 | 0.76 | 0.68 | 1.12 | Kamel-Flow. |
+| yoga_halbkamel | 24 | 4 | 1.07 | 0.87 | 0.82 | 1.07 | Halbes Kamel. |
+| yoga_ausfallfuss | 24 | 8 | 1.99 | 1.78 | 1.36 | 1.31 | Tiefer Ausfallschritt mit Fußgriff. |
+| yoga_drehhoherausfall | 24 | 8 | 1.67 | 1.46 | 1.36 | 1.07 | Gedrehter hoher Ausfallschritt. |
+| yoga_drehseitwinkel | 24 | 6 | 1.31 | 1.11 | 1.09 | 1.02 | Gedrehter Seitwinkel. |
+| yoga_rueckgebet | 24 | 8 | 1.54 | 1.35 | 1.36 | 0.99 | Umgekehrte Gebetshaltung. |
+| yoga_zehgriff | 24 | 6 | 1.38 | 1.18 | 1.09 | 1.08 | Zehengriff-Vorbeuge. |
+| yoga_zehenhocke | 24 | 4 | 0.84 | 0.64 | 0.82 | 0.78 | Zehenhocke. |
+| yoga_drehhocke | 24 | 5 | 0.99 | 0.79 | 0.95 | 0.83 | Gedrehte Hocke. |
+| yoga_kreuzvorbeuge | 24 | 9 | 1.80 | 1.60 | 1.50 | 1.07 | Vorbeuge mit gekreuzten Beinen. |
+| yoga_vorbeugeschulter | 24 | 8 | 1.54 | 1.33 | 1.36 | 0.98 | Vorbeuge mit Schulteröffner. |
+| yoga_hundoffen | 24 | 7 | 1.54 | 1.33 | 1.22 | 1.09 | Hund mit offener Hüfte. |
+| yoga_kniezurnase | 24 | 4 | 1.04 | 0.85 | 0.82 | 1.04 | Knie zur Nase. |
+| yoga_hundbrett | 24 | 3 | 1.38 | 1.18 | 0.68 | 1.74 | Hund-Brett-Flow. |
+| yoga_delfinwippe | 24 | 4 | 0.99 | 0.79 | 0.82 | 0.97 | Delfin-Wippe. |
+| yoga_tischflow | 24 | 2 | 0.91 | 0.70 | 0.54 | 1.29 | Tisch-Flow. |
+| yoga_schlaftaube | 24 | 5 | 1.15 | 0.95 | 0.95 | 1.00 | Schlafende Taube. |
+| yoga_blockschulter | 24 | 7 | 1.80 | 1.59 | 1.22 | 1.30 | Schulteröffner kniend mit Block. |
+| yoga_halbseitstuetz | 24 | 4 | 1.33 | 1.14 | 0.82 | 1.40 | Halber Seitstütz. |
+| yoga_uttanapad | 24 | 9 | 1.85 | 1.64 | 1.50 | 1.10 | Haltung mit ausgestreckten Beinen. |
+| yoga_kniekreisen | 24 | 6 | 1.46 | 1.26 | 1.09 | 1.16 | Knie-Kreisen im Sitzen. |
+| yoga_dreieckflow | 24 | 3 | 0.99 | 0.79 | 0.68 | 1.16 | Dreieck-Flow. |
+| yoga_kriegerflow | 24 | 4 | 1.28 | 1.09 | 0.82 | 1.34 | Krieger eins Flow. |
+| yoga_zuckerrohr | 24 | 3 | 0.89 | 0.68 | 0.68 | 1.00 | Zuckerrohr. |
+| yoga_meerjungfrau | 24 | 4 | 0.99 | 0.79 | 0.82 | 0.97 | Meerjungfrau. |
+| yoga_wildding | 24 | 3 | 0.89 | 0.69 | 0.68 | 1.01 | Wildes Ding. |
+| yoga_kriegerwaage | 24 | 6 | 1.38 | 1.17 | 1.09 | 1.08 | Krieger-Waage-Flow. |
+| yoga_tor | 25 | 1 | 0.57 | 0.38 | 0.41 | 0.93 | Tor. |
+| ex_dbbenchuni | 25 | 10 | 2.06 | 1.87 | 1.63 | 1.15 | Einarmiges Kurzhantel-Bankdrücken. |
+| ex_pushplus | 25 | 4 | 1.15 | 0.94 | 0.82 | 1.15 | Liegestütz-Plus. |
+| ex_handrelease | 25 | 7 | 1.72 | 1.51 | 1.22 | 1.23 | Händ-Riliehs-Liegestütze. |
+| ex_deficitpush | 25 | 11 | 2.25 | 2.05 | 1.77 | 1.16 | Defizit-Liegestütze auf Kurzhanteln. |
+| ex_isopress | 25 | 8 | 1.75 | 1.55 | 1.36 | 1.14 | Isometrisches Brustdrücken. |
+| ex_scaption | 25 | 4 | 1.10 | 0.90 | 0.82 | 1.10 | Skäpschen-Heben. |
+| ex_lhspu | 25 | 10 | 2.09 | 1.88 | 1.63 | 1.15 | El-Handstand-Liegestütze an der Wand. |
+| ex_cubanpress | 25 | 3 | 1.10 | 0.89 | 0.68 | 1.31 | Kjubän Press. |
+| ex_halfkneelpress | 25 | 10 | 2.27 | 2.08 | 1.63 | 1.27 | Halbkniendes Schulterdrücken einarmig. |
+| ex_bbseatpress | 25 | 9 | 1.93 | 1.72 | 1.50 | 1.15 | Langhantel-Schulterdrücken sitzend. |
+| ex_bbhighpull | 25 | 5 | 1.31 | 1.10 | 0.95 | 1.16 | Langhantel-Hai-Pull. |
+| ex_meadows | 25 | 4 | 1.18 | 0.97 | 0.82 | 1.19 | Meddos-Rudern. |
+| ex_tbarrow | 25 | 9 | 2.04 | 1.83 | 1.50 | 1.22 | Tie-Bar-Rudern mit der Langhantel. |
+| ex_yatesrow | 25 | 8 | 1.62 | 1.41 | 1.36 | 1.04 | Jäits-Rudern im Untergriff. |
+| ex_frontlever | 25 | 6 | 1.46 | 1.25 | 1.09 | 1.15 | Gehockter Front Liewer. |
+| ex_zottman | 25 | 3 | 1.15 | 0.96 | 0.68 | 1.41 | Zottmän-Körls. |
+| ex_waitercurl | 25 | 4 | 1.15 | 0.96 | 0.82 | 1.18 | Wäiter Körls. |
+| ex_jmpress | 25 | 4 | 1.07 | 0.87 | 0.82 | 1.07 | Dschäi-Emm-Press. |
+| ex_tatepress | 25 | 3 | 1.04 | 0.84 | 0.68 | 1.24 | Täit Press. |
+| ex_wristcurl | 25 | 4 | 1.23 | 1.03 | 0.82 | 1.26 | Handgelenk-Körls. |
+| ex_revwrist | 25 | 6 | 1.85 | 1.65 | 1.09 | 1.52 | Riwörs-Handgelenk-Körls. |
+| ex_curlpress | 25 | 7 | 1.91 | 1.70 | 1.22 | 1.39 | Körl änd Press mit Kurzhanteln. |
+| ex_latstep | 25 | 5 | 1.46 | 1.26 | 0.95 | 1.32 | Seitliche Stepp-Apps. |
+| ex_skatersq | 25 | 4 | 1.18 | 0.97 | 0.82 | 1.19 | Skäiter Skwott. |
+| ex_cyclistsq | 25 | 7 | 2.35 | 2.16 | 1.22 | 1.76 | Saiklist Skwott, Fersen erhöht. |
+| ex_ohsquat | 25 | 6 | 1.44 | 1.24 | 1.09 | 1.14 | Überkopf-Kniebeuge. |
+| ex_hackensq | 25 | 10 | 2.12 | 1.92 | 1.63 | 1.18 | Hackenschmidt-Kniebeuge mit Langhantel. |
+| ex_revnordic | 25 | 4 | 1.41 | 1.21 | 0.82 | 1.48 | Riwörs Nordic. |
+| ex_squatcalf | 25 | 8 | 1.70 | 1.50 | 1.36 | 1.10 | Kniebeuge mit Wadenheben. |
+| ex_ohlunge | 26 | 11 | 2.27 | 2.07 | 1.77 | 1.17 | Ausfallschritte mit Kurzhantel über Kopf. |
+| ex_bstance | 26 | 5 | 1.59 | 1.40 | 0.95 | 1.47 | Bie-Ständs-Kreuzheben. |
+| ex_deficitdl | 26 | 6 | 1.46 | 1.26 | 1.09 | 1.16 | Defizit-Kreuzheben. |
+| ex_suitcasedl | 26 | 8 | 1.88 | 1.69 | 1.36 | 1.24 | Koffer-Kreuzheben einseitig. |
+| ex_clamshell | 26 | 4 | 2.01 | 1.80 | 0.82 | 2.21 | Muschel. Kläm-Schells. |
+| ex_adduction | 26 | 10 | 1.91 | 1.70 | 1.63 | 1.04 | Adduktoren-Heben in Seitlage. |
+| ex_copenhagen | 26 | 6 | 1.41 | 1.22 | 1.09 | 1.12 | Kopenhagen-Seitstütz. |
+| ex_jeffcurl | 26 | 4 | 1.12 | 0.93 | 0.82 | 1.14 | Dscheffersen Körl. |
+| ex_dbswing | 26 | 4 | 1.07 | 0.88 | 0.82 | 1.08 | Kurzhantel-Swing. |
+| ex_dragonflag | 26 | 3 | 0.94 | 0.73 | 0.68 | 1.07 | Dräggen Fläg. |
+| ex_lsit | 26 | 6 | 1.52 | 1.32 | 1.09 | 1.21 | El-Sitz auf Kurzhanteln. |
+| ex_hollowrock | 26 | 3 | 0.89 | 0.68 | 0.68 | 1.00 | Hollo Rocks. |
+| ex_bearhold | 26 | 5 | 1.23 | 1.02 | 0.95 | 1.07 | Bärenstütz halten. |
+| ex_toetouch | 26 | 9 | 1.54 | 1.34 | 1.50 | 0.90 | Zehen-Tippen in Rückenlage. |
+| ex_windmill | 26 | 7 | 1.46 | 1.27 | 1.22 | 1.04 | Windmühle mit Kurzhantel. |
+| ex_sideplankreach | 26 | 6 | 1.54 | 1.34 | 1.09 | 1.23 | Seitstütz mit Durchfädeln. |
+| ex_kneelthrust | 26 | 6 | 1.52 | 1.31 | 1.09 | 1.20 | Hüftstrecken im Kniestand. |
+| ex_obliquecrunch | 26 | 5 | 1.20 | 1.00 | 0.95 | 1.05 | Seitliche Krantsches. |
+| ex_hanglsit | 26 | 6 | 1.18 | 0.98 | 1.09 | 0.90 | El-Hang an der Stange. |
+| ex_ohcarry | 26 | 9 | 1.65 | 1.45 | 1.50 | 0.97 | Überkopf-Tragen mit Kurzhantel. |
+| ex_rackcarry | 26 | 8 | 1.78 | 1.57 | 1.36 | 1.15 | Front-Räck-Tragen mit Kurzhanteln. |
+| ex_squatthrust | 26 | 2 | 1.10 | 0.89 | 0.54 | 1.64 | Skwott Srasts. |
+| ex_crossint | 26 | 7 | 1.23 | 1.02 | 1.22 | 0.83 | Crosstrainer-Intervalle. |
+| ex_inclwalk | 26 | 6 | 1.36 | 1.16 | 1.09 | 1.07 | Laufband bergauf gehen. |
+| ex_hangclean | 26 | 6 | 1.41 | 1.22 | 1.09 | 1.12 | Häng Klien mit Langhantel. |
+| ex_jumplunge | 26 | 5 | 1.23 | 1.03 | 0.95 | 1.08 | Ausfallschritt-Sprünge. |
+| ex_tuckjump | 26 | 3 | 0.78 | 0.58 | 0.68 | 0.85 | Hocksprünge. |
+| ex_squatjack | 26 | 6 | 1.23 | 1.03 | 1.09 | 0.95 | Kniebeugen-Hampelmann. |
+| ex_lathop | 26 | 5 | 1.07 | 0.86 | 0.95 | 0.90 | Seitliche Hüpfer. |
+| ex_fastfeet | 26 | 4 | 0.91 | 0.72 | 0.82 | 0.88 | Schnelle Füße. |
+| ex_starjump | 26 | 3 | 0.91 | 0.71 | 0.68 | 1.04 | Sternsprünge. |

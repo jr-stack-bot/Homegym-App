@@ -1,11 +1,11 @@
 # Homegym 3.21 @ Joschy – t45: neue Übungen (60 Kraft, 61 Yoga/Flows) und vorbereitete JAI-Clips
 # 1) Kraft: 60 neue Übungen in EX mit Kategorie/Bewegungsmuster/Tag, Anleitung (4 Punkte), Fehlern, Atmung, Stufe, Bereich, leichterer
 #    Variante (vorhanden), Animation (Mann + Frau zeichnen ohne Fehler), Joschys Geräte reichen; keine doppelten Namen; im Wechselzyklus
-#    Tauschen bietet sie an, Wechselzyklus und Finisher bleiben wie 3.20 (Pläne exakt wie bisher).
+#    Tauschen bietet bis zu 2 davon an (je nach Ausgangsübung und Woche, mind. 25 verschiedene), Wechselzyklus und Finisher bleiben wie 3.20 (Pläne exakt wie bisher).
 # 2) Yoga: 61 neue Haltungen/Flows in YP (Stufe, Region, 3 Hinweise, Atem, Haltezeit, Profi mit leichterer Variante), Animation mit Weg
 #    (Mann + Frau), jede genau einmal im 24-Wochen-Plan, Plan-Dauer bleibt bei der Zielzeit.
-# 3) JAI: 121 Einträge in manifest.json (Gruppe neu321, batch_23–26, noch nicht erzeugt); ohne Clip-Datei bleiben die IDs aus JAI_IDS
-#    heraus (Ansage still wie bisher), die übrigen Teile der Ansage (Sätze/Wiederholungen bzw. Haltezeit) kommen weiter.
+# 3) JAI: 121 Einträge in manifest.json (Gruppe neu321, batch_23–26, erzeugt und geschnitten); alle IDs sind in JAI_IDS, jede Datei
+#    existiert, Ansage = Name + Sätze/Wiederholungen bzw. Haltezeit.
 # Aufruf: python3 -I tests/t45.py  (HOMEGYM_OUT = Ordner mit index.html, Standard out/)
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -36,7 +36,7 @@ JS=r"""([KX,YK])=>{const r={};const c=document.createElement('canvas');c.style.c
  r.jai=[...KX.map(k=>'ex_'+k),...YK.map(k=>'yoga_'+k)].filter(id=>JAI_IDS.has(id));r.ids=JAI_IDS.size;
  S.profile={name:'Joschy',gear:[...JOSCHYGEAR],preset:'joschy'};const it={ex:KX[0],sets:3,lo:8,hi:12};r.seq=jaiExSeq(it,{sets:[{w:0}]});
  const picks={};for(let rr=1;rr<=4;rr++){KX_MEMO.k=null;const P=kxRoundPlan(rr);for(const x in P)for(const i in P[x].pick)picks[P[x].pick[i]]=1}r.rot=KX.filter(k=>picks[k]);r.fin=KX.filter(k=>DAYS.some(D=>DAYFIN[D].includes(k)));
- const sw=new Set();for(let w=1;w<=4;w++)for(const d of DAYS)for(const it of planItems(d,false,w))for(const k of swapPool(it,d))sw.add(k);r.swap=KX.filter(k=>sw.has(k));return r}"""
+ const sw=new Set();let big=0;for(let w=1;w<=24;w++)for(const d of DAYS){const items=planItems(d,false,w);S.session={plan:d,items,week:w};for(const it of items){const p=swapPool(it,d);if(p.filter(k=>KX321.has(k)).length>2)big++;for(const k of p)sw.add(k)}S.session=null}r.big=big;r.swap=KX.filter(k=>sw.has(k));return r}"""
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844});errs=[]
@@ -52,12 +52,12 @@ async def main():
         chk(not r['dups'],f"neue Namen kommen nur einmal vor {r['dups'][:5]}")
         chk(r['nEX']>=259+60 and r['nYP']>=154+60 and r['nAN']>=503+120,f"Bestand {r['nEX']} Übungen, {r['nYP']} Haltungen, {r['nAN']} Animationen")
         files=set(f[:-4] for f in _os.listdir(_os.path.join(_OUTDIR,'jai'))) if _os.path.isdir(_os.path.join(_OUTDIR,'jai')) else set()
-        chk(all(i in files for i in r['jai']),f"nur Clips mit Datei sind aktiv ({len(r['jai'])} aktiv, JAI_IDS {r['ids']})")
-        chk(r['seq'][-2:]==['u_wiederholungen','u_pro_seite'] or 'u_wiederholungen' in r['seq'],f"Ansage ohne Namens-Clip spricht Sätze/Wiederholungen weiter {r['seq']}")
+        chk(len(r['jai'])==len(NEU) and all(i in files for i in r['jai']),f"alle {len(NEU)} neuen Namen aktiv, jede Datei vorhanden ({len(r['jai'])} aktiv, JAI_IDS {r['ids']})")
+        chk(r['seq'][0]=='ex_'+KX[0] and 'u_wiederholungen' in r['seq'],f"Ansage: Name + Sätze/Wiederholungen {r['seq']}")
         chk(not r['rot'] and not r['fin'],f"Wechselzyklus und Finisher bleiben wie 3.20 (keine neuen Übungen eingesetzt) {r['rot'][:3]} {r['fin'][:3]}")
-        chk(len(r['swap'])>=3,f"Tauschen bietet neue Übungen an ({len(r['swap'])})")
+        chk(len(r['swap'])>=25 and r['big']==0,f"Tauschen bietet neue Übungen an ({len(r['swap'])} verschiedene, höchstens 2 je Dialog)")
         bt=[MAN['batches'].get(f'batch_{n}') for n in (23,24,25,26)]
-        chk(all(x and x['generated'] is False and 25<=len(x['order'])<=35 for x in bt) and sum(len(x['order']) for x in bt)==len(NEU),'batch_23–26 vorbereitet (25–35 Clips, nicht erzeugt)')
+        chk(all(x and x['generated'] is True and x.get('takes')==1 and x.get('credits') and x.get('split_check') and x.get('clips_ok')==len(x['order']) and 25<=len(x['order'])<=35 for x in bt) and sum(len(x['order']) for x in bt)==len(NEU) and not any(e.get('pending') for e in NEU) and MAN.get('total_chars_open')==0,'batch_23–26 erzeugt (1 Take, Credits, Schnittprüfung, alle Clips), nichts mehr offen')
         chk(not errs,'keine JS-Fehler '+str(errs[:3]))
         await b.close()
     print('ALL OK' if not fails else 'FAILED: '+str(len(fails)))
