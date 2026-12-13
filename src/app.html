@@ -1642,14 +1642,15 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     // hair (m: short, sideburn in front of the ear; f: pulled back into the ponytail, ends at the nape, nothing along the jaw)
     const ho=!fem?[[.68,.86],[.5,1.12],[.12,1.25],[-.36,1.2],[-.8,.92],[-1.02,.42],[-1.02,-.02],[-.86,-.32],[-.66,-.38],[-.5,-.14],[-.36,.12],[-.22,.27],[-.04,.29],[.03,.06],[.12,.03],[.2,.36],[.42,.62]]
                  :[[.74,.8],[.56,1.1],[.12,1.24],[-.4,1.2],[-.85,.9],[-1.04,.36],[-1.0,-.08],[-.8,-.3],[-.62,-.24],[-.48,.0],[-.34,.2],[-.12,.32],[.12,.4],[.36,.6],[.56,.74]];
-    kit.blob(ho.map(q=>at(q[0],q[1])),K.hair,at(0,1),at(-1,-.2),R(r));
-    if(!mini){x.strokeStyle="rgba(255,255,255,.12)";x.lineWidth=Math.max(.6,R(.5));x.beginPath();const h0=at(.3,1.0),h1=at(-.3,1.14),h2=at(-.85,.72);x.moveTo(h0[0],h0[1]);x.quadraticCurveTo(h1[0],h1[1],h2[0],h2[1]);x.stroke();
+    const RH=COS&&COS.rh;/* Riege: character hair style (none = default hair) */
+    if(RH)rgHair(x,kit,RH,q=>at(q[0],q[1]),R(r),false);else kit.blob(ho.map(q=>at(q[0],q[1])),K.hair,at(0,1),at(-1,-.2),R(r));
+    if(!mini&&!RH){x.strokeStyle="rgba(255,255,255,.12)";x.lineWidth=Math.max(.6,R(.5));x.beginPath();const h0=at(.3,1.0),h1=at(-.3,1.14),h2=at(-.85,.72);x.moveTo(h0[0],h0[1]);x.quadraticCurveTo(h1[0],h1[1],h2[0],h2[1]);x.stroke();
       x.strokeStyle="rgba(255,255,255,.06)";x.lineWidth=Math.max(.5,R(.3));x.beginPath();for(const[a,b,c_]of[[[.5,.85],[-.1,1.02],[-.7,.55]],[[.3,.6],[-.3,.78],[-.82,.2]]]){const p0=at(...a),p1=at(...b),p2=at(...c_);x.moveTo(p0[0],p0[1]);x.quadraticCurveTo(p1[0],p1[1],p2[0],p2[1])}x.stroke()}
     if(mini)return;
     const ln=(pts,al,w,col)=>{const q=pts.map(p=>at(p[0],p[1]));x.strokeStyle=col||`rgba(40,20,14,${al})`;x.lineWidth=Math.max(.5,R(r*w));x.lineCap="round";x.beginPath();x.moveTo(q[0][0],q[0][1]);if(q.length===3)x.quadraticCurveTo(q[1][0],q[1][1],q[2][0],q[2][1]);else for(let i=1;i<q.length;i++)x.lineTo(q[i][0],q[i][1]);x.stroke()};
     // short, neat beard (m): sideburn - jaw - chin - moustache, inside the face outline
     if(K.beard){const bd=[[.02,.06],[.1,-.1],[.3,-.4],[.58,-.5],[.8,-.44],[.88,-.33],[1.04,-.33],[1.06,-.46],[1.0,-.52],[1.05,-.62],[1.03,-.95],[.78,-1.12],[.3,-1.02],[-.1,-.8],[-.12,-.5],[-.04,-.18]];
-      const bc=at(.72,-.78),bg=x.createRadialGradient(bc[0],bc[1],0,bc[0],bc[1],R(r*1.15));bg.addColorStop(0,"rgba(22,13,9,.32)");bg.addColorStop(.55,"rgba(22,13,9,.26)");bg.addColorStop(1,"rgba(22,13,9,.05)");
+      const bc=at(.72,-.78),bg=x.createRadialGradient(bc[0],bc[1],0,bc[0],bc[1],R(r*1.15));const bk=K.beard>1?2:1;bg.addColorStop(0,`rgba(22,13,9,${.32*bk})`);bg.addColorStop(.55,`rgba(22,13,9,${.26*bk})`);bg.addColorStop(1,"rgba(22,13,9,.05)");
       x.save();x.beginPath();smooth(x,face);x.clip();x.fillStyle=bg;x.beginPath();smooth(x,bd.map(q=>at(q[0],q[1])));x.fill();x.restore()}
     // ear: helix, lobe, concha
     {const c0=[-.19,-.03],k=fem?.84:1;const E=q=>at(c0[0]+(q[0]-c0[0])*k,c0[1]+(q[1]-c0[1])*k);const ep=[[-.07,.2],[-.2,.27],[-.31,.19],[-.34,.0],[-.29,-.17],[-.2,-.29],[-.1,-.31],[-.05,-.2],[-.09,-.06],[-.05,.08]].map(E);
@@ -1758,13 +1759,13 @@ function drawFig0(ctx,def,o,tr,g,time,c){
       const sg=x.createLinearGradient(hd[0]-hr*.9,0,hd[0]+hr*.9,0);sg.addColorStop(0,"rgba(0,0,0,.12)");sg.addColorStop(.24,"rgba(0,0,0,0)");sg.addColorStop(.76,"rgba(0,0,0,0)");sg.addColorStop(1,"rgba(0,0,0,.12)");x.fillStyle=sg;x.fill();
       for(const sx of[-1,1]){const ck=F_([sx*.52,.14]);const rg=x.createRadialGradient(ck[0],ck[1],0,ck[0],ck[1],hr*.3);rg.addColorStop(0,fem?"rgba(214,110,96,.2)":"rgba(255,236,214,.1)");rg.addColorStop(1,fem?"rgba(214,110,96,0)":"rgba(255,236,214,0)");x.fillStyle=rg;x.fill()}}
     {const hh=fem?[[0,-1.25],[.62,-1.13],[.96,-.76],[.97,-.12],[.86,-.3],[.74,-.6],[.42,-.76],[.1,-.8],[0,-.74]]:[[0,-1.27],[.58,-1.15],[.9,-.85],[.96,-.4],[.93,-.1],[.85,-.12],[.82,-.46],[.7,-.68],[.4,-.78],[0,-.8]];
-      kit.blob(hh.concat(mir(hh.slice(1,-1).reverse())).map(F_),K.hair);
-      if(!mini){x.strokeStyle="rgba(255,255,255,.1)";x.lineWidth=Math.max(.6,hr*.05);x.beginPath();const a=F_([-.5,-1.02]),c_=F_([0,-1.2]),b=F_([.55,-1.0]);x.moveTo(a[0],a[1]);x.quadraticCurveTo(c_[0],c_[1],b[0],b[1]);x.stroke()}}
+      if(COS&&COS.rh)rgHair(x,kit,COS.rh,F_,hr,true);else kit.blob(hh.concat(mir(hh.slice(1,-1).reverse())).map(F_),K.hair);/* Riege: character hair style */
+      if(!mini&&!(COS&&COS.rh)){x.strokeStyle="rgba(255,255,255,.1)";x.lineWidth=Math.max(.6,hr*.05);x.beginPath();const a=F_([-.5,-1.02]),c_=F_([0,-1.2]),b=F_([.55,-1.0]);x.moveTo(a[0],a[1]);x.quadraticCurveTo(c_[0],c_[1],b[0],b[1]);x.stroke()}}
     if(!mini){const ln=(a,c_,b,al,w,col)=>{const A=F_(a),C=F_(c_),Bq=F_(b);x.strokeStyle=col||`rgba(40,20,14,${al})`;x.lineWidth=Math.max(.5,hr*w);x.lineCap="round";x.beginPath();x.moveTo(A[0],A[1]);x.quadraticCurveTo(C[0],C[1],Bq[0],Bq[1]);x.stroke()};
       // short, neat beard (m): jaw, chin and moustache, soft towards the sideburns
       if(K.beard){const bo=[[.86,-.12],[.87,.14],[.82,.36],[.75,.6],[.6,.8],[.4,.96],[.18,1.05]],bi=[[.78,-.1],[.73,.2],[.58,.44],[.36,.52],[.2,.47],[.07,.44]];
         const bp=bo.concat([[0,1.08]],mir(bo.slice().reverse()),mir(bi),[[0,.45]],bi.slice().reverse()).map(F_);const bc=F_([0,.85]),bg=x.createRadialGradient(bc[0],bc[1],0,bc[0],bc[1],hr*1.05);
-        bg.addColorStop(0,"rgba(22,13,9,.3)");bg.addColorStop(.6,"rgba(22,13,9,.24)");bg.addColorStop(1,"rgba(22,13,9,.06)");x.save();x.beginPath();smooth(x,fp);x.clip();x.beginPath();smooth(x,bp);x.fillStyle=bg;x.fill();x.restore()}
+        const bk=K.beard>1?2:1;bg.addColorStop(0,`rgba(22,13,9,${.3*bk})`);bg.addColorStop(.6,`rgba(22,13,9,${.24*bk})`);bg.addColorStop(1,"rgba(22,13,9,.06)");x.save();x.beginPath();smooth(x,fp);x.clip();x.beginPath();smooth(x,bp);x.fillStyle=bg;x.fill();x.restore()}
       for(const sx of[-1,1]){const i0=F_([sx*.18,-.01]),o0=F_([sx*.5,-.04]),up=F_([sx*.33,-.13]),dn=F_([sx*.34,.06]);
         x.fillStyle="#f2eee8";x.beginPath();x.moveTo(i0[0],i0[1]);x.quadraticCurveTo(up[0],up[1],o0[0],o0[1]);x.quadraticCurveTo(dn[0],dn[1],i0[0],i0[1]);x.fill();
         const ir=F_([sx*.34,-.025]);x.save();x.clip();x.fillStyle="#2a1810";x.beginPath();x.arc(ir[0],ir[1],hr*.075,0,7);x.fill();x.fillStyle="#0c0604";x.beginPath();x.arc(ir[0],ir[1],hr*.038,0,7);x.fill();x.restore();
@@ -3634,6 +3635,7 @@ function sanitize3(st){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
     if(ss.wuPrev!=null){ss.wuPrev=Array.isArray(ss.wuPrev)?ss.wuPrev.filter(x=>obj(x)&&EX[x.ex]&&Array.isArray(x.sets)).map(x=>({ex:x.ex,sets:x.sets.filter(s=>obj(s)&&fin(+s.w)&&fin(+s.r))})).filter(x=>x.sets.length):[];if(!ss.wuPrev.length)delete ss.wuPrev}
     for(const l of ss.log)if(l.eff!=null&&!EFF[l.eff])delete l.eff;if(ss.effFor!=null&&!(Number.isInteger(ss.effFor)&&ss.effFor>=0&&ss.effFor<ss.log.length))delete ss.effFor;if(ss.unit==null)ss.unit=!ss.quick}
   st.extras=exNorm(st.extras);/* 3.5 Extras: tolerant, alte Backups ohne Feld = gesperrt */
+  st.riege=rgNorm(st.riege);/* Riege: alte Backups ohne Feld = kein Charakter */
   if(st.meas!=null)st.meas=normMeas(st.meas);/* 3.0 Körpermaße: tolerant, kaputte Einträge fallen weg */
   st.prog=validProg(st.prog)?normProg(st.prog):normProg(deriveProg(st));return st}
 function natBk(){try{const A=window.Android;return A&&typeof A.saveBackup==="function"&&typeof A.openBackup==="function"?A:null}catch(e){return null}}
@@ -4201,6 +4203,7 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
 motion319();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
 {const e=exNorm(S.extras);if(JSON.stringify(e)!==JSON.stringify(S.extras)){S.extras=e;save()}}/* 3.5 Extras (idempotent) */
+{const r=rgNorm(S.riege);if(JSON.stringify(r)!==JSON.stringify(S.riege)){S.riege=r;save()}}/* Riege: Charakter-Wahl (idempotent, fehlt = kein Charakter) */
 {const m37=dbMigrate(S),m318=dbMigrate318(S);if(m37||m318)save()}/* 3.7: Joschys Kurzhanteln -> Set Gummi PRO; 3.18: + 22,5/25 kg (beide idempotent, laufen auch nach einem Backup-Import, der neu lädt) */
 migrate3();/* 3.0: plan position from completed units (idempotent; also runs after a backup import, which reloads) */
 applyTheme(curTheme());
