@@ -1,4 +1,4 @@
-# Homegym Riege @ Joschy – t46: eigene Kämpfer-Charaktere in den Extras (hinter derselben Freischaltung wie die Kostüme):
+# Homegym 3.22 (Riege) @ Joschy – t46: eigene Kämpfer-Charaktere in den Extras (hinter derselben Freischaltung wie die Kostüme):
 # 10 Charaktere (5 Mann, 5 Frau), Auswahl je Mann/Frau mit „Zufällig pro Training“, Sperre ohne Kennwort, Speicherung in S.riege
 # (tolerante, idempotente Migration), Backup mit Feld / alte Backups ohne Feld = kein Charakter, Kombination mit Kostümen,
 # alle Animationen zeichnen fehlerfrei mit jedem Charakter, „Kein Charakter“ pixelgleich.
@@ -103,6 +103,15 @@ async def main():
     chk(r['same'] and r['ok'] and r2==r['a'],f"Zufällig: in der Einheit fest (auch nach Neustart), passendes Geschlecht {r['a']}")
     r=await pg.evaluate("()=>{const s=new Set(),t=new Set();for(let i=0;i<30;i++){S.session.start=1700000000000+i*86400000+i*7;s.add(rgPick(null,'m'));t.add(rgPick(null,'f'))}return[s.size,t.size]}")
     chk(r[0]>=4 and r[1]>=4,f"Zufällig: neue Einheiten bekommen wechselnde Charaktere ({r} verschiedene bei 30 Einheiten)")
+    # 3.22: JAI-Name beim Trainingsstart (nur mit Charakter/Zufällig), Clips vorhanden
+    r=await pg.evaluate("""()=>{const ids=RGL.map(r=>'riege_'+r[0]);const has=ids.every(i=>JAI_IDS.has(i));S.extras.u=1;
+      S.riege={m:'none',f:'none'};const a=rgJai();S.riege={m:'jorin',f:'none'};S.settings.fig='mix';const b=rgJai();S.settings.fig='f';const c=rgJai();
+      S.riege={m:'jorin',f:'greta'};S.settings.fig='mix';const d=rgJai();S.extras.u=0;const e=rgJai();S.extras.u=1;S.riege={m:'none',f:'none'};S.settings.fig='mix';save();return{has,a,b,c,d,e}}""")
+    chk(r['has'] and r['a']==[] and r['b']==['riege_jorin'] and r['c']==[] and r['d']==['riege_jorin','riege_greta'] and r['e']==[],f"JAI: Charaktername nur mit aktivem Charakter, passend zur gezeigten Figur {r}")
+    miss=[i for i in ['arvid','tamo','kasimir','jorin','levent','hanne','selin','ilka','greta','noor'] if not _os.path.isfile(_os.path.join(_OUTDIR,'jai','riege_'+i+'.mp3'))]
+    chk(not miss,f"JAI-Clips der 10 Namen liegen bei der App {miss}")
+    src=open(_os.path.join(_REPO,'src','app.html'),encoding='utf-8').read()
+    chk(src.count('...rgJai(),"warm_start"')==2,'Einleitung des Trainings: Name vor „Aufwärmen“ (ohne Charakter leer, Ablauf unverändert)')
     # alle Animationen mit jedem Charakter
     for g in ['m','f']:
       r=await pg.evaluate(ALL,g)

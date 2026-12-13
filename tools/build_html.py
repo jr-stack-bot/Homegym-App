@@ -49,7 +49,7 @@ src = src.replace('/*FIGHT*/', fight)  # 3.15: Kategorie Kämpfen
 import json as _json
 _man = _json.load(open(os.path.join(REPO, 'jai', 'manifest.json'), encoding='utf-8'))
 _jd = os.path.join(REPO, 'android', 'assets', 'jai')
-_ids = [e['id'] for e in _man['groups'].get('neu321', []) if os.path.isfile(os.path.join(_jd, e['id'] + '.mp3'))]
+_ids = [e['id'] for g in ('neu321', 'riege322') for e in _man['groups'].get(g, []) if os.path.isfile(os.path.join(_jd, e['id'] + '.mp3'))]  # 3.22: + Riege-Namen
 assert src.count('/*JAI321*/') == 1, 'Marker /*JAI321*/ fehlt in app.html'
 src = src.replace('/*JAI321*/', ' '.join(_ids))
 icon = open(os.path.join(REPO, 'src', 'icon.svg'), encoding='utf-8').read().strip()

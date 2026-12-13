@@ -1682,7 +1682,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     if(COS&&!mini){const hp=[];for(const[h,k,sg]of[["hipL","kneeL",-1],["hipR","kneeR",1]]){const H_=P(o[h]),K_=P(o[k]);const nT=sideDir(H_,K_,[sg,0]);
         hp.push(...[[0,hipY+12],[0,hipY-13],[sg*(G.wa+.6),hipY+12],[sg*G.hi,hipY+6],[sg*(G.hi+1),hipY-6],[sg*(G.hi-4),hipY-12]].map(PT));
         for(const t of[0,.12,.24]){const c_=lerpP(H_,K_,t);const wf=kit.wOf(B.th.b,t)*.78+.6*s,wb=kit.wOf(B.th.f,t)*.72+.6*s;hp.push([c_[0]+nT[0]*wf,c_[1]+nT[1]*wf],[c_[0]-nT[0]*wb,c_[1]-nT[1]*wb])}}
-      const hh=chaikin(hull(hp),2);cFloor(x);x.beginPath();smooth(x,hh);x.fillStyle=kit.base(K.bot);x.fill();kit.shadeR([hh],[{A:PT([0,hipY-20]),B:PT([0,shY]),r:R(G.hi*1.25),h:[],soft:.6}]);x.restore()}
+      const hh=chaikin(hull(hp),2);cFloor(x);x.beginPath();smooth(x,hh);x.fillStyle=kit.base(K.bot);x.fill();kit.shadeR([hh],[{A:PT([0,hipY-20]),B:PT([0,shY]),r:R(G.hi*1.25),h:[],soft:COS.softHip?1.6:.6}]);/* Riege: light trousers: softer hull shading (no visible contour) */x.restore()}
     // legs
     for(const[h,k,a,sg]of[["hipL","kneeL","ankL",-1],["hipR","kneeR","ankR",1]]){const H_=P(o[h]),K_=P(o[k]),A_=P(o[a]);const out=[sg,0];
       const nT=sideDir(H_,K_,out),nS=sideDir(K_,A_,out);if(COS)cFloor(x);const thF={f:[B.th.b[0]*.78,B.th.b[1],B.th.b[2],B.th.b[3],B.th.b[4]],b:[B.th.f[0]*.72,B.th.f[1],B.th.f[2]*.6,B.th.f[3],B.th.f[4]]};
@@ -1723,7 +1723,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     if(!mini&&g!=="f"){x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=Math.max(.8,s);x.beginPath();x.moveTo(0,wy);x.lineTo(W,wy);x.stroke()}x.restore();
     /* 3.19 (@ Joschy): pelvis + shorts of both legs as one garment over the torso bottom (world space): one fill, the pelvis
        shaded like the torso, each leg like its thigh below the groin line; the hips flow into the thighs */
-    if(GAR.length&&!COS){/* costumes keep their own trousers/armour in the front view */x.save();x.setTransform(dpr,0,0,dpr,0,0);if(COS)cFloor(x);x.beginPath();garPath();x.fillStyle=kit.base(K.bot);x.fill();kit.shadeR(garSh,garReg);
+    if(GAR.length&&(!COS||COS.softHip)){/* costumes keep their own trousers/armour in the front view (Riege: light trousers use the garment shape, no contour) */x.save();x.setTransform(dpr,0,0,dpr,0,0);if(COS)cFloor(x);x.beginPath();garPath();x.fillStyle=kit.base(K.bot);x.fill();kit.shadeR(garSh,garReg);
       if(!mini&&GAR.fold){x.save();x.beginPath();garPath();x.clip();x.strokeStyle="rgba(0,0,0,.075)";x.lineWidth=Math.max(.6,R(1.3));x.lineCap="round";
         for(const[c0,o0]of GAR.fold){const m=lerpP(c0,o0,.36),ct=[(c0[0]*.6+m[0]*.4),Math.max(c0[1],m[1])-R(.4)];x.beginPath();x.moveTo(c0[0],c0[1]-R(.6));x.quadraticCurveTo(ct[0],ct[1],m[0],m[1]);x.stroke()}x.restore()}/* soft groin fold */
       if(COS)x.restore();
@@ -2227,7 +2227,7 @@ function startSession(plan,opt){opt=opt||{};const quick=!!S.settings.quick;const
     log:items.map(it=>{const sg=suggest(it);const sets=initSets(it,sg);if(opt.re)for(const x of sets)if(+x.w>0)x.w=Math.max(EX[it.ex].type==="bar"?(+S.settings.bar||20):0,wFloor(it.ex,x.w*.9));return{ex:it.ex,sets}})};
   if(ws)S.session.wu={ex:items[0].ex,sets:WU.map(()=>({w:null,done:false})),skip:false};
   save();openTrain()}
-function openTrain(){if(S.session&&S.session.wu&&Array.isArray(S.session.items)&&S.session.items[0]&&S.session.wu.ex!==S.session.items[0].ex&&wuSync(S.session))save();if(S.session&&jaiOn()){const ss=S.session;jaiPreload([jaiGreet(),"plan_"+String(ss.plan||"a").toLowerCase(),"warm_start","go","u_satz","u_kilo","u_saetze","u_bis","u_wiederholungen","ten_left","cd_3","cd_2","cd_1","last_set","u_als_naechstes",...(ss.items||[]).flatMap(it=>jaiEx(it.ex))])}$("#train").hidden=false;renderTrain()}
+function openTrain(){if(S.session&&S.session.wu&&Array.isArray(S.session.items)&&S.session.items[0]&&S.session.wu.ex!==S.session.items[0].ex&&wuSync(S.session))save();if(S.session&&jaiOn()){const ss=S.session;jaiPreload([jaiGreet(),"plan_"+String(ss.plan||"a").toLowerCase(),...rgJai(),"warm_start","go","u_satz","u_kilo","u_saetze","u_bis","u_wiederholungen","ten_left","cd_3","cd_2","cd_1","last_set","u_als_naechstes",...(ss.items||[]).flatMap(it=>jaiEx(it.ex))])}$("#train").hidden=false;renderTrain()}
 function closeTrain(){$("#train").hidden=true;$("#rest").hidden=true;stopTimers();if(typeof nativeState==="function")nativeState(true);go("home")}
 let clockT=null,holdT=null;
 function stopTimers(){clearInterval(clockT);clearInterval(holdT);clearInterval(restT);clearInterval(wuT);holdT=null}
@@ -2290,7 +2290,7 @@ function warmView(){const ss=S.session;const w=ss.warm[ss.wi];const remain=ss.wa
 let warmT=null;
 function bindWarm(){const ss=S.session;const w=ss.warm[ss.wi];attachAnim($("#cv"),w.anim,{phaseEl:$("#ph")});
   if(ss.annW!==ss.wi){ss.annW=ss.wi;const intro=!ss.annIntro;ss.annIntro=1;save();
-    const pre=intro?[jaiGreet(),"plan_"+(ss.plan||"a").toLowerCase(),...(ss.week?["week_"+ss.week]:[]),...(S.settings.deload?["deload"]:[]),...(ss.quick?["quick"]:[]),"warm_start"]:[];
+    const pre=intro?[jaiGreet(),"plan_"+(ss.plan||"a").toLowerCase(),...(ss.week?["week_"+ss.week]:[]),...(S.settings.deload?["deload"]:[]),...(ss.quick?["quick"]:[]),...rgJai(),"warm_start"]:[];/* 3.22: Riege – Name des aktiven Charakters (nur mit Charakter/Zufällig) */
     const last=ss.warm.length>1&&ss.wi===ss.warm.length-1?["warm_last"]:[];/* 3.17: „Letzte Aufwärmübung“ */
     setTimeout(()=>announce((last.length?"Letzte Aufwärmübung. ":"")+w.n+(w.reps?", "+w.reps.replace("×"," mal"):""),[...pre,...last,...jaiWarmSeq(w)],{pling:intro,protect:intro}),300)}
   /* 3.17: beim Wechsel ins Training „Aufwärmen beendet“ bzw. „Aufwärmen übersprungen“, vor der ersten Übung in derselben Ansage (nichts schneidet sich ab) */
@@ -3389,7 +3389,7 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
   {const d=AN.pushup;if(d){const m=(f)=>d.A[f]+(d.B[f]-d.A[f])*.75;d.K2=[{t:.75,torso:m("torso"),thigh:m("thigh")-2,shin:m("shin")-2}];d._m319=1}}
   if(AN.bbpushpress){const d=AN.bbpushpress;d.A.neck=0;d.B.neck=4;d.K=[{t:.22,neck:-14,hand:[16,14]},{t:.5,neck:-7,hand:[11.5,34]}]}/* bar in front of the face like the press */}
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.21",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.22",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",

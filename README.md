@@ -2,7 +2,7 @@
 
 ## Download
 
-**[Homegym 3.21 herunterladen (APK, ca. 10 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.21.apk)**
+**[Homegym 3.22 herunterladen (APK, ca. 10 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.22.apk)**
 
 Auf dem Android-Handy antippen, Datei öffnen und die Installation aus unbekannter Quelle einmalig erlauben. Ab Android 7.
 
@@ -136,6 +136,7 @@ python3 tests/t41.py     # Kämpfen: Kategorie/Übungsdaten, Animationen (Ruck/B
 python3 tests/t43.py     # JAI 3.17: Ansage-Reihenfolge Kampf (solo/Partner), Timer, Aufwärmen, Yoga, Hang; alle 95 neuen IDs, keine Überlagerung, JAI aus still
 python3 tests/t44.py     # Kurzhanteln 3.18: Paare 22,5/25 kg vorhanden, Plan steigert bis 25 kg, Migration 3.17 -> 3.18 idempotent, Backup v5
 python3 tests/t45.py     # 3.21: 60 neue Kraft-Übungen + 61 Yoga-Haltungen/Flows (Daten, Animation m/f, Geräte, Plan), JAI-Namen neu321 (121 Clips) aktiv, Tauschen bietet neue Übungen an
+python3 tests/t46.py     # 3.22: Riege – 10 eigene Charaktere (Extras): Sperre, Auswahl, Zufall, Backup/Migration, Kostüm-Kombination, JAI-Namen, alle Animationen
 python3 tests/t42.py     # Freier Timer: 0:30–5:00, Start/Pause/Abbruch/Neustart, alle Trainings-Ansichten, nichts verdeckt (360 px), Ende mit Ton/Vibration, Hintergrund, Backup
 HOMEGYM_EXTRAS_PW=… python3 tests/t35.py   # Extras: Freischaltung, Speicherung, Backup inkl. 3.2-Backup, Zufällig pro Training, Vorschau (Kennwort per Umgebungsvariable)
 ```

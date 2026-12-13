@@ -4279,6 +4279,88 @@
     "prio": "P2",
     "batch": "batch_26"
    }
+  ],
+  "riege322": [
+   {
+    "id": "riege_arvid",
+    "text": "Arvid.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   },
+   {
+    "id": "riege_tamo",
+    "text": "Tamo.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   },
+   {
+    "id": "riege_kasimir",
+    "text": "Kasimir.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   },
+   {
+    "id": "riege_jorin",
+    "text": "Jorin.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   },
+   {
+    "id": "riege_levent",
+    "text": "Levent.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   },
+   {
+    "id": "riege_hanne",
+    "text": "Hanne.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   },
+   {
+    "id": "riege_selin",
+    "text": "Selin.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   },
+   {
+    "id": "riege_ilka",
+    "text": "Ilka.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   },
+   {
+    "id": "riege_greta",
+    "text": "Greta.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   },
+   {
+    "id": "riege_noor",
+    "text": "Noor.",
+    "kategorie": "name",
+    "bereich": "Riege (Charaktere, Extras)",
+    "prio": "P1",
+    "batch": "batch_27"
+   }
   ]
  },
  "batches": {
@@ -6703,10 +6785,50 @@
    "split_check": "Wort-Zeitstempel -> 33 Einträge = 31 + Vor-/Nachlauf, Texte wortgleich; Energie-Pausen >= 300 ms: 32, davon 1 innerhalb ex_clamshell ('Muschel. Kläm-Schells.') -> deckungsgleich; Abstand >= 300 ms; Korrelation Dauer/Zeichen 0,87; Clips 0,58–2,07 s",
    "clips_ok": 31,
    "pruefung": "Schnitt per Wort-Zeitstempel + Energie-Feintrimm (Rand < -44 dB, nichts abgeschnitten), fx_apply (leicht, -16 LUFS); Stichprobe Längen/Reihenfolge"
+  },
+  "batch_27": {
+   "chars": 130,
+   "order": [
+    "riege_arvid",
+    "riege_tamo",
+    "riege_kasimir",
+    "riege_jorin",
+    "riege_levent",
+    "riege_hanne",
+    "riege_selin",
+    "riege_ilka",
+    "riege_greta",
+    "riege_noor"
+   ],
+   "audio_order": [
+    "riege_arvid",
+    "riege_tamo",
+    "riege_kasimir",
+    "riege_jorin",
+    "riege_levent",
+    "riege_hanne",
+    "riege_selin",
+    "riege_ilka",
+    "riege_greta",
+    "riege_noor"
+   ],
+   "discard_first": true,
+   "discard_last": true,
+   "separator": "Eintrag + ' …' + Leerzeile",
+   "generated": true,
+   "label": "JAI_batch_27",
+   "prio": "P1",
+   "credits": 64.5,
+   "raw": "raw/batch_27.mp3",
+   "takes": 1,
+   "duration_s": 12.8,
+   "split_check": "Wort-Zeitstempel -> 12 Einträge = 10 + Vor-/Nachlauf, Texte wortgleich; Energie-Pausen >= 300 ms: 11 (erwartet 11) -> deckungsgleich; Abstand >= 310 ms; keine Überlappung; Korrelation Dauer/Zeichen 0,75; Clips 0,40–0,60 s (Hanne: Wort-Zeitstempel reicht 0,1 s in die Stille, Energie < -44 dB, nichts abgeschnitten)",
+   "clips_ok": 10,
+   "pruefung": "Schnitt per Wort-Zeitstempel + Energie-Feintrimm wie 3.21 (cut322.py außerhalb des Repos), fx_apply (-16 LUFS) nur auf die 10 neuen Clips"
   }
  },
- "total_chars": 22975,
+ "total_chars": 23105,
  "note": "batch_03–07: jeder Eintrag 'Text …' getrennt durch Leerzeile; erste Zeile 'Systemstart. …', letzte 'Systemende. …' (verwerfen). batch_01/02 nur noch Referenz.",
  "total_chars_open": 0,
- "credits_spent": 11485.5
+ "credits_spent": 11550.0
 }

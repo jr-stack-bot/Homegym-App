@@ -66,8 +66,8 @@ const COS_DEF=new WeakMap();
 function cosDef(def,C){if(!C.bare||def.bare)return def;let d=COS_DEF.get(def);if(!d){d=Object.create(def);d.bare=true;COS_DEF.set(def,d)}return d}
 /* public entry: same signature as before (tests wrap window.drawFig) */
 function drawFig(ctx,def,o,tr,g,time,c){const id=cosPick(c,g),rid=rgPick(c,g);if(!id&&!rid)return drawFig0(ctx,def,o,tr,g,time,c);
-  const C=rid?rgMerge(rid,id,g):COSD[id][g];const b0=BODY[g],l0=LOOK[g];BODY[g]=rid?rgBody(g,RGD[rid].bk):cosBody(g);LOOK[g]=cosLook(C,g,rid?rgLook(RGD[rid],l0):l0);COS=C;
-  try{return drawFig0(ctx,cosDef(def,C),o,tr,g,time,c)}finally{BODY[g]=b0;LOOK[g]=l0;COS=null;CX=null}}
+  const C=rid?rgMerge(rid,id,g):COSD[id][g];const b0=BODY[g],l0=LOOK[g];RG_SW=C.rh&&C.rh.sway?rgSway(o,tr,g,time,c):null;BODY[g]=rid?rgBody(g,RGD[rid].bk):cosBody(g);LOOK[g]=cosLook(C,g,rid?rgLook(RGD[rid],l0):l0);COS=C;
+  try{return drawFig0(ctx,cosDef(def,C),o,tr,g,time,c)}finally{BODY[g]=b0;LOOK[g]=l0;COS=null;CX=null;RG_SW=null}}
 
 /* ---------- helpers ---------- */
 const cDim=(kit,h)=>kit.dimmed?mixHex(h,"#05090d",.55):h;
@@ -257,11 +257,11 @@ const RG_HAIR={
  under:{short:1,s:[[.84,.78],[.74,1.08],[.32,1.33],[-.28,1.33],[-.78,1.1],[-.94,.76],[-.62,.74],[-.2,.76],[.22,.7],[.56,.66]],
    sh:[[.66,.84],[.5,1.12],[.12,1.22],[-.36,1.17],[-.8,.9],[-1,.42],[-1,-.02],[-.86,-.3],[-.66,-.36],[-.5,-.14],[-.36,.12],[-.22,.27],[-.04,.29],[.03,.06],[.12,.03],[.2,.36],[.42,.62]],
    f:[[0,-1.42],[.6,-1.3],[.86,-1.02],[.88,-.8],[.64,-.82],[.32,-.86],[0,-.84]],fs:[[0,-1.24],[.58,-1.13],[.9,-.85],[.95,-.4],[.92,-.12],[.85,-.14],[.82,-.46],[.7,-.68],[.4,-.78],[0,-.8]]},
- bob:{short:1,s:[[.78,.82],[.62,1.15],[.14,1.31],[-.42,1.25],[-.92,.95],[-1.12,.36],[-1.12,-.3],[-1,-.72],[-.72,-.86],[-.32,-.8],[-.1,-.64],[.02,-.3],[.1,.08],[.3,.42],[.52,.68]],
+ bob:{short:1,sway:1,s:[[.78,.82],[.62,1.15],[.14,1.31],[-.42,1.25],[-.92,.95],[-1.12,.36],[-1.12,-.3],[-1,-.72],[-.72,-.86],[-.32,-.8],[-.1,-.64],[.02,-.3],[.1,.08],[.3,.42],[.52,.68]],
    f:[[0,-1.31],[.64,-1.17],[1,-.77],[1.07,-.1],[1.07,.5],[.99,.74],[.8,.72],[.84,.3],[.86,-.2],[.78,-.56],[.5,-.72],[.22,-.66],[0,-.7]]},
  tail:{s:[[.74,.8],[.56,1.1],[.12,1.24],[-.4,1.2],[-.85,.9],[-1.04,.36],[-1,-.08],[-.8,-.3],[-.62,-.24],[-.48,0],[-.34,.2],[-.12,.32],[.12,.4],[.36,.6],[.56,.74]],
    f:[[0,-1.25],[.62,-1.13],[.96,-.76],[.97,-.12],[.86,-.3],[.74,-.6],[.42,-.76],[.1,-.8],[0,-.74]],gloss:1},
- curls:{short:1,tex:1,s:[[.74,.84],[.66,1.22],[.2,1.48],[-.42,1.46],[-.98,1.16],[-1.28,.6],[-1.32,-.04],[-1.14,-.46],[-.8,-.56],[-.56,-.3],[-.42,-.02],[-.3,.22],[-.1,.36],[.14,.44],[.38,.64],[.56,.76]],
+ curls:{short:1,tex:1,sway:.6,s:[[.74,.84],[.66,1.22],[.2,1.48],[-.42,1.46],[-.98,1.16],[-1.28,.6],[-1.32,-.04],[-1.14,-.46],[-.8,-.56],[-.56,-.3],[-.42,-.02],[-.3,.22],[-.1,.36],[.14,.44],[.38,.64],[.56,.76]],
    f:[[0,-1.5],[.7,-1.4],[1.14,-1.04],[1.28,-.5],[1.24,.06],[1.08,.28],[.94,.1],[.86,-.3],[.76,-.6],[.44,-.76],[.1,-.8],[0,-.76]]},
  pixie:{short:1,s:[[.84,.62],[.86,.82],[.66,1.09],[.2,1.24],[-.36,1.18],[-.82,.88],[-1,.36],[-.96,-.06],[-.8,-.18],[-.62,-.08],[-.46,.08],[-.32,.24],[-.12,.34],[.12,.42],[.36,.56],[.6,.6]],
    f:[[0,-1.24],[.6,-1.12],[.94,-.78],[.96,-.3],[.88,-.26],[.82,-.52],[.56,-.6],[.2,-.58],[0,-.6]]},
@@ -297,10 +297,10 @@ const RGL=[
   {top:"#1c6b55",bot:"#15181c",sl:0,bl:.36,wide:.7,ankle:"#1c6b55",bare:1}],
  ["greta","Greta","f","Zähe Technikerin mit kupferrotem Kurzhaarschnitt, schieferblauem T-Shirt und hellgrauer Trainingshose mit dunklem Gürtel.",
   {skin:RG_SKIN.hell,hair:["#5a2210","#a2491f","#d3784a"],beard:0,hs:"pixie",bk:1},
-  {top:"#3b5878",bot:"#b4bac0",sl:.45,bl:.97,wide:1,belt:{c:"#24282e",t0:.16,t1:.23,knot:0},shoe:"#2d3238",sole:"#e4e7ea"}],
+  {top:"#3b5878",bot:"#b4bac0",softHip:1,sl:.45,bl:.97,wide:1,belt:{c:"#24282e",t0:.16,t1:.23,knot:0},shoe:"#2d3238",sole:"#e4e7ea"}],
  ["noor","Noor","f","Ruhige Kraft mit tiefem Haarknoten, terrakottafarbenem Kurzarm-Top, weiter sandfarbener Hose mit Stoffgürtel und barfuß.",
   {skin:RG_SKIN.oliv,hair:["#140c08","#2b1b12","#523726"],beard:0,hs:"bun",bk:1.02},
-  {top:"#a24e3b",bot:"#cbb894",sl:.4,bl:.97,wide:1.6,belt:{c:"#4a3324",t0:.16,t1:.24,knot:0},bare:1}]
+  {top:"#a24e3b",bot:"#cbb894",softHip:1,sl:.4,bl:.97,wide:1.6,belt:{c:"#4a3324",t0:.16,t1:.24,knot:0},bare:1}]
 ];
 const RGD={};for(const[id,n,g,d,p,o]of RGL)RGD[id]=Object.assign({id,n,g,d,o},p);
 const RG_IDS=g=>RGL.filter(r=>r[2]===g).map(r=>r[0]);
@@ -318,16 +318,33 @@ function rgLook(R,l0){return Object.assign({},l0,{skin:R.skin,hair:R.hair,beard:
 const RG_BODY={};
 function rgBody(g,k){k=k||1;const id=g+k;if(RG_BODY[id])return RG_BODY[id];const B=JSON.parse(JSON.stringify(cosBody(g)));const m=g==="m";
   const sc=(p,a,amp)=>{p.f[0]*=a;p.f[1]*=a;p.f[2]*=amp;p.b[0]*=a;p.b[1]*=a;p.b[2]*=amp};
-  sc(B.ua,(m?.98:1.03)*k,m?1.12:1.15);sc(B.fa,(m?1.04:1.03)*Math.sqrt(k),1.12);for(const q of[B.th.f,B.th.b]){q[1]*=m?1.03:1.02;q[2]*=1.15}sc(B.sn,1.02,1.15);
-  B.delt*=(m?1.0:1.06)*k;B.fr.shV+=(m?1.2:.9)*k;B.fr.ch+=m?.8:.3;B.tf=B.tf.map((v,i)=>i>=4&&i<=6?v*(m?1.03:1.01):v);
+  if(m){const b=BODY.m;B.ua=JSON.parse(JSON.stringify(b.ua));B.fa=JSON.parse(JSON.stringify(b.fa));B.delt=b.delt*1.04*k;sc(B.ua,1.07*k,1.3);sc(B.fa,1.05*Math.sqrt(k),1.25)}
+  else sc(B.ua,1.03*k,1.15),sc(B.fa,1.03*Math.sqrt(k),1.12);for(const q of[B.th.f,B.th.b]){q[1]*=m?1.03:1.02;q[2]*=1.15}sc(B.sn,1.02,1.15);
+  if(!m)B.delt*=1.06*k;B.fr.shV+=(m?.6:.9)*k;B.fr.ch+=m?.8:.3;B.tf=B.tf.map((v,i)=>i>=4&&i<=6?v*(m?1.03:1.01):v);
   return RG_BODY[id]=B}
+/* 3.22 JAI: name of the active character(s) at the start of a training (only the figures that are shown: Mann/Frau/gemischt);
+   no character (or locked) -> [] (announcement unchanged) */
+function rgJai(){const e=S&&S.extras;if(!e||!e.u||!S.riege)return[];const f=S.settings&&S.settings.fig||"mix";const out=[];
+  for(const g of f==="m"?["m"]:f==="f"?["f"]:["m","f"]){const id=rgPick(null,g);if(id&&JAI_IDS.has("riege_"+id))out.push("riege_"+id)}return out}
+/* hair that swings a little (bob, curls): lag behind the head (mean head velocity over the last 0.24 s, deterministic: no state,
+   no flicker) plus a little gravity when the head tilts; screen offset in px, capped. Only for character hair (never under head gear). */
+let RG_SW=null;
+function rgHeadAt(c,t,g){const d=c._def;const r=c._loop&&!c._still&&typeof yLoopPose==="function"?yLoopPose(c._loop,t):animPose(d,t,g);const o=r.o;return(o.L||o).head}
+function rgSway(o,tr,g,time,c){let v=[0,0];if(c&&c._def&&!c._still&&time>.3){try{const h0=rgHeadAt(c,time-.24,g),h1=rgHeadAt(c,time-.12,g),h2=(o.L||o).head;v=[(h2[0]-h0[0])/.24,(h2[1]-h0[1])/.24];v=[(v[0]+(h2[0]-h1[0])/.12)/2,(v[1]+(h2[1]-h1[1])/.12)/2]}catch(e){v=[0,0]}}
+  const k=.025*Math.min(1,Math.max(0,(time-.3)/.4)),cap=2.4;/* fades in after the start: no jump */let dx=-v[0]*k,dy=-v[1]*k;const m=Math.hypot(dx,dy);if(m>cap){dx*=cap/m;dy*=cap/m}return[dx*tr.s,-dy*tr.s]}
 /* hair of a character (side: map = head frame (f,v); front: map = face frame (x,y down)) */
 function rgHair(x,kit,H,map,hr,fr){const X=CX,mini=X.mini,K=LOOK[X.g];const full=p=>fr?p.concat(p.slice(1,-1).reverse().map(q=>[-q[0],q[1]])):p;
   const sh=fr?H.fs:H.sh,main=fr?H.f:H.s;
   if(sh){x.save();x.globalAlpha=.38;kit.blob(full(sh).map(map),K.hair);x.restore()}
   if(!fr&&H.bun){const c=map([H.bun[0],H.bun[1]]);kit.blob(cEll(c,hr*H.bun[2],hr*H.bun[3],0,mini?8:14),K.hair);
     if(!mini){x.strokeStyle="rgba(255,255,255,.1)";x.lineWidth=Math.max(.5,hr*.04);x.beginPath();x.arc(c[0],c[1],hr*H.bun[2]*.6,3.6,5.6);x.stroke()}}
-  if(!main)return;const P_=full(main).map(map);kit.blob(P_,K.hair);if(mini)return;
+  if(!main)return;let P_=full(main).map(map);
+  if(H.sway&&!mini){/* weight per point: tips/outer curls move, the crown stays; gravity pulls the tips down when the head tilts */
+    const c0=map([0,0]),up=map(fr?[0,-1]:[0,1]);let u=[up[0]-c0[0],up[1]-c0[1]];const ul=Math.hypot(u[0],u[1])||1;u=[u[0]/ul,u[1]/ul];
+    const gr=(1+u[1])*.5*H.sway*hr*.22;/* u[1]=-1 upright: 0, head down: full */const sw=RG_SW||[0,0];
+    P_=full(main).map((q,i)=>{const p=P_[i];const w=fr?Math.max(0,Math.min(1,(q[1]+.1)/.8)):Math.max(0,Math.min(1,(.4-q[1])/1.2));const ww=H.tex?.35+.4*w:w;
+      return[p[0]+(sw[0]*H.sway)*ww,p[1]+(sw[1]*H.sway+gr)*ww]})}
+  kit.blob(P_,K.hair);if(mini)return;
   if(H.tex){x.save();x.beginPath();smooth(x,P_);x.clip();x.lineWidth=Math.max(.5,hr*.045);let xs=1e9,ys=1e9,xe=-1e9,ye=-1e9;for(const p of P_){xs=Math.min(xs,p[0]);ys=Math.min(ys,p[1]);xe=Math.max(xe,p[0]);ye=Math.max(ye,p[1])}
     const st=hr*.2;let i=0;for(let yy=ys;yy<ye;yy+=st)for(let xx=xs+((i++)%2)*st*.5;xx<xe;xx+=st){x.strokeStyle=(i+Math.round(xx/st))%3?"rgba(255,255,255,.07)":"rgba(0,0,0,.22)";x.beginPath();x.arc(xx,yy,st*.42,.4,2.9);x.stroke()}x.restore()}
   else{x.strokeStyle="rgba(255,255,255,.12)";x.lineWidth=Math.max(.6,hr*.05);x.beginPath();const a=map(fr?[-.5,-1.05]:[.3,1.05]),c=map(fr?[0,-1.22]:[-.3,1.2]),b=map(fr?[.5,-1.03]:[-.82,.74]);x.moveTo(a[0],a[1]);x.quadraticCurveTo(c[0],c[1],b[0],b[1]);x.stroke()}
