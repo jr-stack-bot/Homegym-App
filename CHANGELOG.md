@@ -2,7 +2,7 @@
 
 ## 3.22
 - **Die Riege** (Einstellungen › Extras, hinter derselben Freischaltung wie die Kostüme): 10 frei erfundene Kämpfer-Charaktere, 5 Männer (Arvid, Tamo, Kasimir, Jorin, Levent) und 5 Frauen (Hanne, Selin, Ilka, Greta, Noor), jeweils mit eigener Frisur, Hautton, Bart, athletischem Körperbau, eigenem Outfit und einer kurzen Beschreibung. Auswahl je Mann/Frau mit „Kein Charakter“ und „Zufällig pro Training“. Bewusst ohne Vorbilder aus Anime, Manga oder Spielen.
-- Charaktere gelten in allen Animationen (Seite und Front). Ein zusätzlich gewähltes Kostüm ersetzt nur das Outfit; unter Helm, Maske oder Kopfschutz liegt die Frisur an. Bob und Locken schwingen dezent mit (aus der Kopfbewegung berechnet, ohne Flackern); natürliche Schultern und Oberarme bei den Männern; helle Hosen ohne Hüftkontur in der Frontansicht.
+- Charaktere gelten in allen Animationen (Seite und Front). Ein zusätzlich gewähltes Kostüm ersetzt nur das Outfit; unter Helm, Maske oder Kopfschutz liegt die Frisur an. Bob und Locken schwingen dezent mit (aus der Kopfbewegung berechnet, ohne Flackern); Männer athletisch wie trainierte Kampfsportler (flacher Deltamuskel, Oberarm rund 58 % der früheren Breite, weicher Übergang Hals–Schulter, enge Ärmel; Front und Seite); Ilkas Locken voller; helle Hosen ohne Hüftkontur in der Frontansicht.
 - **JAI sagt beim Trainingsstart den Namen des aktiven Charakters** (vor „Aufwärmen“, nur mit Charakter oder „Zufällig“; ohne Charakter ist die Ansage unverändert). `batch_27`, 1 Take, eleven_flash_v2_5, 64,5 Credits, Schnitt nach Wort-Zeitstempeln wie 3.21, fx_apply.
 - Speicherung im neuen Feld `riege` (tolerant, idempotent; alte Stände und Backups ohne Feld = kein Charakter; Backup-Format bleibt 5). Version 3.22 (versionCode 37). Neuer Test t46.
 
