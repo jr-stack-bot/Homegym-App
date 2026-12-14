@@ -2,7 +2,7 @@
 
 ## Download
 
-**[Homegym 3.22 herunterladen (APK, ca. 10 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.22.apk)**
+**[Homegym 3.23 herunterladen (APK, ca. 10 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.23.apk)**
 
 Auf dem Android-Handy antippen, Datei öffnen und die Installation aus unbekannter Quelle einmalig erlauben. Ab Android 7.
 
@@ -79,7 +79,7 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 - Trainingspartner mit Pratzen
 
 ## Installation
-1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.22.apk) laden (aktuell Version 3.22; ältere Versionen liegen im Ordner [`releases/`](releases/)).
+1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.23.apk) laden (aktuell Version 3.23; ältere Versionen liegen im Ordner [`releases/`](releases/)).
 2. Auf dem Handy öffnen und „Installation aus unbekannten Quellen“ erlauben.
 3. Beim ersten Training die Benachrichtigungen zulassen.
 
@@ -149,10 +149,11 @@ Screenshots landen in `/tmp/homegym-shots/` (änderbar über `HOMEGYM_SHOTS`).
 JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine Nachbildung einer realen Person). Die 276 Ansagen wurden einmalig erzeugt, mit `jai/split.py` geschnitten, mit der Effekt-Kette „leicht“ aus `jai/fx.md` bearbeitet und liegen fertig in `android/assets/jai/`. Die App setzt sie zur Laufzeit zusammen, etwa Zahl + „Komma fünf“ + „Kilo“.
 
 ## Versionen
-Aktuell: **3.22**. Details in [CHANGELOG.md](CHANGELOG.md).
+Aktuell: **3.23**. Details in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Wichtigste Neuerungen |
 |---|---|
+| 3.23 | Riege: kräftigere, sichtbar trainierte Arme der Männer (Bizeps/Trizeps-Wölbung, runderer Delta ohne Polster), Bizeps schwillt beim Beugen an |
 | 3.22 | Die Riege: 10 eigene Kämpfer-Charaktere in den Extras (Frisur, Hautton, Körperbau, Outfit), kombinierbar mit Kostümen, „Zufällig pro Training“, JAI nennt den Charakter beim Trainingsstart |
 | 3.21 | 60 neue Kraft-Übungen und 61 Yoga-Haltungen/Flows, JAI sagt alle neuen Namen an, Tauschen bietet neue Übungen an |
 | 3.20 | Feinschliff der Figur: Bogen greift mit beiden Händen, Kopf-Knie und Demütiger Krieger ohne Sprung, Füße heben bei schnellen Schritten ab, Knie gleiten in die Bauchlage, Kostüm-Hüften, Frontansicht Frau ohne Linien |

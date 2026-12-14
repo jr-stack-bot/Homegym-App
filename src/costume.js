@@ -66,7 +66,7 @@ const COS_DEF=new WeakMap();
 function cosDef(def,C){if(!C.bare||def.bare)return def;let d=COS_DEF.get(def);if(!d){d=Object.create(def);d.bare=true;COS_DEF.set(def,d)}return d}
 /* public entry: same signature as before (tests wrap window.drawFig) */
 function drawFig(ctx,def,o,tr,g,time,c){const id=cosPick(c,g),rid=rgPick(c,g);if(!id&&!rid)return drawFig0(ctx,def,o,tr,g,time,c);
-  const C=rid?rgMerge(rid,id,g):COSD[id][g];const b0=BODY[g],l0=LOOK[g];RG_SW=C.rh&&C.rh.sway?rgSway(o,tr,g,time,c):null;BODY[g]=rid?rgBody(g,RGD[rid].bk):cosBody(g);LOOK[g]=cosLook(C,g,rid?rgLook(RGD[rid],l0):l0);COS=C;
+  const C=rid?rgMerge(rid,id,g):COSD[id][g];const b0=BODY[g],l0=LOOK[g];RG_SW=C.rh&&C.rh.sway?rgSway(o,tr,g,time,c):null;BODY[g]=rid?rgFlex(rgBody(g,RGD[rid].bk),g,o):cosBody(g);LOOK[g]=cosLook(C,g,rid?rgLook(RGD[rid],l0):l0);COS=C;
   try{return drawFig0(ctx,cosDef(def,C),o,tr,g,time,c)}finally{BODY[g]=b0;LOOK[g]=l0;COS=null;CX=null;RG_SW=null}}
 
 /* ---------- helpers ---------- */
@@ -322,8 +322,12 @@ function rgBody(g,k){k=k||1;const id=g+k;if(RG_BODY[id])return RG_BODY[id];const
   const sc=(p,a,amp)=>{p.f[0]*=a;p.f[1]*=a;p.f[2]*=amp;p.b[0]*=a;p.b[1]*=a;p.b[2]*=amp};
   /* 3.22 Abnahme: men like a trained fighter, not a bodybuilder: upper arm ~60 % of the former width, flat delt that flows into the
      arm (never above the shoulder line), drawn shoulder line follows the arm (soft trapezius -> shoulder), slimmer forearm/elbow */
-  if(m){const b=BODY.m;B.ua=JSON.parse(JSON.stringify(b.ua));B.fa=JSON.parse(JSON.stringify(b.fa));sc(B.ua,.62*k,.78);sc(B.fa,.82*Math.sqrt(k),.85);
-    B.delt=b.delt*.56*k;B.elbow=b.elbow*.8;B.fr.shV=(b.fr.sh-3)+(B.ua.f[0]+B.ua.b[0])/2+1.6;B.fr.ch=Math.min(B.fr.ch,17.5+1.5*(k-1)*10)}
+  /* 3.23 (Joschy): stronger, visibly trained arms in between: upper arm ~80 % of the 3.22 bodybuilder width with a clear biceps/
+     triceps bulge (no tube), rounder delt that stays below the shoulder line, forearm a little stronger; the shoulder line,
+     the trapezius transition and the tight sleeves stay as in 3.22 (shoulder line computed from the 3.22 arm width) */
+  if(m){const b=BODY.m;B.ua=JSON.parse(JSON.stringify(b.ua));B.fa=JSON.parse(JSON.stringify(b.fa));const w322=(b.ua.f[0]+b.ua.b[0])*.62*k;
+    sc(B.ua,.75*k,1.35);sc(B.fa,.92*Math.sqrt(k),1);
+    B.delt=b.delt*.72*k;B.elbow=b.elbow*.9;B.fr.shV=(b.fr.sh-3)+w322/2+1.6;B.fr.ch=Math.min(B.fr.ch,17.5+1.5*(k-1)*10)}
   else sc(B.ua,1.03*k,1.15),sc(B.fa,1.03*Math.sqrt(k),1.12);for(const q of[B.th.f,B.th.b]){q[1]*=m?1.03:1.02;q[2]*=1.15}sc(B.sn,1.02,1.15);
   if(!m){B.delt*=1.06*k;B.fr.shV+=.9*k}if(!m)B.fr.ch+=.3;B.tf=B.tf.map((v,i)=>i>=4&&i<=6?v*(m?1.03:1.01):v);
   return RG_BODY[id]=B}
@@ -337,6 +341,13 @@ let RG_SW=null;
 function rgHeadAt(c,t,g){const d=c._def;const r=c._loop&&!c._still&&typeof yLoopPose==="function"?yLoopPose(c._loop,t):animPose(d,t,g);const o=r.o;return(o.L||o).head}
 function rgSway(o,tr,g,time,c){let v=[0,0];if(c&&c._def&&!c._still&&time>.3){try{const h0=rgHeadAt(c,time-.24,g),h1=rgHeadAt(c,time-.12,g),h2=(o.L||o).head;v=[(h2[0]-h0[0])/.24,(h2[1]-h0[1])/.24];v=[(v[0]+(h2[0]-h1[0])/.12)/2,(v[1]+(h2[1]-h1[1])/.12)/2]}catch(e){v=[0,0]}}
   const k=.025*Math.min(1,Math.max(0,(time-.3)/.4)),cap=2.4;/* fades in after the start: no jump */let dx=-v[0]*k,dy=-v[1]*k;const m=Math.hypot(dx,dy);if(m>cap){dx*=cap/m;dy*=cap/m}return[dx*tr.s,-dy*tr.s]}
+/* 3.23: the biceps swells a little when the elbow bends (curls, pull-ups, rows): men only, from the joint angle of the pose,
+   quantised in 8 steps (cached builds, no flicker); the triceps side follows a little */
+const RG_FLEX={};
+function rgFlex(B,g,o){if(g!=="m")return B;const pr=o.front?[["shL","elbL","handL"],["shR","elbR","handR"]].map(q=>q.map(k=>(o.L||o)[k])):[["sh","elbow","hand"],["sh","elbow2","hand2"]].map(q=>q.map(k=>o[k]));
+  let fl=0;for(const[a,e,h]of pr){if(!a||!e||!h)continue;const u=norm2(sub(e,a)),v=norm2(sub(h,e));const ang=Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1])));fl=Math.max(fl,Math.min(1,Math.max(0,(ang-.35)/1.9)))}
+  const q=Math.round(fl*8);if(!q)return B;const key=B.ua.f.join()+"|"+q;if(RG_FLEX[key])return RG_FLEX[key];const C=Object.assign({},B,{ua:{f:B.ua.f.slice(),b:B.ua.b.slice()}});
+  const f=q/8;C.ua.f[2]*=1+.45*f;C.ua.b[2]*=1+.45*f;C.ua.f[3]=C.ua.f[3]+.06*f;return RG_FLEX[key]=C}
 /* hair of a character (side: map = head frame (f,v); front: map = face frame (x,y down)) */
 function rgHair(x,kit,H,map,hr,fr){const X=CX,mini=X.mini,K=LOOK[X.g];const full=p=>fr?p.concat(p.slice(1,-1).reverse().map(q=>[-q[0],q[1]])):p;
   const sh=fr?H.fs:H.sh,main=fr?H.f:H.s;
