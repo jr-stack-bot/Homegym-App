@@ -34,7 +34,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},accept_downloads=True);pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await boot(pg)
-        r=await pg.evaluate("[APP_VER,BK_VER]");chk(r==['3.23',5],'version 3.23, backup format stays 5 '+str(r))
+        r=await pg.evaluate("[APP_VER,BK_VER]");chk(r==['3.24',5],'version 3.24, backup format stays 5 '+str(r))
 
         # ===== 1) MIGRATION from realistic 2.3 states =====
         # 1a fresh 2.3 state in the middle of week 2: last week A,B,C (week 1), this week A (week 2)
@@ -130,7 +130,8 @@ async def main():
         chk(all(x['main']==x['want'] for x in seq) and len({x['main'] for x in seq[:12]})>=8,'2 each block uses its own PROGRAM variation')
         chk('Block 1 von 4 · Einheit 1 von 3' in seq[0]['pos'] and 'Block 3 von 4 · Einheit 2 von 3' in seq[7]['pos'],'2 position text')
         r=await pg.evaluate("[S.prog.cycle,S.prog.block,S.prog.done.join(),S.prog.units,S.settings.deload,S.prog.dlLeft]")
-        chk(r==[2,1,'A',13,False,0] and [x['dl'] for x in seq][5:10]==[False,True,True,True,False],'2 cycle 2 starts, deload lasted exactly 3 units '+str(r))
+        # 3.24: Block 4 ist automatisch eine leichte Woche (deload) -> Einheiten 10-12 (Block 4) zusätzlich markiert; die Entlastung von Hand endet weiter nach genau 3 Einheiten
+        chk(r==[2,1,'A',13,False,0] and [x['dl'] for x in seq][5:]==[False,True,True,True,True,True,True,False] and [x['w'] for x in seq][9:12]==[4,4,4],'2 cycle 2 starts, manual deload lasted exactly 3 units, block 4 = light week '+str(r))
         await pg.click('#monthBtn');await pg.wait_for_timeout(150);mt=await pg.text_content('#sheet');print('2 sheet',mt[:400]);await pg.click('#sheet [data-close]')
         chk(mt.startswith('Zyklusplan') and 'Block 1 · Grundkraftaktuell' in mt and 'A · Drücken · Bankdrücken ✓' in mt and 'B · Ziehen · Klimmzüge ▶ nächste' in mt and mt.count('✓')==1,'2 cycle sheet: cycle 2, A done, B next')
         await pg.screenshot(path=D+'/home_cycle2.png',full_page=True)
@@ -273,7 +274,7 @@ async def main():
         print('7 tolerant',r)
         chk(r['prog'] and not r['eff'] and not r['wu'] and r['rr']=={'bench':[6,8]} and r['plat']=={'lateral':{}} and not r['ws'] and r['ss'] and not r['swu'] and not r['seff'],'7 parseBackup validates new fields tolerantly, history kept')
 
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);v=await pg.text_content('#verLine');chk('Version 3.23 · @ Joschy' in v,v)
+        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);v=await pg.text_content('#verLine');chk('Version 3.24 · @ Joschy' in v,v)
         # ===== 8) Abnahme-Fixes 3.0 =====
         # 8a warm-up sets follow a swapped first main lift (swap sheet, plateau "Variante", gear change); bodyweight -> no card
         await put(pg,"()=>T.base()")

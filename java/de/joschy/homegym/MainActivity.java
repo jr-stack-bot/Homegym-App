@@ -1,4 +1,4 @@
-/* Homegym 2.3 · @ Joschy */
+/* Homegym 2.3 · 3.24 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -175,14 +175,45 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 3.24: Verlauf-Export über das Android-Teilen-Menü. Datei im Cache, Zugriff nur über ExportProvider mit befristeter Leseberechtigung. */
+    boolean shareFile(String text, String rawName, String mime) {
+        try {
+            String name = ExportProvider.safeName(rawName);
+            java.io.File d = new java.io.File(getCacheDir(), "export");
+            if (!d.isDirectory() && !d.mkdirs()) return false;
+            java.io.File[] old = d.listFiles();
+            if (old != null) for (java.io.File f : old) if (!f.getName().equals(name)) f.delete();
+            java.io.FileOutputStream os = new java.io.FileOutputStream(new java.io.File(d, name));
+            try { os.write(text.getBytes("UTF-8")); } finally { os.close(); }
+            final Uri uri = Uri.parse("content://" + ExportProvider.AUTH + "/" + name);
+            final Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType(mime == null || mime.length() == 0 ? "application/json" : mime);
+            i.putExtra(Intent.EXTRA_STREAM, uri);
+            i.putExtra(Intent.EXTRA_SUBJECT, "Homegym-Verlauf " + name);
+            i.setClipData(android.content.ClipData.newRawUri(name, uri));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try { startActivity(Intent.createChooser(i, "Verlauf teilen")); }
+                    catch (Throwable t) { js("window.hgShareFailed&&window.hgShareFailed()"); }
+                }
+            });
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
     /* ================= Backup (no storage permission needed on API 24-34) ================= */
-    void saveBackup(final String json, final String rawName) {
+    void saveBackup(final String json, final String rawName) { saveFile(json, rawName, "application/json"); }
+
+    /** 3.24: same way as the backup, with a MIME type (Verlauf-Export als JSON oder CSV). */
+    void saveFile(final String json, final String rawName, final String rawMime) {
         final String name = (rawName == null || rawName.length() == 0) ? "homegym-backup.json" : rawName;
+        final String mime = (rawMime == null || rawMime.length() == 0) ? "application/json" : rawMime;
         if (Build.VERSION.SDK_INT >= 29) {
             new Thread(new Runnable() {
                 public void run() {
                     try {
-                        backupDone(true, writeDownloads(name, json));
+                        backupDone(true, writeDownloads(name, json, mime));
                     } catch (Throwable t) {
                         backupDone(false, "Datei konnte nicht geschrieben werden");
                     }
@@ -197,7 +228,7 @@ public class MainActivity extends Activity {
                     pendingBackup = json;
                     Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                     i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("application/json");
+                    i.setType(mime);
                     i.putExtra(Intent.EXTRA_TITLE, name);
                     pickerOpen = true;
                     startActivityForResult(i, REQ_SAVE);
@@ -211,7 +242,7 @@ public class MainActivity extends Activity {
     }
 
     /** Android 10+: MediaStore Downloads, overwrites our own earlier backup with the same name. */
-    private String writeDownloads(String name, String json) throws Exception {
+    private String writeDownloads(String name, String json, String mime) throws Exception {
         ContentResolver cr = getContentResolver();
         Uri coll = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
         String dir = Environment.DIRECTORY_DOWNLOADS + "/";
@@ -231,7 +262,7 @@ public class MainActivity extends Activity {
         if (fresh) {
             ContentValues v = new ContentValues();
             v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-            v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+            v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
             v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
             v.put(MediaStore.MediaColumns.IS_PENDING, 1);
             uri = cr.insert(coll, v);

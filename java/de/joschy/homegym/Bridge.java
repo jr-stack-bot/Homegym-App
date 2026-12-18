@@ -1,4 +1,4 @@
-/* Homegym 2.3 · @ Joschy */
+/* Homegym 2.3 · 3.24 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -103,5 +103,57 @@ public class Bridge {
     @JavascriptInterface
     public void openBackup() {
         if (a instanceof MainActivity) ((MainActivity) a).openBackup();
+    }
+
+    /** 3.24: daily reminder "Handy weg". json = {on,h,m,title,text,ask}; returns Reminder.status(). ask=true asks once for the notification permission. */
+    @JavascriptInterface
+    public String setReminder(String json) {
+        Context c = a.getApplicationContext();
+        Reminder.save(c, json);
+        Reminder.schedule(c);
+        try {
+            JSONObject o = new JSONObject(json);
+            android.content.SharedPreferences sp = Reminder.prefs(c);
+            if (o.optBoolean("on", false) && o.optBoolean("ask", false) && !sp.getBoolean("remAsked", false) && a instanceof MainActivity) {
+                sp.edit().putBoolean("remAsked", true).apply();
+                ((MainActivity) a).askNotificationPermission();
+            }
+        } catch (Throwable t) { }
+        return Reminder.status(c);
+    }
+
+    @JavascriptInterface
+    public String reminderStatus() { return Reminder.status(a.getApplicationContext()); }
+
+    /** Opens the system page for this app's notifications (fallback: app details). */
+    @JavascriptInterface
+    public void openNotificationSettings() {
+        try {
+            android.content.Intent i;
+            if (android.os.Build.VERSION.SDK_INT >= 26) i = new android.content.Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", a.getPackageName());
+            else i = new android.content.Intent("android.settings.APPLICATION_DETAILS_SETTINGS", android.net.Uri.parse("package:" + a.getPackageName()));
+            a.startActivity(i);
+        } catch (Throwable t) { }
+    }
+
+    /** Android 12+: page "Alarme & Erinnerungen" for exact alarms. */
+    @JavascriptInterface
+    public void openExactAlarmSettings() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 31)
+                a.startActivity(new android.content.Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", android.net.Uri.parse("package:" + a.getPackageName())));
+        } catch (Throwable t) { }
+    }
+
+    /** 3.24: Verlauf-Export teilen (WhatsApp, E-Mail, Claude …). false = nicht möglich, dann speichert die App in Downloads. */
+    @JavascriptInterface
+    public boolean shareFile(String text, String name, String mime) {
+        return a instanceof MainActivity && ((MainActivity) a).shareFile(text, name, mime);
+    }
+
+    /** 3.24: Datei in Downloads speichern (Weg wie beim Backup), Ergebnis über window.hgBackupSaved. */
+    @JavascriptInterface
+    public void saveFile(String text, String name, String mime) {
+        if (a instanceof MainActivity) ((MainActivity) a).saveFile(text, name, mime);
     }
 }
