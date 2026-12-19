@@ -351,7 +351,7 @@ input[type=date]{background:rgba(var(--ac),.05);color:var(--fg);border:1px solid
 .ins{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4}.ins li.few{color:var(--muted);font-size:13px}
 .dlyform h2{line-height:1.05}
 .dlyform .tag{white-space:nowrap}#dlySheet{display:flex;flex-direction:column;gap:14px}
-.subtabs.many{flex-wrap:wrap}.subtabs.many button{flex:1 0 23%}/* 3.24: 7 Unterreiter in zwei Reihen statt Mini-Schrift */
+.subtabs.many{flex-wrap:wrap}.subtabs.many button{flex:1 0 23%;font-size:14px;padding:9px 2px}/* 3.24: nicht über fitHeads verkleinern (Ellipsen-Messung schrumpfte sie auf 8 px) *//* 3.24: 7 Unterreiter in zwei Reihen statt Mini-Schrift */
 @media (max-width:380px){.stage .phase{font-size:13.5px;letter-spacing:.17em}}
 /* 3.7 (@ Joschy): Start-Animation mit dem App-Icon (Tippen überspringt) und Gold-Glanz im Kopf nach einem Training.
    3.9 (@ Joschy): die Start-Animation spielt in Joschys Gym-Raum (Betonwand, Gummiboden, Spot von oben, Geräte gestaffelt), ca. 1,5 s:
@@ -4263,7 +4263,7 @@ splashRun();
    text) shrink step by step until they fit their box (down to ~62 %), only then they break inside the word. Runs after every
    render (not for the animation labels / timers) and after fonts or the screen width change. */
 function fitHeads(root){const groups=new Set();
-  for(const h of (root||document.body).querySelectorAll("h1,h2,.libitem b,.stat .num,.stat .label,.seg button,.subtabs button")){if(!h.isConnected||!h.clientWidth)continue;
+  for(const h of (root||document.body).querySelectorAll("h1,h2,.libitem b,.stat .num,.stat .label,.seg:not(.many) button,.subtabs:not(.many) button")){if(!h.isConnected||!h.clientWidth)continue;
     if(!h.dataset.fs0){h.dataset.fs0=parseFloat(getComputedStyle(h).fontSize)||0}const f0=+h.dataset.fs0;if(!f0)continue;
     const m=getComputedStyle(h).textOverflow==="ellipsis"?1:-.5;/* an ellipsis shows up already at a fraction of a pixel */const over=()=>h.scrollWidth>h.clientWidth-m;
     const g=h.parentElement&&h.parentElement.matches(".seg,.subtabs")?h.parentElement:null;if(g)groups.add(g);

@@ -81,6 +81,16 @@ async def main():
         chk(r['a'] and r['b'],f'Gewicht nur am Wiegetag abgefragt, sonst Knopf „nachtragen (optional)“ {r}')
         await pg.click('[data-dkg="1"]');await pg.click('[data-den="3"]');await pg.click('[data-dmk="3"]');await pg.click('#dSave');await pg.wait_for_timeout(100)
         r=await pg.evaluate("()=>S.body.find(b=>b.d===todayKey())");chk(r and abs(r['kg']-71.1)<1e-6,f'Gewicht am Wiegetag gespeichert (S.body) {r}')
+        # Abnahme 3.24: der letzte Wert ist nur Hinweis – nur „Speichern“ speichert kein Gewicht, „Gleich geblieben“ übernimmt ihn ausdrücklich
+        r=await pg.evaluate("()=>{const k=todayKey();S.body=S.body.filter(b=>b.d!==k);delete S.daily.days[k];save();DLY_DRAFT=null;renderHome();return{v:$('#dKg').textContent,h:$('#dKgLast')&&$('#dKgLast').textContent,same:!!$('#dKgSame')}}")
+        chk(r['v'].startswith('–') and r['h'] and '71 kg' in r['h'] and r['same'],f'Wiegetag: kein vorbelegtes Gewicht, Hinweis „Letztes Mal 71 kg“ {r}')
+        await pg.click('[data-den="3"]');await pg.click('[data-dmk="3"]');await pg.click('#dSave');await pg.wait_for_timeout(100)
+        r=await pg.evaluate("()=>[S.body.filter(b=>b.d===todayKey()).length,S.body.length,!!S.daily.days[todayKey()].en]");chk(r==[0,1,True],f'ohne Eingabe nur „Speichern“: Check gespeichert, aber kein Gewicht {r}')
+        await pg.evaluate("()=>{delete S.daily.days[todayKey()];save();DLY_DRAFT=null;renderHome()}")
+        await pg.click('#dKgSame');await pg.wait_for_timeout(60)
+        chk((await pg.text_content('#dKg')).startswith('71'),'„Gleich geblieben“ übernimmt den letzten Wert')
+        await pg.click('[data-den="3"]');await pg.click('[data-dmk="3"]');await pg.click('#dSave');await pg.wait_for_timeout(100)
+        r=await pg.evaluate("()=>S.body.find(b=>b.d===todayKey())");chk(r and r['kg']==71,f'„Gleich geblieben“ gespeichert {r}')
         r=await pg.evaluate("()=>{S.daily.cfg.wDay=wdOf(todayKey())===1?2:1;save();renderHome();return!!$('#dKgNow')}");chk(not r,'kein Wiegetag: keine Abfrage auf der Startseite')
         # ---------- 4) Ampel ----------
         r=await pg.evaluate("""()=>{const c=[[7.5,4,2],[5.5,2,2],[5.5,3,2],[6.2,4,2],[8,2,1],[8,4,4],[8,4,5],[5.9,2.9|0,1],[6,2,1],[6.5,3,3],[null,3,3],[7,null,2]];

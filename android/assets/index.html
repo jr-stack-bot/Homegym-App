@@ -357,7 +357,7 @@ input[type=date]{background:rgba(var(--ac),.05);color:var(--fg);border:1px solid
 .ins{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4}.ins li.few{color:var(--muted);font-size:13px}
 .dlyform h2{line-height:1.05}
 .dlyform .tag{white-space:nowrap}#dlySheet{display:flex;flex-direction:column;gap:14px}
-.subtabs.many{flex-wrap:wrap}.subtabs.many button{flex:1 0 23%}/* 3.24: 7 Unterreiter in zwei Reihen statt Mini-Schrift */
+.subtabs.many{flex-wrap:wrap}.subtabs.many button{flex:1 0 23%;font-size:14px;padding:9px 2px}/* 3.24: nicht über fitHeads verkleinern (Ellipsen-Messung schrumpfte sie auf 8 px) *//* 3.24: 7 Unterreiter in zwei Reihen statt Mini-Schrift */
 @media (max-width:380px){.stage .phase{font-size:13.5px;letter-spacing:.17em}}
 /* 3.7 (@ Joschy): Start-Animation mit dem App-Icon (Tippen überspringt) und Gold-Glanz im Kopf nach einem Training.
    3.9 (@ Joschy): die Start-Animation spielt in Joschys Gym-Raum (Betonwand, Gummiboden, Spot von oben, Geräte gestaffelt), ca. 1,5 s:
@@ -8412,8 +8412,9 @@ function ampStart(plan,go){const a=ampToday();if(!a||a.l==="g"){go(null);return}
   $("#ampYes").onclick=()=>{setAmpChoice("lite");closeSheet();go(a.l)};$("#ampNo").onclick=()=>{setAmpChoice("normal");closeSheet();go(null)}}
 /* ---- Morgen-Check: Formular (auf der Startseite oder als Blatt zum Bearbeiten) ---- */
 let DLY_OPEN=false,DLY_DRAFT=null;
-function dlyDraft(dk){const e=dlyDay(dk)||{};const b=bodyList().find(x=>x.d===dk);const last=bodyList().filter(x=>x.d<=dk).pop();
-  return{dk,sl:e.sl!=null?e.sl:sleepSuggest(),en:e.en||null,mk:e.mk||null,wa:e.wa||0,td:!!e.td,kg:b?+b.kg:last?+last.kg:bodyKg(),kgOn:!!b||(weighDay(dk)&&!b),kgHad:!!b}}
+/* Gewicht: der letzte Wert ist nur Hinweis. Gespeichert wird erst nach einem Tipp (Stepper ab dem letzten Wert oder „gleich geblieben“), sonst nichts (Abnahme 3.24: kein alter Wert als heutiges Gewicht). */
+function dlyDraft(dk){const e=dlyDay(dk)||{};const b=bodyList().find(x=>x.d===dk);const last=bodyList().filter(x=>x.d<dk).pop();
+  return{dk,sl:e.sl!=null?e.sl:sleepSuggest(),en:e.en||null,mk:e.mk||null,wa:e.wa||0,td:!!e.td,kg:b?+b.kg:last?+last.kg:bodyKg(),kgOn:!!b||(weighDay(dk)&&!b),kgHad:!!b,kgSet:!!b,last:last?{d:last.d,kg:+last.kg}:null}}
 const GLASS_SVG=`<svg viewBox="0 0 24 30" aria-hidden="true"><path class="gw" d="M5.6 9h12.8l-1.3 17.2a2 2 0 0 1-2 1.8H8.9a2 2 0 0 1-2-1.8z"/><path class="go" d="M3.5 3h17l-2 24.4a2 2 0 0 1-2 1.6H7.5a2 2 0 0 1-2-1.6z"/></svg>`;
 function glassRow(n,goal,attr){const cnt=Math.max(goal,Math.min(30,n>=goal?n+1:goal));let h="";for(let i=1;i<=cnt;i++)h+=`<button type="button" class="gl${i<=n?" on":""}${i>goal?" ex":""}" ${attr}="${i}" aria-label="Glas ${i}${i<=n?" (getrunken)":""}" aria-pressed="${i<=n}">${GLASS_SVG}</button>`;return`<div class="glasses">${h}</div>`}
 function glassTap(n,i){return i<=n?i-1:i}
@@ -8427,7 +8428,8 @@ function dlyFormHtml(d,sheet){const c=dlyCfg();const g=glassGoal(d.dk);const wd=
    <div class="field"><div class="row between"><span class="label">Wasser</span><span class="muted fine num" id="dWaTxt">${d.wa} / ${g} Gläser · ${fL(d.wa)} von ${fL(g)}</span></div>${glassRow(d.wa,g,"data-dwa")}
     <div class="row between" style="flex-wrap:wrap;gap:6px"><span class="muted fine">Je Glas ${GLASS_ML} ml, über den Tag weiter abhaken.</span>${trainedOn(d.dk)?`<span class="tag">Trainingstag · ${c.glassT}</span>`:`<button type="button" class="chip" id="dTd" aria-pressed="${d.td}">Trainingstag · ${c.glassT}</button>`}</div></div>
    <div class="field" id="dKgBox">${d.kgOn?`<div class="row between"><span class="label">Gewicht${wd?` · Wiegetag`:""}</span><button type="button" class="linkbtn" id="dKgOff">${wd&&!d.kgHad?"heute nicht":"nicht speichern"}</button></div>
-     <div class="stepper"><div class="ctl"><button type="button" data-dkg="-1" aria-label="weniger">−</button><span class="val" id="dKg">${fmtKg(d.kg)}<small style="font-size:16px"> kg</small></span><button type="button" data-dkg="1" aria-label="mehr">+</button></div></div>
+     <div class="stepper"><div class="ctl"><button type="button" data-dkg="-1" aria-label="weniger">−</button><span class="val" id="dKg">${d.kgSet?fmtKg(d.kg):"–"}<small style="font-size:16px"> kg</small></span><button type="button" data-dkg="1" aria-label="mehr">+</button></div></div>
+     ${!d.kgSet&&d.last?`<div class="row between" style="flex-wrap:wrap;gap:6px"><span class="muted fine" id="dKgLast">Letztes Mal ${fmtKg(d.last.kg)} kg (${fDs(dT(d.last.d))}). Mit − / + ab diesem Wert.</span><button type="button" class="chip" id="dKgSame">Gleich geblieben</button></div>`:""}
      <span class="muted fine">${wd?`Einmal pro Woche (${WDN[c.wDay-1]}) morgens wiegen, nach dem Aufstehen.`:"Optional nachgetragen. Fester Wiegetag: "+WDN[c.wDay-1]+"."}</span>`
     :`<button type="button" class="btn small ghost block" id="dKgOn">Gewicht ${wd?"eintragen (Wiegetag)":"nachtragen (optional)"}</button>`}</div>
    <div class="row">${sheet?`<button type="button" class="btn ghost" data-close>Abbrechen</button>`:`<button type="button" class="btn ghost" id="dSkip">Überspringen</button>`}<button type="button" class="btn primary" id="dSave" style="flex:1">Speichern</button></div>`}
@@ -8439,13 +8441,14 @@ function dlyFormBind(root,d,sheet,after){const q=s=>root.querySelector(s);const 
   for(const b of root.querySelectorAll("[data-dwa]"))b.onclick=()=>{d.wa=glassTap(d.wa,+b.dataset.dwa);redraw()};
   const td=q("#dTd");if(td)td.onclick=()=>{d.td=!d.td;redraw()};
   const kon=q("#dKgOn");if(kon)kon.onclick=()=>{d.kgOn=true;redraw()};const koff=q("#dKgOff");if(koff)koff.onclick=()=>{d.kgOn=false;redraw()};
-  for(const b of root.querySelectorAll("[data-dkg]"))b.onclick=()=>{d.kg=Math.max(30,Math.min(250,Math.round((d.kg+.1*(+b.dataset.dkg))*10)/10));redraw()};
+  for(const b of root.querySelectorAll("[data-dkg]"))b.onclick=()=>{d.kg=Math.max(30,Math.min(250,Math.round((d.kg+.1*(+b.dataset.dkg))*10)/10));d.kgSet=true;redraw()};
+  const same=q("#dKgSame");if(same)same.onclick=()=>{d.kg=d.last.kg;d.kgSet=true;redraw()};
   const sk=q("#dSkip");if(sk)sk.onclick=()=>{dlyPut(d.dk,{skip:true,wa:d.wa||undefined,td:d.td||undefined});DLY_OPEN=false;DLY_DRAFT=null;save();after&&after("skip")};
   q("#dSave").onclick=()=>{dlySave(d);DLY_OPEN=false;DLY_DRAFT=null;after&&after("save")}}
 function dlySave(d){const old=dlyDay(d.dk);const a0=ampel(old);
   const e=dlyPut(d.dk,{sl:d.sl,en:d.en||undefined,mk:d.mk||undefined,wa:d.wa,td:d.td||undefined,skip:undefined,t:Date.now()});
   const a1=ampel(e);if(e.amp&&(!a1||!a0||a1.l!==e.amp.l))delete e.amp;/* andere Ampel nach dem Bearbeiten: neu entscheiden */
-  if(d.kgOn){const i=S.body.findIndex(b=>b.d===d.dk);if(i>=0)S.body[i].kg=d.kg;else{S.body.push({d:d.dk,kg:d.kg});S.body.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0)}}
+  if(d.kgOn&&d.kgSet){const i=S.body.findIndex(b=>b.d===d.dk);if(i>=0)S.body[i].kg=d.kg;else{S.body.push({d:d.dk,kg:d.kg});S.body.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0)}}
   else if(d.kgHad){/* vorher eingetragen, jetzt "nicht speichern": Eintrag dieses Tages bleibt unangetastet */}
   save();toast(dlyFull(e)?"Morgen-Check gespeichert":"Gespeichert");return e}
 function openCheck(dk){const d=dlyDraft(dk||todayKey());openSheet(`<div id="dlySheet" class="dlyform">${dlyFormHtml(d,true)}</div>`);const root=$("#dlySheet");dlyFormBind(root,d,true,()=>{closeSheet();if(TAB==="home")renderHome();else if(TAB==="hist")renderHsub()})}
@@ -8683,7 +8686,7 @@ splashRun();
    text) shrink step by step until they fit their box (down to ~62 %), only then they break inside the word. Runs after every
    render (not for the animation labels / timers) and after fonts or the screen width change. */
 function fitHeads(root){const groups=new Set();
-  for(const h of (root||document.body).querySelectorAll("h1,h2,.libitem b,.stat .num,.stat .label,.seg button,.subtabs button")){if(!h.isConnected||!h.clientWidth)continue;
+  for(const h of (root||document.body).querySelectorAll("h1,h2,.libitem b,.stat .num,.stat .label,.seg:not(.many) button,.subtabs:not(.many) button")){if(!h.isConnected||!h.clientWidth)continue;
     if(!h.dataset.fs0){h.dataset.fs0=parseFloat(getComputedStyle(h).fontSize)||0}const f0=+h.dataset.fs0;if(!f0)continue;
     const m=getComputedStyle(h).textOverflow==="ellipsis"?1:-.5;/* an ellipsis shows up already at a fraction of a pixel */const over=()=>h.scrollWidth>h.clientWidth-m;
     const g=h.parentElement&&h.parentElement.matches(".seg,.subtabs")?h.parentElement:null;if(g)groups.add(g);
