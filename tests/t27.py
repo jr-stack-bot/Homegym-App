@@ -34,7 +34,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},accept_downloads=True);pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await boot(pg)
-        r=await pg.evaluate("[APP_VER,BK_VER]");chk(r==['3.26',5],'version 3.26, backup format stays 5 '+str(r))
+        r=await pg.evaluate("[APP_VER,BK_VER]");chk(r==['3.27',5],'version 3.27, backup format stays 5 '+str(r))
 
         # ===== 1) MIGRATION from realistic 2.3 states =====
         # 1a fresh 2.3 state in the middle of week 2: last week A,B,C (week 1), this week A (week 2)
@@ -77,7 +77,7 @@ async def main():
         # 1c gap > 14 days: last training 20 days ago -> re-entry offered on start
         await put(pg,"""()=>{const st=T.base();st.cycleStart=T.ws()-9*WEEKMS;
           st.history=[T.rec(T.ago(24),'B',2,[{ex:'pullup',sets:T.sets(0,[8,8,8,8])}]),T.rec(T.ago(20),'C',2,[{ex:'squat',sets:T.sets(80,[8,8,8,8])}])];
-          st.history.unshift(T.rec(T.ago(27),'A',2,[{ex:'ohp',sets:T.sets(40,[8,8,8,8])},{ex:'dbbench',sets:T.sets(20,[12,12,12,12])},{ex:'lateral',sets:T.sets(8,[15,15,15])}]));return st}""")
+          st.history.unshift(T.rec(T.ago(27),'A',2,[{ex:'benchpause',sets:T.sets(40,[8,8,8,8])}/* 3.27: Hauptübung Block 2 A ist Pause-Bankdrücken (vorher Schulterdrücken) */,{ex:'dbbench',sets:T.sets(20,[12,12,12,12])},{ex:'lateral',sets:T.sets(8,[15,15,15])}]));return st}""")
         r=await pg.evaluate("[S.prog.block,S.prog.done.join(),cycleWeek(),nextUnit(),Math.floor(gapDays()),!!$('#gapHint')]")
         chk(await pg.evaluate("T.same()"),'1c no data loss')
         chk(r[0]==r[2]==2 and r[1]=='' and r[3]=='A' and r[4]==20 and r[5],'1c gap: calendar block kept, next A, hint shown '+str(r))
@@ -127,13 +127,14 @@ async def main():
         plans=''.join(x['k'] for x in seq);weeks=[x['w'] for x in seq]
         print('2 order',plans,weeks)
         chk(plans=='ABCABCABCABCA' and weeks==[1,1,1,2,2,2,3,3,3,4,4,4,1],'2 order A->B->C over 13 units, block every 3, cycle wraps')
-        chk(all(x['main']==x['want'] for x in seq) and len({x['main'] for x in seq[:12]})>=8,'2 each block uses its own PROGRAM variation')
+        # 3.27 (B5): feste Hauptübung je Tag (Bankdrücken/Kreuzheben/Kniebeuge), Variante je Block – statt ≥ 8 verschiedener Hauptübungen
+        chk(all(x['main']==x['want'] for x in seq) and {x['main'] for x in seq[:12]}=={'bench','benchpause','deadlift','squat','pausesquat'} and all(x['main']=='deadlift' for x in seq if x['k']=='B'),'2 each block uses its PROGRAM entry, fixed main lift per day')
         chk('Block 1 von 4 · Einheit 1 von 3' in seq[0]['pos'] and 'Block 3 von 4 · Einheit 2 von 3' in seq[7]['pos'],'2 position text')
         r=await pg.evaluate("[S.prog.cycle,S.prog.block,S.prog.done.join(),S.prog.units,S.settings.deload,S.prog.dlLeft]")
         # 3.24: Block 4 ist automatisch eine leichte Woche (deload) -> Einheiten 10-12 (Block 4) zusätzlich markiert; die Entlastung von Hand endet weiter nach genau 3 Einheiten
         chk(r==[2,1,'A',13,False,0] and [x['dl'] for x in seq][5:]==[False,True,True,True,True,True,True,False] and [x['w'] for x in seq][9:12]==[4,4,4],'2 cycle 2 starts, manual deload lasted exactly 3 units, block 4 = light week '+str(r))
         await pg.click('#monthBtn');await pg.wait_for_timeout(150);mt=await pg.text_content('#sheet');print('2 sheet',mt[:400]);await pg.click('#sheet [data-close]')
-        chk(mt.startswith('Zyklusplan') and 'Block 1 · Grundkraftaktuell' in mt and 'A · Drücken · Bankdrücken ✓' in mt and 'B · Ziehen · Klimmzüge ▶ nächste' in mt and mt.count('✓')==1,'2 cycle sheet: cycle 2, A done, B next')
+        chk(mt.startswith('Zyklusplan') and 'Block 1 · Grundkraft · schweraktuell' in mt and 'A · Drücken · Bankdrücken schwer ✓' in mt and 'B · Ziehen · Kreuzheben & Klimmzüge ▶ nächste' in mt and mt.count('✓')==1,'2 cycle sheet: cycle 2, A done, B next')
         await pg.screenshot(path=D+'/home_cycle2.png',full_page=True)
 
         # ===== 3) EFFORT question + influence on the suggestion =====
@@ -238,11 +239,12 @@ async def main():
         print('5 saved',r['wu'])
         chk(r['wu'] and r['wu'][0]['ex']=='bench' and [s['w'] for s in r['wu'][0]['sets']]==[25,35,47.5] and r['vol']==r['logVol'] and r['best'],'5 warm-up sets stored apart: not in log, records or volume')
         # dumbbell main lift with a weight list, bodyweight main lift, setting off
-        r=await pg.evaluate("""()=>{S.profile.weights.db=[10,12.5,15,17.5,20,22.5,25];S.prog.block=3;S.prog.done=[];save();startSession('A');const ss=S.session;ss.log[0].sets.forEach(x=>x.w=25);
-          const a=[ss.items[0].ex,wuRows(ss).map(x=>x.w).join()];S.session=null;S.prog.done=['A'];startSession('B');const b=[S.session.items[0].ex,!!S.session.wu,estBase(S.session.items,false)];S.session=null;
+        # 3.27 (B5): Hauptübungen an A/B sind jetzt Langhantel-Übungen – Kurzhantel-Hauptübung = Bankdrücken ohne Langhantel (dbbench), Körpergewichts-Hauptübung = B ohne Geräte
+        r=await pg.evaluate("""()=>{const g0=S.profile.gear.slice();S.profile.weights.db=[10,12.5,15,17.5,20,22.5,25];S.profile.gear=g0.filter(g=>g!=='barbell');S.prog.block=3;S.prog.done=[];save();startSession('A');const ss=S.session;ss.log[0].sets.forEach(x=>x.w=25);
+          const a=[ss.items[0].ex,wuRows(ss).map(x=>x.w).join()];S.session=null;S.profile.gear=[];S.prog.done=['A'];startSession('B');const b=[S.session.items[0].ex,!!S.session.wu,estBase(S.session.items,false),EX[S.session.items[0].ex].type];S.session=null;S.profile.gear=g0;
           S.settings.warmSets=false;S.prog.done=[];startSession('A');const c=[!!S.session.wu,S.session.warm.length,estBase(S.session.items,false)];S.session=null;S.settings.warmSets=true;S.prog.block=1;save();return{a,b,c}}""")
         chk(r['a']==['dbbench','10,15,20'],'5 dumbbells snap to your list '+str(r['a']))
-        chk(r['b'][0] in('chinup','pullup') and r['b'][1] is False and r['b'][2]==600,'5 bodyweight main lift: no warm-up sets '+str(r['b']))
+        chk(r['b'][3]=='bw' and r['b'][1] is False and r['b'][2]==600,'5 bodyweight main lift: no warm-up sets '+str(r['b']))
         chk(r['c']==[False,6,600],'5 setting off: no warm-up sets, general warm-up 10 min '+str(r['c']))
         await pg.evaluate("closeTrain()")
         await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);chk(await pg.is_visible('[data-wsets="0"]'),'5 setting "Aufwärmsätze" in settings')
@@ -277,7 +279,7 @@ async def main():
         print('7 tolerant',r)
         chk(r['prog'] and not r['eff'] and not r['wu'] and r['rr']=={'bench':[6,8]} and r['plat']=={'lateral':{}} and not r['ws'] and r['ss'] and not r['swu'] and not r['seff'],'7 parseBackup validates new fields tolerantly, history kept')
 
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);v=await pg.text_content('#verLine');chk('Version 3.26 · @ Joschy' in v,v)
+        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);v=await pg.text_content('#verLine');chk('Version 3.27 · @ Joschy' in v,v)
         # ===== 8) Abnahme-Fixes 3.0 =====
         # 8a warm-up sets follow a swapped first main lift (swap sheet, plateau "Variante", gear change); bodyweight -> no card
         await put(pg,"()=>T.base()")

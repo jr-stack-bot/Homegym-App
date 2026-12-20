@@ -24,6 +24,10 @@ srv=subprocess.Popen([sys.executable,'-m','http.server','8881','-d',_OUTDIR],std
 srv2=subprocess.Popen([sys.executable,'-m','http.server','8882','-d',_V314],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 U='http://127.0.0.1:8881/index.html?nosplash=1';U14='http://127.0.0.1:8882/index.html?nosplash=1'
 fails=[]
+# 3.27 (B5): neuer Plan. Die Vergleichs-Version läuft mit dem neuen Plan (PROGRAM) und den neuen Tages-Pools (Beine hinten → B, hintere Schulter → A):
+# verglichen wird so weiter die Logik (Ersetzen, Kürzen auf ≤ 59 min, Kurz-Training, Bonus), nicht der alte Übungsplan.
+INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
+  if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg,flush=True);(None if c else fails.append(msg))
 PROFILE="()=>{S.profile={name:'Joschy',gear:[...JOSCHYGEAR],preset:'joschy',gearV:3};S.settings.voiceMode='off';save();location.reload()}"
@@ -41,7 +45,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'jai/' not in m.text and 'Failed to load' not in m.text else None)
         await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(800)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.26','string',5],f'Version 3.26 (Text), Backup-Format 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.27','string',5],f'Version 3.27 (Text), Backup-Format 5 {v}')
         # ---------- 1) Kategorie und Übungsdaten ----------
         r=await pg.evaluate("""()=>{const K=KF_KEYS.map(k=>({k,...KF[k]}));const cnt={};for(const f of K)cnt[f.sp]=(cnt[f.sp]||0)+1;
           const bad=K.filter(f=>!(f.n&&f.t&&f.b&&f.x&&f.dos&&f.z&&f.sec>0&&[1,2,3].includes(f.lv)&&KF_SP.some(s=>s[0]===f.sp)&&AN['f_'+f.k])).map(f=>f.k);
@@ -142,7 +146,7 @@ async def main():
           const p=parseBackup(t);const old=JSON.parse(t);delete old.state.fight;delete old.state.frun;delete old.state.timer;const po=parseBackup(JSON.stringify(old));
           const bad=JSON.parse(t);bad.state.fight={log:'x',day:'Mo'};bad.state.frun={steps:5};const pb=parseBackup(JSON.stringify(bad));
           return{v:d.v,app:d.appVer,f:JSON.stringify(p.st.fight)===JSON.stringify(S.fight),po:po.st.fight,pb:pb.st.fight,pbr:pb.st.frun}}""")
-        chk(r['v']==5 and r['app']=='3.26' and r['f'] and r['po']=={'v':1,'log':[],'high':False,'day':5} and r['pb']['log']==[] and r['pbr'] is None,f"Backup v5 enthält S.fight, alte Backups ohne Feld lesbar, kaputte Daten tolerant {r['po']} {r['pb']}")
+        chk(r['v']==5 and r['app']=='3.27' and r['f'] and r['po']=={'v':1,'log':[],'high':False,'day':5} and r['pb']['log']==[] and r['pbr'] is None,f"Backup v5 enthält S.fight, alte Backups ohne Feld lesbar, kaputte Daten tolerant {r['po']} {r['pb']}")
         keep=await pg.evaluate("JSON.stringify(S.fight)")
         await pg.evaluate("()=>{applyBackup(parseBackup(backupText()).st)}");await pg.wait_for_timeout(1200)
         r=await pg.evaluate("JSON.stringify(S.fight)");chk(r==keep,'Backup wiederherstellen: Kampf-Verlauf unverändert')
@@ -192,7 +196,7 @@ async def main():
         # ---------- 8) Kraftplan exakt wie 3.14 ----------
         G={'joschy14':OLDJ,'joschy15':NEWJ,'all':ALL14,'dbonly':['db','bench','band'],'none':[]}
         cur=await pg.evaluate(DUMP,G)
-        pr=await ctx.new_page();await pr.goto(U14);await pr.wait_for_timeout(400);await pr.evaluate(PROFILE);await pr.wait_for_timeout(800)
+        pr=await ctx.new_page();await pr.goto(U14);await pr.wait_for_timeout(400);await pr.evaluate(PROFILE);await pr.wait_for_timeout(800);await pr.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         v14=await pr.evaluate("APP_VER");ref=await pr.evaluate(DUMP,G)
         d=[k for k in cur if cur[k]!=ref.get(k)];mx=max(v[0] for k,v in cur.items() if not k.endswith('|true'))
         chk(v14=='3.14' and len(cur)==len(ref)==7680 and not d,f"Kraftplan exakt wie 3.14 (Hauptübungen, Sätze, Wdh., Bonus, Dauer) in allen {len(cur)} Fällen inkl. Joschys neuer Ausrüstung {d[:3]}")

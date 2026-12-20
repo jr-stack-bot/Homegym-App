@@ -17,6 +17,10 @@ srv=subprocess.Popen([sys.executable,'-m','http.server','8853','-d',_OUTDIR],std
 srv36=subprocess.Popen([sys.executable,'-m','http.server','8854','-d',_V36],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 U='http://127.0.0.1:8853/index.html?nosplash=1';UR='http://127.0.0.1:8853/index.html';U36='http://127.0.0.1:8854/index.html'
 fails=[]
+# 3.27 (B5): neuer Plan. Die Vergleichs-Version läuft mit dem neuen Plan (PROGRAM) und den neuen Tages-Pools (Beine hinten → B, hintere Schulter → A):
+# verglichen wird so weiter die Logik (Ersetzen, Kürzen auf ≤ 59 min, Kurz-Training, Bonus), nicht der alte Übungsplan.
+INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
+  if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg);(None if c else fails.append(msg))
 SET=[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25]  # 3.18: + 22,5 und 25 kg
@@ -36,7 +40,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.26',5,SET],f'Version 3.26, Backup-Format 5, Set {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.27',5,SET],f'Version 3.27, Backup-Format 5, Set {v}')
         # ---------- 1) Migration ----------
         await put(pg,OLD)
         r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return{w:st.profile.weights,f:st.profile.db37,gear:st.profile.gear,pre:st.profile.preset,log:st.session.log.map(l=>l.sets.map(s=>s.w)),h:st.history[0].log.map(l=>l.sets.map(s=>s.w))}}")
@@ -111,6 +115,7 @@ async def main():
             const it=planItems(d,q,w);o[[c,w,d,q].join('|')]=[estSecs(it,q),(()=>{let ni=0;const BP=(d,k)=>{const v=new Set();let n=0;for(let w=1;w<=PROGRAM.length;w++)for(const q of dayDef(w,d).items)if(q[0]===k){n++;v.add(q.slice(1).join('/'))}return n>=2&&v.size>1};
               return it.map(x=>{const i0=ni;const p=!x.fin&&(ni++<=2||/Kniebeuge|Bankdrück|Kreuzheb|Schulterdrück|Rudern|Klimmz|Chin-up/i.test(EX[x.ex].n)||BP(d,x.orig||x.ex)||BP(d,x.ex));return[x.ex,x.sets,x.lo,x.hi,p,x.fin?(x.blk?'blk':'fin'):'',x.fin?null:((dayDef(w,d).items[i0]||[])[1]||null)]})})()]}S=JSON.parse(keep);save();return o}"""
         p36=await ctx.new_page();await p36.goto(U36);await p36.wait_for_timeout(500)
+        await p36.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         ref=await p36.evaluate(DUMP,[]);await p36.close();cur=await pg.evaluate(DUMP,SET)
         # 3.13: das Aufwärmen dauert 10 min; die Zeit kommt nur aus Bonus und Nebenübungen. Geschützt (exakt wie 3.6): Slot 0-2,
         # Übungen mit Block-Steigerung und Grundübungen. Nebenübungen: gleiche Wdh. und Reihenfolge, 2 bis Plan-Sätze (nie 1), dürfen
@@ -127,7 +132,7 @@ async def main():
                 if a[2:4]!=b[2:4] or not 2<=a[1]<=max(b[1],b[6] or 0,2):return False
             return True
         diff=[k for k in ref if not (([x[:4] for x in cur.get(k,[0,[]])[1]]==[x[:4] for x in ref[k][1]]) if k.endswith('|true') else same36(cur.get(k,[0,[]])[1],ref[k][1]))];long=[(k,round(v[0]/60,1)) for k,v in cur.items() if v[0]>3540]
-        chk(len(cur)==len(ref)==72 and not diff,f'Plan (Zyklen 1–3 x 4 Blöcke x A/B/C x voll/kurz) wie 3.6: geschützte Übungen (Slot 0-2, Block-Steigerung, Grundübungen) exakt, Kurz exakt, Bonus ganz oder gar nicht, Nebenübungen nie unter 2 Sätze {diff[:3]}')
+        chk(len(cur)==len(ref)==72 and not diff,f'Plan (Zyklen 1–3 x 4 Blöcke x A/B/C x voll/kurz) wie 3.6 (mit dem Plan 3.27): geschützte Übungen (Slot 0-2, Block-Steigerung, Grundübungen) exakt, Kurz exakt, Bonus ganz oder gar nicht, Nebenübungen nie unter 2 Sätze {diff[:3]}')
         chk(not long,f'keine Einheit über 59 min {long[:3]}')
         # Geräte-Karte zeigt Joschy Gym / Zubehör
         await pg.evaluate("()=>{S.profile={name:'Joschy',gear:[...JOSCHYGEAR],gearV:2,preset:'joschy',db37:1,weights:{db:JOSCHY_DB.slice(),kb:[8,12,16],band:[]}};save();go('set');setOpenAll()}");await pg.wait_for_timeout(300)

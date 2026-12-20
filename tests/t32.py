@@ -18,6 +18,10 @@ pre=subprocess.Popen([sys.executable,'-m','http.server','8838','-d',_V32],stdout
 U='http://127.0.0.1:8835/index.html?nosplash=1';UO='http://127.0.0.1:8836/index.html?nosplash=1';UP='http://127.0.0.1:8838/index.html?nosplash=1'
 EDGE=open(_os.path.join(_REPO,'tests','t32_edge.js'),encoding='utf-8').read()
 fails=[]
+# 3.27 (B5): neuer Plan. Die Vergleichs-Version läuft mit dem neuen Plan (PROGRAM) und den neuen Tages-Pools (Beine hinten → B, hintere Schulter → A):
+# verglichen wird so weiter die Logik (Ersetzen, Kürzen auf ≤ 59 min, Kurz-Training, Bonus), nicht der alte Übungsplan.
+INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
+  if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg,flush=True);(None if c else fails.append(msg))
 HELP="""()=>{window.T={ago:d=>new Date(Date.now()-d*864e5).toISOString(),sets:(w,rs)=>rs.map(r=>({w,r,done:true})),
@@ -52,7 +56,7 @@ async def main():
         b=await p.chromium.launch()
         f31=await fixture31(b)
         ctx,pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.26',5],f'version 3.26, backup format 5 {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.27',5],f'version 3.27, backup format 5 {v}')
         # 1) exercises, library, details, needs
         r=await pg.evaluate("""()=>({n:HG_ALL.filter(k=>EX[k]&&AN[animOf(k)]&&CAT[k]==='griff').length,cat:CATS.some(c=>c[0]==='griff'),
           need:[canDo('deadhang'),NEEDS.farmerhold,NEEDS.kbfarmhold,!!NEEDS.jughold],safe:HG_ALL.every(k=>/Schmerz/.test(EX[k].safe)),mg:HG_ALL.every(k=>mgOf(k)==null)})""")
@@ -104,7 +108,7 @@ async def main():
           S.profile.gear=[...JOSCHYGEAR];S.settings.restF=1;S.hang.base=null;S.history=[];save();return{max:Math.max(...res),n:res.length,bad}}""")
         chk(r['max']<=60 and not r['bad'],f"<= 60 min: {r['n']} unit estimates (4 gear presets, rest x1/x1.2, every stage at its longest time, farmer at 60 s) max {r['max']:.1f} min, main lift sets unchanged {r['bad'][:3]}")
         # 5b) vs. the 3.2 build before this feature: every exercise and rep target identical; only assistance/bonus sets may be shortened, block added
-        po=await ctx.new_page();await po.goto(UP);await po.wait_for_timeout(300)
+        po=await ctx.new_page();await po.goto(UP);await po.wait_for_timeout(300);await po.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         PL="(g)=>{S.profile={name:'Joschy',gear:eval(g),preset:'x',db37:1};const o={};for(let w=1;w<=4;w++)for(const d of DAYS)o[w+d]=planItems(d,false,w).filter(x=>!x.blk).map(x=>[x.ex,x.sets,x.lo,x.hi,x.slot===0||/Kniebeuge|Bankdrück|Kreuzheb|Schulterdrück|Rudern|Klimmz|Chin-up/i.test(EX[x.ex].n),!!x.fin]);return o}"
         for g in ['[...JOSCHYGEAR]','ALLGEAR','["db","bench","band"]','[]']:
             a=await pg.evaluate(PL,g);o=await po.evaluate(PL,g);diff=[]

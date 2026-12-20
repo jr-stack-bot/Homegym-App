@@ -42,7 +42,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},locale='de-DE',timezone_id='Europe/Berlin');pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.26','string',5],f'Version 3.26 (Text), Backup-Format bleibt 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.27','string',5],f'Version 3.27 (Text), Backup-Format bleibt 5 {v}')
 
         # ---------- C1: Block-4-Übungen ----------
         await pg.evaluate("()=>{}")
@@ -58,13 +58,16 @@ async def main():
         chk(r['cg'][0] is True and r['cg'][1]==40 and r['cg'][2]=='hold',f'C1: enges Bankdrücken hält 40 kg (Ziel 6–8 noch nicht oben) statt „Erstes Mal“ {r["cg"]}')
         chk(r['lat'][0]=='deload' and r['lat'][1]<8,f'Seitheben bleibt in Block 4 leicht (~60 % von 8 kg) {r["lat"]}')
         await pg.evaluate("()=>{S.settings.autoDeload=true;startSession('A');S.session.phase='work';if(S.session.wu)S.session.wu.skip=true;save();renderTrain()}");await pg.wait_for_timeout(300)
-        r=await pg.evaluate("()=>({ex:curItem().ex,first:!!document.querySelector('#firstHint'),why:(document.querySelector('#sgWhy')||{}).textContent||'',own:S.session.log[0].own4||0})")
-        chk(r['ex']=='incline' and not r['first'] and 'Nur in Block 4' in r['why'] and r['own']==1,f'C1: Trainingsbildschirm ohne „Erstes Mal“, mit Begründung, Log markiert {r}')
-        r=await pg.evaluate("()=>wuRows(S.session).length");chk(r>0,f'A7: Aufwärmsätze bleiben bei normal laufender Block-4-Übung {r}')
+        # 3.27 (B5): Block 4 = Block 3 (A: Bankdrücken, dann Schrägbank). own4 greift nur noch als Übergang für Übungen, die bisher nur in alten Block-4-Einheiten liefen:
+        # Schrägbank steht jetzt an 2. Stelle; Bankdrücken (normaler Verlauf) läuft leicht und ohne Aufwärmsätze.
+        r=await pg.evaluate("()=>wuRows(S.session).length");chk(r==0,f'A7: Bankdrücken in der leichten Woche (60 %) ohne Aufwärmsätze {r}')
+        await pg.evaluate("()=>{S.session.ei=1;S.session.si=0;save();renderTrain()}");await pg.wait_for_timeout(250)
+        r=await pg.evaluate("()=>({ex:curItem().ex,first:!!document.querySelector('#firstHint'),why:(document.querySelector('#sgWhy')||{}).textContent||'',own:S.session.log[1].own4||0})")
+        chk(r['ex']=='incline' and not r['first'] and 'Noch keine normale Einheit' in r['why'] and r['own']==1,f'C1 (Übergang): Trainingsbildschirm ohne „Erstes Mal“, mit Begründung, Log markiert {r}')
         await pg.evaluate("()=>{S.session=null;save()}")
         # „Erstes Mal“ nie, wenn es einen letzten Eintrag gibt (nur leichtere Einheiten → eigener Hinweis)
-        r=await pg.evaluate("""()=>{S.history.push({date:new Date(Date.now()-3*864e5).toISOString(),plan:'B',day:'B',week:2,dur:2000,unit:true,lite:'r',log:[{ex:'facepull',sets:[{w:10,r:12,done:true}]}]});save();
-          S.prog.block=2;startSession('B');const ss=S.session;ss.phase='work';if(ss.wu)ss.wu.skip=true;ss.ei=ss.items.findIndex(x=>x.ex==='facepull');ss.si=0;save();renderTrain();
+        r=await pg.evaluate("""()=>{S.history.push({date:new Date(Date.now()-3*864e5).toISOString(),plan:'B',day:'B',week:2,dur:2000,unit:true,lite:'r',log:[{ex:'dbrow',sets:[{w:20,r:10,done:true}]}]});save();/* 3.27: Face Pull ist jetzt an A – Einarm-Rudern (B, Block 2) */
+          S.prog.block=2;startSession('B');const ss=S.session;ss.phase='work';if(ss.wu)ss.wu.skip=true;ss.ei=ss.items.findIndex(x=>x.ex==='dbrow');ss.si=0;save();renderTrain();
           const h=document.querySelector('#firstHint');const t=h?h.textContent:'';S.session=null;S.history.pop();S.prog.block=4;save();return[ss.ei,t]}""")
         chk(r[0]>=0 and 'Erstes Mal' not in r[1] and 'Bisher nur leichtere Einheiten' in r[1],f'C1: nur leichtere Einheiten → kein „Erstes Mal“, eigener Hinweis {r}')
         # Entlastung von Hand: alles leicht

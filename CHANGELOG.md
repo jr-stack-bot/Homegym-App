@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.27
+Neuer Trainingsplan (Vorschlag B5, von Joschy freigegeben). Training bis zum Muskelversagen bleibt die Regel – mit einer Ausnahme (Technikbruch).
+- **Feste Hauptübung je Tag**: A Bankdrücken, B Kreuzheben, C Kniebeuge – jede kommt 4× in 12 Einheiten statt 1× (alle 1–1,5 Wochen). Variante und Wiederholungsbereich wechseln je Block: Block 1 schwer (5–8), Block 2 Pause-Bankdrücken / Pausen-Kniebeuge (6–8 bzw. 5–6), Block 3 Volumen (8–10); Kreuzheben 5–6 bzw. 6–8. Nebenübungen wechseln weiter.
+- **Muskelgruppen getrennt**: A Brust/Schultern (auch Face Pull)/Trizeps, B Rücken/Bizeps/Kreuzheben, C Beine vorn/Waden/Rumpf. Tausch- und Ersatz-Pools der Tage passend umgestellt.
+- **Oberarme**: Curl-Variante am B-Tag mit 4 statt 3 Sätzen. Damit die Einheit inkl. Aufwärmen und Griffkraft-Block unter 59 min bleibt, entfällt am B-Tag der Hip Thrust aus dem Vorschlag (Beine hinten über Kreuzheben); Rudern 3 Sätze.
+- **Block 4 = Block 3 mit ca. 60 %** – keine Block-4-eigenen Übungen mehr (Schrägbank, Bulgarian Split Squat, Beinheben … laufen jetzt in Block 1–3). Enges Bankdrücken wird in Block 3 durch Trizeps über Kopf ersetzt (bleibt auch ohne Geräte eine Trizeps-Übung).
+- **Technikbruch statt Versagen** bei Kreuzheben und schwerer Kniebeuge im Rack ohne Sicherung: Hinweis auf dem Satz-Bildschirm, in der Überschrift des letzten Satzes und im Übungsblatt, dazu im Tipp „doppelte Progression“. Alle anderen Übungen bis zum Muskelversagen.
+- **Umstellung**: Plan-Stand (Block, erledigte Einheiten, Zyklus), Verlauf und laufende Einheit bleiben gültig. Ein nach einem Plateau gespeicherter eigener Wiederholungsbereich wird für Bankdrücken, Pause-Bankdrücken, Kniebeuge, Pausen-Kniebeuge und Kreuzheben einmalig gelöscht (sonst würde er den Wechsel je Block überschreiben), andere Übungen behalten ihn. Idempotent (Marke `plan327`), auch nach Backup-Import. Backup-Format bleibt 5.
+- Tests: neuer t50 (Plan, Curl, Block 4, Technikbruch, Zeitgrenze, Umstellung); t37/t40/t41/t30/t32 vergleichen die Plan-Logik weiter mit den alten Versionen, jetzt mit dem neuen Plan; t46 und t36 mit eigenen Ports. Version 3.27 (versionCode 42).
+
 ## 3.26
 Verbesserungen aus der Vorschlagsliste nach 3.24 (Joschy: „Alles umsetzen“, Teil 2). Training bis zum Muskelversagen bleibt die Regel, der Plan ist unverändert (Vorschlag „Hauptübungen häufiger“ separat).
 - **Aktivität schnell eintragen**: Kampfsport (Verein), Yoga-Kurs, Laufen oder Sonstiges mit Dauer und Härte 1–5 in 3 Taps von der Startseite („+ Aktivität“ → Art → Speichern; Dauer/Härte vom letzten Mal, „Gestern“ möglich). Eigene Zeile „Aktiv“ im Alltag-Raster (auch Yoga/Kampf aus der App), Hinweis in der Ampel („Gestern Kampfsport 90 min (Härte 4), Muskelkater 4 …“ – die Ampel-Farbe bleibt aus Schlaf/Energie/Kater), eigener Zusammenhang „Aktivität → Kater/Energie am nächsten Morgen“.

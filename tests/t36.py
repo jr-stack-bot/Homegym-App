@@ -1,4 +1,5 @@
 # Homegym 3.6 @ Joschy – t36: JAI sagt die Namen der Übungen und Yoga-Haltungen an.
+# 3.27: eigener Port 8867 (vorher 8836 wie t32)
 # 1) Abdeckung: jede Übung (EX: program.js, kraft.js, hang.js) und jede Yoga-Haltung hat einen Clip, jede Clip-Datei existiert.
 # 2) Abgefangene Audio-Wiedergabe: Reihenfolge der Ansagen in einer Krafteinheit, einer Yoga-Einheit und im Hang-Block,
 #    keine Überlappung, Name nie doppelt, JAI aus = still, fehlender Clip = kein Fehler.
@@ -10,8 +11,8 @@ import json as _json
 NEU321=[e['id'] for e in _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),'jai','manifest.json'),encoding='utf-8'))['groups'].get('neu321',[])]
 import asyncio,subprocess,time,sys
 from playwright.async_api import async_playwright
-srv=subprocess.Popen([sys.executable,'-m','http.server','8836','-d',_OUTDIR],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
-U='http://127.0.0.1:8836/index.html?nosplash=1'
+srv=subprocess.Popen([sys.executable,'-m','http.server','8867','-d',_OUTDIR],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+U='http://127.0.0.1:8867/index.html?nosplash=1'
 fails=[]
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg);(None if c else fails.append(msg))
@@ -61,7 +62,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.26',5],'Version 3.26, Backup-Format bleibt 5 '+str(v))
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.27',5],'Version 3.27, Backup-Format bleibt 5 '+str(v))
         # ---------- 1) coverage ----------
         r=await pg.evaluate("""async()=>{/* 3.21: streng, auch die 121 neuen Namen (neu321) brauchen ihren Clip */const exMiss=Object.keys(EX).filter(k=>!jaiEx(k).length),yMiss=Object.keys(YP).filter(k=>!jaiYoga(k).length);
           const prog=[...new Set(PROGRAM.flatMap(b=>b.days.flatMap(d=>[...d.items.map(x=>x[0]),d.fin[0]])))].filter(k=>!jaiEx(k).length);

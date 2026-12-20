@@ -1,4 +1,5 @@
 # Homegym 3.22 (Riege) @ Joschy – t46: eigene Kämpfer-Charaktere in den Extras (hinter derselben Freischaltung wie die Kostüme):
+# 3.27: eigene Ports 8863/8864 (vorher 8871/8872 wie t40 – kollidierte im Parallellauf, Hinweis Abnahme 3.26)
 # 3.25 (A9): Einstellungen haben einklappbare Bereiche – der Test öffnet sie vorher mit setOpenAll() (App-Funktion hinter „Alle aufklappen“).
 # 10 Charaktere (5 Mann, 5 Frau), Auswahl je Mann/Frau mit „Zufällig pro Training“, Sperre ohne Kennwort, Speicherung in S.riege
 # (tolerante, idempotente Migration), Backup mit Feld / alte Backups ohne Feld = kein Charakter, Kombination mit Kostümen,
@@ -11,9 +12,9 @@ _V32=_os.environ.get('HOMEGYM_V32',_os.path.join(_REPO,'tests','fixtures','v32')
 if not _os.path.isfile(_os.path.join(_V32,'index.html')):raise SystemExit('FEHLT: 3.2-Vergleichsstand '+_V32+'/index.html')
 import asyncio,subprocess,time,json,sys
 from playwright.async_api import async_playwright
-srv=subprocess.Popen([sys.executable,'-m','http.server','8871','-d',_OUTDIR],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-old=subprocess.Popen([sys.executable,'-m','http.server','8872','-d',_V32],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
-U='http://127.0.0.1:8871/index.html?nosplash=1';UO='http://127.0.0.1:8872/index.html?nosplash=1'
+srv=subprocess.Popen([sys.executable,'-m','http.server','8863','-d',_OUTDIR],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+old=subprocess.Popen([sys.executable,'-m','http.server','8864','-d',_V32],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+U='http://127.0.0.1:8863/index.html?nosplash=1';UO='http://127.0.0.1:8864/index.html?nosplash=1'
 PW=_os.environ.get('HOMEGYM_EXTRAS_PW','')
 if not PW:raise SystemExit('FEHLT: Umgebungsvariable HOMEGYM_EXTRAS_PW (Extras-Kennwort)')
 fails=[]

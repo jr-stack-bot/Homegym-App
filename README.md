@@ -2,7 +2,7 @@
 
 ## Download
 
-**[Homegym 3.26 herunterladen (APK, ca. 10 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.26.apk)**
+**[Homegym 3.27 herunterladen (APK, ca. 10 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.27.apk)**
 
 Auf dem Android-Handy antippen, Datei öffnen und die Installation aus unbekannter Quelle einmalig erlauben. Ab Android 7.
 
@@ -80,7 +80,7 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 - Trainingspartner mit Pratzen
 
 ## Installation
-1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.26.apk) laden (aktuell Version 3.26; ältere Versionen liegen im Ordner [`releases/`](releases/)).
+1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.27.apk) laden (aktuell Version 3.27; ältere Versionen liegen im Ordner [`releases/`](releases/)).
 2. Auf dem Handy öffnen und „Installation aus unbekannten Quellen“ erlauben.
 3. Beim ersten Training die Benachrichtigungen zulassen.
 
@@ -150,10 +150,11 @@ Screenshots landen in `/tmp/homegym-shots/` (änderbar über `HOMEGYM_SHOTS`).
 JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine Nachbildung einer realen Person). Die 276 Ansagen wurden einmalig erzeugt, mit `jai/split.py` geschnitten, mit der Effekt-Kette „leicht“ aus `jai/fx.md` bearbeitet und liegen fertig in `android/assets/jai/`. Die App setzt sie zur Laufzeit zusammen, etwa Zahl + „Komma fünf“ + „Kilo“.
 
 ## Versionen
-Aktuell: **3.26**. Details in [CHANGELOG.md](CHANGELOG.md).
+Aktuell: **3.27**. Details in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Wichtigste Neuerungen |
 |---|---|
+| 3.27 | Neuer Plan: feste Hauptübung je Tag (A Bankdrücken, B Kreuzheben, C Kniebeuge, Variante je Block), +1 Curl-Satz am B-Tag, Block 4 = Block 3 mit 60 %, Kreuzheben/schwere Kniebeuge letzter Satz bis zum Technikbruch |
 | 3.26 | Aktivität schnell eintragen (Kampfsport, Yoga-Kurs, Laufen …), Notizen je Tag und Training, Export mit CSV pro Satz, Yoga/Kampf/Hang, Pausen und 1RM, Zielband 8–12 Sätze je Muskel, Morgen-Erinnerung 6:00, „Satz erledigt“ per Lauter-Taste, Ziel beim letzten Satz sichtbar |
 | 3.25 | Satz-Bildschirm einhändig („Satz erledigt“ fest unten, Bewertung leicht/passend/hart direkt beim letzten Satz), „hart“ blockiert die Steigerung nicht mehr, Block-4-Übungen mit Steigerung, Ampel mit persönlichem Schlaf-Schnitt, Backup-Erinnerung und Warnung bei Speicherfehler, Wasser-Flasche, „pünktlich im Bett“, Export mit Ortszeit, Einstellungen gegliedert |
 | 3.24 | Morgen-Check (Schlaf, Energie, Muskelkater, Wasser-Gläser, Gewicht 1× pro Woche), Ampel mit Vorschlag für eine leichtere Einheit, Block 4 automatisch leichte Woche (60 %), tägliche Erinnerung „Handy weg“ (21:45, auch bei geschlossener App), Gewichtsziel 74–75 kg mit Trend-Hinweis, Übersicht „Alltag“ mit Zusammenhängen, Verlauf-Export (JSON/CSV) zum Teilen |

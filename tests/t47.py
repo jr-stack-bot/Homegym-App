@@ -30,7 +30,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},locale='de-DE',timezone_id='Europe/Berlin');pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.26','string',5],f'Version 3.26 (Text), Backup-Format bleibt 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.27','string',5],f'Version 3.27 (Text), Backup-Format bleibt 5 {v}')
         # ---------- 9a) Migration ----------
         await put(pg,BASE)
         r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return st.daily}")
@@ -136,24 +136,25 @@ async def main():
         await pg.click('#startBtn');await pg.wait_for_timeout(200);chk(await pg.evaluate("$('#sheetBg').hidden&&!!S.session&&!S.session.lite"),'ohne Check: Start direkt, normale Einheit')
         await pg.evaluate("()=>{S.session=null;save();closeTrain();go('home')}")
         # ---------- 5) leichte Woche 4 ----------
+        # 3.27 (B5): Block 4 = Block 3 – geprüft mit Bankdrücken (Hauptübung A, Langhantel) statt engem Bankdrücken (nicht mehr im Plan), Thema „Block 3 wiederholt“
         await put(pg,"""()=>{const st=(%s)();const ago=d=>new Date(Date.now()-d*864e5).toISOString();
-          st.history=[{date:ago(4),plan:'A',day:'A',week:3,dur:3000,unit:true,log:[{ex:'closegrip',eff:'ok',sets:[{w:70,r:8,done:true},{w:70,r:8,done:true},{w:70,r:8,done:true}]},{ex:'incline',eff:'ok',sets:[{w:20,r:10,done:true},{w:20,r:10,done:true},{w:20,r:10,done:true},{w:20,r:10,done:true}]},{ex:'lateral',eff:'ok',sets:[{w:10,r:15,done:true},{w:10,r:15,done:true},{w:10,r:15,done:true}]}]}];
+          st.history=[{date:ago(4),plan:'A',day:'A',week:3,dur:3000,unit:true,log:[{ex:'bench',eff:'ok',sets:[{w:70,r:10,done:true},{w:70,r:10,done:true},{w:70,r:10,done:true},{w:70,r:10,done:true}]},{ex:'incline',eff:'ok',sets:[{w:20,r:10,done:true},{w:20,r:10,done:true},{w:20,r:10,done:true},{w:20,r:10,done:true}]},{ex:'lateral',eff:'ok',sets:[{w:10,r:15,done:true},{w:10,r:15,done:true},{w:10,r:15,done:true}]}]}];
           st.prog={v:1,block:4,done:[],cycle:1,units:9,dlLeft:0,dlAt:0};st.daily={v:1,cfg:{},days:{[dkey(Date.now())]:{sl:8,en:4,mk:1,t:1}}};return st}"""%BASE)
-        r=await pg.evaluate("""()=>{const it=planItems('A',false,4);const inc=it.find(x=>x.ex==='closegrip'),dbi=it.find(x=>x.ex==='incline'),lat=it.find(x=>x.ex==='lateral');const a=suggest(inc),l=suggest(lat);
+        r=await pg.evaluate("""()=>{const it=planItems('A',false,4);const inc=it.find(x=>x.ex==='bench'),dbi=it.find(x=>x.ex==='incline'),lat=it.find(x=>x.ex==='lateral');const a=suggest(inc),l=suggest(lat);
           const lw=$('#lwBanner')&&$('#lwBanner').innerText;S.settings.autoDeload=false;const n=suggest(inc).w;S.settings.autoDeload=true;
           return{inc:a.w,db:suggest(dbi).w,mode:a.mode,why:a.why,lat:l.w,lw,n,bars:barSteps(),dl:[dlOn(1),dlOn(2),dlOn(3),dlOn(4)],items:JSON.stringify(it)===JSON.stringify(planItems('A',false,4))}}""")
         print('  Woche 4',r['inc'],r['db'],r['lat'],r['n'])
         chk(r['dl']==[False,False,False,True] and r['mode']=='deload' and 'Leichte Woche (60 %)' in r['why'] and r['lw'] and 'Leichte Woche (60 %)' in r['lw'],f'Block 4 automatisch leicht, Anzeige „Leichte Woche (60 %)“ {r["dl"]}')
-        chk(r['inc'] in r['bars'] and abs(r['inc']-42)<=1.3 and r['db']==12.5 and r['lat']==5,f'60 %: enges Bankdrücken 70 → {r["inc"]} (Scheiben), Schrägbank KH 20 → {r["db"]} und Seitheben 10 → {r["lat"]} (vorhandene Paare)')
+        chk(r['inc'] in r['bars'] and abs(r['inc']-42)<=1.3 and r['db']==12.5 and r['lat']==5,f'60 %: Bankdrücken 70 → {r["inc"]} (Scheiben), Schrägbank KH 20 → {r["db"]} und Seitheben 10 → {r["lat"]} (vorhandene Paare)')
         chk(r['n']>70-1e-9,f'„Woche 4 leicht“ aus: normale Steigerung ({r["n"]})')
         await pg.click('#startBtn');await pg.wait_for_timeout(200)
-        r=await pg.evaluate("()=>{const ss=S.session;return[ss.deload,ss.week,ss.log.find(l=>l.ex==='closegrip').sets[0].w]}")
+        r=await pg.evaluate("()=>{const ss=S.session;return[ss.deload,ss.week,ss.log.find(l=>l.ex==='bench').sets[0].w]}")
         chk(r[0] is True and r[1]==4 and abs(r[2]-42)<=1.3,f'Einheit in Woche 4: deload markiert, Gewichte 60 % {r}')
         await pg.evaluate("()=>{const ss=S.session;for(const l of ss.log)for(const s of l.sets){s.done=true}ss.phase='done';save();renderTrain()}")
         await pg.click('#saveS');await pg.wait_for_timeout(150)
-        r=await pg.evaluate("""()=>{const h=S.history[S.history.length-1];S.prog.block=1;S.prog.done=[];S.prog.cycle=2;const s=suggestRaw({ex:'closegrip',sets:3,lo:6,hi:8});const b=suggest({ex:'closegrip',sets:3,lo:6,hi:8});return{deload:h.deload,raw:s.w,next:b.w,plat:plateauOf('closegrip')}}""")
+        r=await pg.evaluate("""()=>{const h=S.history[S.history.length-1];S.prog.block=1;S.prog.done=[];S.prog.cycle=2;const s=suggestRaw({ex:'bench',sets:4,lo:8,hi:10});const b=suggest({ex:'bench',sets:4,lo:8,hi:10});return{deload:h.deload,raw:s.w,next:b.w,plat:plateauOf('bench')}}""")
         chk(r['deload'] is True and r['raw']==70 and r['next']>70,f'nach der leichten Woche: Steigerung baut auf 70 kg auf, nicht auf 60 % {r}')
-        r=await pg.evaluate("()=>{openMonth();const t=$('#sheet').innerText;closeSheet();return t}");chk('Block 4 · Einbeinig & Volumen · Leichte Woche (60 %)'.upper() in r.upper(),'Zyklusplan zeigt Block 4 als leichte Woche')
+        r=await pg.evaluate("()=>{openMonth();const t=$('#sheet').innerText;closeSheet();return t}");chk('Block 4 · Block 3 wiederholt · Leichte Woche (60 %)'.upper() in r.upper(),'Zyklusplan zeigt Block 4 als leichte Woche')
         # ---------- 6) Erinnerung ----------
         await pg.evaluate("()=>{window.__rem=[];window.Android={setReminder:j=>{window.__rem.push(JSON.parse(j));return JSON.stringify({on:JSON.parse(j).on,notif:true,exact:true,next:1,sdk:34})},openExactAlarmSettings:()=>{},openNotificationSettings:()=>{}}}")
         await pg.evaluate("()=>{remSync(true);go('set');setOpenAll()}")
@@ -227,7 +228,7 @@ async def main():
             prof:a.profil,ziele:a.ziele,zyk:a.zyklus,secret:['extras','riege','unlocked','arvid','COS_HASH','kennwort','"theme"'].filter(x=>j.toLowerCase().includes(x.toLowerCase())),hash:typeof COS_HASH!=='undefined'&&j.includes(String(COS_HASH)),
             nameKey:'name' in a.profil||j.includes('"name":"Joschy"'),fn:[f.name,f.mime,g.name,g.mime],csv:g.text.split(String.fromCharCode(13,10)).filter(Boolean),old:c.trainings[0].datum,ver:a.appVer}}""")
         print('  Export',r['keys'],r['zr'],r['n'],r['tr'])
-        chk(r['ver']=='3.26' and r['zr']['tage']==28 and r['n'][0]==28 and r['n'][1]==84 and r['n'][2]>=71 and r['tr']==[2,3,3],f'Zeitraum 4 Wochen / 12 Wochen / alles (Tage, Trainings) {r["n"]} {r["tr"]}')
+        chk(r['ver']=='3.27' and r['zr']['tage']==28 and r['n'][0]==28 and r['n'][1]==84 and r['n'][2]>=71 and r['tr']==[2,3,3],f'Zeitraum 4 Wochen / 12 Wochen / alles (Tage, Trainings) {r["n"]} {r["tr"]}')
         t=r['t0'];u=t['uebungen'][0]
         # 3.26 (B2): jeder Satz trägt zusätzlich seine Nummer (nr) – Werte sonst unverändert
         chk(t['einheit']=='B' and t['leichteWoche'] is True and t['block']==4 and t['dauerMin']==55 and u['key']=='chestrow' and [{k:v for k,v in x.items() if k!='nr'} for x in u['saetze']]==[{'kg':30,'wdh':10},{'kg':30,'wdh':9}] and [x['nr'] for x in u['saetze']]==[1,2] and u['volumenKg']==570 and u['anstrengung']=='hart' and t['volumenKg']==570 and t['uebungen'][1]['saetze']==[{'nr':1,'kg':0,'sek':40}],f'Trainings: Übung, Sätze, Wdh., kg, Volumen, Dauer, leichte Woche, Anstrengung {t}')

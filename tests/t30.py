@@ -17,6 +17,10 @@ old=subprocess.Popen([sys.executable,'-m','http.server','8798','-d',_V31],stdout
 U='http://127.0.0.1:8797/index.html?nosplash=1';UO='http://127.0.0.1:8798/index.html?nosplash=1';U33='http://127.0.0.1:8799/index.html?nosplash=1'
 CHECK=open(_os.path.join(_REPO,'tests','t30_yck.js'),encoding='utf-8').read()
 fails=[]
+# 3.27 (B5): neuer Plan. Die Vergleichs-Version läuft mit dem neuen Plan (PROGRAM) und den neuen Tages-Pools (Beine hinten → B, hintere Schulter → A):
+# verglichen wird so weiter die Logik (Ersetzen, Kürzen auf ≤ 59 min, Kurz-Training, Bonus), nicht der alte Übungsplan.
+INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
+  if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg);(None if c else fails.append(msg))
 PROFILE="()=>{S.profile={name:'Joschy',gear:[...JOSCHYGEAR],preset:'joschy'};S.settings.voiceMode='off';save();location.reload()}"
@@ -27,10 +31,10 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},accept_downloads=True);pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await setup(pg,U)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.26',5],'version 3.26, backup format 5 '+str(v))
-        await pg.evaluate("go('set')");await pg.evaluate("setOpenAll()");vl=await pg.text_content('#verLine');chk('Version 3.26 · @ Joschy' in vl,vl)
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.27',5],'version 3.27, backup format 5 '+str(v))
+        await pg.evaluate("go('set')");await pg.evaluate("setOpenAll()");vl=await pg.text_content('#verLine');chk('Version 3.27 · @ Joschy' in vl,vl)
         bv=await pg.evaluate("()=>{const d=JSON.parse(backupText());return[d.appVer,typeof d.appVer,parseBackup(backupText()).st?1:0]}")
-        chk(bv==['3.26','string',1],f'3.26 bleibt im Backup ein Text und ist lesbar {bv}')
+        chk(bv==['3.27','string',1],f'3.27 bleibt im Backup ein Text und ist lesbar {bv}')
         # 1) catalogue
         r=await pg.evaluate("""()=>{const lv=[1,2,3].map(l=>YKEYS.filter(k=>YP[k].lv===l).length);const bad=YKEYS.filter(k=>{const p=YP[k];return!p.n||!p.sa&&p.lv>1&&false||!(p.c.length>=2&&p.c.length<=3)||!p.a||!YREG.some(x=>x[0]===p.r)||!(p.sec>0)||!AN['y_'+k]});
           const prof=YKEYS.filter(k=>YP[k].lv===3);const noAlt=prof.filter(k=>!YP[k].alt||!YP[YP[k].alt]||YP[YP[k].alt].lv>=3);
@@ -113,11 +117,12 @@ async def main():
         perf=await pg.evaluate("""async()=>{const t=performance.now();RENDER.lib();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const m=[...document.querySelectorAll('[data-ymini]')];return{ms:Math.round(performance.now()-t),n:m.length,still:m.every(c=>c._still&&!c._loop)}}""")
         chk(perf['n']==r['n'] and perf['still'] and perf['ms']<1500,f"yoga library with {perf['n']} previews built in {perf['ms']} ms, previews are still images")
         # 9) preset "Ohne Geräte": 12 valid sessions
-        nd=await pg.evaluate("""()=>{S.profile.gear=[];const req={A:['brust','schulter','trizeps'],B:['ruecken','bizeps'],C:['vorn','hinten','waden','rumpf']};const o=[];const cnt={};let badRep=[],badPool=[],badCov=[],badGear=[],hard=[],noEasy=[];
+        # 3.27 (B5): neue Tageszuordnung (B mit Beine hinten), Wiederholungen nur in Block 1–3 gezählt, mindestens 36 verschiedene Übungen (vorher 40 über 4 Blöcke)
+        nd=await pg.evaluate("""()=>{S.profile.gear=[];const req={A:['brust','schulter','trizeps'],B:['ruecken','bizeps','hinten'],C:['vorn','waden','rumpf']};/* 3.27: Beine hinten gehören zu B (Kreuzheben-Tag) */const o=[];const cnt={};let badRep=[],badPool=[],badCov=[],badGear=[],hard=[],noEasy=[];
           for(let w=1;w<=4;w++)for(const d of DAYS){const it=planItems(d,false,w);const m=estMinFull(d,false,w);const main=it.filter(x=>!x.fin);
             for(const x of it){if(!canDo(x.ex))badGear.push(w+d+':'+x.ex);if(!x.fin&&!DAYEX[d].includes(x.ex))badPool.push(w+d+':'+x.ex);
               const e=EX[x.ex];const cap=e.type==='time'?60:(e.rr?e.rr[1]:20);if(x.hi>cap||x.lo>x.hi)badRep.push(w+d+':'+x.ex+' '+x.lo+'-'+x.hi)}
-            for(const x of main){cnt[x.ex]=(cnt[x.ex]||0)+1;const lv=k=>EX[k].lvl||2;if(lv(x.ex)>=3)hard.push(w+d+':'+x.ex);S.session={plan:d,items:it};const pool=swapPool(x,d).slice(1);S.session=null;if(!pool.some(k=>lv(k)<=lv(x.ex)))noEasy.push(w+d+':'+x.ex+' '+pool.join(','))}const mg=new Set(main.map(x=>mgOf(x.ex)));for(const g of req[d])if(!mg.has(g))badCov.push(w+d+':'+g);o.push([w+d,+m.toFixed(1)])}
+            for(const x of main){if(w<4)cnt[x.ex]=(cnt[x.ex]||0)+1;/* 3.27: Block 4 wiederholt Block 3 absichtlich – gezählt werden Block 1–3 */const lv=k=>EX[k].lvl||2;if(lv(x.ex)>=3)hard.push(w+d+':'+x.ex);S.session={plan:d,items:it};const pool=swapPool(x,d).slice(1);S.session=null;if(!pool.some(k=>lv(k)<=lv(x.ex)))noEasy.push(w+d+':'+x.ex+' '+pool.join(','))}const mg=new Set(main.map(x=>mgOf(x.ex)));for(const g of req[d])if(!mg.has(g))badCov.push(w+d+':'+g);o.push([w+d,+m.toFixed(1)])}
           S.profile.gear=[...JOSCHYGEAR];return{o,over:Object.entries(cnt).filter(([k,v])=>v>2),distinct:Object.keys(cnt).length,badRep,badPool,badCov,badGear,hard,noEasy}}""")
         print('ohne Geräte',nd['o'])
         chk(len(nd['o'])==12 and max(x[1] for x in nd['o'])<=60 and not nd['badGear'] and not nd['badPool'],'"Ohne Geräte": 12 sessions, all without gear, push/pull/legs pools kept, <= 60 min')
@@ -125,9 +130,9 @@ async def main():
         chk(not nd['badRep'],f"'Ohne Geräte': rep/time targets within each exercise's limit {nd['badRep'][:4]}")
         chk(not nd['hard'],f"'Ohne Geräte': no hard (Stufe 3) exercise planned by default {nd['hard']}")
         chk(not nd['noEasy'],f"'Ohne Geräte': every slot offers an equally easy or easier alternative in the swap dialog {nd['noEasy'][:4]}")
-        chk(not nd['over'] and nd['distinct']>=40,f"'Ohne Geräte': no exercise more than 2x per 4-week cycle ({nd['distinct']} different exercises) {nd['over']}")
+        chk(not nd['over'] and nd['distinct']>=36,f"'Ohne Geräte': no exercise more than 2x in blocks 1-3 (block 4 = block 3) ({nd['distinct']} different exercises) {nd['over']}")
         # 10) Joschys Homegym (and the other presets): plan identical to 3.1
-        po=await ctx.new_page();await setup(po,UO)
+        po=await ctx.new_page();await setup(po,UO);await po.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         # 3.3 Griffkraft & Hängen (@ Joschy): the new block (blk items) is an intended addition; for the hour limit only assistance
         # and bonus sets may be shortened. Exercises, order and rep targets stay identical to 3.1 everywhere, and the main lifts
         # (Kniebeuge, Bankdrücken, Kreuzheben, Schulterdrücken, Rudern, Klimmzug incl. Negativ-Klimmzüge) keep their sets at EVERY
@@ -182,7 +187,7 @@ async def main():
             const it=planItems(d,q,w);o[[gn,km,rf,c,w,d,q].join('|')]=[estSecs(it,q),it.filter(x=>!x.fin&&(x.slot===0||M.test(EX[x.ex].n))).map(x=>[x.ex,x.sets,x.lo,x.hi])]}
           S=JSON.parse(keep);save();return o}"""
         p33=await ctx.new_page();await p33.goto(U33);await p33.wait_for_timeout(300)
-        await p33.evaluate("()=>{S.profile={name:'J',gear:[...JOSCHYGEAR],preset:'x'};S.settings.voiceMode='off';save();location.reload()}");await p33.wait_for_timeout(600)
+        await p33.evaluate("()=>{S.profile={name:'J',gear:[...JOSCHYGEAR],preset:'x'};S.settings.voiceMode='off';save();location.reload()}");await p33.wait_for_timeout(600);await p33.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         RF=[.8,1,1.2];cur=await pg.evaluate(DUMP,RF);ref=await p33.evaluate(DUMP,RF);await p33.close()
         long=[(k,round(v[0]/60,1)) for k,v in cur.items() if v[0]>3540];less=[]
         for k,(sec,mm) in cur.items():

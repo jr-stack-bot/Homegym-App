@@ -27,6 +27,10 @@ srv2=subprocess.Popen([sys.executable,'-m','http.server','8872','-d',_V312],stdo
 srv3=subprocess.Popen([sys.executable,'-m','http.server','8873','-d',_V313],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 U='http://127.0.0.1:8871/index.html?nosplash=1';UR='http://127.0.0.1:8872/index.html?nosplash=1';UR13='http://127.0.0.1:8873/index.html?nosplash=1'
 fails=[]
+# 3.27 (B5): neuer Plan. Die Vergleichs-Version läuft mit dem neuen Plan (PROGRAM) und den neuen Tages-Pools (Beine hinten → B, hintere Schulter → A):
+# verglichen wird so weiter die Logik (Ersetzen, Kürzen auf ≤ 59 min, Kurz-Training, Bonus), nicht der alte Übungsplan.
+INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
+  if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg);(None if c else fails.append(msg))
 PROFILE="()=>{S.profile={name:'Joschy',gear:[...JOSCHYGEAR],preset:'joschy'};S.settings.voiceMode='off';save();location.reload()}"
@@ -43,7 +47,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(700)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.26',5],f'Version 3.26, Backup-Format 5 {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.27',5],f'Version 3.27, Backup-Format 5 {v}')
         # 1) Dauer und Crosstrainer zuerst
         r=await pg.evaluate("""()=>{const o=[];for(const d of DAYS)for(let n=0;n<12;n++)for(const q of [false,true])for(const ws of [false,true]){const l=warmList(q,ws,d,n);
           o.push({d,n,q,ws,sec:l.reduce((a,w)=>a+(w.sec||30),0),first:l[0].anim,fn:l[0].n,rest:l.slice(1).map(w=>w.k)})}
@@ -172,8 +176,8 @@ async def main():
             f"Bibliothek: Reiter „Aufwärmen“ neben Kraft/Yoga, Filter Bereich und Art (Dehnen mit Abzeichen), Übungsblatt mit Animation, Atmung, Achtung ({n_all}/{n_s}/{n_b} {exp} Abzeichen {badge} Animation {anim} Kraft {nk})")
         # 7) Hauptübungen gegen 3.12, 59 min
         p2=await ctx.new_page();await p2.goto(UR);await p2.wait_for_timeout(400);await p2.evaluate(PROFILE);await p2.wait_for_timeout(700)
-        cur=await pg.evaluate(DUMP);ref=await p2.evaluate(DUMP);await p2.close()
-        p3=await ctx.new_page();await p3.goto(UR13);await p3.wait_for_timeout(400);await p3.evaluate(PROFILE);await p3.wait_for_timeout(700);ref13=await p3.evaluate(DUMP);await p3.close()
+        await p2.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'));cur=await pg.evaluate(DUMP);ref=await p2.evaluate(DUMP);await p2.close()
+        p3=await ctx.new_page();await p3.goto(UR13);await p3.wait_for_timeout(400);await p3.evaluate(PROFILE);await p3.wait_for_timeout(700);await p3.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'));ref13=await p3.evaluate(DUMP);await p3.close()
         d13=[k for k in cur if cur[k]!=ref13.get(k)]
         chk(len(ref13)==len(cur)==11520 and not d13,f'3.14 gegen 3.13 (releases/Homegym-3.13.apk): alle {len(cur)} Einheiten mit identischen Übungen, Sätzen, Wdh. und Zeitansatz {d13[:3]}')
         over=[(k,round(v[0]/60,1)) for k,v in cur.items() if v[0]>3540];prot=[];side=[];fin1=[];blk=[];quick=[];nb=nb0=0

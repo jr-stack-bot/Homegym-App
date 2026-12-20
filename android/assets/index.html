@@ -365,6 +365,7 @@ input[type=date]{background:rgba(var(--ac),.05);color:var(--fg);border:1px solid
 .dc.g{background:var(--good);border-color:transparent}.dc.y{background:var(--warn);border-color:transparent}.dc.r{background:var(--bad);border-color:transparent}
 .dc.t{background:var(--arc);border-color:transparent}.dc.tl{background:repeating-linear-gradient(135deg,var(--arc) 0 2px,transparent 2px 4px);border-color:var(--arc)}
 /* 3.26 B1/B4/B6 (@ Joschy): Aktivität, Notizen, Zielband */
+.hint.tech{border-color:var(--warn)}.hint.tech b{color:var(--warn)}
 .dc.a{background:var(--warn);border-color:transparent}.dc.al{background:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 4px);border-color:var(--warn)}
 .actchip{padding:4px 4px 4px 12px;gap:4px}.actdel{min-width:32px;min-height:32px;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;border-radius:var(--rs)}
 .actgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actgrid .btn{min-height:56px;font-size:16px}
@@ -991,7 +992,7 @@ function beep(f=880,d=.12,v=.25){if(!S.settings.sound)return;if(typeof nativeBg=
 
 function lastFor(ex){for(let i=S.history.length-1;i>=0;i--){const h=S.history[i];const l=h.log.find(x=>x.ex===ex&&x.sets.some(s=>s.done));if(l)return{h,l}}return null}
 function suggest(item){const r=suggestBase(item);const wk=curWeek();
-  if(dlAuto(wk)&&!S.settings.deload&&!item.fin&&b4own(item.ex))return{...r,own4:true,why:`<b>Nur in Block 4 im Plan:</b> normales Gewicht mit Steigerung, damit diese Übung vorankommt. Die übrigen Übungen sind diese Woche leicht.${r.why?" "+r.why:""}`};/* 3.25 C1 */
+  if(dlAuto(wk)&&!S.settings.deload&&!item.fin&&b4own(item.ex))return{...r,own4:true,why:`<b>Noch keine normale Einheit:</b> diese Übung kam bisher nur in leichten Wochen vor (Plan bis 3.26: nur in Block 4) – normales Gewicht mit Steigerung, damit sie vorankommt. Die übrigen Übungen sind diese Woche leicht.${r.why?" "+r.why:""}`};/* 3.25 C1 */
   if(dlOn(wk)&&(r.w>0||r.dr)){const e=EX[item.ex];const base=r.last&&r.w>0?Math.max(...r.last.map(s=>+s.w||0))||r.w:r.w;/* 3.24: 60 % vom letzten normalen Arbeitsgewicht, nicht vom gesteigerten */
   const dw=r.w>0?Math.max(e.type==="bar"?(+S.settings.bar||20):0,wNear(item.ex,base*.6)):r.w;const p=S.prog&&S.prog.dlLeft;const man=!!S.settings.deload;
   return{...r,w:dw,dr:0,up:false,mode:"deload",why:man?`<b>Entlastung:</b> etwa 60 % vom Gewicht, sauber und locker.${p>0?` Noch ${p} Einheit${p>1?"en":""}, dann geht's normal weiter.`:""}`:`<b>Leichte Woche (60 %):</b> etwa 60 % vom letzten Arbeitsgewicht, sauber und locker. Zählt nicht als Rückschritt, danach geht's mit Block 1 weiter.`}}return r}
@@ -1186,26 +1187,29 @@ const ANIM_OF={pausesquat:"squat",closegrip:"bench",chinup:"pullup",negpull:"pul
 function animOf(k){return ANIM_OF[k]||k}
 
 /* ================= 4-WEEK PROGRAM (injected at build from program.js) ================= */
-/* split: push-pull-legs */
+/* split: push-pull-legs · Homegym 3.27 @ Joschy
+   3.27 (B5, von Joschy freigegeben): feste Hauptübung je Tag – A Bankdrücken, B Kreuzheben, C Kniebeuge –, Variante und Wiederholungsbereich
+   wechseln je Block (schwer · Pause · Volumen), Nebenübungen rotieren weiter. Muskelgruppen getrennt: A Brust/Schultern/Trizeps,
+   B Rücken/Bizeps/Beine hinten, C Beine vorn/Waden/Rumpf. Je B-Tag ein zusätzlicher Curl-Satz (Wunsch: dickere Oberarme).
+   Block 4 = leichte Woche: genau die Einheiten von Block 3 mit ca. 60 % (keine Block-4-eigenen Übungen mehr).
+   Kreuzheben und schwere Kniebeuge: letzter Satz nur bis zum Technikbruch (Hinweis TECH_BREAK in app.html), alles andere bis zum Muskelversagen. */
 /* 4-week cycle. items: [key, sets, lo, hi]; fin: finisher */
 const PROGRAM=[
- {theme:"Grundkraft",days:[
-   {key:"A",name:"Drücken · Bankdrücken",items:[["bench",4,6,8],["ohpdb",3,8,12],["feetpush",3,8,15],["lateral",3,12,15],["pushdown",3,10,15],["ohext",2,10,12]],fin:["boxing",3,45,60]},
-   {key:"B",name:"Ziehen · Klimmzüge",items:[["pullup",4,5,8],["chestrow",4,8,12],["invrow",3,8,12],["facepull",3,12,15],["curl",3,10,12],["hammer",2,10,12]],fin:["farmer",3,40,60]},
-   {key:"C",name:"Beine · Kniebeuge",items:[["squat",4,5,8],["rdl",3,8,12],["revlunge",3,8,12],["calf",3,12,15],["plank",3,30,45],["kneeraise",3,10,15]],fin:["run",4,30,45]}]},
- {theme:"Schulter & Hüfte",days:[
-   {key:"A",name:"Drücken · Schulterdrücken",items:[["ohp",4,5,8],["dbbench",4,8,12],["pushup",3,10,15],["lateral",3,12,15],["ohext",3,10,12],["frontraise",2,10,12]],fin:["boxing",3,45,60]},
-   {key:"B",name:"Ziehen · Brustgestütztes Rudern",items:[["chestrow",4,8,10],["negpull",3,5,8],["dbrow",3,8,12],["facepull",3,12,15],["bbcurl",3,8,12],["hammer",2,10,12]],fin:["run",4,30,45]},
-   {key:"C",name:"Beine · Kreuzheben",items:[["deadlift",3,5,6],["goblet",3,10,12],["hipthrust",3,8,12],["stepup",3,8,12],["calf",3,12,15],["deadbug",3,8,10]],fin:["run",4,30,45]}]},
- {theme:"Kurzhantel & Kontrolle",days:[
-   {key:"A",name:"Drücken · Kurzhantel-Bank",items:[["dbbench",4,6,8],["arnold",3,8,12],["diamondpush",3,8,15],["lateral",3,12,15],["pikepush",2,8,12],["skull",3,10,12]],fin:["run",4,30,45]},
-   {key:"B",name:"Ziehen · Chin-ups",items:[["chinup",4,6,8],["dbrow",3,8,12],["invrow",3,8,12],["facepull",3,12,15],["curl",3,10,12],["hammer",2,10,12]],fin:["farmer",3,40,60]},
-   {key:"C",name:"Beine · Frontkniebeuge",items:[["frontsquat",4,5,8],["rdlbb",3,8,10],["lunge",3,8,12],["calf",3,12,15],["crunch",3,12,15],["birddog",2,8,10]],fin:["run",4,30,45]}]},
- {theme:"Einbeinig & Volumen",days:[
-   {key:"A",name:"Drücken · Schrägbank & eng",items:[["incline",4,8,10],["closegrip",3,6,8],["feetpush",3,10,15],["lateral",3,12,15],["frontraise",2,10,12],["pushdown",3,12,15]],fin:["boxing",3,45,60]},
-   {key:"B",name:"Ziehen · Einarmiges Rudern",items:[["dbrow",4,8,10],["pullup",3,5,8],["invrow",3,8,12],["facepull",3,12,15],["bbcurl",3,8,12],["hammer",3,10,12]],fin:["run",4,30,45]},
-   {key:"C",name:"Beine · Split Squat & Hüftstoß",items:[["bss",3,8,10],["hipthrust",4,8,12],["goblet",3,10,15],["goodmorning",3,8,10],["calf",3,12,15],["plank",3,40,60],["legraise",3,8,12]],fin:["run",4,30,45]}]}
+ {theme:"Grundkraft · schwer",days:[
+   {key:"A",name:"Drücken · Bankdrücken schwer",items:[["bench",4,5,8],["ohpdb",3,8,12],["feetpush",3,8,15],["lateral",3,12,15],["facepull",2,12,15],["pushdown",3,10,15]],fin:["boxing",3,45,60]},
+   {key:"B",name:"Ziehen · Kreuzheben & Klimmzüge",items:[["deadlift",3,5,6],["pullup",4,5,8],["chestrow",3,8,12],["curl",4,10,12],["hammer",2,10,12]],fin:["farmer",3,40,60]},
+   {key:"C",name:"Beine · Kniebeuge schwer",items:[["squat",4,5,8],["revlunge",3,8,12],["calf",4,12,15],["plank",3,30,45],["kneeraise",3,10,15]],fin:["run",4,30,45]}]},
+ {theme:"Pause & Kontrolle",days:[
+   {key:"A",name:"Drücken · Pause-Bankdrücken",items:[["benchpause",4,6,8],["ohp",3,6,8],["pushup",3,10,15],["lateral",3,12,15],["facepull",2,12,15],["skull",3,10,12]],fin:["boxing",3,45,60]},
+   {key:"B",name:"Ziehen · Kreuzheben & Chin-ups",items:[["deadlift",3,6,8],["chinup",4,6,8],["dbrow",3,8,12],["bbcurl",4,8,12],["hammer",2,10,12]],fin:["run",4,30,45]},
+   {key:"C",name:"Beine · Pausen-Kniebeuge",items:[["pausesquat",4,5,6],["bss",3,8,10],["calf",4,12,15],["deadbug",3,8,10],["legraise",3,8,12]],fin:["run",4,30,45]}]},
+ {theme:"Volumen",days:[
+   {key:"A",name:"Drücken · Bankdrücken Volumen",items:[["bench",4,8,10],["incline",3,8,10],["arnold",3,8,12],["lateral",3,12,15],["ohext",3,10,12],["facepull",2,12,15]],fin:["run",4,30,45]},
+   {key:"B",name:"Ziehen · Kreuzheben & Rudern",items:[["deadlift",3,5,6],["pullup",4,5,8],["invrow",3,8,12],["curl",4,10,12],["hammer",2,10,12]],fin:["farmer",3,40,60]},
+   {key:"C",name:"Beine · Kniebeuge Volumen",items:[["squat",4,8,10],["lunge",3,8,12],["stepup",3,8,12],["calf",3,12,15],["crunch",3,12,15],["birddog",2,8,10]],fin:["run",4,30,45]}]}
 ];
+/* Block 4 = Block 3 (gleiche Übungen, Sätze und Ziele); die leichte Woche (ca. 60 %) setzt dlAuto in daily.js um. Eigene Kopie, damit nichts Block 3 verändert. */
+PROGRAM.push({theme:"Block 3 wiederholt",days:PROGRAM[2].days.map(d=>({...d,items:d.items.map(x=>x.slice()),fin:d.fin.slice()}))});
 
 const DAYS=["A","B","C"];const WEEKMS=7*864e5;
 function cycStart(){if(!S.cycleStart){const first=S.history.length?new Date(S.history[0].date):new Date();S.cycleStart=weekStart(first).getTime();save()}return S.cycleStart}
@@ -1250,6 +1254,14 @@ function deriveProg(st,now){now=now||Date.now();const H=Array.isArray(st.history
   return p}
 function normProg(p){const i=(v,d)=>Number.isInteger(v)&&v>=0?v:d;p.v=1;p.units=i(p.units,0);p.dlLeft=Math.min(3,i(p.dlLeft,0));p.dlAt=Math.min(p.units,i(p.dlAt,p.units));return p}
 /* idempotent: a valid S.prog is never touched again */
+/* 3.27 (@ Joschy): neuer Plan mit fester Hauptübung je Tag und wechselndem Wiederholungsbereich je Block (5–8 · 6–8 · 8–10).
+   Ein nach einem Plateau gespeicherter eigener Bereich (S.rr, Option „anderer Wiederholungsbereich“) würde diesen Wechsel für die
+   Hauptübungen dauerhaft überschreiben → einmalig für Bankdrücken, Pause-Bankdrücken, Kniebeuge, Pausen-Kniebeuge und Kreuzheben löschen
+   (gemerkt in S.plan327). Andere Übungen behalten S.rr. S.prog (Block, erledigte Einheiten, Zyklus) und der Verlauf bleiben unverändert gültig. */
+const PLAN327_MAIN=["bench","benchpause","squat","pausesquat","deadlift"];
+function planMig327(st){if(!st||typeof st!=="object"||st.plan327===1)return false;
+  if(st.rr&&typeof st.rr==="object"&&!Array.isArray(st.rr))for(const k of PLAN327_MAIN)delete st.rr[k];
+  st.plan327=1;return true}
 function migrate3(){if(validProg(S.prog)){normProg(S.prog);return false}S.prog=normProg(deriveProg(S));if(S.session&&typeof S.session==="object"&&S.session.unit==null)S.session.unit=!S.session.quick;save();return true}
 function prog(){if(!validProg(S.prog))migrate3();return S.prog}
 function progBlock(){return prog().block}
@@ -2596,6 +2608,7 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
     :isTime?`Erstes Mal: Halte sauber im Zielbereich (${repLabel(it)}). Zusatzgewicht brauchst du nicht.`
     :bw?`Erstes Mal: Saubere Wiederholungen bis zum Muskelversagen, Ziel ${repLabel(it)}.${e.daily&&/flasche|rucksack/i.test(e.daily)?` Als Gewicht dient: ${esc(e.daily)}. Zusatz-kg ist freiwillig – nur eintragen, wenn du das Gewicht mitschreiben willst.`:" Zusatzgewicht ist freiwillig."}`
     :`Erstes Mal: Wähle ein Gewicht, mit dem du im Zielbereich (${repLabel(it)}) sauber ans Muskelversagen kommst.`}</div>`;
+  if(techBreak(it.ex)&&(ss.si===0||lastSetOf(ss,lg)))hint=`<div class="hint tech" id="techHint"><b>Technikbruch statt Versagen.</b> ${esc(techText(it.ex))}</div>`+hint;/* 3.27 */
   if(e.note&&ss.si===0)hint+=`<div class="hint">${esc(e.note)}</div>`;
   if(e.hold&&ss.si===0)hint+=`<div class="hint"><b>Halte-Variante:</b> in jeder Wiederholung ${e.hold} Sekunden halten (${esc(e.holdAt||"")}). Der Halte-Timer zählt mit.</div>`;
   if(it.hfin&&ss.si===0)hint+=`<div class="hint"><b>Bonus:</b> Halte-Finisher zum Schluss, freiwillig. Ruhig weiteratmen, Spannung halten. Starte den Halte-Timer.</div>`;
@@ -2613,11 +2626,18 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
     <div class="stepper"><span class="label">${isTime?"Sekunden":"Wiederholungen"}</span><div class="ctl"><button data-r="-1" aria-label="weniger">−</button><span class="val" id="rVal">${st.r}</span><button data-r="1" aria-label="mehr">+</button></div></div>
   </div>
   ${e.type==="bar"?`<div class="muted" id="plateLine" style="font-size:13px;margin-top:-4px;text-align:center">${plateText(st.w)}</div>`:""}
-  ${lastSetOf(ss,lg)?`<div class="effdock" id="effDock"><span class="label" id="effHead">Letzter Satz – Ziel ${repLabel(it)} – wie war's?</span><div class="effbtns">${EFF3.map(([v,l,d])=>`<button class="btn${v==="ok"?" primary":""}" data-effdone="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div>
+  ${lastSetOf(ss,lg)?`<div class="effdock" id="effDock"><span class="label" id="effHead">${techBreak(it.ex)?`Letzter Satz – bis Technikbruch – Ziel ${repLabel(it)}`:`Letzter Satz – Ziel ${repLabel(it)} – wie war's?`}</span><div class="effbtns">${EFF3.map(([v,l,d])=>`<button class="btn${v==="ok"?" primary":""}" data-effdone="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div>
     <button class="linkbtn" id="doneSet">Erledigt ohne Bewertung</button></div>`
   :`<button class="btn primary block" id="doneSet">Satz erledigt</button>`}</div>`}
 /* 3.25 B3 (@ Joschy): beim letzten Satz einer Übung ersetzt die Bewertung „Satz erledigt“ – ein Tap speichert Satz und Anstrengung.
    Bedeutung für Training bis zum Muskelversagen (A3): leicht = Versagen erst über dem Ziel, passend = im Ziel, hart = unter dem Ziel oder Technik brach ein. */
+/* 3.27 (@ Joschy, freigegeben): Kreuzheben und schwere Kniebeuge im Rack ohne Sicherung – letzter Satz nur bis zum Technikbruch, nicht bis zum Muskelversagen.
+   Alle anderen Übungen bleiben bis zum Muskelversagen. Hinweis auf dem Satz-Bildschirm (erster Satz als Karte, letzter Satz in der Überschrift) und im Übungsblatt. */
+const TECH_BREAK={deadlift:"dl",sumodl:"dl",rackpull:"dl",squat:"sq",pausesquat:"sq",frontsquat:"sq",boxsquat:"sq",zercher:"sq"};
+function techBreak(k){return TECH_BREAK[k]||null}
+function techText(k){const t=techBreak(k);if(!t)return"";return t==="dl"
+  ?"Kreuzheben: letzter Satz nur bis zum Technikbruch, nicht bis zum Muskelversagen. Aufhören, sobald der Rücken rund wird oder die Stange vom Körper wegwandert."
+  :"Schwere Kniebeuge im Rack ohne Sicherung: letzter Satz nur bis zum Technikbruch, nicht bis zum Muskelversagen. Aufhören, sobald die Wiederholung stockt oder die Technik nachlässt. Mit Sicherungsablagen auf passender Höhe: bis zum Muskelversagen wie immer."}
 const EFF3=[["easy","Leicht","mehr als Ziel"],["ok","Passend","Versagen im Ziel"],["hard","Hart","unter Ziel / Technik"]];
 function lastSetOf(ss,lg){const open=lg.sets.filter(x=>!x.done);return!lg.eff&&open.length===1&&lg.sets[ss.si]===open[0]}
 function bindWork(){const ss=S.session;const it=curItem();const e=EX[it.ex];const lg=ss.log[ss.ei];
@@ -3182,7 +3202,7 @@ function openExSheet(key){const e=EX[key];const usedIn=usedInCodes(key);
    <div><div class="label" style="margin-bottom:8px">So geht's</div><ol class="cues">${e.cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ol></div>
    <div><div class="label" style="margin-bottom:8px">Typische Fehler</div><ul class="cues bad">${e.bad.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>
    ${canDo(key)?"":`<div class="hint"><b>Gerät fehlt:</b> ${esc(missingGear(key).join(", "))}. Im Training wird diese Übung automatisch ersetzt.</div>`}
-   ${e.safe?`<div class="hint"><b>Sicherheit:</b> ${esc(e.safe)}</div>`:""}${e.note?`<div class="hint">${esc(e.note)}</div>`:""}`);
+   ${techBreak(key)?`<div class="hint tech" id="techSheet"><b>Technikbruch statt Versagen.</b> ${esc(techText(key))}</div>`:""}${e.safe?`<div class="hint"><b>Sicherheit:</b> ${esc(e.safe)}</div>`:""}${e.note?`<div class="hint">${esc(e.note)}</div>`:""}`);
   attachAnim($("#scv"),animOf(key),{phaseEl:$("#sph"),ex:key})}
 function plateSplit(total){const bar=+S.settings.bar;let side=(total-bar)/2;if(side<0)return{err:"Weniger als die Stange ("+bar+" kg)."};
   const sizes=Object.keys(S.settings.plates).map(Number).sort((a,b)=>b-a);const out=[];
@@ -3539,7 +3559,7 @@ S.meas=normMeas(S.meas);
 
 /* ================= TIPS ================= */
 function renderTips(){const T=[
-  ["So wirst du stärker: doppelte Progression",`<p>Jede Übung hat einen Wiederholungsbereich, z. B. 6–8. Bleib beim Gewicht, bis du in <strong>allen Sätzen die obere Zahl</strong> schaffst. Dann steigerst du: Oberkörper +2,5 kg, Beine und Kreuzheben +5 kg. Die App zeigt dir das automatisch an.</p><p><strong>Arbeitssätze bis zum Muskelversagen</strong> mit sauberer Technik, Aufwärmsätze nie. Beim letzten Satz einer Übung tippst du statt „Satz erledigt“ direkt <strong>leicht, passend oder hart</strong>: <strong>leicht</strong> = Versagen erst über dem Zielbereich, <strong>passend</strong> = Versagen im Zielbereich, <strong>hart</strong> = Versagen unter dem Ziel oder die Technik brach ein.</p><p>Leicht steigert früher oder in größeren Schritten. Schaffst du in allen Sätzen die obere Zahl, steigert die App auch nach „hart“. Zweimal hart und Ziel verfehlt: etwas leichter und neu aufbauen. Tritt eine Übung drei Einheiten lang auf der Stelle, schlägt sie dir eine Änderung vor.</p>`],
+  ["So wirst du stärker: doppelte Progression",`<p>Jede Übung hat einen Wiederholungsbereich, z. B. 6–8. Bleib beim Gewicht, bis du in <strong>allen Sätzen die obere Zahl</strong> schaffst. Dann steigerst du: Oberkörper +2,5 kg, Beine und Kreuzheben +5 kg. Die App zeigt dir das automatisch an.</p><p><strong>Arbeitssätze bis zum Muskelversagen</strong> mit sauberer Technik, Aufwärmsätze nie. Ausnahme: <strong>Kreuzheben und schwere Kniebeuge im Rack ohne Sicherung</strong> – dort geht der letzte Satz nur bis zum <strong>Technikbruch</strong> (aufhören, bevor Rücken oder Knie nachgeben). Beim letzten Satz einer Übung tippst du statt „Satz erledigt“ direkt <strong>leicht, passend oder hart</strong>: <strong>leicht</strong> = Versagen erst über dem Zielbereich, <strong>passend</strong> = Versagen im Zielbereich, <strong>hart</strong> = Versagen unter dem Ziel oder die Technik brach ein.</p><p>Leicht steigert früher oder in größeren Schritten. Schaffst du in allen Sätzen die obere Zahl, steigert die App auch nach „hart“. Zweimal hart und Ziel verfehlt: etwas leichter und neu aufbauen. Tritt eine Übung drei Einheiten lang auf der Stelle, schlägt sie dir eine Änderung vor.</p>`],
   ["Essen für Muskelaufbau",`<p><strong>Eiweiß:</strong> etwa 1,6–2 g pro kg Körpergewicht, bei 70 kg also rund 110–140 g am Tag, verteilt auf 3–4 Mahlzeiten.</p><p><strong>Gute Quellen:</strong> Linsen, Kichererbsen, Eier, Fisch, Hähnchen, Joghurt, Quark, Paneer, Tofu. Ein Dal mit Joghurt oder ein Fisch-Curry mit Reis passt perfekt.</p><p><strong>Kalorien:</strong> leicht mehr essen als du verbrauchst, etwa 200–300 kcal am Tag. Wiegst du dich wöchentlich, sind 0,25–0,5 kg Zunahme pro Monat ein gutes Tempo.</p>`],
   ["Schlaf und Erholung",`<p>Muskeln wachsen in der Pause, nicht beim Training. Ziel: <strong>7–9 Stunden Schlaf</strong>.</p><p>Zwischen zwei Einheiten mindestens ein Ruhetag. Bei 3 Einheiten z. B. Mo · Mi · Fr, bei 2 Einheiten Di · Fr.</p><p><strong>Leichte Woche:</strong> Block 4 jedes Zyklus trainierst du automatisch mit etwa 60 % der Gewichte (abschaltbar in den Einstellungen). Gelenke und Sehnen danken es dir, gerade ab 40. Übungen, die nur in Block 4 vorkommen, trainierst du dort normal mit Steigerung.</p>`],
   ["Vitamin D im deutschen Winter",`<p>Von Oktober bis März reicht die Sonne in Deutschland kaum, um Vitamin D zu bilden. Dunklere Haut bildet bei gleicher Sonne weniger Vitamin D. Wer dunklere Haut hat, ist daher häufiger von einem Mangel betroffen.</p><p>Vitamin D ist wichtig für Knochen und Muskeln. Lass den Spiegel beim Hausarzt messen und frag, ob und wie viel du ergänzen solltest.</p>`],
@@ -3725,7 +3745,7 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
   {const d=AN.pushup;if(d){const m=(f)=>d.A[f]+(d.B[f]-d.A[f])*.75;d.K2=[{t:.75,torso:m("torso"),thigh:m("thigh")-2,shin:m("shin")-2}];d._m319=1}}
   if(AN.bbpushpress){const d=AN.bbpushpress;d.A.neck=0;d.B.neck=4;d.K=[{t:.22,neck:-14,hand:[16,14]},{t:.5,neck:-7,hand:[11.5,34]}]}/* bar in front of the face like the press */}
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.26",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.27",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",
@@ -3977,6 +3997,7 @@ function sanitize3(st){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
   st.riege=rgNorm(st.riege);/* Riege: alte Backups ohne Feld = kein Charakter */
   st.daily=dlyNorm(st.daily);if(st.settings&&typeof st.settings.autoDeload!=="boolean")delete st.settings.autoDeload;/* 3.24: alte Backups ohne Feld = keine Checks, Standardwerte */
   for(const f of["bkLast","bkSnooze"])if(st[f]!=null&&(typeof st[f]!=="string"||isNaN(new Date(st[f]))))delete st[f];/* 3.25 A8 */
+  if(st.plan327!=null&&st.plan327!==1)delete st.plan327;/* 3.27: ohne Marke läuft planMig327 nach dem Neuladen */
   if(st.meas!=null)st.meas=normMeas(st.meas);/* 3.0 Körpermaße: tolerant, kaputte Einträge fallen weg */
   st.prog=validProg(st.prog)?normProg(st.prog):normProg(deriveProg(st));return st}
 function natBk(){try{const A=window.Android;return A&&typeof A.saveBackup==="function"&&typeof A.openBackup==="function"?A:null}catch(e){return null}}
@@ -8807,7 +8828,7 @@ function dlySetHtml(){const c=dlyCfg();const st=S.settings;const A=remNat();cons
    <div class="field"><span class="label">Wiegetag</span><div class="seg">${["Mo","Di","Mi","Do","Fr","Sa","So"].map((d,i)=>`<button data-wday="${i+1}" aria-pressed="${c.wDay===i+1}">${d}</button>`).join("")}</div><span class="muted fine">An diesem Tag fragt der Morgen-Check nach dem Gewicht. Nachtragen geht immer.</span></div>
    <div class="field"><span class="label">Gewichtsziel</span><div class="row">${stp("sGLo",f1(c.gLo),"von · kg","")}${stp("sGHi",f1(c.gHi),"bis · kg","")}</div>${stp("sRate",fmtKg(c.rate),"Tempo pro Monat","kg")}<span class="muted fine">Hinweis, wenn dein Gewicht über 4 Wochen schneller als ${fmtKg(c.rate*1.5)} kg pro Monat steigt.</span></div>
    <div class="field"><span class="label">Ampel · Schlaf-Bezug</span><div class="seg"><button data-aref="own" aria-pressed="${c.ampRef!=="fix"}">Persönlich</button><button data-aref="fix" aria-pressed="${c.ampRef==="fix"}">Fest 6,5 h</button></div><span class="muted fine" id="ampRefTxt">${(()=>{const th=slThrY(todayKey());return c.ampRef==="fix"?"Gelb ab weniger als 6,5 h Schlaf.":th.b!=null?`Gelb ab weniger als ${fH(th.t)} Schlaf (dein Schnitt der letzten 14 Nächte ${fH(Math.round(th.b*10)/10)} − 0,5 h, höchstens 6,5 h) oder 3 Nächte im Schnitt darunter.`:"Gelb ab weniger als 6,5 h, bis 5 Nächte eingetragen sind; danach nach deinem Schnitt."})()} Rot bleibt fest: Schlaf unter 6 h und Energie unter 3, oder Muskelkater 5.</span></div>
-   <div class="field"><span class="label">Woche 4 leicht</span><div class="seg"><button data-adl="1" aria-pressed="${st.autoDeload!==false}">Auto · 60 %</button><button data-adl="0" aria-pressed="${st.autoDeload===false}">Aus</button></div><span class="muted fine">Block 4 im Zyklus ist eine leichte Woche: gleiche Übungen und Sätze, Gewichte etwa 60 %. Zählt nicht als Rückschritt. Übungen, die nur in Block 4 vorkommen, laufen dort normal mit Steigerung.</span></div></div>`}
+   <div class="field"><span class="label">Woche 4 leicht</span><div class="seg"><button data-adl="1" aria-pressed="${st.autoDeload!==false}">Auto · 60 %</button><button data-adl="0" aria-pressed="${st.autoDeload===false}">Aus</button></div><span class="muted fine">Block 4 im Zyklus ist eine leichte Woche: die Einheiten von Block 3 mit Gewichten von etwa 60 %. Zählt nicht als Rückschritt. Übungen ohne normale Einheit im Verlauf (nach dem Planwechsel 3.27) laufen dort normal mit Steigerung.</span></div></div>`}
 function dlySetBind(){const c=dlyCfg();const re=()=>{save();renderSet()};
   for(const[id,k]of[["sBed","bed"],["sWake","wake"],["sRem","remT"],["sMrem","mremT"]]){const i=$("#"+id);if(i)i.onchange=()=>{if(TIMERE.test(i.value)){c[k]=i.value;remSync();re()}else i.value=c[k]}}
   for(const b of document.querySelectorAll("[data-rem]"))b.onclick=()=>{c.rem=b.dataset.rem==="1";remSync(c.rem);re()};
@@ -8888,7 +8909,7 @@ function expData(range,now){now=now||Date.now();const to=dkey(now),from=expFrom(
       schlaf:{schlafenszeit:c.bed,wecker:c.wake,vorschlagH:sleepSuggest()},wiegetag:WDN[c.wDay-1],erinnerungHandyWeg:c.rem?c.remT:null},
     zyklus:{block:p.block,erledigtImBlock:p.done.slice(),naechsteEinheit:nextUnit(),zyklus:p.cycle,planEinheitenGesamt:p.units,leichteWoche4:st.autoDeload!==false,entlastungVonHand:!!st.deload},
     regeln:{ampel:ampRuleTxt()+" Sonst Grün."+(c.ampRef==="fix"?" (Schlaf-Bezug fest 6,5 h)":" (Schlaf-Bezug persönlich: Ø der 14 Nächte davor, mind. 5 Einträge)"),
-      leichtereEinheit:"Gelb: 1 Satz weniger pro Übung. Rot: zusätzlich ca. 80 % Gewicht. Bonus unverändert.",leichteWoche:"Block 4 = ca. 60 % vom letzten Arbeitsgewicht, gleiche Übungen und Sätze. Übungen, die nur in Block 4 vorkommen, laufen dort normal mit Steigerung (normalInLeichterWoche).",
+      leichtereEinheit:"Gelb: 1 Satz weniger pro Übung. Rot: zusätzlich ca. 80 % Gewicht. Bonus unverändert.",leichteWoche:"Block 4 = Einheiten von Block 3 mit ca. 60 % vom letzten Arbeitsgewicht (seit 3.27). Übungen ohne normale Einheit im Verlauf laufen dort normal mit Steigerung (normalInLeichterWoche). Kreuzheben und schwere Kniebeuge: letzter Satz bis zum Technikbruch statt bis zum Muskelversagen.",
       saetze:"Arbeitssätze bis zum Muskelversagen. Anstrengung je Übung beim letzten Satz: leicht = Versagen erst über dem Zielbereich, passend = Versagen im Zielbereich, hart = Versagen unter dem Ziel oder Technik brach ein. Alle Sätze am oberen Zielwert = Steigerung, auch nach hart. Ein RPE je Satz kennt die App nicht.",
       volumen:"Volumen = (Zusatzgewicht + Anteil Körpergewicht) × Wiederholungen der erledigten Sätze. Körpergewicht-Anteil je Übung (z. B. Klimmzug 1,0, Liegestütz 0,65) mit dem Gewicht dieses Tages, sonst 0. Halte-Übungen ohne Volumen.",
       zeit:"Uhrzeiten lokal mit Zeitzone; zeit/ende = Speichern am Trainingsende, beginn = Ende − Dauer.",
@@ -8955,7 +8976,13 @@ motion319();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
 {const e=exNorm(S.extras);if(JSON.stringify(e)!==JSON.stringify(S.extras)){S.extras=e;save()}}/* 3.5 Extras (idempotent) */
 {const r=rgNorm(S.riege);if(JSON.stringify(r)!==JSON.stringify(S.riege)){S.riege=r;save()}}/* Riege: Charakter-Wahl (idempotent, fehlt = kein Charakter) */
+/* 3.27 (@ Joschy): Tages-Pools passend zum neuen Plan – Beine hinten/Gesäß (Kreuzheben, Hüftstrecker) gehören zu B (Ziehen),
+   hintere Schulter (Face Pull & Co.) zu A (Drücken). So tauschen und ersetzen die Tage nur innerhalb ihrer Muskelgruppen
+   (A Brust/Schultern/Trizeps · B Rücken/Bizeps/Beine hinten · C Beine vorn/Waden/Rumpf). Läuft einmal nach allen Erweiterungen der Pools. */
+{const mv=(from,to,f)=>{const keep=[];for(const k of DAYEX[from]){if(f(k)){if(!DAYEX[to].includes(k))DAYEX[to].push(k)}else keep.push(k)}DAYEX[from]=keep};
+  mv("C","B",k=>mgOf(k)==="hinten");mv("B","A",k=>mgOf(k)==="schulter")}
 {const m37=dbMigrate(S),m318=dbMigrate318(S);if(m37||m318)save()}/* 3.7: Joschys Kurzhanteln -> Set Gummi PRO; 3.18: + 22,5/25 kg (beide idempotent, laufen auch nach einem Backup-Import, der neu lädt) */
+planMig327(S)&&save();/* 3.27: neuer Plan – Wiederholungsbereich nach Plateau für Hauptübungen zurücksetzen (idempotent) */
 migrate3();/* 3.0: plan position from completed units (idempotent; also runs after a backup import, which reloads) */
 dlyBoot();/* 3.24: S.daily (Morgen-Check, Wasser, Ziele; idempotent, fehlt = leer) + Erinnerung „Handy weg“ planen */
 applyTheme(curTheme());
