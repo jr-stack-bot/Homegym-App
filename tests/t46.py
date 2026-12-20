@@ -1,4 +1,5 @@
 # Homegym 3.22 (Riege) @ Joschy – t46: eigene Kämpfer-Charaktere in den Extras (hinter derselben Freischaltung wie die Kostüme):
+# 3.25 (A9): Einstellungen haben einklappbare Bereiche – der Test öffnet sie vorher mit setOpenAll() (App-Funktion hinter „Alle aufklappen“).
 # 10 Charaktere (5 Mann, 5 Frau), Auswahl je Mann/Frau mit „Zufällig pro Training“, Sperre ohne Kennwort, Speicherung in S.riege
 # (tolerante, idempotente Migration), Backup mit Feld / alte Backups ohne Feld = kein Charakter, Kombination mit Kostümen,
 # alle Animationen zeichnen fehlerfrei mit jedem Charakter, „Kein Charakter“ pixelgleich.
@@ -57,7 +58,7 @@ async def main():
     await pg.evaluate("()=>{S.riege={m:'arvid',f:'hanne'};save()}")
     chk(await pg.evaluate("()=>[rgPick(null,'m'),rgPick(null,'f')]")==[None,None],'Ohne Freischaltung wirkt eine gespeicherte Wahl nicht')
     await pg.evaluate("()=>{S.riege={m:'none',f:'none'};save()}")
-    await pg.click('[data-tab=set]');await pg.wait_for_timeout(200)
+    await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(200)
     chk(await pg.locator('#rgSelm').count()==0 and await pg.locator('#exCard #exPw').count()==1,'Einstellungen: keine Charakterwahl vor der Freischaltung')
     await pg.fill('#exPw',PW+'x');await pg.click('#exGo');await pg.wait_for_timeout(150)
     chk(await pg.locator('#rgSelm').count()==0,'Falsches Kennwort: Charakterwahl bleibt gesperrt')

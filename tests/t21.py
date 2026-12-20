@@ -1,4 +1,5 @@
 # Homegym 2.1 @ Joschy – Halte-Übungen, Finisher, Zeit, Geräte-Editor, Backup
+# 3.25 (A9): Einstellungen haben einklappbare Bereiche – der Test öffnet sie vorher mit setOpenAll() (App-Funktion hinter „Alle aufklappen“).
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
@@ -63,8 +64,8 @@ async def main():
         assert 'pullhold' in r['B:pullup'] and 'curlhold' in r['B:curl'] and 'gobletpause' in r['C:squat'] and 'hollow' in r['C:plank'] and 'lungehold' in r['C:revlunge'],r
         assert not any(k in r['A:bench'] for k in ['highplank','plank']),'no pure hold for main lift'
         # 4) gear editor changes plan + kettlebell weights flow into suggestions
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(300)
-        assert 'joschys geräte' in (await pg.inner_text('#gearCard')).lower() and 'Version 3.24' in await pg.inner_text('#verLine') and '@ Joschy' in await pg.inner_text('#verLine')
+        await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(300)
+        assert 'joschys geräte' in (await pg.inner_text('#gearCard')).lower() and 'Version 3.25' in await pg.inner_text('#verLine') and '@ Joschy' in await pg.inner_text('#verLine')
         await pg.click('[data-sgear=kb]');await pg.wait_for_timeout(100)
         chips=await pg.eval_on_selector_all('[data-wdel=kb]','e=>e.map(x=>+x.dataset.v)');assert chips==[8,12,16],chips
         await pg.fill('#wIn-kb','20');await pg.click('[data-wadd=kb]');await pg.click('[data-wdel=kb][data-v="8"]')
@@ -88,7 +89,7 @@ async def main():
         # mess up data, then restore
         await pg.evaluate("()=>{S.history=[];S.body=[];S.profile.name='Kaputt';S.profile.weights={};save()}")
         # invalid file first
-        await pg.evaluate('closeSheet()');open(D+'/bad.json','w').write('{"foo":1}');await pg.click('[data-tab=set]');await pg.click('#bkBtn')
+        await pg.evaluate('closeSheet()');open(D+'/bad.json','w').write('{"foo":1}');await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.click('#bkBtn')
         await pg.set_input_files('#bkFile',D+'/bad.json');await pg.wait_for_timeout(300);assert 'keine Homegym' in await pg.inner_text('#sheet');await pg.click('#sheet [data-close]')
         open(D+'/newer.json','w').write(json.dumps({**bk,'v':99}));await pg.click('#bkBtn');await pg.set_input_files('#bkFile',D+'/newer.json');await pg.wait_for_timeout(300)
         assert 'neueren' in await pg.inner_text('#sheet');await pg.click('#sheet [data-close]')
@@ -115,13 +116,13 @@ async def main():
         print('validate',r);assert r==[True,None,None,None,None,None],r
         # 5c) gear switched off during a running session: undone dumbbell exercises replaced, finished sets kept
         await pg.evaluate("()=>{S.profile.gear=[...JOSCHYGEAR];S.cycleStart=weekStart(new Date()).getTime();save();startSession('A');const ss=S.session;ss.phase='work';ss.ei=1;ss.log[1].sets[0].done=true;save();closeTrain()}");await pg.wait_for_timeout(200)
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(200);await pg.click('[data-sgear=db]');await pg.click('#gearSave');await pg.wait_for_timeout(150)
+        await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(200);await pg.click('[data-sgear=db]');await pg.click('#gearSave');await pg.wait_for_timeout(150)
         assert 'plan an neue geräte angepasst' in (await pg.inner_text('#toast')).lower()
         r=await pg.evaluate("()=>({e0:S.session.items[1].ex,d0:S.session.log[1].sets[0].done,ok:S.session.items.every((it,i)=>canDo(it.ex)||it.noGear||S.session.log[i].sets.some(x=>x.done)),same:S.session.items.every((it,i)=>it.ex===S.session.log[i].ex),ad:S.session.items.filter(x=>x.adapted).map(x=>x.orig+'>'+x.ex)})")
         print('adapt',r);assert r['e0']=='ohpdb' and r['d0'] and r['ok'] and r['same'] and r['ad'],r
         await pg.evaluate("()=>{S.session.ei=1;S.session.si=0;save();openTrain()}");await pg.wait_for_timeout(200);await pg.evaluate("()=>{closeTrain();S.session=null;S.profile.gear=[...JOSCHYGEAR];save()}")
         # 6) reset still clears everything (removeItem + fresh state)
-        await pg.click('[data-tab=set]');await pg.click('#reset');await pg.click('#cOk');await pg.wait_for_timeout(300)
+        await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.click('#reset');await pg.click('#cOk');await pg.wait_for_timeout(300)
         await pg.reload();await pg.wait_for_timeout(400)
         r=await pg.evaluate("[S.history.length,!!(S.profile&&S.profile.name)]");assert r==[0,False] and await pg.is_visible('#onb'),r
         # 6b) first start: restore a backup straight from onboarding, no name/gear steps afterwards

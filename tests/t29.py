@@ -69,8 +69,8 @@ async def page(b,port):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pn,en=await page(b,NEW);po,eo=await page(b,OLD)
-        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.24',5,'number'],'version 3.24 / backup format 5 '+str(v))
-        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.24 · @ Joschy' in vl,vl)
+        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.25',5,'number'],'version 3.25 / backup format 5 '+str(v))
+        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.25 · @ Joschy' in vl,vl)
         # 1) joints + grip points (all strength animations + yoga loops incl. transitions, both figures, 5 moments)
         gn=await pn.evaluate(GEO);go=await po.evaluate(GEO)
         pr,er=await page(b,REF);gr=await pr.evaluate(GEO);await pr.close()
@@ -116,8 +116,12 @@ async def main():
             if g=='f':chk(a['seat']>o['seat']+2.5 and a['bust']>o['bust']+1.5 and a['waist']<o['waist'],'woman: more hip/seat + bust, narrower waist (side)')
             else:chk(a['bust']>o['bust']+4 and a['waist']<o['waist'],'man: deeper chest, narrower waist (side)')
         # 5) performance unchanged (render time per frame within 25 % of 3.0)
-        tn=min([await asyncio.wait_for(pn.evaluate(PERF),180) for _ in range(2)]);to=min([await asyncio.wait_for(po.evaluate(PERF),180) for _ in range(2)])  # 3.2: hard timeout
-        chk(tn<=to*1.25+.15,f'render time per frame {tn:.2f} ms (3.0: {to:.2f} ms)')
+        # 3.25 (C5): 3 Läufe abwechselnd neu/3.0 im selben Zeitfenster, Median der Verhältnisse – Lastspitzen der Maschine treffen beide Seiten
+        TN,TO=[],[]
+        for _ in range(3):
+            TN.append(await asyncio.wait_for(pn.evaluate(PERF),180));TO.append(await asyncio.wait_for(po.evaluate(PERF),180))  # 3.2: hard timeout
+        med=lambda a:sorted(a)[len(a)//2];tn,to=med(TN),med(TO);ratio=med([a/b for a,b in zip(TN,TO)])
+        chk(ratio<=1.25+.15/max(to,.1),f'render time per frame {tn:.2f} ms (3.0: {to:.2f} ms), Median-Verhältnis {ratio:.2f} aus {[round(x,2) for x in TN]} / {[round(x,2) for x in TO]}')
         chk(not en,'no JS errors 3.1 '+str(en[:3]))
         await b.close()
     print('ALL OK' if not FAIL else 'FAILED: '+str(len(FAIL)))

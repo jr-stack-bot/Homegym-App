@@ -1,4 +1,5 @@
 # Homegym 3.8 @ Joschy – t38: Joschys Hanteln in den Animationen
+# 3.25 (A9): Einstellungen haben einklappbare Bereiche – der Test öffnet sie vorher mit setOpenAll() (App-Funktion hinter „Alle aufklappen“).
 # 1) Kurzhanteln (Set Gummi PRO): Maße je Gewicht, Animation zeigt das Gewicht des Satzes / zuletzt benutzt / Standard 10 kg,
 #    Rand- und Bodenprüfung über alle Kurzhantel-Animationen beim größten Gewicht (3.18: 25 kg), Mann/Frau, mit und ohne Kostüm.
 # 2) Langhantel: Scheiben laut Scheiben-Rechner (größte innen), Bumper-Farben je Gewicht (Standard + eigene Farbe je Scheibe),
@@ -58,7 +59,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.24',5,SET],f'Version 3.24, Backup-Format 5, Set {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.25',5,SET],f'Version 3.25, Backup-Format 5, Set {v}')
         await put(pg,BASE)
         # ---------- 1) Kurzhanteln ----------
         r=await pg.evaluate("(ks)=>ks.map(k=>{const L=dbLook(k),D=dbDims(k);return[L.D,L.W,D.rr,D.th,D.off]})",SET)
@@ -105,7 +106,7 @@ async def main():
         chk(r['c']=='silver' and r['d']=='gold','feste Wahl Silber / Gold')
         await reload(pg)
         chk(await pg.evaluate("S.settings.barCol")=='alt','Standard: Abwechselnd pro Training')
-        await pg.evaluate("go('set')");await pg.wait_for_timeout(400)
+        await pg.evaluate("go('set')");await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(400)
         btn=await pg.query_selector('[data-barcol="gold"]');chk(btn is not None and len(await pg.query_selector_all('[data-barcol]'))==3,'Einstellungen: Wahl Silber / Gold / Abwechselnd pro Training')
         await btn.click();await pg.wait_for_timeout(300)
         await pg.select_option('#pcol5','#2a2f35');await pg.wait_for_timeout(300)
@@ -120,7 +121,7 @@ async def main():
         chk(r==['gold',{'5':'#2a2f35'}],f'Backup wieder eingespielt {r}')
         r=await pg.evaluate("""()=>{const bad={app:'homegym',v:5,state:{history:[],settings:{barCol:'pink',plateCol:{'5':'red','x':'#123456','20':'#00ff00'}}}};const st=parseBackup(JSON.stringify(bad)).st;return[st.settings.barCol,st.settings.plateCol]}""")
         chk(r==['alt',{'20':'#00ff00'}],f'ungültige Werte im Backup werden bereinigt {r}')
-        await pg.evaluate("go('set')");await pg.wait_for_timeout(300);await pg.click('#pcolReset');await pg.wait_for_timeout(300)
+        await pg.evaluate("go('set')");await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(300);await pg.click('#pcolReset');await pg.wait_for_timeout(300)
         chk(await pg.evaluate("S.settings.plateCol===undefined&&plateHex(5)==='#e8eef2'"),'Standardfarben wiederherstellen')
         # Migration: alter Stand (3.7) ohne Farben -> alt, idempotent; 3.7-Backup lesbar
         await put(pg,"()=>{const st=JSON.parse(JSON.stringify("+BASE[4:]+"));delete st.settings.barCol;return st}")

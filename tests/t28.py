@@ -221,7 +221,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},timezone_id='Europe/Berlin',locale='de-DE');pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await boot(pg)
-        r=await pg.evaluate("[APP_VER,BK_VER,document.querySelector('#verLine')?1:0]");chk(r[:2]==['3.24',5],'version 3.24 / backup format 5 '+str(r))
+        r=await pg.evaluate("[APP_VER,BK_VER,document.querySelector('#verLine')?1:0]");chk(r[:2]==['3.25',5],'version 3.25 / backup format 5 '+str(r))
 
         # ===== 0) empty state =====
         await put(pg,await pg.evaluate("T.base()"))
@@ -239,6 +239,9 @@ async def main():
         # ===== 1) synthetic 6-month history =====
         now=datetime.now(TZ)
         hist,yoga,body,meas=gen(now)
+        # 3.25 (C3): der Test trug fest den 09.11.2026 ein; seit Dezember liegen erzeugte Maße danach (Monatserster + 1), dann ist der neue Eintrag
+        # nicht mehr der letzte – die App sortiert richtig nach Datum. Jetzt: heutiges Datum (immer der neueste Eintrag), erzeugter Eintrag desselben Tages fällt weg.
+        MD=now.date().isoformat();meas=[m for m in meas if m['d']!=MD]
         O=oracle(now,hist,yoga,body,meas)
         print('sessions',len(hist),'yoga',len(yoga),'body',len(body),'meas',len(meas))
         st=await pg.evaluate("T.base()");st.update(history=hist,body=body,meas=meas,yoga={'start':None,'done':{},'log':yoga})
@@ -351,22 +354,22 @@ async def main():
         await sub(pg,'koerper')
         n0=await pg.evaluate("S.meas.length")
         await pg.click('#measAdd');await pg.wait_for_timeout(120)
-        await pg.fill('#mD','2026-11-09');await pg.fill('#m_brust','106,5');await pg.fill('#m_arm','39');await pg.fill('#m_taille','abc');await pg.click('#mSave');await pg.wait_for_timeout(100)
+        await pg.fill('#mD',MD);await pg.fill('#m_brust','106,5');await pg.fill('#m_arm','39');await pg.fill('#m_taille','abc');await pg.click('#mSave');await pg.wait_for_timeout(100)
         chk(await pg.is_visible('#mErr') and 'Taille' in await txt(pg,'#mErr'),'invalid value rejected with message')
         await pg.fill('#m_taille','');await pg.fill('#m_bein','61.2');await pg.click('#mSave');await pg.wait_for_timeout(200)
-        r=await pg.evaluate("S.meas.find(x=>x.d==='2026-11-09')")
-        chk(r=={'d':'2026-11-09','brust':106.5,'arm':39,'bein':61.2} and await pg.evaluate("S.meas.length")==n0+1,f'measure added (comma + point) {r}')
+        r=await pg.evaluate("S.meas.find(x=>x.d==='"+MD+"')")
+        chk(r=={'d':MD,'brust':106.5,'arm':39,'bein':61.2} and await pg.evaluate("S.meas.length")==n0+1,f'measure added (comma + point) {r}')
         chk(json.loads(await pg.evaluate("localStorage.getItem(KEY)"))['meas'][-1]['brust']==106.5,'measure saved in S / localStorage')
         await pg.click('[data-mk="arm"]');await pg.wait_for_timeout(100)
         chk(await txt(pg,'#measLast')=='39 cm','chart/info follows chosen measure (Oberarm)')
-        idx=await pg.evaluate("S.meas.findIndex(x=>x.d==='2026-11-09')")
+        idx=await pg.evaluate("S.meas.findIndex(x=>x.d==='"+MD+"')")
         await pg.click(f'[data-mi="{idx}"]');await pg.wait_for_timeout(120)
         chk(await pg.input_value('#m_brust')=='106,5','edit sheet shows decimal comma')
         await pg.fill('#m_arm','39,4');await pg.fill('#m_bein','');await pg.click('#mSave');await pg.wait_for_timeout(150)
-        r=await pg.evaluate("S.meas.find(x=>x.d==='2026-11-09')");chk(r=={'d':'2026-11-09','brust':106.5,'arm':39.4},f'measure edited, cleared field removed {r}')
-        idx=await pg.evaluate("S.meas.findIndex(x=>x.d==='2026-11-09')")
+        r=await pg.evaluate("S.meas.find(x=>x.d==='"+MD+"')");chk(r=={'d':MD,'brust':106.5,'arm':39.4},f'measure edited, cleared field removed {r}')
+        idx=await pg.evaluate("S.meas.findIndex(x=>x.d==='"+MD+"')")
         await pg.click(f'[data-mi="{idx}"]');await pg.wait_for_timeout(100);await pg.click('#mDel');await pg.wait_for_timeout(100);await pg.click('#cOk');await pg.wait_for_timeout(150)
-        chk(await pg.evaluate("S.meas.length")==n0 and not await pg.evaluate("S.meas.some(x=>x.d==='2026-11-09')"),'measure deleted')
+        chk(await pg.evaluate("S.meas.length")==n0 and not await pg.evaluate("S.meas.some(x=>x.d==='"+MD+"')"),'measure deleted')
         await pg.screenshot(path=f'{D}/koerper_arc.png',full_page=True)
         # backup roundtrip + tolerant validation
         r=await pg.evaluate("""()=>{const t=backupText();const a=parseBackup(t);const j=JSON.parse(t);

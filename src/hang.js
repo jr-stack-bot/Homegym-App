@@ -274,7 +274,7 @@ function hgStatCard(){const T=hgS().tests;if(!T.length&&!canDo("deadhang"))retur
    <div class="muted fine">Gestrichelt: Ziel 1 Min. (60 s) und 2 Min. (120 s). ${!T.length?"Noch kein Test – der erste zeigt deinen Startwert.":d>0?`Nächster Test in ${d} Tag${d===1?"":"en"}.`:"Der nächste Test ist fällig."}</div>
    ${hgTestDue()?`<button class="btn small" id="hgTestH">Hang-Test starten</button>`:""}</div>`}
 function hgChart(c){if(!c)return;const pts=hgS().tests.map(x=>({t:dT(x.d),v:x.s}));const dpr=Math.min(devicePixelRatio||1,2),W=c.clientWidth,Hh=c.clientHeight;if(!W||!Hh)return;
-  c.width=Math.round(W*dpr);c.height=Math.round(Hh*dpr);const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Hh);const ff=getComputedStyle(document.body).fontFamily;x.font="11px "+ff;
+  c.width=Math.round(W*dpr);c.height=Math.round(Hh*dpr);const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Hh);const ff=getComputedStyle(document.body).fontFamily;x.font="12px "+ff;
   const mx=Math.max(130,...pts.map(p=>p.v*1.1));const L0=Math.ceil(x.measureText(String(Math.round(mx))).width)+12,R0=44,T0=10,B0=20;
   const Y=v=>T0+(Hh-T0-B0)*(1-v/mx);const tA=pts.length?pts[0].t:Date.now(),tB=pts.length?pts[pts.length-1].t:tA,span=Math.max(1,tB-tA);const X=t=>pts.length<2?(L0+W-R0)/2:L0+(W-L0-R0)*(t-tA)/span;
   x.strokeStyle=CSS["--line"];x.lineWidth=1;x.fillStyle=CSS["--faint"];x.textAlign="right";

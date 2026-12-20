@@ -1,4 +1,5 @@
 # Homegym 3.7 @ Joschy – t37: Joschys neue Kurzhanteln (Set Gummi PRO, feste Paare 2,5–20 kg)
+# 3.25 (A9): Einstellungen haben einklappbare Bereiche – der Test öffnet sie vorher mit setOpenAll() (App-Funktion hinter „Alle aufklappen“).
 # 1) Migration: alter Stand (verstellbare Kurzhanteln = leere Liste) -> neues Set, laufende Kurzhantel-Sätze aufs nächste Paar,
 #    idempotent, andere Presets/eigene Listen unverändert, altes Backup (v5) lesbar und wird umgestellt.
 # 2) Gewichtsrundung auf vorhandene Paare (bei Gleichstand abrunden), Steigerung erst über Wiederholungen, Maximum 20 kg je Hand.
@@ -35,7 +36,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.24',5,SET],f'Version 3.24, Backup-Format 5, Set {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.25',5,SET],f'Version 3.25, Backup-Format 5, Set {v}')
         # ---------- 1) Migration ----------
         await put(pg,OLD)
         r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return{w:st.profile.weights,f:st.profile.db37,gear:st.profile.gear,pre:st.profile.preset,log:st.session.log.map(l=>l.sets.map(s=>s.w)),h:st.history[0].log.map(l=>l.sets.map(s=>s.w))}}")
@@ -129,7 +130,7 @@ async def main():
         chk(len(cur)==len(ref)==72 and not diff,f'Plan (Zyklen 1–3 x 4 Blöcke x A/B/C x voll/kurz) wie 3.6: geschützte Übungen (Slot 0-2, Block-Steigerung, Grundübungen) exakt, Kurz exakt, Bonus ganz oder gar nicht, Nebenübungen nie unter 2 Sätze {diff[:3]}')
         chk(not long,f'keine Einheit über 59 min {long[:3]}')
         # Geräte-Karte zeigt Joschy Gym / Zubehör
-        await pg.evaluate("()=>{S.profile={name:'Joschy',gear:[...JOSCHYGEAR],gearV:2,preset:'joschy',db37:1,weights:{db:JOSCHY_DB.slice(),kb:[8,12,16],band:[]}};save();go('set')}");await pg.wait_for_timeout(300)
+        await pg.evaluate("()=>{S.profile={name:'Joschy',gear:[...JOSCHYGEAR],gearV:2,preset:'joschy',db37:1,weights:{db:JOSCHY_DB.slice(),kb:[8,12,16],band:[]}};save();go('set');setOpenAll()}");await pg.wait_for_timeout(300)
         t=await pg.text_content('#gearCard');chips=await pg.eval_on_selector_all('[data-wdel=db]','e=>e.map(x=>+x.dataset.v)')
         chk('Joschy Gym' in t and 'Zubehör' in t and 'Gummi PRO' in t and '2 Etagen' in t and 'Verstellbare Kurzhanteln' not in t and chips==SET,'Geräte-Karte: Joschy Gym und Zubehör mit dem neuen Set, Gewichtsliste = Paare')
         # ---------- 4) Start-Animation und Gold-Glanz ----------

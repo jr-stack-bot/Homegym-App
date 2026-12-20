@@ -5,6 +5,7 @@
      sl  Schlaf in Stunden (0–14, 0,5er-Schritte)      en  Energie 1–5        mk  Muskelkater 1–5
      wa  Wasser-Gläser (250 ml, über den Tag abhakbar)  td  von Hand "Trainingstag" (sonst: Training heute gespeichert/läuft)
      skip Check heute übersprungen (nachholbar)          t   Zeitpunkt des Speicherns
+     bt  (3.25) gestern pünktlich im Bett ja/nein (optional)
      amp {l:"g"|"y"|"r", c:"lite"|"normal"}  Ampel des Tages und Joschys Wahl (nur bei Gelb/Rot)
    Das Körpergewicht bleibt in S.body (eine Quelle für Verlauf, Eiweiß-Ziel und Gewichtsziel).
    dlyNorm ist tolerant und idempotent (Start-Migration und Backup); alte Stände/Backups ohne Feld = leere Liste + Standardwerte.
@@ -24,8 +25,9 @@
      Hinweis, wenn der Trend über 1,5 × Ziel-Tempo liegt (Standard 0,5 → 0,75 kg/Monat).
    - Zusammenhänge: einfache Durchschnitte, erst ab 7 Checks und je Gruppe mindestens 4 Tage bzw. 3 Trainings. */
 const GLASS_ML=250;
-const DLY_DEF={glass:10,glassT:12,wDay:1,bed:"22:15",wake:"05:45",rem:true,remT:"21:45",gLo:74,gHi:75,rate:.5};
-const AMP_RULE={slR:6,enR:3,mkR:5,slY:6.5,enY:2,mkY:4};
+const DLY_DEF={glass:10,glassT:12,wDay:1,bed:"22:15",wake:"05:45",rem:true,remT:"21:45",gLo:74,gHi:75,rate:.5,ampRef:"own"};
+/* 3.25 B7: Gelb-Schwelle für Schlaf persönlich: Ø der 14 Nächte davor − 0,5 h, begrenzt auf 5,5–6,5 h (mind. 5 Einträge, sonst 6,5 h). Rot bleibt fest. */
+const AMP_RULE={slR:6,enR:3,mkR:5,slY:6.5,enY:2,mkY:4,slYmin:5.5,slRef:.5,slN:5,slDays:14};
 const AMP_TXT={g:"Grün",y:"Gelb",r:"Rot"};
 const EN_L=["leer","müde","okay","gut","top"],MK_L=["keiner","leicht","mittel","deutlich","stark"];
 const WDN=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
@@ -35,13 +37,13 @@ function dlyNorm(d){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);con
   o.cfg.glass=int(c.glass,4,20,DLY_DEF.glass);o.cfg.glassT=Math.max(o.cfg.glass,int(c.glassT,4,24,Math.max(o.cfg.glass,DLY_DEF.glassT)));o.cfg.wDay=int(c.wDay,1,7,DLY_DEF.wDay);
   for(const k of["bed","wake","remT"])o.cfg[k]=TIMERE.test(String(c[k]))?String(c[k]):DLY_DEF[k];o.cfg.rem=typeof c.rem==="boolean"?c.rem:DLY_DEF.rem;
   o.cfg.gLo=Math.round(num(c.gLo,30,250,DLY_DEF.gLo)*10)/10;o.cfg.gHi=Math.round(num(c.gHi,30,250,DLY_DEF.gHi)*10)/10;if(o.cfg.gHi<o.cfg.gLo)o.cfg.gHi=o.cfg.gLo;
-  o.cfg.rate=Math.round(num(c.rate,.1,2,DLY_DEF.rate)*100)/100;
+  o.cfg.rate=Math.round(num(c.rate,.1,2,DLY_DEF.rate)*100)/100;o.cfg.ampRef=c.ampRef==="fix"?"fix":"own";
   const D=obj(d.days)?d.days:{};const keys=Object.keys(D).filter(k=>validDk(k)&&obj(D[k])).sort().slice(-800);
   for(const k of keys){const x=D[k],e={};
     if(typeof x.sl==="number"&&isFinite(x.sl)&&x.sl>=0&&x.sl<=14)e.sl=Math.round(x.sl*2)/2;
     for(const f of["en","mk"])if(Number.isInteger(x[f])&&x[f]>=1&&x[f]<=5)e[f]=x[f];
     if(Number.isInteger(x.wa)&&x.wa>=0&&x.wa<=30)e.wa=x.wa;
-    if(x.td===true)e.td=true;if(x.skip===true)e.skip=true;if(typeof x.t==="number"&&isFinite(x.t)&&x.t>0)e.t=x.t;
+    if(x.td===true)e.td=true;if(x.skip===true)e.skip=true;if(typeof x.bt==="boolean")e.bt=x.bt;/* 3.25 A11: gestern pünktlich im Bett */if(typeof x.t==="number"&&isFinite(x.t)&&x.t>0)e.t=x.t;
     if(obj(x.amp)&&AMP_TXT[x.amp.l]&&(x.amp.c==null||x.amp.c==="lite"||x.amp.c==="normal"))e.amp=x.amp.c?{l:x.amp.l,c:x.amp.c}:{l:x.amp.l};
     if(Object.keys(e).length)o.days[k]=e}
   if(validDk(d.rem))o.rem=d.rem;return o}
@@ -53,18 +55,25 @@ function dlyPut(dk,patch){const D=dly().days;const e={...(D[dk]||{}),...patch};f
 const tMin=s=>{const[h,m]=String(s).split(":").map(Number);return h*60+m};
 /* Schlaf-Vorschlag aus Schlafenszeit und Wecker (22:15 → 05:45 = 7,5 h), auf 0,5 h gerundet */
 function sleepSuggest(){const c=dlyCfg();let d=tMin(c.wake)-tMin(c.bed);if(d<=0)d+=1440;return Math.round(d/30)/2}
-function trainedOn(dk){return S.history.some(h=>h&&h.date&&!isNaN(new Date(h.date))&&dkey(h.date)===dk)||(dk===todayKey()&&!!S.session)}
+function trainedOn(dk){return!!sesByDay()[dk]||(dk===todayKey()&&!!S.session)}/* 3.25 C10: über die zwischengespeicherte Tagesliste */
 function isTrainDay(dk){const e=dlyDay(dk);return!!(e&&e.td)||trainedOn(dk)}
 function glassGoal(dk){const c=dlyCfg();return isTrainDay(dk)?c.glassT:c.glass}
 function wdOf(dk){return(new Date(dT(dk)).getDay()+6)%7+1}
 function weighDay(dk){return wdOf(dk)===dlyCfg().wDay}
 const fH=v=>f1(v)+" h",fL=n=>f1(n*GLASS_ML/1000)+" l";
 /* ---- Ampel ---- */
-function ampel(e){if(!dlyFull(e))return null;const R=AMP_RULE;const why=[];
+function slBase(dk){const D=dly().days;const a=[];for(let i=1;i<=AMP_RULE.slDays;i++){const e=D[dkShift(dk,-i)];if(e&&e.sl!=null)a.push(e.sl)}return a.length>=AMP_RULE.slN?avg(a):null}
+function slThrY(dk){const R=AMP_RULE;if(dlyCfg().ampRef==="fix")return{t:R.slY,b:null};const b=slBase(dk||todayKey());if(b==null)return{t:R.slY,b:null};
+  return{t:Math.min(R.slY,Math.max(R.slYmin,Math.round((b-R.slRef)*4)/4)),b}}
+function ampel(e,dk){if(!dlyFull(e))return null;const R=AMP_RULE;const why=[];dk=dk||todayKey();
   if((e.sl<R.slR&&e.en<R.enR)||e.mk>=R.mkR){if(e.sl<R.slR&&e.en<R.enR)why.push(`Schlaf ${fH(e.sl)}`,`Energie ${e.en}`);if(e.mk>=R.mkR)why.push(`Muskelkater ${e.mk}`);return{l:"r",why}}
-  if(e.sl<R.slY)why.push(`Schlaf ${fH(e.sl)}`);if(e.en<=R.enY)why.push(`Energie ${e.en}`);if(e.mk>=R.mkY)why.push(`Muskelkater ${e.mk}`);
+  const th=slThrY(dk);const ref=th.b!=null?` (dein Schnitt ${fH(Math.round(th.b*10)/10)})`:"";
+  if(e.sl<th.t)why.push(`Schlaf ${fH(e.sl)}${ref}`);
+  else{const D=dly().days;const p1=D[dkShift(dk,-1)],p2=D[dkShift(dk,-2)];if(p1&&p2&&p1.sl!=null&&p2.sl!=null){const a3=(e.sl+p1.sl+p2.sl)/3;if(a3<th.t)why.push(`3 kurze Nächte (Ø ${fH(Math.round(a3*10)/10)})`)}}
+  if(e.en<=R.enY)why.push(`Energie ${e.en}`);if(e.mk>=R.mkY)why.push(`Muskelkater ${e.mk}`);
   return why.length?{l:"y",why}:{l:"g",why:[]}}
-function ampToday(){return ampel(dlyDay(todayKey()))}
+function ampRuleTxt(){const th=slThrY(todayKey());return`Rot: Schlaf unter 6 h und Energie unter 3 oder Muskelkater 5. Gelb: Schlaf unter ${fH(th.t)}${th.b!=null?` (dein Schnitt ${fH(Math.round(th.b*10)/10)} − 0,5 h, höchstens 6,5 h)`:""} oder 3 Nächte im Schnitt darunter, Energie 1–2 oder Muskelkater 4.`}
+function ampToday(){return ampel(dlyDay(todayKey()),todayKey())}
 function ampChoice(){const a=ampToday();const e=dlyDay(todayKey());return a&&a.l!=="g"&&e&&e.amp&&e.amp.l===a.l&&e.amp.c?e.amp.c:null}
 function setAmpChoice(c){const a=ampToday();if(!a)return;dlyPut(todayKey(),{amp:{l:a.l,c}});save()}
 /* leichte Woche: Block 4 automatisch (Einstellung), dazu die bisherige Entlastung von Hand */
@@ -75,7 +84,7 @@ function liteText(l,week){return l==="r"&&!dlOn(week)?"1 Satz weniger pro Übung
 /* leichtere Einheit nach Ampel: Bonus/Griffkraft bleiben, jede andere Übung 1 Satz weniger (mind. 1) */
 function liteItems(items,l){return l?items.map(x=>x.fin?x:{...x,sets:Math.max(1,x.sets-1)}):items}
 function liteW(ex,w,l,week){if(l!=="r"||dlOn(week)||!(+w>0))return w;return Math.max(EX[ex].type==="bar"?(+S.settings.bar||20):0,wNear(ex,w*.8))}
-function ampBox(ss){if(ss)return"";const dk=todayKey();const e=dlyDay(dk);const a=ampel(e);
+function ampBox(ss){if(ss)return"";const dk=todayKey();const e=dlyDay(dk);const a=ampel(e,dk);
   if(!a)return`<div class="amp amp-n" id="ampBox"><i class="dot"></i><div class="fine">${e&&e.skip?"Morgen-Check übersprungen":"Noch kein Morgen-Check heute"}: keine Ampel. Mit Schlaf, Energie und Muskelkater schlägt dir die App bei schlechten Werten eine leichtere Einheit vor.</div></div>`;
   if(a.l==="g")return`<div class="amp amp-g" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: Grün</b> · gute Werte, normal trainieren.</div></div>`;
   const c=ampChoice();const w=curWeek();
@@ -91,10 +100,13 @@ function ampStart(plan,go){const a=ampToday();if(!a||a.l==="g"){go(null);return}
 let DLY_OPEN=false,DLY_DRAFT=null;
 /* Gewicht: der letzte Wert ist nur Hinweis. Gespeichert wird erst nach einem Tipp (Stepper ab dem letzten Wert oder „gleich geblieben“), sonst nichts (Abnahme 3.24: kein alter Wert als heutiges Gewicht). */
 function dlyDraft(dk){const e=dlyDay(dk)||{};const b=bodyList().find(x=>x.d===dk);const last=bodyList().filter(x=>x.d<dk).pop();
-  return{dk,sl:e.sl!=null?e.sl:sleepSuggest(),en:e.en||null,mk:e.mk||null,wa:e.wa||0,td:!!e.td,kg:b?+b.kg:last?+last.kg:bodyKg(),kgOn:!!b||(weighDay(dk)&&!b),kgHad:!!b,kgSet:!!b,last:last?{d:last.d,kg:+last.kg}:null}}
+  return{dk,sl:e.sl!=null?e.sl:sleepSuggest(),en:e.en||null,mk:e.mk||null,wa:e.wa||0,td:!!e.td,bt:typeof e.bt==="boolean"?e.bt:null,kg:b?+b.kg:last?+last.kg:bodyKg(),kgOn:!!b||(weighDay(dk)&&!b),kgHad:!!b,kgSet:!!b,last:last?{d:last.d,kg:+last.kg}:null}}
 const GLASS_SVG=`<svg viewBox="0 0 24 30" aria-hidden="true"><path class="gw" d="M5.6 9h12.8l-1.3 17.2a2 2 0 0 1-2 1.8H8.9a2 2 0 0 1-2-1.8z"/><path class="go" d="M3.5 3h17l-2 24.4a2 2 0 0 1-2 1.6H7.5a2 2 0 0 1-2-1.6z"/></svg>`;
 function glassRow(n,goal,attr){const cnt=Math.max(goal,Math.min(30,n>=goal?n+1:goal));let h="";for(let i=1;i<=cnt;i++)h+=`<button type="button" class="gl${i<=n?" on":""}${i>goal?" ex":""}" ${attr}="${i}" aria-label="Glas ${i}${i<=n?" (getrunken)":""}" aria-pressed="${i<=n}">${GLASS_SVG}</button>`;return`<div class="glasses">${h}</div>`}
 function glassTap(n,i){return i<=n?i-1:i}
+/* 3.25 A4: eine Flasche 0,5 l = 2 Gläser mit einem Tipp */
+const BOTTLE=Math.max(1,Math.round(500/GLASS_ML));
+function bottleBtn(attr){return`<button type="button" class="chip bottle" ${attr}>+ Flasche 0,5 l</button>`}
 function pick5(name,val,labels){return`<div class="seg dpick" role="radiogroup">${[1,2,3,4,5].map(v=>`<button type="button" role="radio" data-${name}="${v}" aria-pressed="${val===v}" aria-checked="${val===v}"><b>${v}</b><small>${labels[v-1]}</small></button>`).join("")}</div>`}
 function dlyFormHtml(d,sheet){const c=dlyCfg();const g=glassGoal(d.dk);const wd=weighDay(d.dk);const today=d.dk===todayKey();const sug=sleepSuggest();
   return`<div class="row between"><div><div class="label">Morgen-Check${today?"":" · "+esc(new Date(dT(d.dk)).toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short"}))}</div><h2 style="font-size:24px;margin-top:4px">Wie geht's dir${today?" heute":""}?</h2></div>${sheet?`<button class="iconbtn" data-close aria-label="Schließen">${xIco}</button>`:`<span class="tag">≈ 20 s</span>`}</div>
@@ -103,7 +115,8 @@ function dlyFormHtml(d,sheet){const c=dlyCfg();const g=glassGoal(d.dk);const wd=
    <div class="field"><span class="label">Energie</span>${pick5("den",d.en,EN_L)}</div>
    <div class="field"><span class="label">Muskelkater</span>${pick5("dmk",d.mk,MK_L)}</div>
    <div class="field"><div class="row between"><span class="label">Wasser</span><span class="muted fine num" id="dWaTxt">${d.wa} / ${g} Gläser · ${fL(d.wa)} von ${fL(g)}</span></div>${glassRow(d.wa,g,"data-dwa")}
-    <div class="row between" style="flex-wrap:wrap;gap:6px"><span class="muted fine">Je Glas ${GLASS_ML} ml, über den Tag weiter abhaken.</span>${trainedOn(d.dk)?`<span class="tag">Trainingstag · ${c.glassT}</span>`:`<button type="button" class="chip" id="dTd" aria-pressed="${d.td}">Trainingstag · ${c.glassT}</button>`}</div></div>
+    <div class="row between" style="flex-wrap:wrap;gap:6px">${bottleBtn('id="dBottle"')}<span class="muted fine">Je Glas ${GLASS_ML} ml, über den Tag weiter abhaken.</span>${trainedOn(d.dk)?`<span class="tag">Trainingstag · ${c.glassT}</span>`:`<button type="button" class="chip" id="dTd" aria-pressed="${d.td}">Trainingstag · ${c.glassT}</button>`}</div></div>
+   <div class="field"><span class="label">Gestern pünktlich im Bett (${c.bed})? <small class="opt">optional</small></span><div class="seg" role="radiogroup"><button type="button" data-dbt="1" aria-pressed="${d.bt===true}">Ja</button><button type="button" data-dbt="0" aria-pressed="${d.bt===false}">Nein</button></div></div>
    <div class="field" id="dKgBox">${d.kgOn?`<div class="row between"><span class="label">Gewicht${wd?` · Wiegetag`:""}</span><button type="button" class="linkbtn" id="dKgOff">${wd&&!d.kgHad?"heute nicht":"nicht speichern"}</button></div>
      <div class="stepper"><div class="ctl"><button type="button" data-dkg="-1" aria-label="weniger">−</button><span class="val" id="dKg">${d.kgSet?fmtKg(d.kg):"–"}<small style="font-size:16px"> kg</small></span><button type="button" data-dkg="1" aria-label="mehr">+</button></div></div>
      ${!d.kgSet&&d.last?`<div class="row between" style="flex-wrap:wrap;gap:6px"><span class="muted fine" id="dKgLast">Letztes Mal ${fmtKg(d.last.kg)} kg (${fDs(dT(d.last.d))}). Mit − / + ab diesem Wert.</span><button type="button" class="chip" id="dKgSame">Gleich geblieben</button></div>`:""}
@@ -117,14 +130,16 @@ function dlyFormBind(root,d,sheet,after){const q=s=>root.querySelector(s);const 
   for(const b of root.querySelectorAll("[data-dmk]"))b.onclick=()=>{d.mk=+b.dataset.dmk;redraw()};
   for(const b of root.querySelectorAll("[data-dwa]"))b.onclick=()=>{d.wa=glassTap(d.wa,+b.dataset.dwa);redraw()};
   const td=q("#dTd");if(td)td.onclick=()=>{d.td=!d.td;redraw()};
+  const bo=q("#dBottle");if(bo)bo.onclick=()=>{d.wa=Math.min(30,d.wa+BOTTLE);redraw()};
+  for(const b of root.querySelectorAll("[data-dbt]"))b.onclick=()=>{const v=b.dataset.dbt==="1";d.bt=d.bt===v?null:v;redraw()};/* nochmal tippen = leer */
   const kon=q("#dKgOn");if(kon)kon.onclick=()=>{d.kgOn=true;redraw()};const koff=q("#dKgOff");if(koff)koff.onclick=()=>{d.kgOn=false;redraw()};
   for(const b of root.querySelectorAll("[data-dkg]"))b.onclick=()=>{d.kg=Math.max(30,Math.min(250,Math.round((d.kg+.1*(+b.dataset.dkg))*10)/10));d.kgSet=true;redraw()};
   const same=q("#dKgSame");if(same)same.onclick=()=>{d.kg=d.last.kg;d.kgSet=true;redraw()};
   const sk=q("#dSkip");if(sk)sk.onclick=()=>{dlyPut(d.dk,{skip:true,wa:d.wa||undefined,td:d.td||undefined});DLY_OPEN=false;DLY_DRAFT=null;save();after&&after("skip")};
   q("#dSave").onclick=()=>{dlySave(d);DLY_OPEN=false;DLY_DRAFT=null;after&&after("save")}}
-function dlySave(d){const old=dlyDay(d.dk);const a0=ampel(old);
-  const e=dlyPut(d.dk,{sl:d.sl,en:d.en||undefined,mk:d.mk||undefined,wa:d.wa,td:d.td||undefined,skip:undefined,t:Date.now()});
-  const a1=ampel(e);if(e.amp&&(!a1||!a0||a1.l!==e.amp.l))delete e.amp;/* andere Ampel nach dem Bearbeiten: neu entscheiden */
+function dlySave(d){const old=dlyDay(d.dk);const a0=ampel(old,d.dk);
+  const e=dlyPut(d.dk,{sl:d.sl,en:d.en||undefined,mk:d.mk||undefined,wa:d.wa,td:d.td||undefined,bt:typeof d.bt==="boolean"?d.bt:undefined,skip:undefined,t:Date.now()});
+  const a1=ampel(e,d.dk);if(e.amp&&(!a1||!a0||a1.l!==e.amp.l))delete e.amp;/* andere Ampel nach dem Bearbeiten: neu entscheiden */
   if(d.kgOn&&d.kgSet){const i=S.body.findIndex(b=>b.d===d.dk);if(i>=0)S.body[i].kg=d.kg;else{S.body.push({d:d.dk,kg:d.kg});S.body.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0)}}
   else if(d.kgHad){/* vorher eingetragen, jetzt "nicht speichern": Eintrag dieses Tages bleibt unangetastet */}
   save();toast(dlyFull(e)?"Morgen-Check gespeichert":"Gespeichert");return e}
@@ -132,15 +147,16 @@ function openCheck(dk){const d=dlyDraft(dk||todayKey());openSheet(`<div id="dlyS
 /* ---- Startseite: Check (erster Start am Tag) oder kompakte Tageskarte mit Wasser ---- */
 function dlyHomeHtml(){if(!(S.profile&&S.profile.name))return"";const dk=todayKey();const e=dlyDay(dk);const full=dlyFull(e);
   if(DLY_OPEN||(!full&&!(e&&e.skip))){if(!DLY_DRAFT||DLY_DRAFT.dk!==dk)DLY_DRAFT=dlyDraft(dk);return`<section id="dlyHome"><div class="card dlyform" id="dlyCard">${dlyFormHtml(DLY_DRAFT,false)}</div></section>`}
-  const g=glassGoal(dk),wa=(e&&e.wa)||0;const b=bodyList().find(x=>x.d===dk);const a=ampel(e);
+  const g=glassGoal(dk),wa=(e&&e.wa)||0;const b=bodyList().find(x=>x.d===dk);const a=ampel(e,dk);
   return`<section id="dlyHome"><div class="card" id="dlyCard"><div class="row between"><div class="label">Heute</div><button class="btn small ghost" id="dEdit">${full?"Check bearbeiten":"Check nachholen"}</button></div>
    ${full?`<div class="dsum"><span><b class="num">${f1(e.sl)}</b> h Schlaf</span><span><b class="num">${e.en}</b>/5 Energie</span><span><b class="num">${e.mk}</b>/5 Kater</span>${b?`<span><b class="num">${fmtKg(b.kg)}</b> kg</span>`:""}${a?`<span class="ampdot amp-${a.l}" title="Ampel ${AMP_TXT[a.l]}"><i class="dot"></i>${AMP_TXT[a.l]}</span>`:""}</div>`:`<div class="muted fine">Morgen-Check übersprungen. Du kannst ihn jederzeit nachholen.</div>`}
-   <div class="row between"><span class="label">Wasser</span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}${isTrainDay(dk)?" · Trainingstag":""}</span></div>${glassRow(wa,g,"data-hwa")}
+   <div class="row between"><span class="label">Wasser</span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}${isTrainDay(dk)?" · Trainingstag":""}</span></div>${glassRow(wa,g,"data-hwa")}<div class="row">${bottleBtn('id="hBottle"')}</div>
    ${weighDay(dk)&&!b?`<button class="btn small ghost block" id="dKgNow">Wiegetag: Gewicht eintragen</button>`:""}</div></section>`}
 function dlyHomeBind(){const root=$("#dlyCard");if(!root)return;
   if(root.classList.contains("dlyform")){dlyFormBind(root,DLY_DRAFT,false,()=>renderHome());return}
   const ed=$("#dEdit");if(ed)ed.onclick=()=>{DLY_OPEN=true;DLY_DRAFT=dlyDraft(todayKey());renderHome()};
   const kn=$("#dKgNow");if(kn)kn.onclick=()=>{DLY_OPEN=true;DLY_DRAFT=dlyDraft(todayKey());DLY_DRAFT.kgOn=true;renderHome()};
+  const hb=$("#hBottle");if(hb)hb.onclick=()=>{const dk=todayKey();const e=dlyDay(dk)||{};dlyPut(dk,{wa:Math.min(30,(e.wa||0)+BOTTLE)});save();renderHome();toast("+ 0,5 l Wasser")};
   for(const b of document.querySelectorAll("[data-hwa]"))b.onclick=()=>{const dk=todayKey();const e=dlyDay(dk)||{};dlyPut(dk,{wa:glassTap(e.wa||0,+b.dataset.hwa)});save();renderHome()}}
 /* ---- Gewichtsverlauf mit Zielkorridor ---- */
 function wTrend(now){now=now||Date.now();const t0=now-28*DAYMS;const P=bodyList().map(b=>({t:dT(b.d),v:+b.kg})).filter(p=>p.t>=t0-DAYMS/2&&p.t<=now+DAYMS);
@@ -162,7 +178,7 @@ function wChart(cv,now){now=now||Date.now();const c=dlyCfg();const dpr=Math.min(
   /* Plan: ab dem ersten Wert +rate kg/Monat bis in den Zielbereich */
   const plan=t=>Math.min(c.gLo+(c.gHi-c.gLo)/2,p0.v<c.gLo?p0.v+c.rate*(t-p0.t)/(30.44*DAYMS):p0.v);
   let lo=Math.min(...pts.map(p=>p.v),c.gLo),hi=Math.max(...pts.map(p=>p.v),c.gHi);const pad=Math.max(.6,(hi-lo)*.12);lo-=pad;hi+=pad;
-  x.font="11px "+ff;const labs=[0,1,2,3].map(g=>f1(lo+(hi-lo)*g/3));const L0=Math.ceil(Math.max(...labs.map(s=>x.measureText(s).width)))+10,R0=12,T0=10,B0=20;
+  x.font="12px "+ff;const labs=[0,1,2,3].map(g=>f1(lo+(hi-lo)*g/3));const L0=Math.ceil(Math.max(...labs.map(s=>x.measureText(s).width)))+10,R0=12,T0=10,B0=20;
   const X=t=>L0+(W-L0-R0)*(t-tA)/Math.max(1,tB-tA),Y=v=>T0+(Hh-T0-B0)*(1-(v-lo)/(hi-lo));
   x.strokeStyle=col("--line");x.lineWidth=1;x.fillStyle=col("--faint");x.textAlign="right";for(let g=0;g<=3;g++){const y=Y(lo+(hi-lo)*g/3);x.beginPath();x.moveTo(L0,y);x.lineTo(W-R0,y);x.stroke();x.fillText(labs[g],L0-6,y+4)}
   const good=col("--good")||"#3ee6a0";x.globalAlpha=.16;x.fillStyle=good;x.fillRect(L0,Y(c.gHi),W-L0-R0,Math.max(2,Y(c.gLo)-Y(c.gHi)));x.globalAlpha=1;
@@ -178,33 +194,51 @@ function wGoalCard(){const h=wHint();const c=dlyCfg();
    <div class="hint${h.k==="fast"?" soft":""}" id="wHint">${esc(h.t)}</div>
    <div class="muted fine">Grünes Band = Zielbereich, gestrichelt = Plan mit ca. +${fmtKg(c.rate)} kg pro Monat. Ziel und Tempo änderst du in den Einstellungen.</div></div>`}
 /* ---- Übersicht „Alltag“: 4 Wochen, Wochenwerte, Zusammenhänge ---- */
-function sesVol(h){let v=0;for(const l of h.log||[])if(l&&EX[l.ex]&&EX[l.ex].type!=="time")for(const s of l.sets||[])if(s&&s.done!==false)v+=(+s.w||0)*(+s.r||0);return v}
-function sesByDay(){const m={};for(const h of S.history){if(!h||!h.date||isNaN(new Date(h.date)))continue;const k=dkey(h.date);(m[k]=m[k]||[]).push(h)}return m}
+/* 3.25 C8 (@ Joschy): Körpergewicht zählt im Volumen (Alltag, Zusammenhänge, Export) mit seinem Anteil je Übung plus Zusatzgewicht.
+   Anteile grob nach Biomechanik (Klimmzug ≈ 100 %, Liegestütz ≈ 65 %); Übungen ohne Eintrag zählen wie bisher nur das Zusatzgewicht.
+   Bericht, Kraft und „Tonnen bewegt“ bleiben bewusst bei Gewicht × Wiederholungen (vergleichbar mit früheren Monaten). */
+const BWF={pullup:1,chinup:1,negpull:1,pullhold:1,dips:.95,feetpush:.75,pushup:.65,diamondpush:.65,widepush:.65,pushpause:.65,ringpush:.65,pseudoplanche:.7,
+  pikepush:.6,pikeelev:.7,kneepike:.45,pushincl:.5,pushknee:.5,wallpush:.3,walltri:.3,sphinxpush:.5,invrow:.55,invrowhold:.55,ringrow:.55,chairdip:.5,chairdipx:.6,
+  airsquatx:.7,lungebwx:.7,lungehold:.7,jumpsquat:.7,pistolbox:.8,shrimp:.8,cossack:.7,bsschair:.8,chairstep:.8,boxstep:.8,glutebridge:.5,bridgehold:.5,sglbridge:.6,
+  calfbw:1,sglcalf:1,kneeraise:.2,legraise:.3,legraisefloor:.2};
+function bwAt(dk){const L=bodyList();let kg=null;for(const b of L){if(b.d<=dk)kg=+b.kg;else break}if(kg==null&&L.length)kg=+L[0].kg;return kg!=null?kg:bodyKg()}
+function bwShare(ex){const e=EX[ex];return e&&e.type==="bw"&&BWF[ex]?BWF[ex]:0}
+function setVol(ex,s,bw){const f=bwShare(ex);return((+s.w||0)+(f?f*bw:0))*(+s.r||0)}
+function sesVol(h){let v=0;const bw=h&&h.date&&!isNaN(new Date(h.date))?bwAt(dkey(h.date)):bodyKg();for(const l of h.log||[])if(l&&EX[l.ex]&&EX[l.ex].type!=="time")for(const s of l.sets||[])if(s&&s.done!==false)v+=setVol(l.ex,s,bw);return v}
+/* 3.25 C10: Tagesliste der Trainings zwischenspeichern (neu, sobald sich die Liste ändert) */
+const SBD={a:null,n:-1,f:null,l:null,m:null};
+function sesByDay(){const H=S.history;const f=H[0],l=H[H.length-1];if(SBD.m&&SBD.a===H&&SBD.n===H.length&&SBD.f===f&&SBD.l===l&&SBD.ld===(l&&l.date))return SBD.m;
+  const m={};for(const h of H){if(!h||!h.date||isNaN(new Date(h.date)))continue;const k=dkey(h.date);(m[k]=m[k]||[]).push(h)}Object.assign(SBD,{a:H,n:H.length,f,l,ld:l&&l.date,m});return m}
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 function dkShift(dk,n){const t=new Date(dT(dk));t.setDate(t.getDate()+n);return dkey(t)}
 function dlyInsights(now){now=now||Date.now();const D=dly().days;const from=dkey(now-90*DAYMS),to=dkey(now);
   const ks=Object.keys(D).filter(k=>k>=from&&k<=to).sort();const checks=ks.filter(k=>dlyFull(D[k]));const out=[];const MIN=7;
   if(checks.length<MIN)return{n:checks.length,few:true,items:[]};
-  const fmt=v=>f1(v);
+  const fmt=v=>f1(v);/* 3.25 A5: Anzahl je Gruppe, „noch unsicher“ bei kleinen Gruppen */
+  const nTxt=(a,b,u)=>` (n = ${a} zu ${b} ${u})`;const shaky=(a,b,min)=>Math.min(a,b)<min;
   /* 1) Schlaf → Energie */
   {const hi=checks.filter(k=>D[k].sl>=7).map(k=>D[k].en),lo=checks.filter(k=>D[k].sl<7).map(k=>D[k].en);
-    if(hi.length>=4&&lo.length>=4){const a=avg(hi),b=avg(lo),df=a-b;out.push({k:"sleepEnergy",t:Math.abs(df)<.3?`Zwischen Nächten mit ≥ 7 h und kürzeren Nächten zeigt sich bei deiner Energie bisher kaum ein Unterschied (${fmt(a)} zu ${fmt(b)}).`:`An Tagen mit ≥ 7 h Schlaf war deine Energie im Schnitt ${fmt(Math.abs(df))} ${df>0?"höher":"niedriger"} (${fmt(a)} statt ${fmt(b)}).`})}
+    if(hi.length>=4&&lo.length>=4){const a=avg(hi),b=avg(lo),df=a-b;out.push({k:"sleepEnergy",n:[hi.length,lo.length],shaky:shaky(hi.length,lo.length,8),t:(Math.abs(df)<.3?`Zwischen Nächten mit ≥ 7 h und kürzeren Nächten zeigt sich bei deiner Energie bisher kaum ein Unterschied (${fmt(a)} zu ${fmt(b)}).`:`An Tagen mit ≥ 7 h Schlaf war deine Energie im Schnitt ${fmt(Math.abs(df))} ${df>0?"höher":"niedriger"} (${fmt(a)} statt ${fmt(b)}).`)+nTxt(hi.length,lo.length,"Tage")})}
     else out.push({k:"sleepEnergy",few:true,t:`Schlaf & Energie: noch zu wenig Daten (je mind. 4 Tage mit ≥ 7 h und mit weniger Schlaf, bisher ${hi.length} und ${lo.length}).`})}
   /* 2) Schlaf → Trainingsvolumen, verglichen mit dem Schnitt derselben Einheit (A/B/C) */
   {const SB=sesByDay();const ses=[];for(const k of Object.keys(SB))if(k>=from&&k<=to)for(const h of SB[k])if(!h.quick&&!h.deload&&!h.lite&&sesVol(h)>0)ses.push({k,h,v:sesVol(h)});
     const byP={};for(const s of ses)(byP[s.h.plan]=byP[s.h.plan]||[]).push(s.v);const mean=p=>avg(byP[p]);
     const withC=ses.filter(s=>D[s.k]&&D[s.k].sl!=null).map(s=>({...s,r:s.v/mean(s.h.plan),sl:D[s.k].sl}));
     const hi=withC.filter(s=>s.sl>=7).map(s=>s.r),lo=withC.filter(s=>s.sl<7).map(s=>s.r);
-    if(hi.length>=3&&lo.length>=3){const pc=Math.round((avg(hi)/avg(lo)-1)*100);out.push({k:"sleepVol",t:Math.abs(pc)<3?`Trainings nach guter Nacht (≥ 7 h) und nach kürzeren Nächten hatten etwa gleich viel Volumen.`:`Trainings nach guter Nacht (≥ 7 h): im Schnitt ${Math.abs(pc)} % ${pc>0?"mehr":"weniger"} Volumen als nach kürzeren Nächten (jeweils verglichen mit derselben Einheit).`})}
+    if(hi.length>=3&&lo.length>=3){const pc=Math.round((avg(hi)/avg(lo)-1)*100);out.push({k:"sleepVol",n:[hi.length,lo.length],shaky:shaky(hi.length,lo.length,5),t:(Math.abs(pc)<3?`Trainings nach guter Nacht (≥ 7 h) und nach kürzeren Nächten hatten etwa gleich viel Volumen.`:`Trainings nach guter Nacht (≥ 7 h): im Schnitt ${Math.abs(pc)} % ${pc>0?"mehr":"weniger"} Volumen als nach kürzeren Nächten (jeweils verglichen mit derselben Einheit).`)+nTxt(hi.length,lo.length,"Trainings")})}
     else out.push({k:"sleepVol",few:true,t:`Schlaf & Training: noch zu wenig Trainings mit Morgen-Check (je mind. 3 nach guter und nach kürzerer Nacht, bisher ${hi.length} und ${lo.length}).`})}
   /* 3) Muskelkater am Tag nach dem Training */
   {const aft=checks.filter(k=>trainedOn(dkShift(k,-1))).map(k=>D[k].mk),oth=checks.filter(k=>!trainedOn(dkShift(k,-1))).map(k=>D[k].mk);
-    if(aft.length>=4&&oth.length>=4)out.push({k:"soreness",t:`Am Tag nach einem Training lag dein Muskelkater im Schnitt bei ${fmt(avg(aft))}, an den anderen Tagen bei ${fmt(avg(oth))}.`});
+    if(aft.length>=4&&oth.length>=4)out.push({k:"soreness",n:[aft.length,oth.length],shaky:shaky(aft.length,oth.length,8),t:`Am Tag nach einem Training lag dein Muskelkater im Schnitt bei ${fmt(avg(aft))}, an den anderen Tagen bei ${fmt(avg(oth))}.`+nTxt(aft.length,oth.length,"Tage")});
     else out.push({k:"soreness",few:true,t:`Muskelkater nach dem Training: noch zu wenig Daten (je mind. 4 Tage, bisher ${aft.length} und ${oth.length}).`})}
   /* 4) Wasser am Vortag → Energie am Morgen */
   {const hit=[],miss=[];for(const k of checks){const p=dkShift(k,-1);const e=D[p];if(!e||e.wa==null)continue;(e.wa>=glassGoal(p)?hit:miss).push(D[k].en)}
-    if(hit.length>=4&&miss.length>=4){const a=avg(hit),b=avg(miss),df=a-b;out.push({k:"water",t:Math.abs(df)<.3?`Ob du am Vortag dein Wasserziel geschafft hast, macht bei deiner Energie bisher kaum einen Unterschied (${fmt(a)} zu ${fmt(b)}).`:`Nach Tagen mit geschafftem Wasserziel war deine Energie am Morgen im Schnitt ${fmt(Math.abs(df))} ${df>0?"höher":"niedriger"} (${fmt(a)} statt ${fmt(b)}).`})}
+    if(hit.length>=4&&miss.length>=4){const a=avg(hit),b=avg(miss),df=a-b;out.push({k:"water",n:[hit.length,miss.length],shaky:shaky(hit.length,miss.length,8),t:(Math.abs(df)<.3?`Ob du am Vortag dein Wasserziel geschafft hast, macht bei deiner Energie bisher kaum einen Unterschied (${fmt(a)} zu ${fmt(b)}).`:`Nach Tagen mit geschafftem Wasserziel war deine Energie am Morgen im Schnitt ${fmt(Math.abs(df))} ${df>0?"höher":"niedriger"} (${fmt(a)} statt ${fmt(b)}).`)+nTxt(hit.length,miss.length,"Tage")})}
     else out.push({k:"water",few:true,t:`Wasser & Energie: noch zu wenig Daten (je mind. 4 Tage mit und ohne geschafftes Wasserziel am Vortag, bisher ${hit.length} und ${miss.length}).`})}
+  /* 5) 3.25 A11: pünktlich im Bett (Erinnerung „Handy weg“) → Schlaf in der Nacht */
+  {const y=checks.filter(k=>D[k].bt===true).map(k=>D[k].sl),n=checks.filter(k=>D[k].bt===false).map(k=>D[k].sl);
+    if(y.length>=4&&n.length>=4){const a=avg(y),b=avg(n),df=a-b;out.push({k:"bed",n:[y.length,n.length],shaky:shaky(y.length,n.length,8),t:(Math.abs(df)<.25?`Ob du pünktlich im Bett warst, macht bei deinem Schlaf bisher kaum einen Unterschied (${fH(Math.round(a*10)/10)} zu ${fH(Math.round(b*10)/10)}).`:`Nach pünktlichen Abenden hast du im Schnitt ${fH(Math.round(Math.abs(df)*10)/10)} ${df>0?"mehr":"weniger"} geschlafen (${fH(Math.round(a*10)/10)} statt ${fH(Math.round(b*10)/10)}).`)+nTxt(y.length,n.length,"Nächte")})}
+    else if(y.length+n.length>0)out.push({k:"bed",few:true,t:`Pünktlich im Bett & Schlaf: noch zu wenig Daten (je mind. 4 Abende mit Ja und mit Nein, bisher ${y.length} und ${n.length}).`})}
   return{n:checks.length,few:false,items:out}}
 const CELL=(cls,t,dk)=>`<i class="dc ${cls}" title="${esc(t)}"${dk?` data-dk="${dk}"`:""}></i>`;
 function sevSl(v){return v==null?"":v>=7?"g":v>=6?"y":"r"}function sevEn(v){return v==null?"":v>=4?"g":v>=3?"y":"r"}function sevMk(v){return v==null?"":v<=2?"g":v<=3?"y":"r"}
@@ -224,16 +258,16 @@ function alltagView(){const now=Date.now();const D=dly().days;const SB=sesByDay(
     wk.push(`<tr><td>${isoWeek(ws+3*DAYMS)}</td><td>${m("sl")}</td><td>${m("en")}</td><td>${m("mk")}</td><td>${m("wa")}</td><td>${H.length}${H.some(h=>h.lite||h.deload)?"*":""}</td><td>${f1(H.reduce((a,h)=>a+sesVol(h),0)/1000)}</td><td>${hard}</td></tr>`)}
   const I=dlyInsights(now);const nAll=Object.values(D).filter(dlyFull).length;
   const ins=I.few?`<div class="empty" id="insFew">Noch zu wenig Daten: Zusammenhänge zeige ich ab ${7} Morgen-Checks (bisher ${I.n}). Nach 3–4 Wochen wird es aussagekräftig.</div>`
-    :`<ul class="ins" id="insList">${I.items.map(x=>`<li class="${x.few?"few":""}">${esc(x.t)}</li>`).join("")}</ul>`;
-  const A=Object.values(D).filter(e=>e.amp);const ac={g:0,y:0,r:0};for(const e of Object.values(D)){const a=ampel(e);if(a)ac[a.l]++}const acc=A.filter(e=>e.amp.c==="lite").length,dec=A.filter(e=>e.amp.c==="normal").length;
+    :`<ul class="ins" id="insList">${I.items.map(x=>`<li class="${x.few?"few":""}"${x.k?` data-ins="${x.k}"`:""}>${x.shaky?`<span class="tag shaky">noch unsicher</span> `:""}${esc(x.t)}</li>`).join("")}</ul>`;
+  const A=Object.values(D).filter(e=>e.amp);const ac={g:0,y:0,r:0};for(const[k,e]of Object.entries(D)){const a=ampel(e,k);if(a)ac[a.l]++}const acc=A.filter(e=>e.amp.c==="lite").length,dec=A.filter(e=>e.amp.c==="normal").length;
   return`<div class="card" id="dGridCard"><div class="row between"><div class="label">Letzte 4 Wochen</div><button class="btn small ghost" id="dCheckBtn">${dlyFull(dlyDay(todayKey()))?"Check bearbeiten":"Check heute"}</button></div>${nAll||Object.keys(SB).length?grid:emptyCard("Noch keine Morgen-Checks. Ein Check dauert etwa 20 Sekunden: Schlaf, Energie, Muskelkater und Wasser.","dEmpty")}
     <div class="dleg"><span><i class="dc g"></i>gut</span><span><i class="dc y"></i>mittel</span><span><i class="dc r"></i>schwach</span><span><i class="dc t"></i>Training</span><span><i class="dc tl"></i>leichter</span></div>
     <div class="muted fine">Tippe auf einen Tag, um seinen Check nachzutragen oder zu bearbeiten.</div></div>
    ${wk.length?`<div class="card" id="dWeekCard"><div class="label">Wochen</div><div class="dtab"><table><thead><tr><th>KW</th><th>Schlaf</th><th>Energie</th><th>Kater</th><th>Wasser</th><th>Train.</th><th>Vol. t</th><th>hart</th></tr></thead><tbody>${wk.join("")}</tbody></table></div>
      <div class="muted fine">KW = Kalenderwoche, Durchschnitt je Woche (Schlaf in h, Energie/Kater 1–5, Wasser in Gläsern). Vol. = Gewicht × Wiederholungen aller Sätze in Tonnen, Train. = Trainings, „hart“ = Anteil der Übungen, die du nach dem letzten Satz als hart bewertet hast. * = mit leichterer Einheit.</div></div>`:""}
-   <div class="card" id="dInsCard"><div class="label">Zusammenhänge</div>${ins}<div class="muted fine">Einfache Durchschnitte aus deinen eigenen Einträgen der letzten 90 Tage: Hinweise, keine Beweise und keine medizinische Aussage.</div></div>
+   <div class="card" id="dInsCard"><div class="label">Zusammenhänge</div>${ins}<div class="muted fine">Einfache Durchschnitte aus deinen eigenen Einträgen der letzten 90 Tage: Hinweise, keine Beweise und keine medizinische Aussage. n = Anzahl Tage bzw. Trainings je Gruppe; „noch unsicher“ = weniger als 8 Tage (5 Trainings) in einer Gruppe.</div></div>
    <div class="card" id="dAmpCard"><div class="label">Ampel</div><div class="dsum"><span class="ampdot amp-g"><i class="dot"></i><b class="num">${ac.g}</b>× grün</span><span class="ampdot amp-y"><i class="dot"></i><b class="num">${ac.y}</b>× gelb</span><span class="ampdot amp-r"><i class="dot"></i><b class="num">${ac.r}</b>× rot</span></div>
-    <div class="muted fine">Leichtere Einheit ${acc}× angenommen, ${dec}× normal trainiert. Rot: Schlaf unter 6 h und Energie unter 3 oder Muskelkater 5. Gelb: Schlaf unter 6,5 h, Energie 1–2 oder Muskelkater 4.</div></div>
+    <div class="muted fine">Leichtere Einheit ${acc}× angenommen, ${dec}× normal trainiert. ${esc(ampRuleTxt())}</div></div>
    ${wGoalCard()}`}
 function bindAlltag(){const b=$("#dCheckBtn");if(b)b.onclick=()=>openCheck(todayKey());for(const c of document.querySelectorAll("#dGridCard [data-dk]"))c.onclick=()=>openCheck(c.dataset.dk)}
 /* ---- Einstellungen ---- */
@@ -247,10 +281,10 @@ function remSync(ask){const p=remPayload();const A=remNat();
   REM.t=setTimeout(()=>{const dk=todayKey();const D=dly();if(D.rem!==dk){D.rem=dk;save();openSheet(`<h2 style="font-size:28px">Handy weg</h2><p class="muted" style="margin:0">${esc(p.text)}</p><button class="btn primary block" data-close>Gute Nacht</button>`)}remSync()},Math.min(t-now,2147e6));return null}
 function remStatusTxt(){const c=dlyCfg();if(!c.rem)return"Aus.";const A=remNat();
   if(!A)return`Ohne Android-App erscheint der Hinweis nur, wenn die App gerade offen ist.`;const s=REM.st;if(!s)return"";
-  return[s.notif===false?"Benachrichtigungen sind für Homegym ausgeschaltet – bitte erlauben, sonst kommt nichts an.":"Kommt als Benachrichtigung, auch wenn die App geschlossen ist, und nach einem Neustart.",s.exact===false?"Genaue Uhrzeit nicht erlaubt: Android kann die Erinnerung um einige Minuten verschieben.":""].filter(Boolean).join(" ")}
+  return[s.notif===false?"Benachrichtigungen sind für Homegym ausgeschaltet – bitte erlauben, sonst kommt nichts an.":"Kommt als Benachrichtigung, auch wenn die App geschlossen ist, und nach einem Neustart.",s.exact===false?"Genaue Uhrzeit nicht erlaubt: Android kann die Erinnerung um einige Minuten verschieben.":"","Hinweis: „Beenden erzwingen“ in den Android-Einstellungen löscht die Erinnerung bis zum nächsten Öffnen der App."].filter(Boolean).join(" ")}
 function dlySetHtml(){const c=dlyCfg();const st=S.settings;const A=remNat();const s=REM.st||{};
   const tIn=(id,v,l)=>`<label class="field" for="${id}" style="flex:1;min-width:0"><span class="muted fine">${l}</span><input type="time" id="${id}" value="${v}" step="300"></label>`;
-  const stp=(id,v,l,u)=>`<div class="stepper" style="flex:1;min-width:0"><span class="label" style="font-size:11px">${l}</span><div class="ctl"><button type="button" data-st="${id}" data-d="-1" aria-label="${l} weniger">−</button><span class="val" style="font-size:22px" id="${id}">${v}${u?`<small style="font-size:13px"> ${u}</small>`:""}</span><button type="button" data-st="${id}" data-d="1" aria-label="${l} mehr">+</button></div></div>`;
+  const stp=(id,v,l,u)=>`<div class="stepper" style="flex:1;min-width:0"><span class="label" style="font-size:12px">${l}</span><div class="ctl"><button type="button" data-st="${id}" data-d="-1" aria-label="${l} weniger">−</button><span class="val" style="font-size:22px" id="${id}">${v}${u?`<small style="font-size:13px"> ${u}</small>`:""}</span><button type="button" data-st="${id}" data-d="1" aria-label="${l} mehr">+</button></div></div>`;
   return`<div class="card" id="dlySetCard"><div class="label">Morgen-Check & Schlaf</div>
    <div class="row" style="align-items:flex-end">${tIn("sBed",c.bed,"Schlafenszeit")}${tIn("sWake",c.wake,"Wecker")}</div>
    <span class="muted fine">Daraus kommt der Schlaf-Vorschlag im Morgen-Check: ${fH(sleepSuggest())}.</span>
@@ -261,12 +295,14 @@ function dlySetHtml(){const c=dlyCfg();const st=S.settings;const A=remNat();cons
    <div class="field"><span class="label">Wasser · Gläser à ${GLASS_ML} ml</span><div class="row">${stp("sGl",c.glass,"Ziel","")}${stp("sGlT",c.glassT,"Trainingstag","")}</div><span class="muted fine">${fL(c.glass)} am Tag, an Trainingstagen ${fL(c.glassT)}.</span></div>
    <div class="field"><span class="label">Wiegetag</span><div class="seg">${["Mo","Di","Mi","Do","Fr","Sa","So"].map((d,i)=>`<button data-wday="${i+1}" aria-pressed="${c.wDay===i+1}">${d}</button>`).join("")}</div><span class="muted fine">An diesem Tag fragt der Morgen-Check nach dem Gewicht. Nachtragen geht immer.</span></div>
    <div class="field"><span class="label">Gewichtsziel</span><div class="row">${stp("sGLo",f1(c.gLo),"von · kg","")}${stp("sGHi",f1(c.gHi),"bis · kg","")}</div>${stp("sRate",fmtKg(c.rate),"Tempo pro Monat","kg")}<span class="muted fine">Hinweis, wenn dein Gewicht über 4 Wochen schneller als ${fmtKg(c.rate*1.5)} kg pro Monat steigt.</span></div>
-   <div class="field"><span class="label">Woche 4 leicht</span><div class="seg"><button data-adl="1" aria-pressed="${st.autoDeload!==false}">Auto · 60 %</button><button data-adl="0" aria-pressed="${st.autoDeload===false}">Aus</button></div><span class="muted fine">Block 4 im Zyklus ist eine leichte Woche: gleiche Übungen und Sätze, Gewichte etwa 60 %. Zählt nicht als Rückschritt.</span></div></div>`}
+   <div class="field"><span class="label">Ampel · Schlaf-Bezug</span><div class="seg"><button data-aref="own" aria-pressed="${c.ampRef!=="fix"}">Persönlich</button><button data-aref="fix" aria-pressed="${c.ampRef==="fix"}">Fest 6,5 h</button></div><span class="muted fine" id="ampRefTxt">${(()=>{const th=slThrY(todayKey());return c.ampRef==="fix"?"Gelb ab weniger als 6,5 h Schlaf.":th.b!=null?`Gelb ab weniger als ${fH(th.t)} Schlaf (dein Schnitt der letzten 14 Nächte ${fH(Math.round(th.b*10)/10)} − 0,5 h, höchstens 6,5 h) oder 3 Nächte im Schnitt darunter.`:"Gelb ab weniger als 6,5 h, bis 5 Nächte eingetragen sind; danach nach deinem Schnitt."})()} Rot bleibt fest: Schlaf unter 6 h und Energie unter 3, oder Muskelkater 5.</span></div>
+   <div class="field"><span class="label">Woche 4 leicht</span><div class="seg"><button data-adl="1" aria-pressed="${st.autoDeload!==false}">Auto · 60 %</button><button data-adl="0" aria-pressed="${st.autoDeload===false}">Aus</button></div><span class="muted fine">Block 4 im Zyklus ist eine leichte Woche: gleiche Übungen und Sätze, Gewichte etwa 60 %. Zählt nicht als Rückschritt. Übungen, die nur in Block 4 vorkommen, laufen dort normal mit Steigerung.</span></div></div>`}
 function dlySetBind(){const c=dlyCfg();const re=()=>{save();renderSet()};
   for(const[id,k]of[["sBed","bed"],["sWake","wake"],["sRem","remT"]]){const i=$("#"+id);if(i)i.onchange=()=>{if(TIMERE.test(i.value)){c[k]=i.value;remSync();re()}else i.value=c[k]}}
   for(const b of document.querySelectorAll("[data-rem]"))b.onclick=()=>{c.rem=b.dataset.rem==="1";remSync(c.rem);re()};
   for(const b of document.querySelectorAll("[data-wday]"))b.onclick=()=>{c.wDay=+b.dataset.wday;re()};
   for(const b of document.querySelectorAll("[data-adl]"))b.onclick=()=>{S.settings.autoDeload=b.dataset.adl==="1";re()};
+  for(const b of document.querySelectorAll("[data-aref]"))b.onclick=()=>{c.ampRef=b.dataset.aref==="fix"?"fix":"own";re()};
   for(const b of document.querySelectorAll("[data-st]"))b.onclick=()=>{const d=+b.dataset.d;const r1=v=>Math.round(v*10)/10;
     switch(b.dataset.st){case"sGl":c.glass=Math.max(4,Math.min(20,c.glass+d));c.glassT=Math.max(c.glass,c.glassT);break;case"sGlT":c.glassT=Math.max(c.glass,Math.min(24,c.glassT+d));break;
       case"sGLo":c.gLo=r1(Math.max(30,Math.min(250,c.gLo+.5*d)));c.gHi=Math.max(c.gHi,c.gLo);break;case"sGHi":c.gHi=r1(Math.max(c.gLo,Math.min(250,c.gHi+.5*d)));break;
@@ -287,40 +323,49 @@ function expFrom(range,now){now=now||Date.now();const r=EXP_R[range]||EXP_R["4w"
   for(const d of Object.keys(dly().days))if(d<k)k=d;for(const b of bodyList())if(b.d<k)k=b.d;return k}
 function expDays(from,to){const o=[];let k=from;let n=0;while(k<=to&&n<4000){o.push(k);k=dkShift(k,1);n++}return o}
 const r2=v=>Math.round(v*100)/100;
+/* 3.25 A10: lokale Uhrzeit mit Zeitzone statt UTC („2026-12-19T19:42:00+01:00“) */
+function isoLocal(t){const d=new Date(t);const p=n=>String(Math.abs(n)).padStart(2,"0");const o=-d.getTimezoneOffset();
+  return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${o>=0?"+":"-"}${p(Math.trunc(o/60))}:${p(o%60)}`}
+function hhmm(t){const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 function expData(range,now){now=now||Date.now();const to=dkey(now),from=expFrom(range,now);const D=dly().days;const c=dlyCfg();const SB=sesByDay();const body={};for(const b of bodyList())body[b.d]=+b.kg;
   const p=prog();const pr=S.profile||{};const W=pr.weights&&typeof pr.weights==="object"?pr.weights:{};const st=S.settings||{};
-  const tage=expDays(from,to).map(k=>{const e=D[k]||{};const a=ampel(e);const H=SB[k]||[];const g=glassGoal(k);
+  const tage=expDays(from,to).map(k=>{const e=D[k]||{};const a=ampel(e,k);const H=SB[k]||[];const g=glassGoal(k);
     return{datum:k,wochentag:WDN[wdOf(k)-1],check:dlyFull(e),uebersprungen:!!e.skip,schlafH:e.sl!=null?e.sl:null,energie:e.en||null,muskelkater:e.mk||null,
       wasserGlaeser:e.wa!=null?e.wa:null,wasserZielGlaeser:g,wasserL:e.wa!=null?r2(e.wa*GLASS_ML/1000):null,gewichtKg:body[k]!=null?body[k]:null,
-      ampel:a?AMP_W[a.l]:null,leichtereEinheit:e.amp&&e.amp.c?(e.amp.c==="lite"?"angenommen":"abgelehnt"):null,trainingstag:isTrainDay(k),trainings:H.length}});
+      ampel:a?AMP_W[a.l]:null,leichtereEinheit:e.amp&&e.amp.c?(e.amp.c==="lite"?"angenommen":"abgelehnt"):null,puenktlichImBettGestern:typeof e.bt==="boolean"?e.bt:null,trainingstag:isTrainDay(k),trainings:H.length,
+      trainingUhrzeit:H.length?H.map(h=>hhmm(new Date(h.date).getTime()-(+h.dur||0)*1000)).join(" + "):null}});
   const EFFW={easy:"leicht",ok:"passend",hard:"hart"};
   const trainings=S.history.map((h,i)=>({h,i})).filter(({h})=>h&&h.date&&!isNaN(new Date(h.date))&&dkey(h.date)>=from&&dkey(h.date)<=to).sort((a,b)=>new Date(a.h.date)-new Date(b.h.date)||a.i-b.i).map(({h})=>{
+    const bw=bwAt(dkey(h.date));
     const ue=(h.log||[]).filter(l=>l&&EX[l.ex]&&Array.isArray(l.sets)).map(l=>{const e=EX[l.ex];const isT=e.type==="time";const sets=l.sets.filter(s=>s&&s.done!==false);
-      const vol=isT?0:sets.reduce((a,s)=>a+(+s.w||0)*(+s.r||0),0);
-      return{key:l.ex,name:e.n,typ:e.type,anstrengung:EFFW[l.eff]||null,saetze:sets.map(s=>isT?{kg:+s.w||0,sek:+s.r||0}:{kg:+s.w||0,wdh:+s.r||0}),volumenKg:r2(vol)}});
+      const vol=isT?0:sets.reduce((a,s)=>a+setVol(l.ex,s,bw),0);const f=bwShare(l.ex);
+      return{key:l.ex,name:e.n,typ:e.type,anstrengung:EFFW[l.eff]||null,saetze:sets.map(s=>isT?{kg:+s.w||0,sek:+s.r||0}:{kg:+s.w||0,wdh:+s.r||0}),volumenKg:r2(vol),
+        ...(f?{koerpergewichtAnteil:f,koerpergewichtKg:bw}:{}),...(l.own4===1?{normalInLeichterWoche:true}:{})}});
     const wu=Array.isArray(h.warmup)?h.warmup.filter(x=>x&&EX[x.ex]&&Array.isArray(x.sets)).map(x=>({key:x.ex,name:EX[x.ex].n,saetze:x.sets.map(s=>({kg:+s.w||0,wdh:+s.r||0}))})):[];
-    return{datum:dkey(h.date),zeit:new Date(h.date).toISOString(),einheit:h.plan||null,block:+h.week||null,zyklus:+h.cyc||null,kurz:!!h.quick,planEinheit:h.unit!==false&&!h.quick,
+    const t1=new Date(h.date).getTime(),t0=t1-(+h.dur||0)*1000;
+    return{datum:dkey(h.date),zeit:isoLocal(t1),beginn:hhmm(t0),ende:hhmm(t1),einheit:h.plan||null,block:+h.week||null,zyklus:+h.cyc||null,kurz:!!h.quick,planEinheit:h.unit!==false&&!h.quick,
       leichteWoche:!!h.deload&&+h.week===4,entlastung:!!h.deload&&+h.week!==4,ampelLeichter:h.lite==="r"?"rot: −1 Satz, ca. 80 %":h.lite==="y"?"gelb: −1 Satz":null,wiedereinstieg:!!h.reentry,
       dauerMin:Math.round((+h.dur||0)/60),saetze:ue.reduce((a,u)=>a+u.saetze.length,0),volumenKg:r2(ue.reduce((a,u)=>a+u.volumenKg,0)),uebungen:ue,...(wu.length?{aufwaermsaetze:wu}:{})}});
   const tr=wTrend(now);const I=dlyInsights(now);
-  return{app:"homegym",kind:"verlauf",format:1,appVer:APP_VER,by:"Homegym @ Joschy",erstellt:new Date(now).toISOString(),
+  return{app:"homegym",kind:"verlauf",format:1,appVer:APP_VER,by:"Homegym @ Joschy",erstellt:isoLocal(now),zeitzone:(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||null}catch(e){return null}})(),
     zeitraum:{wahl:(EXP_R[range]||EXP_R["4w"])[0],von:from,bis:to,tage:tage.length},
     profil:{trainingsProWoche:st.goal||3,geraete:Array.isArray(pr.gear)?pr.gear.slice():[],kurzhantelPaareKg:Array.isArray(W.db)?W.db.slice():[],kettlebellsKg:Array.isArray(W.kb)?W.kb.slice():[],
       stangeKg:+st.bar||20,scheibenProSeite:st.plates?{...st.plates}:{},koerpergewichtAktuellKg:bodyList().length?+bodyList().pop().kg:null},
     ziele:{gewichtKg:{von:c.gLo,bis:c.gHi,tempoKgProMonat:c.rate,hinweisAbKgProMonat:r2(c.rate*1.5)},wasser:{glasMl:GLASS_ML,glaeser:c.glass,glaeserTrainingstag:c.glassT},
       schlaf:{schlafenszeit:c.bed,wecker:c.wake,vorschlagH:sleepSuggest()},wiegetag:WDN[c.wDay-1],erinnerungHandyWeg:c.rem?c.remT:null},
     zyklus:{block:p.block,erledigtImBlock:p.done.slice(),naechsteEinheit:nextUnit(),zyklus:p.cycle,planEinheitenGesamt:p.units,leichteWoche4:st.autoDeload!==false,entlastungVonHand:!!st.deload},
-    regeln:{ampel:"Rot: Schlaf < 6 h und Energie < 3, oder Muskelkater 5. Gelb: Schlaf < 6,5 h, Energie ≤ 2 oder Muskelkater 4. Sonst Grün.",
-      leichtereEinheit:"Gelb: 1 Satz weniger pro Übung. Rot: zusätzlich ca. 80 % Gewicht. Bonus unverändert.",leichteWoche:"Block 4 = ca. 60 % vom letzten Arbeitsgewicht, gleiche Übungen und Sätze.",
-      saetze:"Arbeitssätze bis zum Muskelversagen. Anstrengung (leicht/passend/hart) wird nach dem letzten Satz einer Übung abgefragt; ein RPE je Satz kennt die App nicht.",
-      volumen:"Volumen = Gewicht × Wiederholungen der erledigten Sätze (Halte-Übungen ohne Volumen, Körpergewicht = 0 kg)."},
+    regeln:{ampel:ampRuleTxt()+" Sonst Grün."+(c.ampRef==="fix"?" (Schlaf-Bezug fest 6,5 h)":" (Schlaf-Bezug persönlich: Ø der 14 Nächte davor, mind. 5 Einträge)"),
+      leichtereEinheit:"Gelb: 1 Satz weniger pro Übung. Rot: zusätzlich ca. 80 % Gewicht. Bonus unverändert.",leichteWoche:"Block 4 = ca. 60 % vom letzten Arbeitsgewicht, gleiche Übungen und Sätze. Übungen, die nur in Block 4 vorkommen, laufen dort normal mit Steigerung (normalInLeichterWoche).",
+      saetze:"Arbeitssätze bis zum Muskelversagen. Anstrengung je Übung beim letzten Satz: leicht = Versagen erst über dem Zielbereich, passend = Versagen im Zielbereich, hart = Versagen unter dem Ziel oder Technik brach ein. Alle Sätze am oberen Zielwert = Steigerung, auch nach hart. Ein RPE je Satz kennt die App nicht.",
+      volumen:"Volumen = (Zusatzgewicht + Anteil Körpergewicht) × Wiederholungen der erledigten Sätze. Körpergewicht-Anteil je Übung (z. B. Klimmzug 1,0, Liegestütz 0,65) mit dem Gewicht dieses Tages, sonst 0. Halte-Übungen ohne Volumen.",
+      zeit:"Uhrzeiten lokal mit Zeitzone; zeit/ende = Speichern am Trainingsende, beginn = Ende − Dauer."},
     auswertung:{gewichtTrendKgProMonat:tr.ok?r2(tr.slope):null,zusammenhaenge:I.few?[]:I.items.map(x=>x.t),checks:tage.filter(t=>t.check).length,trainings:trainings.length},
     tage,trainings}}
 function csvCell(v){if(v==null)return"";const s=typeof v==="boolean"?(v?"ja":"nein"):String(v);return/[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 function expCsv(d){const SB={};for(const t of d.trainings)(SB[t.datum]=SB[t.datum]||[]).push(t);
-  const head=["Datum","Wochentag","Schlaf (h)","Energie (1-5)","Muskelkater (1-5)","Wasser (Gläser)","Wasser-Ziel (Gläser)","Wasser (l)","Gewicht (kg)","Ampel","Leichtere Einheit","Training","Einheit","Block","Leichte Woche","Ampel-leichter","Sätze","Volumen (kg)","Dauer (min)","Anstrengung hart (Übungen)"];
+  const head=["Datum","Wochentag","Schlaf (h)","Energie (1-5)","Muskelkater (1-5)","Wasser (Gläser)","Wasser-Ziel (Gläser)","Wasser (l)","Gewicht (kg)","Ampel","Leichtere Einheit","Pünktlich im Bett (gestern)","Training","Uhrzeit","Einheit","Block","Leichte Woche","Ampel-leichter","Sätze","Volumen (kg)","Dauer (min)","Anstrengung hart (Übungen)"];
   const rows=d.tage.map(t=>{const T=SB[t.datum]||[];const effs=T.flatMap(x=>x.uebungen.map(u=>u.anstrengung)).filter(Boolean);
-    return[t.datum,t.wochentag,t.schlafH,t.energie,t.muskelkater,t.wasserGlaeser,t.wasserZielGlaeser,t.wasserL,t.gewichtKg,t.ampel,t.leichtereEinheit,T.length?"ja":"nein",T.map(x=>(x.kurz?"Kurz ":"")+(x.einheit||"")).join(" + "),
+    return[t.datum,t.wochentag,t.schlafH,t.energie,t.muskelkater,t.wasserGlaeser,t.wasserZielGlaeser,t.wasserL,t.gewichtKg,t.ampel,t.leichtereEinheit,t.puenktlichImBettGestern,T.length?"ja":"nein",T.map(x=>x.beginn).join(" + "),T.map(x=>(x.kurz?"Kurz ":"")+(x.einheit||"")).join(" + "),
       T.map(x=>x.block).filter(Boolean).join(" + "),T.some(x=>x.leichteWoche||x.entlastung),T.length?T.some(x=>x.ampelLeichter):"",T.length?T.reduce((a,x)=>a+x.saetze,0):"",T.length?r2(T.reduce((a,x)=>a+x.volumenKg,0)):"",T.length?T.reduce((a,x)=>a+x.dauerMin,0):"",effs.length?effs.filter(e=>e==="hart").length+"/"+effs.length:""].map(csvCell).join(",")});
   return"\ufeff"+[head.map(csvCell).join(","),...rows].join("\r\n")+"\r\n"}
 function expFile(range,fmt,now){now=now||Date.now();const d=expData(range,now);const day=dkey(now);
@@ -343,3 +388,17 @@ function openExport(){const f=expFile(EXP.range,EXP.fmt);const share=!!expNat();
   for(const b of document.querySelectorAll("[data-exf]"))b.onclick=()=>{EXP.fmt=b.dataset.exf;openExport()};
   const sh=$("#expShare");if(sh)sh.onclick=()=>{const g=expFile(EXP.range,EXP.fmt);let ok=false;try{ok=!!expNat().shareFile(g.text,g.name,g.mime)}catch(e){}if(!ok){toast("Teilen nicht möglich – Datei wird gespeichert");expDownload(g)}else closeSheet()};
   $("#expSave").onclick=()=>{expDownload(expFile(EXP.range,EXP.fmt));closeSheet()}}
+
+/* ================= 3.25 · BACKUP-ERINNERUNG (@ Joschy) =================
+   S.bkLast = Zeitpunkt des letzten erfolgreichen Backups (ISO), S.bkSnooze = „Später“ bis (ISO, 7 Tage).
+   Hinweis auf der Startseite, wenn das letzte Backup älter als 28 Tage ist oder es noch keins gibt (ab 3 Trainings). Ein Tipp startet das Backup. */
+const BK_DAYS=28;
+function bkT(v){return typeof v==="string"&&!isNaN(new Date(v))?new Date(v).getTime():0}
+function bkDue(now){now=now||Date.now();if(!(S.profile&&S.profile.name)||S.session)return false;if(bkT(S.bkSnooze)>now)return false;const last=bkT(S.bkLast);
+  if(last)return now-last>BK_DAYS*DAYMS;return S.history.length>=3}
+function bkHomeHtml(){if(!bkDue())return"";const last=bkT(S.bkLast);const d=last?Math.floor((Date.now()-last)/DAYMS):null;
+  return`<div class="card bkhint" id="bkHint"><div class="row between"><div class="label">Backup</div><span class="tag">${d==null?"noch nie":"vor "+d+" Tagen"}</span></div>
+   <div class="muted" style="font-size:13.5px">Deine Trainings, Rekorde und Morgen-Checks liegen nur auf diesem Handy. Ein Backup dauert einen Tipp.</div>
+   <div class="row"><button class="btn primary" id="bkNow" style="flex:1">Backup machen</button><button class="btn ghost" id="bkLater">Später</button></div></div>`}
+function bkHomeBind(){const n=$("#bkNow");if(n)n.onclick=()=>exportBackup();const l=$("#bkLater");if(l)l.onclick=()=>{S.bkSnooze=new Date(Date.now()+7*DAYMS).toISOString();save();renderHome()}}
+function bkMark(){S.bkLast=new Date().toISOString();delete S.bkSnooze;save();if(typeof TAB!=="undefined"&&TAB==="home"&&!S.session&&$("#bkHint"))renderHome()}

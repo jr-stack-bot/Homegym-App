@@ -34,7 +34,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},accept_downloads=True);pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await boot(pg)
-        r=await pg.evaluate("[APP_VER,BK_VER]");chk(r==['3.24',5],'version 3.24, backup format stays 5 '+str(r))
+        r=await pg.evaluate("[APP_VER,BK_VER]");chk(r==['3.25',5],'version 3.25, backup format stays 5 '+str(r))
 
         # ===== 1) MIGRATION from realistic 2.3 states =====
         # 1a fresh 2.3 state in the middle of week 2: last week A,B,C (week 1), this week A (week 2)
@@ -171,7 +171,8 @@ async def main():
         print('3 suggest',json.dumps(r,ensure_ascii=False))
         chk(r['easy'][0]==65 and 'leicht' in r['easy'][1] and '+5 kg' in r['easy'][1],'3 easy + top reached -> bigger step (+5 kg, explained)')
         chk(r['ok'][0]==62.5 and '+2,5 kg' in r['ok'][1] and r['none'][0]==62.5,'3 ok -> normal double progression (+2.5 kg)')
-        chk(r['hard'][0]==60 and 'halten' in r['hard'][1].lower(),'3 hard -> hold weight')
+        # 3.25 (A3, bewusst geändert): Arbeitssätze gehen bis zum Muskelversagen – „hart“ mit allen Sätzen am oberen Zielwert steigert normal (vorher: halten)
+        chk(r['hard'][0]==62.5 and 'steigern' in r['hard'][1].lower(),'3 hard but all sets at the top -> normal step (+2.5 kg), training to failure')
         chk(r['early'][0]==62.5 and 'früher' in r['early'][1].lower(),'3 easy + almost top -> step earlier')
         chk(r['hard1']==60 and r['down'][0]==55 and '−5 kg' in r['down'][1],'3 hard + missed twice -> slight reduction to a loadable weight')
         chk(r['plank']==[0,10,55] and r['plankHard']==0,'3 timed exercise progresses in seconds, not kg')
@@ -267,14 +268,16 @@ async def main():
         await pg.click('#bkBtn');await pg.set_input_files('#bkFile',path);await pg.wait_for_timeout(300)
         async with pg.expect_navigation():await pg.click('#cOk')
         await boot(pg);after=await pg.evaluate("localStorage.getItem(KEY)")
-        chk(json.loads(after)==json.loads(before),'7 import restores the identical state')
+        # 3.25 (A8): das Datum des letzten Backups (bkLast) gehört zum Gerät und bleibt beim Wiederherstellen erhalten – beim Vergleich ausgenommen
+        _a=json.loads(after);_a.pop('bkLast',None);_a.pop('bkSnooze',None)
+        chk(_a==json.loads(before),'7 import restores the identical state (except the device backup date)')
         r=await pg.evaluate("""()=>{const bk=JSON.parse(backupText());const s=bk.state;s.prog={block:9,done:'x'};s.history[0].log[0].eff='super';s.history[0].warmup='kaputt';s.rr={curl:[15,3],bench:[6,8],nope:[1,2]};s.plat={bench:'x',lateral:{later:'nie'}};
           s.settings.warmSets='ja';s.session={plan:'A',week:1,quick:false,items:[{ex:'bench',sets:1,lo:6,hi:8}],warm:[],start:1,phase:'work',wi:0,ei:0,si:0,log:[{ex:'bench',sets:[{w:40,r:8,done:false}],eff:'meh'}],wu:{ex:'bench',sets:[1]}};
           const st=parseBackup(JSON.stringify(bk)).st;return{prog:validProg(st.prog),eff:'eff' in st.history[0].log[0],wu:'warmup' in st.history[0],rr:st.rr,plat:st.plat,ws:'warmSets' in st.settings,ss:!!st.session,swu:'wu' in st.session,seff:'eff' in st.session.log[0],n:st.history.length}}""")
         print('7 tolerant',r)
         chk(r['prog'] and not r['eff'] and not r['wu'] and r['rr']=={'bench':[6,8]} and r['plat']=={'lateral':{}} and not r['ws'] and r['ss'] and not r['swu'] and not r['seff'],'7 parseBackup validates new fields tolerantly, history kept')
 
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);v=await pg.text_content('#verLine');chk('Version 3.24 · @ Joschy' in v,v)
+        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);v=await pg.text_content('#verLine');chk('Version 3.25 · @ Joschy' in v,v)
         # ===== 8) Abnahme-Fixes 3.0 =====
         # 8a warm-up sets follow a swapped first main lift (swap sheet, plateau "Variante", gear change); bodyweight -> no card
         await put(pg,"()=>T.base()")

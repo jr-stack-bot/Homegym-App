@@ -1,4 +1,5 @@
 # Homegym 3.18 @ Joschy – t44: neue Kurzhantel-Paare 22,5 und 25 kg
+# 3.25 (A9): Einstellungen haben einklappbare Bereiche – der Test öffnet sie vorher mit setOpenAll() (App-Funktion hinter „Alle aufklappen“).
 # 1) Ausrüstung: JOSCHY_DB und Geräte-Karte „Joschy Gym“ mit 10 Paaren bis 25 kg, Maße (DB_LOOK) für 22,5/25, Backup-Format bleibt 5.
 # 2) Plan: Vorschläge und Steigerung nutzen 22,5 und 25 kg (20 -> 22,5 -> 25, 25 = schwerstes Paar), nie über 25 kg, neue Einheit mit 22,5/25.
 # 3) Migration 3.17 -> 3.18 (dbMigrate318): Joschys gespeicherte 8 Paare bekommen 22,5/25, Marke db318, idempotent (zweiter Start
@@ -32,12 +33,12 @@ async def main():
         await pg.goto(U);await pg.wait_for_timeout(500)
         # ---------- 1) Ausrüstung ----------
         v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB,DB_MAX,EQUIPMENT['Joschy Gym'].join('|'),[22.5,25].map(k=>DB_LOOK[k]),dbDims(25).rr>dbDims(20).rr&&dbDims(22.5).th>dbDims(20).th]")
-        chk(v[0]=='3.24' and v[1]==5,f'Version 3.24 (Text), Backup-Format bleibt 5 {v[:2]}')
+        chk(v[0]=='3.25' and v[1]==5,f'Version 3.25 (Text), Backup-Format bleibt 5 {v[:2]}')
         chk(v[2]==SET and v[3]==25,f'Joschys Kurzhanteln: 10 Paare 2,5–25 kg, schwerstes 25 kg {v[2]} {v[3]}')
         chk('20 · 22,5 · 25 kg' in v[4],'Joschy Gym: Set mit 22,5 und 25 kg eingetragen')
         chk(v[5]==[[16.6,40],[17.2,42]] and v[6],f'Maße 22,5/25 kg in DB_LOOK, Köpfe größer als 20 kg {v[5]}')
         await put(pg,st317(P317))
-        await pg.evaluate("go('set')");await pg.wait_for_timeout(300)
+        await pg.evaluate("go('set')");await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(300)
         t=await pg.text_content('#gearCard');chips=await pg.eval_on_selector_all('[data-wdel=db]','e=>e.map(x=>+x.dataset.v)')
         chk('22,5 · 25 kg' in t and chips==SET,f'Geräte-Karte: Paare 22,5 und 25 kg vorhanden {chips}')
         # ---------- 2) Plan ----------

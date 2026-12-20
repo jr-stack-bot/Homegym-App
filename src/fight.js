@@ -295,7 +295,7 @@ function openFightSheet(k){const f=KF[k];const ok=kfCan(k);
    ${ok?"":`<div class="hint"><b>Gerät fehlt:</b> ${esc(kfGear(k))}. In der Kampf-Einheit wird diese Übung nicht eingeplant.</div>`}`);
   attachAnim($("#ksc"),"f_"+k,{phaseEl:$("#ksp")})}
 const KF_SAFE="Sicherheit am Sandsack: nur mit Handschuhen und Bandagen schlagen, Handgelenk gerade halten und bei Schmerzen nicht voll durchziehen.";
-{const st=document.createElement("style");st.textContent=`.tag.ktag{color:var(--red);border-color:rgba(230,80,70,.5)}#libSeg button{padding-left:3px;padding-right:3px;font-size:11.5px;letter-spacing:.02em;hyphens:none;word-break:keep-all}`;document.head.appendChild(st);
+{const st=document.createElement("style");st.textContent=`.tag.ktag{color:var(--red);border-color:rgba(230,80,70,.5)}#libSeg button{padding-left:3px;padding-right:3px;font-size:12px;letter-spacing:.02em;hyphens:none;word-break:keep-all}`;document.head.appendChild(st);
   const _lib=renderLib;renderLib=function(){if(LIBMODE==="fight"){renderFightLib();return}_lib()};RENDER.lib=renderLib}
 /* ================= KAMPF-EINHEIT (1× pro Woche, zusätzlich zum Kraftplan) ================= */
 /* S.fight = {v:1, log:[{date,dur,focus,stage,quick,partner,rounds,n,of}], high:false (hohe Kicks auf Wunsch), day:0–6 (Wunschtag, Mo = 0)}.
@@ -448,7 +448,7 @@ function kfRender(){const r=S.frun;const el=$("#fightInner");if(!r||!el)return;
 {const st=document.createElement("style");st.textContent=`.kfdial{position:relative;width:104px;height:104px;flex:none}.kfdial svg{width:100%;height:100%;transform:rotate(-90deg)}.kfdial .kfbg{fill:none;stroke:var(--line);stroke-width:7}.kfdial .kffg{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:round}
 .kfdial .num{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}.kfcombo{margin-top:6px;font-size:14px;border-left:3px solid var(--red);padding:4px 8px;background:rgba(230,80,70,.08)}
 .kfrest{display:grid;place-items:center;height:100%;min-height:160px;font-size:22px;color:var(--muted)}.kfcard .ktitle{font-size:17px}.kfcard .seg{margin-top:6px}
-.week i.kfd{box-shadow:0 0 0 2px var(--red) inset}.cday .cf{position:absolute;right:2px;bottom:1px;font-size:9px;color:var(--red);font-style:normal;font-weight:700}.lgd.lf{color:var(--red)}
+.week i.kfd{box-shadow:0 0 0 2px var(--red) inset}.cday .cf{position:absolute;right:2px;bottom:1px;font-size:12px;color:var(--red);font-style:normal;font-weight:700}.lgd.lf{color:var(--red)}
 body.pip #fight{display:none!important}`;document.head.appendChild(st);
   const ov=document.createElement("div");ov.id="fight";ov.className="overlay";ov.hidden=true;ov.innerHTML=`<div class="inner" id="fightInner"></div>`;document.body.insertBefore(ov,$("#onb"))}
 /* ---------- Startbildschirm: Karte „Kampf-Einheit“ ---------- */
@@ -568,7 +568,7 @@ function ftTick(){if(!$("#ftimer"))return;const T=ftS();const r=T.run;const el=$
   const t=$("#ftT");if(t)t.textContent=mmss(Math.ceil(left));const g=$("#ftRing");if(g)g.style.strokeDashoffset=String(2*Math.PI*16*(1-left/r.dur))}
 {const st=document.createElement("style");st.textContent=`#ftimer{position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(64px + env(safe-area-inset-bottom,0px));padding:0 calc(12px + env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) calc(12px + env(safe-area-inset-left,0px));
   display:flex;align-items:center;justify-content:flex-end;background:var(--bg);border-top:1px solid var(--line2);box-shadow:0 -6px 18px rgba(0,0,0,.35)}
-#ftimer[hidden]{display:none!important}#ftimer .ftlbl{margin-right:auto;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#ftimer[hidden]{display:none!important}#ftimer .ftlbl{margin-right:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .ftbtn{width:48px;height:48px;border-radius:50%;border:1px solid var(--arc);background:var(--surface2);color:var(--fg);display:grid;place-items:center;box-shadow:0 0 12px rgba(var(--ac),.3);cursor:pointer}
 .ftbtn svg,.ftx svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ftpick{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(100% + 8px);background:linear-gradient(180deg,var(--sheet1),var(--sheet2));border:1px solid var(--arc);border-radius:12px;padding:10px;width:min(276px,calc(100vw - 24px));box-shadow:0 8px 30px rgba(0,0,0,.55);display:grid;gap:8px}

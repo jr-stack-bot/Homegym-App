@@ -1,4 +1,4 @@
-/* Homegym 3.24 · @ Joschy – tägliche Erinnerung „Handy weg“ (AlarmManager, eigener Kanal, neustartfest über BootReceiver) */
+/* Homegym 3.25 · @ Joschy – tägliche Erinnerung „Handy weg“ (AlarmManager, eigener Kanal, neustartfest über BootReceiver) */
 package de.joschy.homegym;
 
 import android.app.AlarmManager;
@@ -34,7 +34,19 @@ public class Reminder extends BroadcastReceiver {
             JSONObject o = new JSONObject(json);
             int h = Math.max(0, Math.min(23, o.optInt("h", 21))), m = Math.max(0, Math.min(59, o.optInt("m", 45)));
             prefs(c).edit().putBoolean("remOn", o.optBoolean("on", true)).putInt("remH", h).putInt("remM", m)
-                    .putString("remTitle", o.optString("title", "Handy weg")).putString("remText", o.optString("text", "")).apply();
+                    .putString("remTitle", o.optString("title", "Handy weg")).putString("remText", o.optString("text", "")).remove("remDef").apply();
+        } catch (Throwable t) { }
+    }
+
+    /** 3.25 (C7): no settings stored yet (update from an older version, or the web app never ran) → the app's defaults:
+     *  on, 21:45, bedtime 22:15, alarm 05:45. As soon as the web app syncs (remSync), its values replace these. */
+    static final String DEF_TEXT = "Um 22:15 Uhr ist Schlafenszeit \u2013 leg das Handy jetzt weg. Wecker 05:45 Uhr.";
+    static void ensureDefaults(Context c) {
+        try {
+            SharedPreferences sp = prefs(c);
+            if (sp.contains("remOn")) return;
+            sp.edit().putBoolean("remOn", true).putInt("remH", 21).putInt("remM", 45).putString("remTitle", "Handy weg")
+                    .putString("remText", DEF_TEXT).putBoolean("remDef", true).apply();
         } catch (Throwable t) { }
     }
 

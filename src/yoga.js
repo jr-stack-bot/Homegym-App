@@ -1352,8 +1352,8 @@ body.pip #yoga{display:none!important}`;document.head.appendChild(st);
   const _ns=nativeState;nativeState=function(force){if(yNative(force))return;return _ns(force)};
   const _pip=pipRender;pipRender=function(){const v=$("#pipView");if(v&&S.yrun&&!$("#yoga").hidden){yPip(v);return}return _pip()};
   const _back=window.appBack;window.appBack=function(){if(!$("#yoga").hidden&&$("#sheetBg").hidden&&$("#onb").hidden){yAskClose();return}return _back()};
-  const _set=renderSet;renderSet=function(){_set();const v=$("#verLine");const h=`<div class="card" id="yogaSetCard"><div class="label">Yoga</div>${yStartPick()}<button class="btn small" id="ySetPlan">24-Wochen-Plan öffnen</button></div>`;
-    if(v)v.insertAdjacentHTML("beforebegin",h);else $("#v-set").insertAdjacentHTML("beforeend",h);yBindStartPick(()=>RENDER.set());const b=$("#ySetPlan");if(b)b.onclick=yPlanSheet};RENDER.set=renderSet;
+  const _set=renderSet;renderSet=function(){_set();const v=$("#reset")||$("#verLine");const h=setSec("yoga","Yoga",`<div class="card" id="yogaSetCard"><div class="label">Yoga</div>${yStartPick()}<button class="btn small" id="ySetPlan">24-Wochen-Plan öffnen</button></div>`);/* 3.25 A9: einklappbar */
+    if(v)v.insertAdjacentHTML("beforebegin",h);else $("#v-set").insertAdjacentHTML("beforeend",h);yBindStartPick(()=>RENDER.set());const b=$("#ySetPlan");if(b)b.onclick=yPlanSheet;bindSetSecs()};RENDER.set=renderSet;
   const _res=window.appResume;window.appResume=function(){_res();if(S.yrun&&!$("#yoga").hidden){yTick();nativeState(true)}};
   const _bk=openBackup;openBackup=function(){_bk();const y=yS();const p=[...document.querySelectorAll("#sheet p.muted")].pop();if(p)p.textContent+=` · ${y.log.length} Yoga-Einheiten (Plan: ${Object.keys(y.done).length}/${YN} Wochen)`}}
 function yNative(force){const A=nat();if(!A||!S.yrun||$("#yoga").hidden)return false;const r=S.yrun;const st=yCurStep();const p=YP[st.k];

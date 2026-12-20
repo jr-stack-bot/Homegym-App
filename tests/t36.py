@@ -26,10 +26,18 @@ async def page(b):
     ctx=await b.new_context(viewport={'width':390,'height':844});await ctx.add_init_script(FAKE);pg=await ctx.new_page()
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
     await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(700);return pg,errs
+# 3.25 (C5): feste Wartebedingungen statt reiner Zeit – „ruhig“ = keine Ansage läuft und keine wartet, 3 Abfragen in Folge
 async def settle(pg):
-    for _ in range(40):
-        if not await pg.evaluate("JAI.speaking"):break
+    calm=0
+    for _ in range(80):
+        calm=calm+1 if await pg.evaluate("!JAI.speaking&&!(JAI.q&&JAI.q.length)") else 0
+        if calm>=3:break
         await pg.wait_for_timeout(100)
+async def until(pg,js,ms=4000):
+    for _ in range(ms//100):
+        if await pg.evaluate(js):return True
+        await pg.wait_for_timeout(100)
+    return False
 async def run_kraft(pg,plan,from_blk=False):
     """runs a strength session; returns list of (kind, item index, sequence)"""
     await pg.evaluate(f"(()=>{{startSession('{plan}');openTrain()}})()");await pg.wait_for_timeout(500);await settle(pg)
@@ -53,7 +61,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.24',5],'Version 3.24, Backup-Format bleibt 5 '+str(v))
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.25',5],'Version 3.25, Backup-Format bleibt 5 '+str(v))
         # ---------- 1) coverage ----------
         r=await pg.evaluate("""async()=>{/* 3.21: streng, auch die 121 neuen Namen (neu321) brauchen ihren Clip */const exMiss=Object.keys(EX).filter(k=>!jaiEx(k).length),yMiss=Object.keys(YP).filter(k=>!jaiYoga(k).length);
           const prog=[...new Set(PROGRAM.flatMap(b=>b.days.flatMap(d=>[...d.items.map(x=>x[0]),d.fin[0]])))].filter(k=>!jaiEx(k).length);
@@ -112,9 +120,9 @@ async def main():
             st=await rest_newex(pg)
             chk(st['rest'] and st['newEx'],f"Pause vor neuer Übung erreicht ({'nativ angesagt' if played else 'Kontrolle ohne native Ansage'}) {st}")
             await pg.evaluate("""(pl)=>{window.__vis=false;window.Android={trainingState:()=>{},isVisible:()=>window.__vis,wasPlayed:()=>pl,restEnd:()=>S.session.restEnd};S.session.restEnd=Date.now()+150;save()}""",played)
-            await pg.wait_for_timeout(700)
+            await until(pg,"S.session&&Date.now()>S.session.restEnd+300",3000)
             bg=await pg.evaluate("!$('#rest').hidden")
-            await pg.evaluate("window.__jaiLog.length=0;window.__vis=true;window.appResume&&window.appResume()");await pg.wait_for_timeout(1200);await settle(pg)
+            await pg.evaluate("window.__jaiLog.length=0;window.__vis=true;window.appResume&&window.appResume()");await until(pg,"$('#rest').hidden");await pg.wait_for_timeout(500);await settle(pg)
             r=await pg.evaluate("(()=>{const ss=S.session;return{rest:!$('#rest').hidden,annEi:ss.annEi,ei:ss.ei,log:window.__jaiLog.slice()}})()")
             named=[q for q in r['log'] if st['ex'] in q]
             if played:
@@ -155,7 +163,7 @@ async def main():
             await pg.evaluate("(()=>{if(S.yrun){S.yrun=null;save()}yClose()})()")
         # ---------- 3) JAI aus / Handy-Stimme / fehlender Clip ----------
         await pg.evaluate("window.__played.length=0;S.settings.voiceMode='off';save()")
-        await pg.evaluate("(()=>{yStart('quick');S.yrun.end=Date.now()+50;save()})()");await pg.wait_for_timeout(1500)
+        await pg.evaluate("(()=>{yStart('quick');S.yrun.end=Date.now()+50;save()})()");await until(pg,"!S.yrun||S.yrun.i>0||S.yrun.ph!=='prep'",2500);await pg.wait_for_timeout(500)
         chk(await pg.evaluate("window.__played.length")==0,'JAI aus: keine Namensansagen')
         await pg.evaluate("(()=>{S.yrun=null;save();yClose();S.settings.voiceMode='jai';save()})()")
         r=await pg.evaluate("""async()=>{JAI_IDS.delete('yoga_baum');JAI_IDS.delete('ex_bench');window.__played.length=0;await jaiPlay(['u_als_naechstes',...jaiYoga('baum'),...jaiEx('bench')]);return{y:jaiYoga('baum'),e:jaiEx('bench'),p:window.__played.slice()}}""")

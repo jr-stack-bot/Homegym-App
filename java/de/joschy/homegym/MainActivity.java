@@ -1,4 +1,4 @@
-/* Homegym 2.3 · 3.24 · @ Joschy */
+/* Homegym 2.3 · 3.24 · 3.25 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         inst = this;
+        try { Reminder.ensureDefaults(this); Reminder.schedule(this); } catch (Throwable t) { } // 3.25 C7: planen, bevor die Web-App läuft
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         Window w = getWindow();
         w.addFlags(0x80); // FLAG_KEEP_SCREEN_ON

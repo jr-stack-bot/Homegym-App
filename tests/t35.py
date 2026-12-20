@@ -1,4 +1,5 @@
 # Homegym 3.5 @ Joschy – t35: Extras (Kampfsport-Kostüme): Freischaltung per Kennwort (nur Hash im Code, tolerant bei
+# 3.25 (A9): Einstellungen haben einklappbare Bereiche – der Test öffnet sie vorher mit setOpenAll() (App-Funktion hinter „Alle aufklappen“).
 # Groß-/Kleinschreibung), freundliche Meldung bei falschem Kennwort, Speicherung in homegym.v1 (S.extras, idempotente Migration),
 # Backup v5 mit Feld, alte Backups ohne Feld (echtes 3.2-Backup aus tests/fixtures/v32), "Zufällig pro Training", Vorschau.
 import os as _os
@@ -43,11 +44,11 @@ async def main():
     await ctx.close();chk(bk32['ver']=='3.2' and '"extras"' not in bk32['t'],f"Fixture: Backup vom echten 3.2-Stand erzeugt (ohne Feld extras)")
     ctx,pg,errs=await page(b)
     r=await pg.evaluate("()=>({ver:APP_VER,bk:BK_VER,ex:JSON.parse(localStorage.getItem(KEY)).extras,pick:[cosPick(null,'m'),cosPick(null,'f')],n:COS_IDS.length,names:COS_IDS.map(k=>COSD[k].n)})")
-    chk(r['ver']=='3.24' and r['bk']==5,f"Version 3.24, Backup-Format bleibt v{r['bk']}")
+    chk(r['ver']=='3.25' and r['bk']==5,f"Version 3.25, Backup-Format bleibt v{r['bk']}")
     chk(r['ex']=={'u':0,'m':'none','f':'none'} and r['pick']==[None,None],f"Neuer Stand: Extras gesperrt, kein Kostüm {r['ex']}")
     chk(r['n']==19 and len(set(r['names']))==19,f"19 Kostüme: {', '.join(r['names'])}")
     # ---- Einstellungen: Extras gesperrt, falsches Kennwort ----
-    await pg.click('[data-tab=set]');await pg.wait_for_timeout(200)
+    await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(200)
     chk(await pg.locator('#exCard #exPw').count()==1 and await pg.locator('#exSelm').count()==0,'Einstellungen: Bereich „Extras“ mit Kennwortfeld, keine Kostümwahl vor der Freischaltung')
     await pg.locator('#exCard').scroll_into_view_if_needed();await pg.locator('#exCard').screenshot(path=SH+'/extras_locked.png')
     await pg.fill('#exPw',PW[:-1]+'x');await pg.click('#exGo');await pg.wait_for_timeout(150)
@@ -62,7 +63,7 @@ async def main():
     await pg.fill('#exPw',PW.upper());await pg.click('#exGo');await pg.wait_for_timeout(300)
     ex=await pg.evaluate(RAW);n=await pg.locator('#exSelm option').count()
     chk(ex=={'u':1,'m':'none','f':'none'} and n==21 and await pg.locator('#exSelf option').count()==21,f"Freigeschaltet und gespeichert {ex}; je Mann/Frau 21 Optionen (Kein Kostüm, Zufällig, 19 Kostüme)")
-    await reload(pg);await pg.click('[data-tab=set]');await pg.wait_for_timeout(200)
+    await reload(pg);await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(200)
     chk(await pg.evaluate(RAW)=={'u':1,'m':'none','f':'none'} and await pg.locator('#exSelm').count()==1,'Freischaltung bleibt nach Neustart erhalten (einmalig)')
     await pg.select_option('#exSelm','samurai');await pg.select_option('#exSelf','sumo');await pg.wait_for_timeout(500)
     ex=await pg.evaluate(RAW);pk=await pg.evaluate("()=>[cosPick(null,'m'),cosPick(null,'f')]")
