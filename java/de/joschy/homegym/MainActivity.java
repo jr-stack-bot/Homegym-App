@@ -1,4 +1,4 @@
-/* Homegym 2.3 · 3.24 · 3.25 · @ Joschy */
+/* Homegym 2.3 · 3.24 · 3.25 · 3.26 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -24,7 +24,9 @@ import android.os.Bundle;
 import android.util.Rational;
 import android.content.SharedPreferences;
 import android.graphics.drawable.ColorDrawable;
+import android.view.KeyEvent;
 import android.view.View;
+import android.webkit.ValueCallback;
 import android.view.Window;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -36,6 +38,8 @@ public class MainActivity extends Activity {
     static volatile boolean visible;
     /** set by the web app: an active training is running and the mini window is enabled. */
     static volatile boolean pipWanted;
+    /** 3.26 B9: set by the web app (Bridge.setVolKey) only while the set screen of a running training is shown. */
+    static volatile boolean volKey;
 
     WebView web;
     static final String PREFS = "homegym";
@@ -50,6 +54,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         inst = this;
+        volKey = false;
         try { Reminder.ensureDefaults(this); Reminder.schedule(this); } catch (Throwable t) { } // 3.25 C7: planen, bevor die Web-App läuft
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         Window w = getWindow();
@@ -94,6 +99,32 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (inst == this) inst = null;
         super.onDestroy();
+    }
+
+    /** 3.26 B9: volume-up = "Satz erledigt" (last set: "Passend") while volKey is set; one press = one action (key repeats are swallowed).
+     *  If the web app does not use the press (not on the set screen any more), the volume is raised as usual. Volume-down is never touched. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (volKey && web != null && e.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                try {
+                    web.evaluateJavascript("(window.hgVolKey&&window.hgVolKey('up'))?'1':'0'", new ValueCallback<String>() {
+                        public void onReceiveValue(String v) {
+                            if (v == null || !v.contains("1")) volumeUp();
+                        }
+                    });
+                } catch (Throwable t) { volumeUp(); }
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    void volumeUp() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI);
+        } catch (Throwable t) { }
     }
 
     @Override

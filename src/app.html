@@ -180,7 +180,7 @@ details.setsec[open]>summary .chev{transform:rotate(-135deg)}details.setsec>.car
 .stepper{padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .stepper .ctl{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;width:100%}
 .wdock .stepper{min-width:0}.wdock .stepper>.label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wdock .stepper .ctl{grid-template-columns:44px minmax(0,1fr) 44px}
-@media (max-height:700px){#trainInner .stage canvas{height:180px}}
+@media (max-height:700px){#trainInner .stage canvas{height:180px}#trainInner .stage.lastset canvas{height:132px}#trainInner .stage.lastset .readout{display:none}}/* 3.26: beim letzten Satz bleiben Übungsname und „Satz x von y · Ziel“ über der Bewertungsleiste sichtbar */
 @media (max-width:380px){.wdock .stepper{padding:8px}.wdock .stepper>.label{letter-spacing:.1em}.wdock .stepper .val{font-size:27px}}
 .stepper .ctl button{height:44px;border-radius:var(--rs);border:1px solid var(--line2);color:var(--arc);font-size:24px;font-family:var(--display);font-weight:700}
 .stepper .val{font-family:var(--hud);font-weight:700;font-size:30px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
@@ -332,7 +332,7 @@ input[type=date]{background:rgba(var(--ac),.05);color:var(--fg);border:1px solid
 .seg button{min-width:0;overflow-wrap:anywhere}
 .row:has(>#bwSave){flex-wrap:wrap}#bwSave{flex:1 1 auto}
 /* 3.24 (@ Joschy): Morgen-Check, Wasser-Gläser, Ampel, Alltag-Übersicht */
-#dlyHome{display:contents}
+#dlyHome,#actHome{display:contents}
 .dpick button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;min-height:52px}
 .dpick button b{font-family:var(--hud);font-size:20px;line-height:1.05}
 .dpick button small{font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;opacity:.85}
@@ -358,6 +358,12 @@ input[type=date]{background:rgba(var(--ac),.05);color:var(--fg);border:1px solid
 .dc{display:block;height:14px;border-radius:3px;border:1px solid var(--line);background:transparent;font-style:normal}
 .dc.g{background:var(--good);border-color:transparent}.dc.y{background:var(--warn);border-color:transparent}.dc.r{background:var(--bad);border-color:transparent}
 .dc.t{background:var(--arc);border-color:transparent}.dc.tl{background:repeating-linear-gradient(135deg,var(--arc) 0 2px,transparent 2px 4px);border-color:var(--arc)}
+/* 3.26 B1/B4/B6 (@ Joschy): Aktivität, Notizen, Zielband */
+.dc.a{background:var(--warn);border-color:transparent}.dc.al{background:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 4px);border-color:var(--warn)}
+.actchip{padding:4px 4px 4px 12px;gap:4px}.actdel{min-width:32px;min-height:32px;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;border-radius:var(--rs)}
+.actgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actgrid .btn{min-height:56px;font-size:16px}
+ul.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}ul.notes li{border-left:2px solid var(--line2);padding:2px 0 2px 10px;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.mgbar .zone.band{background:rgba(62,230,160,.14)}
 .dgx span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:visible;font-family:var(--hud)}
 .dleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}.dleg span{display:inline-flex;align-items:center;gap:5px}.dleg .dc{width:12px;height:12px}
 .dtab{overflow-x:auto;margin:0 -4px}.dtab table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -2217,6 +2223,7 @@ function renderHome(){const p=prog();const ss=S.session;const cw=ss?(ss.week||1)
   $("#v-home").innerHTML=`
   <div class="hello">${hgMark()}<div class="label">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</div><h1>${greet}, ${esc(userName())}</h1></div>
   ${dlyHomeHtml()}
+  ${actHomeHtml()}
   <div class="card" id="nextCard">
     <div class="row between"><div><div class="label" id="nextLbl">${ss?"Training läuft":"Nächste Einheit"}</div><h2 style="font-size:26px;margin-top:4px">${esc(items[0]&&items[0].adapted?dd.name.split(" · ")[0]+" · "+EX[items[0].ex].n:dd.name)}</h2>
       <div class="muted" id="posLine" style="margin-top:2px;font-size:13.5px"><b style="color:var(--fg)">Block ${cw} von 4 · ${counts?`Einheit ${pos} von 3`:"Kurz-Training"}</b> · ${esc(PROGRAM[cw-1].theme)}${p.cycle>1?` · Zyklus ${p.cycle}`:""}</div>
@@ -2245,7 +2252,7 @@ function renderHome(){const p=prog();const ss=S.session;const cw=ss?(ss.week||1)
   for(const b of document.querySelectorAll("[data-pick]"))b.onclick=()=>{if(p.done.includes(b.dataset.pick))return;S.pick={day:b.dataset.pick,ws:curWs};save();renderHome()};
   $("#monthBtn").onclick=openMonth;const dl=$("#dlOn");if(dl)dl.onclick=()=>{setDeload(true);renderHome();toast("Entlastung für die nächsten 3 Einheiten")};
   for(const b of document.querySelectorAll("[data-quick]"))b.onclick=()=>{S.settings.quick=b.dataset.quick==="1";save();renderHome()};
-  bindProtein();dlyHomeBind();bindAmp();bkHomeBind()}
+  bindProtein();dlyHomeBind();actHomeBind();bindAmp();bkHomeBind()}
 function setDeload(on){const p=prog();S.settings.deload=!!on;if(on)p.dlLeft=3;else{if(p.dlLeft>0)p.dlAt=p.units;p.dlLeft=0}save()}
 function proteinToday(){if(S.protein.d!==todayKey()){S.protein={d:todayKey(),g:0,log:[]}}return S.protein}
 const FOODS=[["3 Eier",18],["Linsen-Dal, 1 Teller",18],["Hähnchen, 150 g",35],["Fisch-Curry, 150 g Fisch",30],["Skyr/Quark, 250 g",27],["Proteinshake",25],["Paneer, 100 g",18],["Kichererbsen, 1 Dose",19],["Thunfisch, 1 Dose",25],["Joghurt, 200 g",8]];
@@ -2329,7 +2336,16 @@ function renderTrain(){const ss=S.session;if(!ss)return;const el=$("#trainInner"
 /* ================= ANDROID: Hintergrund-Timer & Mini-Fenster ================= */
 function nat(){try{return window.Android&&typeof window.Android.trainingState==="function"?window.Android:null}catch(e){return null}}
 function nativeBg(){const A=nat();try{return !!(A&&A.isVisible&&!A.isVisible())}catch(e){return false}}
-function nativeState(force){const A=nat();if(!A)return;const ss=S.session;let o;
+/* 3.26 B9 (@ Joschy): „Satz erledigt“ per Lautstärketaste. Die App meldet der Android-Seite, wann die Lauter-Taste gebraucht wird (volSync):
+   nur im laufenden Training auf dem Satz-Bildschirm – keine Pause, kein Blatt/Menü offen, Einstellung an. Sonst regeln beide Tasten wie immer die Lautstärke.
+   Belegung: Lauter = „Satz erledigt“, beim letzten Satz (drei Bewertungsknöpfe) = „Passend“. Leiser = immer Lautstärke leiser.
+   hgVolKey gibt true zurück, wenn der Tastendruck verbraucht wurde; sonst stellt die Android-Seite die Lautstärke wie gewohnt lauter. */
+function volArmed(){const ss=S.session;return S.settings.volKey!==false&&!!ss&&ss.phase==="work"&&!$("#train").hidden&&$("#rest").hidden&&$("#sheetBg").hidden&&!document.hidden&&!!$("#doneSet")}
+let VOLK=null;
+function volSync(){let A=null;try{A=window.Android&&typeof window.Android.setVolKey==="function"?window.Android:null}catch(e){}if(!A)return;const v=volArmed();if(v===VOLK)return;VOLK=v;try{A.setVolKey(v)}catch(e){}}
+window.hgVolKey=function(dir){if(dir!=="up"||!volArmed()){volSync();return false}const eff=$('[data-effdone="ok"]');const b=eff||$("#doneSet");if(!b)return false;
+  toast(eff?"Lauter-Taste: Passend ✓":"Lauter-Taste: Satz erledigt ✓");b.click();return true};
+function nativeState(force){volSync();const A=nat();if(!A)return;const ss=S.session;let o;
   if(!ss||$("#train").hidden&&$("#rest").hidden){o={active:false}}
   else{const it=ss.items&&ss.items[ss.ei];const e=it&&EX[it.ex];const lg=ss.log&&ss.log[ss.ei];const st=lg&&(lg.sets[ss.si]||lg.sets[lg.sets.length-1]);
     const w=st?+st.w:0;const kg=w>0&&e&&e.type!=="band"?` · ${fmtKg(w)} kg`:"";
@@ -2401,7 +2417,7 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   if(e.hold&&ss.si===0)hint+=`<div class="hint"><b>Halte-Variante:</b> in jeder Wiederholung ${e.hold} Sekunden halten (${esc(e.holdAt||"")}). Der Halte-Timer zählt mit.</div>`;
   if(it.hfin&&ss.si===0)hint+=`<div class="hint"><b>Bonus:</b> Halte-Finisher zum Schluss, freiwillig. Ruhig weiteratmen, Spannung halten. Starte den Halte-Timer.</div>`;
   const wLabel=bw?(e.type==="band"?"Band / kg":"Zusatz kg <small class=\"opt\">optional</small>"):"Gewicht kg";
-  return`<div class="stage"><canvas id="cv"></canvas><span class="phase" id="ph"></span><span class="tempo">${tempo[0]}s · ${tempo[2]}s</span><span class="readout">BEWEGUNGS-SCAN · AKTIV</span></div>
+  return`<div class="stage${lastSetOf(ss,lg)?" lastset":""}"><canvas id="cv"></canvas><span class="phase" id="ph"></span><span class="tempo">${tempo[0]}s · ${tempo[2]}s</span><span class="readout">BEWEGUNGS-SCAN · AKTIV</span></div>
   <div><div class="label">${it.blk?"Griffkraft & Hängen · ":it.hfin?"Bonus · Halte-Finisher · optional · ":it.fin?"Bonus-Finisher · optional · ":""}${it.adapted?"Angepasst · ":""}${esc(e.m)}</div><h1 class="exname">${esc(e.n)}</h1><div class="muted" style="margin-top:4px">Satz <b class="num" style="color:var(--fg);font-size:18px">${Math.min(ss.si+1,it.sets)}</b> von ${it.sets} · Ziel ${repLabel(it)} · ${esc(e.eq)}</div></div>
   ${wuActive(ss)?wuCard(ss):""}
   <div class="setchips">${lg.sets.map((s,i)=>`<button class="setchip ${s.done?"done":""} ${i===ss.si?"cur":""}" data-set="${i}"><small>Satz ${i+1}</small>${s.done?(bw&&!+s.w?"":fmtKg(s.w)+"×")+s.r+(isTime?"s":""):"–"}</button>`).join("")}</div>
@@ -2414,7 +2430,7 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
     <div class="stepper"><span class="label">${isTime?"Sekunden":"Wiederholungen"}</span><div class="ctl"><button data-r="-1" aria-label="weniger">−</button><span class="val" id="rVal">${st.r}</span><button data-r="1" aria-label="mehr">+</button></div></div>
   </div>
   ${e.type==="bar"?`<div class="muted" id="plateLine" style="font-size:13px;margin-top:-4px;text-align:center">${plateText(st.w)}</div>`:""}
-  ${lastSetOf(ss,lg)?`<div class="effdock" id="effDock"><span class="label">Letzter Satz – wie war's?</span><div class="effbtns">${EFF3.map(([v,l,d])=>`<button class="btn${v==="ok"?" primary":""}" data-effdone="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div>
+  ${lastSetOf(ss,lg)?`<div class="effdock" id="effDock"><span class="label" id="effHead">Letzter Satz – Ziel ${repLabel(it)} – wie war's?</span><div class="effbtns">${EFF3.map(([v,l,d])=>`<button class="btn${v==="ok"?" primary":""}" data-effdone="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div>
     <button class="linkbtn" id="doneSet">Erledigt ohne Bewertung</button></div>`
   :`<button class="btn primary block" id="doneSet">Satz erledigt</button>`}</div>`}
 /* 3.25 B3 (@ Joschy): beim letzten Satz einer Übung ersetzt die Bewertung „Satz erledigt“ – ein Tap speichert Satz und Anstrengung.
@@ -2438,7 +2454,7 @@ function bindWork(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   const hb=$("#holdBtn");if(hb)hb.onclick=()=>e.type==="time"?startHold(it.hi):startHold(e.hold,true);
   $("#skipEx").onclick=()=>confirmSheet("Übung überspringen?","Nicht erledigte Sätze werden nicht gespeichert.","Überspringen",()=>{nextExercise()});
   for(const b of document.querySelectorAll("[data-effdone]"))b.onclick=()=>{lg.eff=b.dataset.effdone;doneSet(true)};
-  const doneSet=rated=>{audio();const s=st();if(!s){nextExercise();return}s.done=true;vib(rated?[40,60,40]:40);
+  const doneSet=rated=>{audio();const s=st();if(!s){nextExercise();return}s.done=true;s.at=Date.now();/* 3.26 B2: Zeitpunkt für Abstände/Pausen im Export */vib(rated?[40,60,40]:40);
     const nextIdx=lg.sets.findIndex(x=>!x.done);const lastOfEx=nextIdx<0;const lastOverall=lastOfEx&&ss.ei>=ss.items.length-1;if(lastOfEx)ss.effFor=ss.ei;
     if(lastOverall){ss.phase="done";save();renderTrain();return}
     let restSec=restOf(it);if(e.uni)restSec=Math.max(45,restSec-15);
@@ -2918,7 +2934,7 @@ function bindEff(ss){for(const b of document.querySelectorAll("[data-eff]"))b.on
 /* rest */
 let restT=null;
 function startRest(sec,newEx){const ss=S.session;
-  let half=false;{const tot=ss.log.reduce((a,l)=>a+l.sets.length,0),dn=ss.log.reduce((a,l)=>a+l.sets.filter(x=>x.done).length,0);if(!ss.annHalf&&tot>6&&dn>=Math.ceil(tot/2)){ss.annHalf=1;half=true}}ss.restEnd=Date.now()+sec*1000;ss.restTotal=sec;ss.restNewEx=newEx;save();$("#rest").hidden=false;renderRest();nativeState();
+  let half=false;{const tot=ss.log.reduce((a,l)=>a+l.sets.length,0),dn=ss.log.reduce((a,l)=>a+l.sets.filter(x=>x.done).length,0);if(!ss.annHalf&&tot>6&&dn>=Math.ceil(tot/2)){ss.annHalf=1;half=true}}ss.restStart=Date.now();ss.restEnd=Date.now()+sec*1000;ss.restTotal=sec;ss.restNewEx=newEx;save();$("#rest").hidden=false;renderRest();nativeState();
   /* 3.6: in the pause before a new exercise "Als Nächstes" + name; one sequence together with "Halbzeit", so nothing overlaps or is cut off */
   const nx=newEx?curItem():null;const ne=nx&&EX[nx.ex];if(half||ne)announce([half?"Halbzeit erreicht.":"",ne?"Als Nächstes: "+ne.n:""].filter(Boolean).join(" "),[...(half?["halfway"]:[]),...(ne?["u_als_naechstes",...jaiEx(nx.ex)]:[])])}
 function renderRest(){const ss=S.session;const it=curItem();const e=EX[it.ex];const st=ss.log[ss.ei].sets[ss.si];const C=2*Math.PI*90;
@@ -2937,7 +2953,9 @@ function renderRest(){const ss=S.session;const it=curItem();const e=EX[it.ex];co
     const sNow=Math.ceil(left);if(sNow!==lastS){lastS=sNow;if(sNow<=3&&sNow>0){if(jaiOn())jaiPlay(["cd_"+sNow]);else beep(660,.1)}if(sNow===10&&ss.restTotal>20){beep(520,.08);announce("Noch zehn Sekunden",["ten_left"],{urgent:true})}}
     if(left<=0){if(nativeBg())return;if(nativePlayed(ss.restEnd)){if(ss.restNewEx)ss.annEi=ss.ei;/* 3.7: Start-Ansage kam schon nativ */endRest();return}beep(990,.45);vib(600);if(!ss.restNewEx){const w=+st.w;announce(`Los geht's. Satz ${ss.si+1}.${w>0&&e.type!=="band"?` ${fmtKg(w)} Kilo.`:""}`,jaiSetSeq(ss,it,st),{urgent:true})}endRest()}};
   clearInterval(restT);restT=setInterval(tick,200);tick();nativeState()}
-function endRest(){clearInterval(restT);const ss=S.session;if(ss){ss.restEnd=null;save()}$("#rest").hidden=true;renderTrain()}
+function endRest(){clearInterval(restT);const ss=S.session;if(ss){/* 3.26 B2e: tatsächliche Pause (früher „Weiter“ = kürzer, sonst bis zum Timer-Ende) am nächsten Satz */
+    if(ss.restStart&&ss.restEnd){const lg=ss.log[ss.ei];const nx=lg&&lg.sets[ss.si];if(nx&&!nx.done)nx.rp=Math.max(0,Math.round((Math.min(Date.now(),ss.restEnd)-ss.restStart)/1000))}
+    ss.restEnd=null;delete ss.restStart;save()}$("#rest").hidden=true;renderTrain()}
 
 /* done */
 function doneView(){const ss=S.session;const sum=summary(ss);if(!ss.annDone){ss.annDone=1;save();setTimeout(()=>announce("Training geschafft. Stark, "+userName()+"!",[...(sum.prs.length?["pr"]:[]),jaiNamed("session_done")],{pling:true}),300)}
@@ -2945,6 +2963,7 @@ function doneView(){const ss=S.session;const sum=summary(ss);if(!ss.annDone){ss.
   <div class="stats">${statTile(mmss((Date.now()-ss.start)/1000),"Dauer")}${statTile(sum.sets,"Sätze")}${statTile(fmtKg(Math.round(sum.vol)),"kg bewegt")}</div>
   ${sum.prs.length?`<div class="card"><div class="label">Neue Bestwerte</div>${sum.prs.map(p=>`<div class="row between"><span>${esc(EX[p.ex].n)}</span><span class="num" style="font-size:20px;color:var(--good)">${fmtKg(p.w)} kg × ${p.r}</span></div>`).join("")}</div>`:""}
   ${effCard(ss)}
+  <label class="field card" for="sNote" id="sNoteBox"><span class="label">Notiz zum Training <small class="opt">optional</small></span><input type="text" id="sNote" maxlength="${NOTE_MAX}" value="${esc(ss.note||"")}" placeholder="z. B. Schulter zwickt, wenig geschlafen, neues Band"></label>
   <div class="hint"><b>Cool-down (optional, 5 Min.):</b> ${coolDownText()}</div>
   <div class="hint">Nach dem Training: eine Mahlzeit mit ordentlich Eiweiß, z. B. Linsen-Dal mit Joghurt, Eier, Hähnchen oder Fisch-Curry.</div>
   <button class="btn primary block" id="saveS" style="margin-top:auto">Speichern & beenden</button>
@@ -2954,9 +2973,11 @@ function summary(ss){let sets=0,vol=0;const prs=[];
     if(best){let prev=0;for(const h of S.history)for(const x of h.log)if(x.ex===l.ex)for(const s of x.sets)if(s.done&&+s.w>0)prev=Math.max(prev,e1(s));if(prev>0&&e1(best)>prev+0.01)prs.push({ex:l.ex,w:best.w,r:best.r})}}
   return{sets,vol,prs}}
 const e1=s=>(+s.w)*(1+(+s.r)/30);
-function bindDone(){bindEff(S.session);$("#saveS").onclick=()=>{const ss=S.session;const rec={date:new Date().toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.round((Date.now()-ss.start)/1000),
+function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()}}$("#saveS").onclick=()=>{const ss=S.session;const rec={date:new Date().toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.round((Date.now()-ss.start)/1000),
     unit:!ss.quick&&ss.unit!==false,cyc:ss.cyc||(S.prog&&S.prog.cycle)||1,
-    log:ss.log.map(l=>{const o={ex:l.ex,sets:l.sets.filter(s=>s.done).map(s=>({w:+s.w,r:+s.r,done:true}))};if(EFF[l.eff])o.eff=l.eff;if(l.own4===1)o.own4=1;return o}).filter(l=>l.sets.length)};
+    log:ss.log.map((l,i)=>{const o={ex:l.ex,sets:l.sets.filter(s=>s.done).map(s=>{const x={w:+s.w,r:+s.r,done:true};if(typeof s.at==="number")x.at=s.at;if(typeof s.rp==="number")x.rp=s.rp;return x})};if(EFF[l.eff])o.eff=l.eff;if(l.own4===1)o.own4=1;
+      const it=ss.items[i];if(it&&isFinite(+it.lo)&&isFinite(+it.hi))o.z=[+it.lo,+it.hi];/* 3.26 B2: Ziel dieser Einheit */return o}).filter(l=>l.sets.length)};
+  {const n=noteNorm(ss.note);if(n)rec.note=n}/* 3.26 B4 */
   if(ss.quick)rec.quick=true;if(ss.deload)rec.deload=true;if(ss.reentry)rec.reentry=true;if(ss.lite==='y'||ss.lite==='r')rec.lite=ss.lite;
   const wu=ss.wu&&Array.isArray(ss.wu.sets)?ss.wu.sets.filter(x=>x&&x.done).map(x=>({w:+x.w,r:+x.r,p:+x.p})):[];const wup=Array.isArray(ss.wuPrev)?ss.wuPrev.filter(x=>x&&EX[x.ex]&&Array.isArray(x.sets)&&x.sets.length):[];
   if(wu.length||wup.length)rec.warmup=[...wup,...(wu.length?[{ex:ss.wu.ex,sets:wu}]:[])];/* kept apart: no records, no volume */
@@ -2967,8 +2988,8 @@ function bindDone(){bindEff(S.session);$("#saveS").onclick=()=>{const ss=S.sessi
 function askPause(){confirmSheet("Training unterbrechen?","Dein Fortschritt bleibt erhalten. Du kannst später auf „Training fortsetzen“ tippen.","Unterbrechen",()=>{closeTrain()},`<button class="btn ghost block" id="discard">Training verwerfen</button>`,()=>{$("#discard").onclick=()=>{closeSheet();confirmSheet("Wirklich verwerfen?","Alle Sätze dieser Einheit gehen verloren.","Verwerfen",()=>{S.session=null;save();closeTrain()})}})}
 
 /* ================= SHEETS ================= */
-function openSheet(html){$("#sheet").innerHTML=html;$("#sheetBg").hidden=false;for(const b of document.querySelectorAll("[data-close]"))b.onclick=closeSheet}
-function closeSheet(){$("#sheetBg").hidden=true;$("#sheet").innerHTML="";clearInterval(holdT)}
+function openSheet(html){$("#sheet").innerHTML=html;$("#sheetBg").hidden=false;for(const b of document.querySelectorAll("[data-close]"))b.onclick=closeSheet;volSync()}
+function closeSheet(){$("#sheetBg").hidden=true;$("#sheet").innerHTML="";clearInterval(holdT);volSync()}
 $("#sheetBg").addEventListener("click",e=>{if(e.target.id==="sheetBg")closeSheet()});
 function confirmSheet(title,text,ok,fn,extra="",after){openSheet(`<h2 style="font-size:26px">${esc(title)}</h2><p class="muted" style="margin:0">${esc(text)}</p><button class="btn primary block" id="cOk">${esc(ok)}</button>${extra}<button class="btn block" data-close>Abbrechen</button>`);$("#cOk").onclick=()=>{closeSheet();fn()};if(after)after()}
 function openExSheet(key){const e=EX[key];const usedIn=usedInCodes(key);
@@ -3046,7 +3067,9 @@ function openHist(i){const h=S.history[i];const d=new Date(h.date);
    <div class="muted">Dauer ${Math.max(1,Math.round(h.dur/60))} Min.</div>
    ${(h.warmup||[]).filter(x=>x&&EX[x.ex]&&Array.isArray(x.sets)).map(x=>`<div class="muted" style="font-size:13px">Aufwärmsätze ${esc(EX[x.ex].n)}: ${x.sets.map(s=>fmtKg(s.w)+"×"+s.r).join(" · ")}</div>`).join("")}
    ${h.log.map(l=>`<div><b>${esc(EX[l.ex].n)}</b>${EFF[l.eff]?` <span class="tag">${EFF[l.eff]}</span>`:""}<div class="muted num" style="font-size:17px">${l.sets.map(s=>(+s.w?fmtKg(s.w)+"×":"")+s.r+(EX[l.ex].type==="time"?"s":"")).join("  ·  ")}</div></div>`).join("")}
+   <label class="field" for="hNote" id="hNoteBox"><span class="label">Notiz zum Training <small class="opt">optional</small></span><input type="text" id="hNote" maxlength="${NOTE_MAX}" value="${esc(typeof h.note==="string"?h.note:"")}" placeholder="z. B. Schulter zwickt"></label>
    <button class="btn ghost block" id="delH">Diese Einheit löschen</button>`);
+  {const n=$("#hNote");if(n){n.oninput=()=>{const v=noteNorm(n.value);if(v)h.note=v;else delete h.note;save()};n.onchange=()=>{toast(h.note?"Notiz gespeichert":"Notiz entfernt");if(TAB==="hist"&&HSUB==="alltag")renderHsub()}}}
   $("#delH").onclick=()=>{closeSheet();confirmSheet("Einheit löschen?","Das lässt sich nicht rückgängig machen.","Löschen",()=>{S.history.splice(i,1);save();renderHist()})}}
 
 /* ================= 3.0 AUSWERTUNG (@ Joschy): Kraft · Muskeln · Kalender · Körper · Bericht =================
@@ -3121,6 +3144,35 @@ function mgSoll(){const b=progBlock();const g={};for(const d of DAYS){let its=[]
    also wirklich Einheiten ausgefallen sind. Gruppen ohne Sätze im Plan werden nie gemeldet. Der allgemeine Richtwert 10–20 warnt nicht mehr. */
 function mgLow(soll){const st=stats();if(!st.ses.length)return[];const first=st.ses[0].wk;const W=mgWeeks(5).slice(0,4).filter(x=>x.ws>=first);if(W.length<2)return[];soll=soll||mgSoll();
   return MG.map(([k,l])=>({k,l,soll:soll[k]||0,avg:W.reduce((a,x)=>a+(x.g[k]||0),0)/W.length})).filter(x=>x.soll>0&&x.avg<MG_PLAN_WARN*MG_PLAN_MIN*x.soll)}
+/* 3.26 B6 (@ Joschy): volle Arbeitssätze pro Muskelgruppe und Woche mit Zielband 8–12 (Training bis zum Muskelversagen, 2–3 Einheiten pro Woche).
+   - Jeder erledigte Arbeitssatz zählt voll für die Haupt-Muskelgruppe, egal ob mit Gewicht oder nur Körpergewicht (Klimmzug, Dips, Liegestütz) oder als Halte-Übung.
+   - Mitarbeit: Ziehen (Rücken-Übungen) zählt 0,5 für Bizeps, Drücken (Brust- und Schulterdrücken) 0,5 für Trizeps – wichtig für die Oberarme.
+   - Leichte Woche/Entlastung (60 %): diese Sätze zählen nicht – außer Übungen, die nur in Block 4 vorkommen und dort normal laufen (own4).
+     Wochen mit überwiegend leichten Einheiten sind „leicht“ und lösen keinen Hinweis aus. Ampel-leichter zählt normal (weiter bis zum Versagen).
+   - Griffkraft/Hängen und Ausdauer-Finisher zählen nicht. Aufwärmsätze sind ohnehin nicht im Verlauf der Arbeitssätze.
+   Hinweis: eine Gruppe mit Sätzen im Plan liegt in den letzten 2 abgeschlossenen normalen Wochen beide Male unter 8. */
+const MG_BAND=[8,12];
+const MG_PRESS=new Set(["ohp","ohpdb","arnold","pikepush","bandpress","kbpress","kbpushpress","pikeelev","landmine","dbohpstand","ohpuni","bbpushpress","zpress","packpress","wallhs"]);
+const MG_NOSEC=new Set(["cablefly","superman","supermanhold","facepull","cableface","snowangel"]);
+function mgSecOf(k){const m=mgOf(k);if(!m||MG_NOSEC.has(k))return null;if(m==="ruecken")return"bizeps";if(m==="brust"||MG_PRESS.has(k)||MG_PRESS.has((EX[k]||{}).base))return"trizeps";return null}
+function mgBandCountH(h,g){if(!hOk(h))return 0;const light=!!h.deload;const hg=typeof HG_KEYS!=="undefined"?HG_KEYS:[];let n=0;
+  for(const l of h.log){if(!l||!EX[l.ex]||!Array.isArray(l.sets))continue;if(light&&l.own4!==1)continue;if(hg.includes(l.ex)||l.ex==="farmer")continue;
+    const m=mgOf(l.ex);if(!m)continue;const m2=mgSecOf(l.ex);const c=l.sets.filter(sDone).length;if(!c)continue;g[m]=(g[m]||0)+c;if(m2)g[m2]=(g[m2]||0)+.5*c;n+=c}
+  return n}
+/* Wochen (Mo–So) von from bis to (Tagesschlüssel) oder die letzten n Wochen bis heute; light = mehr als die Hälfte der Einheiten leicht */
+function mgBandWeeks(from,to,n){let w0,w1=weekStart(new Date(dT(to||todayKey()))).getTime();if(n){w0=wkShift(w1,-(n-1))}else w0=weekStart(new Date(dT(from))).getTime();
+  const W=new Map();for(let w=w0;w<=w1;w=wkShift(w,1))W.set(w,{ws:w,g:{},n:0,nl:0,light:false});
+  for(const h of S.history){if(!hOk(h))continue;const w=weekStart(new Date(h.date)).getTime();const x=W.get(w);if(!x)continue;x.n++;if(h.deload)x.nl++;mgBandCountH(h,x.g)}
+  for(const x of W.values())x.light=x.n>0&&x.nl*2>x.n;return[...W.values()]}
+function mgBandLow(){const soll=mgSoll();const W=mgBandWeeks(null,null,9).slice(0,-1).filter(x=>x.n>0&&!x.light).slice(-2);if(W.length<2)return[];
+  return MG.filter(([k])=>soll[k]>0).map(([k,l])=>({k,l,v:W.map(x=>x.g[k]||0)})).filter(x=>x.v.every(v=>v<MG_BAND[0]))}
+function mgBandCard(){const W=mgBandWeeks(null,null,2);const cur=W[1],prev=W[0];const mx=16;const pc=v=>(Math.min(v,mx)/mx*100).toFixed(2)+"%";const f=v=>f1(v);
+  const lv=v=>!v?"lv0":v<MG_BAND[0]?"lv1":v<=MG_BAND[1]?"lv2":"lv3";const low=mgBandLow();
+  return`<div class="card" id="mgBand"><div class="row between" style="flex-wrap:wrap"><div class="label">Zielband ${MG_BAND[0]}–${MG_BAND[1]} Sätze pro Woche</div>${cur.light?`<span class="tag">leichte Woche</span>`:""}</div>
+   <div class="mglist">${MG.map(([k,l])=>{const v=cur.g[k]||0;return`<div class="mgrow" data-mgb="${k}"><span class="mgl">${l}</span><span class="mgbar"><i class="zone band" style="left:${pc(MG_BAND[0])};width:${pc(MG_BAND[1]-MG_BAND[0])}"></i><b class="${lv(v)}" style="width:${pc(v)}"></b></span><span class="num mgv">${f(v)}</span></div>`}).join("")}</div>
+   <div class="muted fine" id="mgBandPrev">Vorwoche${prev.light?" (leicht)":""}: ${MG.map(([k,l])=>`${l} ${f(prev.g[k]||0)}`).join(" · ")}</div>
+   ${low.length?`<div class="hint" id="mgBandHint"><b>2 Wochen unter ${MG_BAND[0]} Sätzen:</b> ${low.map(x=>`${x.l} (${x.v.map(f).join(" / ")})`).join(", ")}. Mit 3 Einheiten pro Woche oder einem Satz mehr bei einer Übung dieser Gruppe kommst du ins Zielband.${low.some(x=>x.k==="bizeps"||x.k==="trizeps")?" Für die Oberarme zählen auch Klimmzüge/Rudern (Bizeps) und Drücken/Dips (Trizeps) mit.":""}</div>`:""}
+   <div class="muted fine">Volle Arbeitssätze bis zum Muskelversagen, auch ohne Zusatzgewicht. Bizeps beim Ziehen und Trizeps beim Drücken zählen je ½ Satz mit. Sätze der leichten Woche (60 %) zählen nicht – außer Übungen, die nur in Block 4 vorkommen; leichte Wochen geben keinen Hinweis. Griffkraft/Hängen und Finisher zählen nicht.</div></div>`}
 function rmSeries(k){const out=[];for(const s of stats().ses){const v=s.rm[k];if(v!=null)out.push({t:s.t,v,i:s.i})}return out}
 function rmCounts(){const n={};for(const s of stats().ses)for(const k in s.rm)n[k]=(n[k]||0)+1;return n}
 /* Veränderung 4 Wochen: bester Wert der letzten 28 Tage gegenüber dem besten Wert der 28 Tage davor (fehlt der, der letzte ältere Wert) */
@@ -3202,10 +3254,10 @@ function mgView(){const st=stats();if(!st.ses.length)return emptyCard("Noch kein
   /* Stufen relativ zum Plan-Soll: unter 2 Einheiten/Woche · im Plan (2–3 Einheiten) · darüber. Gruppen ohne Plan-Sätze: neutral */
   const lo=k=>Math.round((soll[k]||0)*MG_PLAN_MIN);const lv=(v,k)=>!v?"lv0":!soll[k]?"lv1":v<lo(k)?"lv1":v<=soll[k]?"lv2":"lv3";
   const sl=MG.filter(([k])=>soll[k]>0).map(([k,l])=>`${l} ${soll[k]}`).join(" · ");
-  return`<div class="card" id="mgNow"><div class="row between" style="flex-wrap:wrap"><div class="label">Sätze diese Woche</div><span class="muted fine">${new Date(cur.ws).toLocaleDateString("de-DE",{day:"numeric",month:"short"})} – ${we.toLocaleDateString("de-DE",{day:"numeric",month:"short"})}</span></div>
+  return`${mgBandCard()}<div class="card" id="mgNow"><div class="row between" style="flex-wrap:wrap"><div class="label">Sätze diese Woche</div><span class="muted fine">${new Date(cur.ws).toLocaleDateString("de-DE",{day:"numeric",month:"short"})} – ${we.toLocaleDateString("de-DE",{day:"numeric",month:"short"})}</span></div>
    <div class="mglist">${MG.map(([k,l])=>{const v=cur.g[k]||0;return`<div class="mgrow" data-mg="${k}"><span class="mgl">${l}</span><span class="mgbar">${soll[k]?`<i class="zone" title="Soll laut Plan: ${soll[k]} Sätze pro Durchgang" style="left:${pc(lo(k))};width:${pc(soll[k]-lo(k))}"></i>`:""}<b class="${lv(v,k)}" style="width:${pc(Math.min(v,mx))}"></b></span><span class="num mgv">${v}</span></div>`}).join("")}</div>
    <div class="muted fine" id="mgSoll"><span class="zkey" aria-hidden="true"></span> Markierung = Soll laut deinem Plan (2–3 Einheiten pro Woche, Block ${progBlock()}, deine Geräte). Sätze pro Durchgang A+B+C: ${sl||"–"}.</div>
-   <div class="muted fine">Gezählt: erledigte Arbeitssätze ohne Aufwärmsätze, je Übung bei der Haupt-Muskelgruppe, Halte-Übungen ja, Ausdauer-Finisher nein. Info: Allgemeiner Richtwert 10–20 Sätze pro Woche.</div>
+   <div class="muted fine">Gezählt: erledigte Arbeitssätze ohne Aufwärmsätze, je Übung bei der Haupt-Muskelgruppe, Halte-Übungen ja, Ausdauer-Finisher nein. Info: Allgemeiner Richtwert 10–20 Sätze pro Woche; dein Zielband oben (8–12) gilt für Sätze bis zum Muskelversagen.</div>
    ${low.length?`<div class="hint" id="mgLow"><b>Weniger als im Plan:</b> ${low.map(x=>`${x.l} Ø ${f1(x.avg)} pro Woche (Soll laut Plan: ${x.soll} Sätze pro Durchgang)`).join(", ")}. In den letzten Wochen sind Einheiten ausgefallen – mit 2–3 Einheiten pro Woche passt es wieder.</div>`:""}</div>
   <div class="card" id="mgHist"><div class="label">Letzte 8 Wochen</div>
    <div class="mgtab" role="table" aria-label="Sätze pro Muskelgruppe in den letzten 8 Wochen"><div class="mgr mgh" role="row"><span role="columnheader">KW</span>${W.map((w,i)=>`<span role="columnheader" class="${i===7?"now":""}">${isoWeek(w.ws)}</span>`).join("")}</div>
@@ -3336,6 +3388,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   <div class="card"><div class="field"><span class="label">Trainings pro Woche</span><div class="seg">${[2,3].map(n=>`<button data-goal="${n}" aria-pressed="${st.goal===n}">${n}× pro Woche</button>`).join("")}</div></div>
    <div class="field"><span class="label">Pausenlänge</span><div class="seg">${[[.8,"Kürzer"],[1,"Normal"],[1.2,"Länger"]].map(([f,l])=>`<button data-rf="${f}" aria-pressed="${st.restF===f}">${l}</button>`).join("")}</div></div>
    <div class="field"><span class="label">Signal am Ende der Pause</span><div class="seg"><button id="tSound" aria-pressed="${st.sound}">Ton ${st.sound?"an":"aus"}</button><button id="tVib" aria-pressed="${st.vib}">Vibration ${st.vib?"an":"aus"}</button></div></div>
+   <div class="field" id="volKeyField"><span class="label">Lauter-Taste = Satz erledigt</span><div class="seg"><button data-volk="1" aria-pressed="${st.volKey!==false}">An</button><button data-volk="0" aria-pressed="${st.volKey===false}">Aus</button></div><span class="muted" style="font-size:12.5px">Im laufenden Training auf dem Satz-Bildschirm: Lauter-Taste = „Satz erledigt“, beim letzten Satz = „Passend“ (für Leicht/Hart tippen). Kurze Vibration und Meldung als Bestätigung. Leiser-Taste, Pause, Menüs und außerhalb des Trainings: Lautstärke wie immer. Nur in der Android-App.</span></div>
    <div class="field"><span class="label">Sprachassistent</span><div class="seg">${[["jai","JAI"],["phone","Handy-Stimme"],["off","Aus"]].map(([v,l])=>`<button data-vm="${v}" aria-pressed="${voiceMode()===v}">${l}</button>`).join("")}</div><span class="muted" style="font-size:12.5px">JAI ist dein KI-Trainer mit eigener Stimme. Funktioniert offline.</span></div>
    <div class="field"><span class="label">Mini-Fenster beim Verlassen</span><div class="seg"><button data-pip="1" aria-pressed="${st.pip!==false}">An</button><button data-pip="0" aria-pressed="${st.pip===false}">Aus</button></div><span class="muted" style="font-size:12.5px">Wechselst du während des Trainings in eine andere App, läuft der Timer als kleines Fenster über anderen Apps weiter (Android 8+).</span></div>
    <div class="field"><span class="label">Timer-Benachrichtigung</span><div class="seg"><button data-ntf="1" aria-pressed="${st.notif!==false}">An</button><button data-ntf="0" aria-pressed="${st.notif===false}">Aus</button></div><span class="muted" style="font-size:12.5px">Zeigt Pause und Satz in der Benachrichtigungsleiste und meldet das Pausenende auch, wenn die App im Hintergrund ist.</span></div>
@@ -3372,6 +3425,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   $("#tSound").onclick=()=>{st.sound=!st.sound;save();renderSet()};$("#tVib").onclick=()=>{st.vib=!st.vib;save();renderSet()};
   for(const b of document.querySelectorAll("[data-cw]"))b.onclick=()=>{const p=prog();p.block=+b.dataset.cw;p.done=[];S.pick=null;save();renderSet();toast("Jetzt Block "+b.dataset.cw+" · Einheit A")};
   for(const b of document.querySelectorAll("[data-wsets]"))b.onclick=()=>{st.warmSets=b.dataset.wsets==="1";save();renderSet()};
+  for(const b of document.querySelectorAll("[data-volk]"))b.onclick=()=>{st.volKey=b.dataset.volk==="1";save();renderSet();volSync()};
   for(const b of document.querySelectorAll("[data-pip]"))b.onclick=()=>{st.pip=b.dataset.pip==="1";save();renderSet();nativeState(true)};
   for(const b of document.querySelectorAll("[data-ntf]"))b.onclick=()=>{st.notif=b.dataset.ntf==="1";save();renderSet();nativeState(true)};
   for(const b of document.querySelectorAll("[data-vm]"))b.onclick=()=>{st.voiceMode=b.dataset.vm;st.voice=b.dataset.vm!=="off";save();renderSet()};
@@ -3488,7 +3542,7 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
   {const d=AN.pushup;if(d){const m=(f)=>d.A[f]+(d.B[f]-d.A[f])*.75;d.K2=[{t:.75,torso:m("torso"),thigh:m("thigh")-2,shin:m("shin")-2}];d._m319=1}}
   if(AN.bbpushpress){const d=AN.bbpushpress;d.A.neck=0;d.B.neck=4;d.K=[{t:.22,neck:-14,hand:[16,14]},{t:.5,neck:-7,hand:[11.5,34]}]}/* bar in front of the face like the press */}
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.25",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.26",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",
@@ -3725,14 +3779,17 @@ function parseBackup(t){let d;try{d=JSON.parse(String(t).replace(/^﻿/,""))}cat
   return{st,n:st.history.length,created:d.created||null,name:(st.profile&&st.profile.name)||""}}
 /* 3.0 fields, validated tolerantly: anything odd is dropped (or re-derived), never the history itself. Older backups get S.prog here (migration). */
 function sanitize3(st){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);const fin=v=>typeof v==="number"&&isFinite(v);
-  for(const h of st.history){for(const l of h.log){if(l.eff!=null&&!EFF[l.eff])delete l.eff;if(l.own4!=null&&l.own4!==1)delete l.own4}
+  for(const h of st.history){for(const l of h.log){if(l.eff!=null&&!EFF[l.eff])delete l.eff;if(l.own4!=null&&l.own4!==1)delete l.own4;
+      if(l.z!=null&&!(Array.isArray(l.z)&&l.z.length===2&&l.z.every(v=>fin(v)&&v>=0&&v<=600)&&l.z[0]<=l.z[1]))delete l.z;/* 3.26 B2 */
+      for(const s of l.sets)if(obj(s)){if(s.at!=null&&!(fin(s.at)&&s.at>0))delete s.at;if(s.rp!=null&&!(fin(s.rp)&&s.rp>=0&&s.rp<=7200))delete s.rp}}
+    if(h.note!=null){const n=typeof noteNorm==="function"?noteNorm(h.note):"";if(n)h.note=n;else delete h.note}/* 3.26 B4 */
     if(h.warmup!=null){h.warmup=Array.isArray(h.warmup)?h.warmup.filter(x=>obj(x)&&EX[x.ex]&&Array.isArray(x.sets)).map(x=>({ex:x.ex,sets:x.sets.filter(s=>obj(s)&&fin(+s.w)&&fin(+s.r))})):[];if(!h.warmup.length)delete h.warmup}}
-  if(st.settings&&typeof st.settings.warmSets!=="boolean")delete st.settings.warmSets;
+  if(st.settings&&typeof st.settings.warmSets!=="boolean")delete st.settings.warmSets;if(st.settings&&st.settings.volKey!=null&&typeof st.settings.volKey!=="boolean")delete st.settings.volKey;/* 3.26 B9 */
   if(st.plat!=null){if(!obj(st.plat))delete st.plat;else for(const k of Object.keys(st.plat)){const v=st.plat[k];if(!EX[k]||!obj(v))delete st.plat[k];else for(const f of["reset","later"])if(v[f]!=null&&(typeof v[f]!=="string"||isNaN(new Date(v[f]))))delete v[f]}}
   if(st.rr!=null){if(!obj(st.rr))delete st.rr;else for(const k of Object.keys(st.rr)){const v=st.rr[k];if(!EX[k]||!Array.isArray(v)||v.length!==2||!v.every(x=>Number.isInteger(x)&&x>0&&x<=300)||v[0]>v[1])delete st.rr[k]}}
   const ss=st.session;if(ss){if(ss.wu!=null&&!(obj(ss.wu)&&EX[ss.wu.ex]&&Array.isArray(ss.wu.sets)&&ss.wu.sets.length===WU.length&&ss.wu.sets.every(obj)))delete ss.wu;
     if(ss.wuPrev!=null){ss.wuPrev=Array.isArray(ss.wuPrev)?ss.wuPrev.filter(x=>obj(x)&&EX[x.ex]&&Array.isArray(x.sets)).map(x=>({ex:x.ex,sets:x.sets.filter(s=>obj(s)&&fin(+s.w)&&fin(+s.r))})).filter(x=>x.sets.length):[];if(!ss.wuPrev.length)delete ss.wuPrev}
-    for(const l of ss.log)if(l.eff!=null&&!EFF[l.eff])delete l.eff;if(ss.effFor!=null&&!(Number.isInteger(ss.effFor)&&ss.effFor>=0&&ss.effFor<ss.log.length))delete ss.effFor;if(ss.unit==null)ss.unit=!ss.quick}
+    for(const l of ss.log)if(l.eff!=null&&!EFF[l.eff])delete l.eff;if(ss.note!=null&&typeof ss.note!=="string")delete ss.note;if(ss.restStart!=null&&!fin(ss.restStart))delete ss.restStart;if(ss.effFor!=null&&!(Number.isInteger(ss.effFor)&&ss.effFor>=0&&ss.effFor<ss.log.length))delete ss.effFor;if(ss.unit==null)ss.unit=!ss.quick}
   st.extras=exNorm(st.extras);/* 3.5 Extras: tolerant, alte Backups ohne Feld = gesperrt */
   st.riege=rgNorm(st.riege);/* Riege: alte Backups ohne Feld = kein Charakter */
   st.daily=dlyNorm(st.daily);if(st.settings&&typeof st.settings.autoDeload!=="boolean")delete st.settings.autoDeload;/* 3.24: alte Backups ohne Feld = keine Checks, Standardwerte */
@@ -4314,7 +4371,7 @@ applyTheme(curTheme());
 go("home");
 if(!(S.profile&&S.profile.name))openOnboarding();
 if(S.session&&S.session.restEnd&&S.session.restEnd>Date.now()){openTrain();$("#rest").hidden=false;renderRest()}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TAB==="hist")drawChart();if(!document.hidden&&window.appResume)window.appResume()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TAB==="hist")drawChart();if(!document.hidden&&window.appResume)window.appResume();volSync()});
 nativeState(true);
 splashRun();
 /* 3.3 (@ Joschy): headings with one long word (SCHULTERKREISEN next to the yoga ring, long exercise names at 360 px or with large

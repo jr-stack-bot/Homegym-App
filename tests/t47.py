@@ -30,7 +30,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},locale='de-DE',timezone_id='Europe/Berlin');pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.25','string',5],f'Version 3.25 (Text), Backup-Format bleibt 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.26','string',5],f'Version 3.26 (Text), Backup-Format bleibt 5 {v}')
         # ---------- 9a) Migration ----------
         await put(pg,BASE)
         r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return st.daily}")
@@ -41,7 +41,7 @@ async def main():
         chk(json.loads(raw1)==json.loads(raw2),'Migration idempotent (zweiter Start ändert nichts)')
         r=await pg.evaluate("""()=>dlyNorm({v:7,cfg:{glass:99,glassT:3,wDay:9,bed:'25:00',wake:'06:00',rem:'ja',remT:'21:30',gLo:80,gHi:70,rate:5},
           days:{'2026-02-30':{sl:7},'2026-03-01':{sl:7.3,en:9,mk:3,wa:-1,td:'x',amp:{l:'r',c:'lite'},foo:1},'2026-03-02':{},'2026-03-03':'kaputt'},rem:'gestern'})""")
-        chk(r['cfg']=={'glass':10,'glassT':12,'wDay':1,'bed':'22:15','wake':'06:00','rem':True,'remT':'21:30','gLo':80,'gHi':80,'rate':.5,'ampRef':'own'} and r['days']=={'2026-03-01':{'sl':7.5,'mk':3,'amp':{'l':'r','c':'lite'}}} and 'rem' not in r,
+        chk(r['cfg']=={'glass':10,'glassT':12,'wDay':1,'bed':'22:15','wake':'06:00','rem':True,'remT':'21:30','gLo':80,'gHi':80,'rate':.5,'ampRef':'own','mrem':True,'mremT':'06:00'} and r['days']=={'2026-03-01':{'sl':7.5,'mk':3,'amp':{'l':'r','c':'lite'}}} and 'rem' not in r,
             f'kaputte Werte fallen weg bzw. Standard, gültige bleiben {r}')
         # ---------- 1) Morgen-Check ----------
         r=await pg.evaluate("()=>({form:!!document.querySelector('#dlyCard.dlyform'),first:document.querySelector('#v-home').children[1].id,sl:$('#dSl').textContent,sug:$('#dSlHint').textContent,cards:[...document.querySelectorAll('#v-home > .card')][0].id})")
@@ -227,9 +227,10 @@ async def main():
             prof:a.profil,ziele:a.ziele,zyk:a.zyklus,secret:['extras','riege','unlocked','arvid','COS_HASH','kennwort','"theme"'].filter(x=>j.toLowerCase().includes(x.toLowerCase())),hash:typeof COS_HASH!=='undefined'&&j.includes(String(COS_HASH)),
             nameKey:'name' in a.profil||j.includes('"name":"Joschy"'),fn:[f.name,f.mime,g.name,g.mime],csv:g.text.split(String.fromCharCode(13,10)).filter(Boolean),old:c.trainings[0].datum,ver:a.appVer}}""")
         print('  Export',r['keys'],r['zr'],r['n'],r['tr'])
-        chk(r['ver']=='3.25' and r['zr']['tage']==28 and r['n'][0]==28 and r['n'][1]==84 and r['n'][2]>=71 and r['tr']==[2,3,3],f'Zeitraum 4 Wochen / 12 Wochen / alles (Tage, Trainings) {r["n"]} {r["tr"]}')
+        chk(r['ver']=='3.26' and r['zr']['tage']==28 and r['n'][0]==28 and r['n'][1]==84 and r['n'][2]>=71 and r['tr']==[2,3,3],f'Zeitraum 4 Wochen / 12 Wochen / alles (Tage, Trainings) {r["n"]} {r["tr"]}')
         t=r['t0'];u=t['uebungen'][0]
-        chk(t['einheit']=='B' and t['leichteWoche'] is True and t['block']==4 and t['dauerMin']==55 and u['key']=='chestrow' and u['saetze']==[{'kg':30,'wdh':10},{'kg':30,'wdh':9}] and u['volumenKg']==570 and u['anstrengung']=='hart' and t['volumenKg']==570 and t['uebungen'][1]['saetze']==[{'kg':0,'sek':40}],f'Trainings: Übung, Sätze, Wdh., kg, Volumen, Dauer, leichte Woche, Anstrengung {t}')
+        # 3.26 (B2): jeder Satz trägt zusätzlich seine Nummer (nr) – Werte sonst unverändert
+        chk(t['einheit']=='B' and t['leichteWoche'] is True and t['block']==4 and t['dauerMin']==55 and u['key']=='chestrow' and [{k:v for k,v in x.items() if k!='nr'} for x in u['saetze']]==[{'kg':30,'wdh':10},{'kg':30,'wdh':9}] and [x['nr'] for x in u['saetze']]==[1,2] and u['volumenKg']==570 and u['anstrengung']=='hart' and t['volumenKg']==570 and t['uebungen'][1]['saetze']==[{'nr':1,'kg':0,'sek':40}],f'Trainings: Übung, Sätze, Wdh., kg, Volumen, Dauer, leichte Woche, Anstrengung {t}')
         L=r['last']
         chk(L['schlafH']==6.2 and L['ampel']=='gelb' and L['leichtereEinheit']=='angenommen' and L['wasserGlaeser']==10 and L['wasserZielGlaeser']==12 and L['trainings']==1,f'Tage: Schlaf, Energie, Kater, Wasser, Ampel, leichte Einheit angenommen {L}')
         chk(r['ziele']['gewichtKg']=={'von':74,'bis':75,'tempoKgProMonat':.5,'hinweisAbKgProMonat':.75} and r['zyk']['leichteWoche4'] is True and 'block' in r['zyk'] and r['prof']['koerpergewichtAktuellKg']==71.5,'Kopf: Ziele, Zyklus, Profil-Basisdaten')

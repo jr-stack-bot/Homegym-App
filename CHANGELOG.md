@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.26
+Verbesserungen aus der Vorschlagsliste nach 3.24 (Joschy: „Alles umsetzen“, Teil 2). Training bis zum Muskelversagen bleibt die Regel, der Plan ist unverändert (Vorschlag „Hauptübungen häufiger“ separat).
+- **Aktivität schnell eintragen**: Kampfsport (Verein), Yoga-Kurs, Laufen oder Sonstiges mit Dauer und Härte 1–5 in 3 Taps von der Startseite („+ Aktivität“ → Art → Speichern; Dauer/Härte vom letzten Mal, „Gestern“ möglich). Eigene Zeile „Aktiv“ im Alltag-Raster (auch Yoga/Kampf aus der App), Hinweis in der Ampel („Gestern Kampfsport 90 min (Härte 4), Muskelkater 4 …“ – die Ampel-Farbe bleibt aus Schlaf/Energie/Kater), eigener Zusammenhang „Aktivität → Kater/Energie am nächsten Morgen“.
+- **Notizen** je Tag (im Morgen-Check, aufklappbar) und je Training (Fertig-Bildschirm, im Verlauf bearbeitbar), Liste „Notizen“ in Alltag, im Export.
+- **Export erweitert** (format 2): neues Format „CSV · pro Satz“ (eine Zeile je Arbeits-/Aufwärmsatz, aus denselben Daten wie die JSON), Yoga-, Kampf- und Hang-Einheiten, Aktivitäten, Notizen, Ziel-Wiederholungen und „im Ziel“ je Satz, tatsächliche Pausen und Abstände zwischen den Sätzen (ab jetzt aufgezeichnet), geschätztes 1RM der Hauptübungen je Woche, Sätze pro Muskel und Woche. Tages-CSV mit neuen Spalten am Ende, Ortszeit wie in 3.25.
+- **Zielband 8–12 Sätze pro Muskel und Woche** (Verlauf › Muskeln): volle Arbeitssätze, Körpergewichtsübungen zählen voll, Bizeps beim Ziehen und Trizeps beim Drücken je ½, Sätze der leichten Woche (60 %) zählen nicht (außer Block-4-Übungen mit eigener Steigerung), Hängen/Finisher nicht; Hinweis, wenn eine Gruppe 2 normale Wochen unter 8 liegt.
+- **Morgen-Erinnerung** „Morgen-Check (20 s)“ nach dem Wecker (Standard 6:00, abschaltbar): eigener nativer Alarm mit eigenem Kanal und eigener ID, Standardwerte auch nach dem Update, kommt nicht, wenn der Check an dem Tag schon eingetragen ist.
+- **„Satz erledigt“ per Lauter-Taste** (abschaltbar): nur im laufenden Training auf dem Satz-Bildschirm; beim letzten Satz = „Passend“. Leiser-Taste, Pause, Menüs und außerhalb des Trainings regeln wie immer die Lautstärke. Vibration und kurze Meldung als Bestätigung.
+- **Letzter Satz**: Überschrift „Letzter Satz – Ziel 6–8 – wie war's?“ über den Bewertungsknöpfen, kleinere Animation bei niedrigen Bildschirmen (360×640).
+- Datenmodell tolerant und idempotent (`daily.days[].act/note`, `daily.cfg.mrem/mremT`, `history[].note`, `log[].z`, Satz `at`/`rp`, `settings.volKey`), Backup-Format bleibt 5; 3.25 liest ein 3.26-Backup (neue Felder werden dort ignoriert). Keine neuen Berechtigungen. Neuer Test t49. Version 3.26 (versionCode 41).
+
 ## 3.25
 Verbesserungen aus der Vorschlagsliste nach 3.24 (Joschy: „Alles umsetzen“, Teil 1 von 3). Training bis zum Muskelversagen bleibt die Regel, Texte und Anstrengungslogik richten sich danach.
 - **Satz-Bildschirm einhändig**: Stepper und „Satz erledigt“ stehen fest unten über der Timer-Leiste (360×640 und 360×780 ohne Scrollen), der Wiederholungs-Stepper ragt bei 360 px nicht mehr über den Rand, erledigte Aufwärmsätze klappen ein.

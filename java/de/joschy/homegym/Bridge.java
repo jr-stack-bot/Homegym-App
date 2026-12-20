@@ -1,4 +1,4 @@
-/* Homegym 2.3 · 3.24 · @ Joschy */
+/* Homegym 2.3 · 3.24 · 3.26 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -114,13 +114,19 @@ public class Bridge {
         try {
             JSONObject o = new JSONObject(json);
             android.content.SharedPreferences sp = Reminder.prefs(c);
-            if (o.optBoolean("on", false) && o.optBoolean("ask", false) && !sp.getBoolean("remAsked", false) && a instanceof MainActivity) {
+            JSONObject q = o.optJSONObject("mrem");
+            boolean any = o.optBoolean("on", false) || (q != null && q.optBoolean("on", false));
+            if (any && o.optBoolean("ask", false) && !sp.getBoolean("remAsked", false) && a instanceof MainActivity) {
                 sp.edit().putBoolean("remAsked", true).apply();
                 ((MainActivity) a).askNotificationPermission();
             }
         } catch (Throwable t) { }
         return Reminder.status(c);
     }
+
+    /** 3.26 B9: true = the web app is on the set screen of a running training and wants the volume-up key ("Satz erledigt"). */
+    @JavascriptInterface
+    public void setVolKey(boolean on) { MainActivity.volKey = on; }
 
     @JavascriptInterface
     public String reminderStatus() { return Reminder.status(a.getApplicationContext()); }
