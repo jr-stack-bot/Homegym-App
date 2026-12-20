@@ -30,11 +30,12 @@ async def main():
             for rf in [.8,1,1.2]:
                 t=await pg.evaluate("""([g,rf])=>{S.profile.gear=eval(g);const o=[];for(let w=1;w<=4;w++)for(const d of DAYS){S.settings.restF=.8;const r8=planItems(d,false,w).find(x=>x.hfin);
                   S.settings.restF=rf;const it=planItems(d,false,w);const hf=it.filter(x=>x.hfin);
-                  const fit=r8&&!hf.length?estSecs([...it,{...r8,sets:Math.min(2,r8.sets)}],false)<=3540:null;
+                  const fit=r8&&!hf.length?estSecs([...it,{...r8,sets:Math.min(2,r8.sets)}],false)<=fhLimit(d):null;/* 3.27b: B-Tag 62 min */
                   o.push({c:w+d,m:estMinFull(d,false,w),hf:hf.length,hk:hf[0]&&hf[0].ex,last:!hf.length||it[it.length-1].hfin,inPool:!hf.length||DAYHOLD[d].includes(hf[0].ex),fit})}return o}""",[g,rf])
-                worst=max(x['m'] for x in t);seen+=sum(x['hf'] for x in t);print(g,rf,'max min',round(worst,1),'mit Halte-Bonus',sum(x['hf'] for x in t),'/ 12')
+                worst=max(x['m'] for x in t if not x['c'].endswith('B'));worstB=max(x['m'] for x in t if x['c'].endswith('B'))  # 3.27b: B-Tag darf bis 62 min (Joschy: „Beides, bis ca. 62 min“)
+                seen+=sum(x['hf'] for x in t);print(g,rf,'max min',round(worst,1),'B',round(worstB,1),'mit Halte-Bonus',sum(x['hf'] for x in t),'/ 12')
                 assert all(x['hf']<=1 and x['last'] and x['inPool'] and x['fit'] is not True for x in t),t
-                assert worst<60,t
+                assert worst<60 and worstB<=62,t
             if g=='[]':assert sum(x['hf'] for x in t)>=6,'ohne Geräte: Halte-Bonus in den meisten Einheiten'
         assert seen>=40,seen
         await pg.evaluate("()=>{S.profile.gear=[...JOSCHYGEAR];S.settings.restF=1;save()}")

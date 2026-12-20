@@ -132,7 +132,7 @@ python3 tests/t36.py     # JAI: Namen der Übungen/Haltungen: Pause einmal „Al
 python3 tests/t37.py     # Kurzhantel-Set: Migration, Rundung auf vorhandene Paare, max. 25 kg, Plan wie 3.6; Start-Animation, Gold-Glanz
 python3 tests/t38.py     # Hanteln in den Animationen: Kurzhantel je Gewicht, Rand/Boden bei 25 kg, Scheiben + Farben, Stange Silber/Gold, Backup, Icon-Safe-Zone
 python3 tests/t39.py     # Start-Animation im Gym-Raum: Raum, Ablage mit 10 Paaren, Wand (Neon, Uhr, Tafel, Urkunde), Dauer 7,8 s, Haltephase, weiches Ausblenden, Tippen, reduzierte Bewegung, Ladezeit
-python3 tests/t40.py     # Aufwärmen 10 min: Crosstrainer zuerst, wechselnde Übungen je Tag, Neuladen, Geräte, Animationen, Hauptübungen wie 3.12, max. 59 min; Kategorie „Aufwärmen“ (Bibliothek, Dehnen, Pool, Ruck/Boden/Wand)
+python3 tests/t40.py     # Aufwärmen 10 min: Crosstrainer zuerst, wechselnde Übungen je Tag, Neuladen, Geräte, Animationen, Hauptübungen wie 3.12, max. 59 min (B-Tag komplett 62 min); Kategorie „Aufwärmen“ (Bibliothek, Dehnen, Pool, Ruck/Boden/Wand)
 python3 tests/t41.py     # Kämpfen: Kategorie/Übungsdaten, Animationen (Ruck/Boden/Sack), Kampf-Einheit 1×/Woche, <= 59 min, Kurz ~30, Schwerpunkt, Runden-Timer, Partner, Geräte, Migration/Backup, Kreidetafel, Kraftplan exakt wie 3.14
 python3 tests/t43.py     # JAI 3.17: Ansage-Reihenfolge Kampf (solo/Partner), Timer, Aufwärmen, Yoga, Hang; alle 95 neuen IDs, keine Überlagerung, JAI aus still
 python3 tests/t44.py     # Kurzhanteln 3.18: Paare 22,5/25 kg vorhanden, Plan steigert bis 25 kg, Migration 3.17 -> 3.18 idempotent, Backup v5
@@ -154,7 +154,7 @@ Aktuell: **3.27**. Details in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Wichtigste Neuerungen |
 |---|---|
-| 3.27 | Neuer Plan: feste Hauptübung je Tag (A Bankdrücken, B Kreuzheben, C Kniebeuge, Variante je Block), +1 Curl-Satz am B-Tag, Block 4 = Block 3 mit 60 %, Kreuzheben/schwere Kniebeuge letzter Satz bis zum Technikbruch |
+| 3.27 | Neuer Plan: feste Hauptübung je Tag (A Bankdrücken, B Kreuzheben, C Kniebeuge, Variante je Block), +1 Curl-Satz und Hip Thrust am B-Tag (B bis 62 min), Block 4 = Block 3 mit 60 %, Kreuzheben/schwere Kniebeuge letzter Satz bis zum Technikbruch |
 | 3.26 | Aktivität schnell eintragen (Kampfsport, Yoga-Kurs, Laufen …), Notizen je Tag und Training, Export mit CSV pro Satz, Yoga/Kampf/Hang, Pausen und 1RM, Zielband 8–12 Sätze je Muskel, Morgen-Erinnerung 6:00, „Satz erledigt“ per Lauter-Taste, Ziel beim letzten Satz sichtbar |
 | 3.25 | Satz-Bildschirm einhändig („Satz erledigt“ fest unten, Bewertung leicht/passend/hart direkt beim letzten Satz), „hart“ blockiert die Steigerung nicht mehr, Block-4-Übungen mit Steigerung, Ampel mit persönlichem Schlaf-Schnitt, Backup-Erinnerung und Warnung bei Speicherfehler, Wasser-Flasche, „pünktlich im Bett“, Export mit Ortszeit, Einstellungen gegliedert |
 | 3.24 | Morgen-Check (Schlaf, Energie, Muskelkater, Wasser-Gläser, Gewicht 1× pro Woche), Ampel mit Vorschlag für eine leichtere Einheit, Block 4 automatisch leichte Woche (60 %), tägliche Erinnerung „Handy weg“ (21:45, auch bei geschlossener App), Gewichtsziel 74–75 kg mit Trend-Hinweis, Übersicht „Alltag“ mit Zusammenhängen, Verlauf-Export (JSON/CSV) zum Teilen |

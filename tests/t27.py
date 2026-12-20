@@ -255,8 +255,9 @@ async def main():
         for g in ['[...JOSCHYGEAR]','ALLGEAR','[...JOSCHYGEAR,"kb"]','[]']:
             for rf in [1,1.2]:
                 t=await pg.evaluate("""([g,rf])=>{S.profile.gear=eval(g);S.settings.restF=rf;const o=[];for(let w=1;w<=4;w++)for(const d of DAYS){const it=planItems(d,false,w);o.push({c:w+d,m:estMinFull(d,false,w),ws:wsOn(it),base:estBase(it,false)})}return o}""",[g,rf])
-                worst=max(x['m'] for x in t);print('6',g,rf,'max',round(worst,1),'warm-up sets in',sum(1 for x in t if x['ws']),'of 12')
-                chk(worst<=60 and all((x['base']==600+225) if x['ws'] else x['base']==600 for x in t),'6 all 12 units <= 60 min '+g+' restF '+str(rf))
+                worst=max(x['m'] for x in t if not x['c'].endswith('B'));worstB=max(x['m'] for x in t if x['c'].endswith('B'))  # 3.27b: B-Tag komplett bis 62 min (Joschy: „Beides, bis ca. 62 min“)
+                print('6',g,rf,'max',round(worst,1),'B',round(worstB,1),'warm-up sets in',sum(1 for x in t if x['ws']),'of 12')
+                chk(worst<=60 and worstB<=62 and all((x['base']==600+225) if x['ws'] else x['base']==600 for x in t),'6 all 12 units <= 60 min (B <= 62) '+g+' restF '+str(rf))
         await pg.evaluate("()=>{S.profile.gear=[...JOSCHYGEAR];S.settings.restF=1;save()}")
 
         # ===== 7) BACKUP roundtrip with all new fields + tolerant validation =====

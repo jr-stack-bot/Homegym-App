@@ -29,6 +29,10 @@ U='http://127.0.0.1:8871/index.html?nosplash=1';UR='http://127.0.0.1:8872/index.
 fails=[]
 # 3.27 (B5): neuer Plan. Die Vergleichs-Version läuft mit dem neuen Plan (PROGRAM) und den neuen Tages-Pools (Beine hinten → B, hintere Schulter → A):
 # verglichen wird so weiter die Logik (Ersetzen, Kürzen auf ≤ 59 min, Kurz-Training, Bonus), nicht der alte Übungsplan.
+# 3.27b (Joschy: „Beides, bis ca. 62 min“): Der B-Tag hat komplett eine eigene Grenze von 62 min und schützt Curl 4/Hip Thrust 2 (FH_DAYLIM/FH_KEEP).
+# Der Vergleich mit der alten Version prüft die Kürzungslogik ohne diese Sonderregel (NOB); mit Regel gelten A/C ≤ 59, B komplett ≤ 62, Kurz ≤ 59 (Details in t50).
+NOB="()=>{window.__fhB=[FH_DAYLIM.B,FH_KEEP.B];delete FH_DAYLIM.B;delete FH_KEEP.B}"
+RESB="()=>{FH_DAYLIM.B=window.__fhB[0];FH_KEEP.B=window.__fhB[1]}"
 INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
   if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
 def chk(c,msg):
@@ -176,13 +180,26 @@ async def main():
             f"Bibliothek: Reiter „Aufwärmen“ neben Kraft/Yoga, Filter Bereich und Art (Dehnen mit Abzeichen), Übungsblatt mit Animation, Atmung, Achtung ({n_all}/{n_s}/{n_b} {exp} Abzeichen {badge} Animation {anim} Kraft {nk})")
         # 7) Hauptübungen gegen 3.12, 59 min
         p2=await ctx.new_page();await p2.goto(UR);await p2.wait_for_timeout(400);await p2.evaluate(PROFILE);await p2.wait_for_timeout(700)
-        await p2.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'));cur=await pg.evaluate(DUMP);ref=await p2.evaluate(DUMP);await p2.close()
+        await p2.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'));curB=await pg.evaluate(DUMP);await pg.evaluate(NOB);cur=await pg.evaluate(DUMP);await pg.evaluate(RESB);ref=await p2.evaluate(DUMP);await p2.close()
         p3=await ctx.new_page();await p3.goto(UR13);await p3.wait_for_timeout(400);await p3.evaluate(PROFILE);await p3.wait_for_timeout(700);await p3.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'));ref13=await p3.evaluate(DUMP);await p3.close()
         d13=[k for k in cur if cur[k]!=ref13.get(k)]
         chk(len(ref13)==len(cur)==11520 and not d13,f'3.14 gegen 3.13 (releases/Homegym-3.13.apk): alle {len(cur)} Einheiten mit identischen Übungen, Sätzen, Wdh. und Zeitansatz {d13[:3]}')
-        over=[(k,round(v[0]/60,1)) for k,v in cur.items() if v[0]>3540];prot=[];side=[];fin1=[];blk=[];quick=[];nb=nb0=0
+        over=[(k,round(v[0]/60,1)) for k,v in curB.items() if v[0]>(3720 if k.endswith('|B|false') else 3540)];onlyB=[k for k in cur if cur[k]!=curB[k] and not k.endswith('|B|false')];prot=[];side=[];fin1=[];blk=[];quick=[];nb=nb0=0
+        # 3.27b: B komplett läuft mit eigener 62-min-Grenze (Curl 4/Hip Thrust 2 geschützt, Rudern gibt nach) und ist nicht mehr mit der 59-min-Logik
+        # von 3.12 vergleichbar (die ohne die Regel bei längeren Pausen z. B. Klimmzüge auf 2 kürzt). Geprüft wird B komplett deshalb mit eigenen Regeln:
+        # Hauptübung (Platz 0) und Griff-/Hang-Block exakt wie 3.12, nie 1 Satz, ≤ 62 min, nie weniger Sätze je Platz als ohne die Regel (Platz 2 = Rudern ausgenommen).
+        bB=[]
+        for k in [k for k in curB if k.endswith('|B|false')]:
+            a_=curB[k][1];r_=ref[k][1];n_=cur[k][1]
+            if a_[0][:4]!=r_[0][:4] or [x[:4] for x in a_ if x[5]=='blk']!=[x[:4] for x in r_ if x[5]=='blk']:bB.append((k,'Platz0/blk'))
+            if any(x[1]<2 for x in a_ if x[5]!='blk'):bB.append((k,'1 Satz'))
+            if curB[k][0]>3720:bB.append((k,'>62'))
+            ns=[x for x in n_ if not x[5]];as_=[x for x in a_ if not x[5]]
+            if len(as_)<len(ns) or any(i!=2 and x[1]<y[1] for i,(x,y) in enumerate(zip(as_,ns))):bB.append((k,'weniger als ohne Regel',as_,ns))
+        chk(not bB,f'3.27b B komplett ({sum(1 for k in curB if k.endswith("|B|false"))} Einheiten): Hauptübung und Griff-Block wie 3.12, nie 1 Satz, ≤ 62 min, je Platz nie weniger Sätze als ohne die Regel (außer Rudern) {bB[:2]}')
         for k in cur:
             a_=cur[k][1];r_=ref[k][1]
+            if k.endswith('|B|false'):continue  # 3.27b: siehe oben
             if k.endswith('|true'):
                 if a_!=r_:quick.append(k)
                 continue
@@ -196,7 +213,7 @@ async def main():
             fin1+=[(k,x) for x in a_ if x[5]=='fin' and x[1]<2]
             nf=sum(1 for x in a_ if x[5]=='fin');rf=sum(1 for x in r_ if x[5]=='fin');nb+=nf<rf;nb0+=nf==0<rf
         print(f'   Bonus gekürzt/gestrichen: {nb} von 5760 vollen Einheiten weniger Bonus-Übungen, {nb0} ganz ohne Bonus')
-        chk(len(cur)==11520 and not over,f'{len(cur)} Einheiten (Zyklen 1-8, 5 Gerätesets x Aufwärmsätze x KB x Pausen, voll/kurz): keine > 59 min {over[:2]}')
+        chk(len(cur)==11520 and not over and not onlyB,f'{len(cur)} Einheiten (Zyklen 1-8, 5 Gerätesets x Aufwärmsätze x KB x Pausen, voll/kurz): keine > 59 min (B komplett 62 min), 3.27b ändert nur B komplett {over[:2]} {onlyB[:2]}')
         chk(not prot,f'geschützte Übungen (Slot 0-2, Block-Steigerung, Grundübungen) mit Sätzen/Wdh./Reihenfolge exakt wie 3.12 {prot[:3]}')
         chk(not side and not blk,f'Nebenübungen nur 2..Plan-Sätze (nie 1), gleiche Wdh. und Reihenfolge; Griff-/Hang-Block unverändert {side[:2]} {blk[:2]}')
         chk(not fin1,f'kein Bonus mit nur 1 Satz/Runde {fin1[:2]}')

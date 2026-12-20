@@ -20,6 +20,10 @@ EDGE=open(_os.path.join(_REPO,'tests','t32_edge.js'),encoding='utf-8').read()
 fails=[]
 # 3.27 (B5): neuer Plan. Die Vergleichs-Version läuft mit dem neuen Plan (PROGRAM) und den neuen Tages-Pools (Beine hinten → B, hintere Schulter → A):
 # verglichen wird so weiter die Logik (Ersetzen, Kürzen auf ≤ 59 min, Kurz-Training, Bonus), nicht der alte Übungsplan.
+# 3.27b (Joschy: „Beides, bis ca. 62 min“): Der B-Tag hat komplett eine eigene Grenze von 62 min und schützt Curl 4/Hip Thrust 2 (FH_DAYLIM/FH_KEEP).
+# Im Vergleich mit 3.2 (59-min-Logik) geben am B-Tag dafür die Rudern-Sätze nach (Platz 2: 2..alte Sätze), Hip Thrust/Curl (Platz 3/4): 2..Plan-Sätze. Sonst streng wie bisher.
+NOB="()=>{window.__fhB=[FH_DAYLIM.B,FH_KEEP.B];delete FH_DAYLIM.B;delete FH_KEEP.B}"
+RESB="()=>{FH_DAYLIM.B=window.__fhB[0];FH_KEEP.B=window.__fhB[1]}"
 INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
   if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
 def chk(c,msg):
@@ -104,18 +108,22 @@ async def main():
         r=await pg.evaluate("""()=>{const res=[];const bad=[];for(const base of [null,{stage:2,sec:20},{stage:3,sec:60},{stage:4,sec:30}])for(const far of [30,60])for(const g of ['[...JOSCHYGEAR]','ALLGEAR','[...JOSCHYGEAR,"kb"]','[]'])for(const rf of [1,1.2]){
             S.profile.gear=eval(g);S.settings.restF=rf;S.hang.base=base?{...base,at:T.ago(400)}:null;S.history=far===60?[T.farm(5,gripKey(),14,[55,55])]:[];
             for(let w=1;w<=4;w++)for(const d of DAYS){const m=estMinFull(d,false,w);res.push(m);const it=planItems(d,false,w);const def=dayDef(w,d);const i0=it[0];
-              if(m>60)bad.push([w+d,g,rf,JSON.stringify(base),m]);if(canDo(def.items[0][0])&&(i0.ex!==def.items[0][0]||i0.sets!==def.items[0][1]))bad.push([w+d,'main',i0.ex,i0.sets])}}
+              if(m>(d==='B'?62:60))bad.push([w+d,g,rf,JSON.stringify(base),m]);/* 3.27b: B komplett bis 62 min */if(canDo(def.items[0][0])&&(i0.ex!==def.items[0][0]||i0.sets!==def.items[0][1]))bad.push([w+d,'main',i0.ex,i0.sets])}}
           S.profile.gear=[...JOSCHYGEAR];S.settings.restF=1;S.hang.base=null;S.history=[];save();return{max:Math.max(...res),n:res.length,bad}}""")
-        chk(r['max']<=60 and not r['bad'],f"<= 60 min: {r['n']} unit estimates (4 gear presets, rest x1/x1.2, every stage at its longest time, farmer at 60 s) max {r['max']:.1f} min, main lift sets unchanged {r['bad'][:3]}")
+        chk(r['max']<=62 and not r['bad'],f"<= 60 min (B <= 62): {r['n']} unit estimates (4 gear presets, rest x1/x1.2, every stage at its longest time, farmer at 60 s) max {r['max']:.1f} min, main lift sets unchanged {r['bad'][:3]}")
         # 5b) vs. the 3.2 build before this feature: every exercise and rep target identical; only assistance/bonus sets may be shortened, block added
         po=await ctx.new_page();await po.goto(UP);await po.wait_for_timeout(300);await po.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         PL="(g)=>{S.profile={name:'Joschy',gear:eval(g),preset:'x',db37:1};const o={};for(let w=1;w<=4;w++)for(const d of DAYS)o[w+d]=planItems(d,false,w).filter(x=>!x.blk).map(x=>[x.ex,x.sets,x.lo,x.hi,x.slot===0||/Kniebeuge|Bankdrück|Kreuzheb|Schulterdrück|Rudern|Klimmz|Chin-up/i.test(EX[x.ex].n),!!x.fin]);return o}"
+        BPL=await pg.evaluate("()=>Object.fromEntries([1,2,3,4].map(w=>[w+'B',dayDef(w,'B').items.map(x=>x[1])]))")
         for g in ['[...JOSCHYGEAR]','ALLGEAR','["db","bench","band"]','[]']:
             a=await pg.evaluate(PL,g);o=await po.evaluate(PL,g);diff=[]
             for k in o:
                 o[k]=[y for y in o[k] if not (y[5] and y[0] not in [x[0] for x in a[k]])]  # 3.13: Bonus darf ganz wegfallen (10-min-Aufwärmen)
                 if len(a[k])!=len(o[k]):diff.append((k,'len'));continue
-                for x,y in zip(a[k],o[k]):
+                for i,(x,y) in enumerate(zip(a[k],o[k])):
+                    if k.endswith('B') and x[0]==y[0] and x[2:4]==y[2:4] and x[4]==y[4]:  # 3.27b, siehe Kopf
+                        if i==2 and x[4] and 2<=x[1]<=y[1]:continue
+                        if i in (3,4) and not x[4] and 2<=x[1]<=BPL[k][i]:continue
                     if g=='["db","bench","band"]' and y[0] in ('facepull','pushdown') and x[0] not in ('facepull','pushdown') and not x[4] and x[1]==y[1]:continue  # 3.4: Face Pulls/Trizepsdrücken am Band brauchen Rack
                     if x[0]!=y[0] or x[2:]!=y[2:] or (x[4] and x[1]!=y[1]) or x[1]>y[1] or x[1]<min(y[1],2 if not x[5] else 1):diff.append((k,x,y))
             chk(not diff,f'{g}: vs 3.2 before the feature: same exercises, same rep targets, main lifts (all positions) same sets (only assistance/bonus shortened for the hour) {diff[:3]}')

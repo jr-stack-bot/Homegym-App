@@ -649,12 +649,12 @@ function kxMix(day,items,week){const r=kxRound();if(!r||!week)return items;const
   return items.map((it,i)=>{const k=P.pick[i];return k?{...it,ex:k,...repsFor({...it},k),rot:1,orig:it.ex,lo0:it.lo,hi0:it.hi}:{...it}})}
 {const _pi=planItems;planItems=function(day,quick,week){const prev=KX_CTX.w,pd=KX_CTX.d;KX_CTX.w=week||progBlock();KX_CTX.d=day;try{return _pi(day,quick,week)}finally{KX_CTX.w=prev;KX_CTX.d=pd}}}
 /* 3.4: Die neuen Übungen auf Nebenplätzen dürfen nie Hauptübungen kürzen. Maßstab ist der gewohnte Plan (wie 3.3, gleiche
-   Einstellungen): jede Hauptübung behält mindestens dessen Sätze, die Einheit bleibt <= 59 min. Reicht das Kürzen von Neben-/
+   Einstellungen): jede Hauptübung behält mindestens dessen Sätze, die Einheit bleibt <= 59 min (B-Tag <= 62 min, fhLimit). Reicht das Kürzen von Neben-/
    Bonussätzen nicht, kommt auf den Nebenplatz eine kürzere neue Übung, sonst wieder die gewohnte Übung. */
 {const _fh=fitHour;const isM=x=>x.slot===0||KX_MAINRE.test(EX[x.ex].n);const back=it=>{const{rot:_r,orig:_o,lo0:_l,hi0:_h,...r}=it;return{...r,ex:it.orig,lo:it.lo0??it.lo,hi:it.hi0??it.hi}};
   fitHour=function(items){if(!items.some(x=>x.rot&&x.orig))return _fh(items);
     const ref=_fh(items.map(x=>x.rot&&x.orig?back(x):x));const need={};for(const x of ref)if(!x.fin&&isM(x))need[x.ex]=x.sets;
-    const ok=o=>(FH_QUICK?estSecs312(o):estSecs(o,false))<=3540&&o.every(x=>x.fin||!(x.ex in need)||x.sets>=need[x.ex]);
+    const ok=o=>(FH_QUICK?estSecs312(o):estSecs(o,false))<=fhLimit()&&o.every(x=>x.fin||!(x.ex in need)||x.sets>=need[x.ex]);
     let cur=items.map(x=>({...x}));let out=_fh(cur);const day=KX_CTX.d;const one=it=>estSecs([it],false)-estSecs([],false);
     for(let g=0;g<8&&!ok(out);g++){const rot=cur.map((x,i)=>i).filter(i=>cur[i].rot&&cur[i].orig&&EX[cur[i].orig]);if(!rot.length)break;let best=null;
       for(const i of rot.slice().reverse()){const it=cur[i];const base=back(it);const used=new Set(cur.map(x=>x.ex));

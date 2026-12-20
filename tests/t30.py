@@ -146,6 +146,22 @@ async def main():
             b2=dropfin(a,b2)
             return a.keys()==b2.keys() and all(len(a[k])==len(b2[k]) and all(x[0]==y[0] and x[2:4]==y[2:4] and x[4]==y[4] and (x[1]==y[1] if y[4] else 1<=x[1]<=y[1]) for x,y in zip(a[k],b2[k])) for k in a)
         def mains(a):return sum(1 for k in a for x in a[k] if x[4])
+        # 3.27b (Joschy: „Beides, bis ca. 62 min“): am B-Tag sind Curl-Variante (4 inkl. Extrasatz) und Hip Thrust (2) geschützt, die Grenze ist 62 min.
+        # Die alte Version kürzt dort mit 59 min den Curl; jetzt geben dafür die Rudern-Sätze nach (mind. 2). Übungen, Reihenfolge und Wdh. bleiben streng gleich.
+        BPLAN=await pg.evaluate("()=>Object.fromEntries([1,2,3,4].map(w=>[w+'B',Object.fromEntries(dayDef(w,'B').items.map(x=>[x[0],x[1]]))]))")
+        def okB(k,x,y,i):
+            if x[0] in ('curl','bbcurl','hipthrust') and x[0] in BPLAN[k]:return x[1]==BPLAN[k][x[0]]
+            if y[4] and i==2:return 2<=x[1]<=y[1]  # Platz 2 am B-Tag = Rudern-Variante
+            return None
+        def same31(a,b2):
+            b2=dropfin(a,b2)
+            def one(k,i,x,y):
+                if x[0]!=y[0] or x[2:4]!=y[2:4] or x[4]!=y[4]:return False
+                if k.endswith('B'):
+                    r=okB(k,x,y,i)
+                    if r is not None:return r
+                return x[1]==y[1] if y[4] else 1<=x[1]<=y[1]
+            return a.keys()==b2.keys() and all(len(a[k])==len(b2[k]) and all(one(k,i,x,y) for i,(x,y) in enumerate(zip(a[k],b2[k]))) for k in a)
         for g,name in [('[...JOSCHYGEAR]','Joschys Homegym'),('ALLGEAR','Alles')]:
             a=await pg.evaluate(PLAN,g);b2=await po.evaluate(PLAN,g)
             if not same31(a,b2):print('DIFF',[(k,x,y) for k in a for x,y in zip(a[k],b2[k]) if x!=y][:8])
@@ -189,13 +205,14 @@ async def main():
         p33=await ctx.new_page();await p33.goto(U33);await p33.wait_for_timeout(300)
         await p33.evaluate("()=>{S.profile={name:'J',gear:[...JOSCHYGEAR],preset:'x'};S.settings.voiceMode='off';save();location.reload()}");await p33.wait_for_timeout(600);await p33.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         RF=[.8,1,1.2];cur=await pg.evaluate(DUMP,RF);ref=await p33.evaluate(DUMP,RF);await p33.close()
-        long=[(k,round(v[0]/60,1)) for k,v in cur.items() if v[0]>3540];less=[]
+        # 3.27b: der B-Tag darf komplett bis 62 min dauern (Joschy: „Beides, bis ca. 62 min“), Kurz-Training und A/C weiter 59 min
+        long=[(k,round(v[0]/60,1)) for k,v in cur.items() if v[0]>(3720 if k.split('|')[5]=='B' and k.split('|')[6]=='false' else 3540)];less=[]
         for k,(sec,mm) in cur.items():
             g,km,rf,c,w,d,q=k.split('|');r=ref['|'.join([g,km,rf,'1',w,d,q])][1];rd={x[0]:x for x in r}
             for y in r:
                 x=next((x for x in mm if x[0]==y[0]),None)
                 if x is None or x[1]<y[1] or x[2]<y[2] or x[3]<y[3]:less.append((k,x,y))
-        chk(not long and not less and len(cur)==4608,f'cycles 1-8 x 4 weeks x 3 days x full/quick x 24 gear settings ({len(cur)} units): main lifts never fewer sets/reps than 3.3 {less[:3]}, none over 59 min {long[:3]}')
+        chk(not long and not less and len(cur)==4608,f'cycles 1-8 x 4 weeks x 3 days x full/quick x 24 gear settings ({len(cur)} units): main lifts never fewer sets/reps than 3.3 {less[:3]}, none over 59 min (B komplett 62 min) {long[:3]}')
         chk(not errs,'no JS errors '+str(errs[:3]))
         await b.close()
     print('RESULT',('ALL OK' if not fails else f'{len(fails)} FAILED'))

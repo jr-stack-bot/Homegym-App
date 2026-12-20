@@ -1,9 +1,9 @@
 # Homegym 3.27 @ Joschy – t50: neuer Plan (B5, von Joschy freigegeben) und Technikbruch-Hinweis
 # 1) Feste Hauptübung je Tag: Bankdrücken (A, inkl. Pause-Variante), Kreuzheben (B), Kniebeuge (C, inkl. Pausen-Variante) je 4× in 12 Einheiten
-# 2) Zusätzlicher Curl-Satz je B-Tag (4 Sätze Curl-Variante), bleibt auch mit Joschys Geräten und Griffkraft-Block erhalten
+# 2) Zusätzlicher Curl-Satz je B-Tag (4 Sätze Curl-Variante) und Hip Thrust 2 Sätze (3.27b), bleiben auch mit Joschys Geräten und Griffkraft-Block erhalten
 # 3) Block 4 = Block 3 (gleiche Übungen/Sätze/Ziele) mit ca. 60 % Gewicht; keine Block-4-eigenen Übungen mehr
 # 4) Technikbruch: Kreuzheben und schwere Kniebeuge – Hinweis auf dem Satz-Bildschirm, in der Überschrift des letzten Satzes und im Übungsblatt; Bankdrücken nicht
-# 5) Zeitgrenze: jede Einheit (komplett und Kurz, Zyklus 1 und 2) ≤ 59 min inkl. Aufwärmen für mehrere Geräte-Sets
+# 5) Zeitgrenze: A/C komplett ≤ 59 min, B komplett ≤ 62 min (3.27b, Joschy: „Beides, bis ca. 62 min“), Kurz-Training ≤ 59 min, Zyklus 1 und 2, mehrere Geräte-Sets
 # 6) Migration eines 3.26-Zustands mitten im Zyklus: S.prog und Verlauf unverändert, laufende Einheit bleibt, S.rr nur für Hauptübungen gelöscht, idempotent
 # 7) own4 greift nur noch als Übergang (Übung bisher nur in alten Block-4-Einheiten), danach nie
 # Aufruf: python3 -I tests/t50.py  (HOMEGYM_OUT = Ordner mit index.html, Standard out/)
@@ -43,8 +43,12 @@ async def main():
         chk(r[0]==['5–8','5–6','5–8'] and r[1]==['6–8','6–8','5–6'] and r[2]==['8–10','5–6','8–10'],f'Wiederholungsbereiche je Block (schwer · Pause · Volumen) {r}')
         # ---------- 2) Curl-Zusatz ----------
         r=await pg.evaluate("""()=>{const C=['curl','bbcurl'];return[1,2,3,4].map(w=>{const raw=dayDef(w,'B').items.filter(x=>C.includes(x[0])).map(x=>x[1]);
-          const it=planItems('B',false,w);return{raw,pl:it.filter(x=>C.includes(x.ex)).map(x=>x.sets),blk:it.some(x=>x.blk),min:Math.round(estSecs(it,false)/6)/10}})}""")
+          const it=planItems('B',false,w);const ht=dayDef(w,'B').items.filter(x=>x[0]==='hipthrust').map(x=>x[1]);const row=dayDef(w,'B').items[2];
+          return{raw,pl:it.filter(x=>C.includes(x.ex)).map(x=>x.sets),blk:it.some(x=>x.blk),ht,htp:it.filter(x=>x.ex==='hipthrust').map(x=>x.sets),row:row[0]+':'+row[1],
+            rowp:(it.find(x=>x.ex===row[0])||{}).sets,pu:dayDef(w,'B').items[1][1],min:Math.round(estSecs(it,false)/6)/10}})}""")
         chk(all(x['raw']==[4] and x['pl']==[4] and x['blk'] for x in r),f'Curl-Variante 4 Sätze an jedem B-Tag, mit Griffkraft-Block, nicht weggekürzt {r}')
+        chk(all(x['ht']==[2] and x['htp']==[2] and x['row'].endswith(':4') and x['pu']==4 and x['min']<=62 for x in r),f'3.27b: B-Tag mit Hip Thrust 2 (nicht weggekürzt), Plan Rudern 4 / Klimmzüge 4, ≤ 62 min {r}')
+        chk(all(x['rowp']>=2 for x in r) and r[0]['rowp']==3 and r[2]['rowp']==3,f'3.27b: Rudern mit Joschys Geräten 3/2/3/3 Sätze (Rest der 62 min, Plan-Sätze zurück, soweit sie passen) {[x["rowp"] for x in r]}')
         # ---------- 3) Block 4 = Block 3 mit 60 % ----------
         r=await pg.evaluate("""()=>({eq:DAYS.every(d=>JSON.stringify(dayDef(4,d).items)===JSON.stringify(dayDef(3,d).items)&&JSON.stringify(dayDef(4,d).fin)===JSON.stringify(dayDef(3,d).fin)),
           sep:dayDef(4,'A').items!==dayDef(3,'A').items,
@@ -79,10 +83,16 @@ async def main():
         chk('deadlift' in r and 'squat' in r and 'pausesquat' in r and 'bench' not in r,f'Technikbruch-Liste {r}')
         # ---------- 5) Zeitgrenze ----------
         r=await pg.evaluate("""()=>{const sets={joschy:[...JOSCHYGEAR],none:[],db:['db','bench'],bar:['barbell','rack','bench','pullbar'],full:GEAR.map(g=>g.id)};let mx=0,arg='',mq=0;const miss=[];
+          let mb=0,argb='';const keep=[];
           for(const[gn,g]of Object.entries(sets)){S.profile={...S.profile,gear:g,preset:gn==='joschy'?'joschy':null};ADAPT_MEMO.k=null;
             for(const cyc of[1,2]){S.prog={...S.prog,cycle:cyc};for(let w=1;w<=4;w++)for(const d of DAYS){const it=planItems(d,false,w),q=planItems(d,true,w);const m=estSecs(it,false)/60,mq_=estSecs312(q)/60;
-              if(m>mx){mx=m;arg=gn+cyc+w+d}mq=Math.max(mq,mq_);if(it.some(x=>x.noGear))miss.push(gn+w+d)}}}return{mx:Math.round(mx*10)/10,arg,mq:Math.round(mq*10)/10,miss}}""")
-        chk(r['mx']<=59 and r['mq']<=59 and not r['miss'],f'Jede Einheit ≤ 59 min inkl. Aufwärmen (5 Geräte-Sets, Zyklus 1/2, komplett und Kurz) {r}')
+              if(d==='B'){if(m>mb){mb=m;argb=gn+cyc+w+d}{const nf=it.filter(x=>!x.fin);if(nf.length!==6||nf[3].sets!==2||nf[4].sets!==4)keep.push(gn+cyc+w+d+':'+nf.map(x=>x.ex+x.sets).join(','))}/* Platz 3 = Hip Thrust bzw. Ersatz, Platz 4 = Curl-Variante */}
+              else if(m>mx){mx=m;arg=gn+cyc+w+d}mq=Math.max(mq,mq_);if(it.some(x=>x.noGear))miss.push(gn+w+d)}}}
+          return{mx:Math.round(mx*10)/10,arg,mb:Math.round(mb*10)/10,argb,mq:Math.round(mq*10)/10,miss,keep,lim:[fhLimit('A'),fhLimit('B'),fhLimit('C')]}}""")
+        chk(r['mx']<=59 and r['mb']<=62 and r['mq']<=59 and not r['miss'],f'A/C ≤ 59 min, B ≤ 62 min komplett, Kurz-Training ≤ 59 min inkl. Aufwärmen (5 Geräte-Sets, Zyklus 1/2) {r}')
+        chk(not r['keep'] and r['lim']==[3540,3720,3540],f'3.27b: Hip Thrust (bzw. Ersatz) und Curl 4 an jedem B-Tag aller Geräte-Sets, Grenze nur für B 62 min {r["keep"]} {r["lim"]}')
+        r=await pg.evaluate("""()=>{S.profile={...S.profile,gear:[...JOSCHYGEAR],preset:'joschy'};ADAPT_MEMO.k=null;S.prog={...S.prog,cycle:1};return[1,2,3].map(w=>{const q=planItems('B',true,w);return[Math.round(estSecs312(q)/6)/10,q.map(x=>x.ex+':'+x.sets).join(' ')]})}""")
+        chk(all(x[0]<=59 for x in r),f'Kurz-Training B wie bisher (Kürzung auf ≤ 59 min, 3.12-Zeitansatz) {r}')
         # ---------- 6) Migration 3.26 mitten im Zyklus ----------
         st=await pg.evaluate(f"""()=>{{const st=({BASE})({{}});const t=Date.now();st.prog={{v:1,block:2,done:['A'],cycle:3,units:25,dlLeft:0,dlAt:0}};st.rr={{bench:[8,12],squat:[10,12],deadlift:[6,8],curl:[12,15]}};
           st.history=[{{date:new Date(t-2*864e5).toISOString(),plan:'A',day:'A',week:2,dur:3000,unit:true,cyc:3,log:[{{ex:'ohp',sets:[{{w:40,r:6,done:true}}]}}]}}];

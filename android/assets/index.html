@@ -1191,21 +1191,22 @@ function animOf(k){return ANIM_OF[k]||k}
    3.27 (B5, von Joschy freigegeben): feste Hauptübung je Tag – A Bankdrücken, B Kreuzheben, C Kniebeuge –, Variante und Wiederholungsbereich
    wechseln je Block (schwer · Pause · Volumen), Nebenübungen rotieren weiter. Muskelgruppen getrennt: A Brust/Schultern/Trizeps,
    B Rücken/Bizeps/Beine hinten, C Beine vorn/Waden/Rumpf. Je B-Tag ein zusätzlicher Curl-Satz (Wunsch: dickere Oberarme).
+   3.27b (Joschy: „Beides, bis ca. 62 min“): B-Tag mit Rudern 4 und Hip Thrust 2 zusätzlich zu Curl 4; Zeitgrenze nur für B 62 min (FH_LIMIT in app.html).
    Block 4 = leichte Woche: genau die Einheiten von Block 3 mit ca. 60 % (keine Block-4-eigenen Übungen mehr).
    Kreuzheben und schwere Kniebeuge: letzter Satz nur bis zum Technikbruch (Hinweis TECH_BREAK in app.html), alles andere bis zum Muskelversagen. */
 /* 4-week cycle. items: [key, sets, lo, hi]; fin: finisher */
 const PROGRAM=[
  {theme:"Grundkraft · schwer",days:[
    {key:"A",name:"Drücken · Bankdrücken schwer",items:[["bench",4,5,8],["ohpdb",3,8,12],["feetpush",3,8,15],["lateral",3,12,15],["facepull",2,12,15],["pushdown",3,10,15]],fin:["boxing",3,45,60]},
-   {key:"B",name:"Ziehen · Kreuzheben & Klimmzüge",items:[["deadlift",3,5,6],["pullup",4,5,8],["chestrow",3,8,12],["curl",4,10,12],["hammer",2,10,12]],fin:["farmer",3,40,60]},
+   {key:"B",name:"Ziehen · Kreuzheben & Klimmzüge",items:[["deadlift",3,5,6],["pullup",4,5,8],["chestrow",4,8,12],["hipthrust",2,8,12],["curl",4,10,12],["hammer",2,10,12]],fin:["farmer",3,40,60]},
    {key:"C",name:"Beine · Kniebeuge schwer",items:[["squat",4,5,8],["revlunge",3,8,12],["calf",4,12,15],["plank",3,30,45],["kneeraise",3,10,15]],fin:["run",4,30,45]}]},
  {theme:"Pause & Kontrolle",days:[
    {key:"A",name:"Drücken · Pause-Bankdrücken",items:[["benchpause",4,6,8],["ohp",3,6,8],["pushup",3,10,15],["lateral",3,12,15],["facepull",2,12,15],["skull",3,10,12]],fin:["boxing",3,45,60]},
-   {key:"B",name:"Ziehen · Kreuzheben & Chin-ups",items:[["deadlift",3,6,8],["chinup",4,6,8],["dbrow",3,8,12],["bbcurl",4,8,12],["hammer",2,10,12]],fin:["run",4,30,45]},
+   {key:"B",name:"Ziehen · Kreuzheben & Chin-ups",items:[["deadlift",3,6,8],["chinup",4,6,8],["dbrow",4,8,12],["hipthrust",2,8,12],["bbcurl",4,8,12],["hammer",2,10,12]],fin:["run",4,30,45]},
    {key:"C",name:"Beine · Pausen-Kniebeuge",items:[["pausesquat",4,5,6],["bss",3,8,10],["calf",4,12,15],["deadbug",3,8,10],["legraise",3,8,12]],fin:["run",4,30,45]}]},
  {theme:"Volumen",days:[
    {key:"A",name:"Drücken · Bankdrücken Volumen",items:[["bench",4,8,10],["incline",3,8,10],["arnold",3,8,12],["lateral",3,12,15],["ohext",3,10,12],["facepull",2,12,15]],fin:["run",4,30,45]},
-   {key:"B",name:"Ziehen · Kreuzheben & Rudern",items:[["deadlift",3,5,6],["pullup",4,5,8],["invrow",3,8,12],["curl",4,10,12],["hammer",2,10,12]],fin:["farmer",3,40,60]},
+   {key:"B",name:"Ziehen · Kreuzheben & Rudern",items:[["deadlift",3,5,6],["pullup",4,5,8],["invrow",4,8,12],["hipthrust",2,8,12],["curl",4,10,12],["hammer",2,10,12]],fin:["farmer",3,40,60]},
    {key:"C",name:"Beine · Kniebeuge Volumen",items:[["squat",4,8,10],["lunge",3,8,12],["stepup",3,8,12],["calf",3,12,15],["crunch",3,12,15],["birddog",2,8,10]],fin:["run",4,30,45]}]}
 ];
 /* Block 4 = Block 3 (gleiche Übungen, Sätze und Ziele); die leichte Woche (ca. 60 %) setzt dlAuto in daily.js um. Eigene Kopie, damit nichts Block 3 verändert. */
@@ -3853,26 +3854,41 @@ function bonusMin(plan,week){const its=planItems(plan,false,week).filter(x=>x.fi
    danach kommt ein gestrichener Bonus mit mind. 2 Sätzen zurück, wenn noch Zeit bleibt.
    Griff-/Hang-Block (blk) bleibt. Kurztraining (FH_QUICK): nur der 3.12-Schritt, Sätze wie 3.12. */
 let FH_QUICK=false;
+/* 3.27b (@ Joschy, „Beides, bis ca. 62 min“): Zeitgrenze je Tag. Nur der B-Tag (Kreuzheben, Rudern 4, Hip Thrust 2, Curl 4) darf
+   komplett bis 62 min dauern, A und C bleiben bei 59 min. Kurz-Training (FH_QUICK) und alles ohne Tag: wie bisher 59 min. */
+const FH_DAYLIM={B:3720};
+const FH_KEEP={B:["hipthrust","curl","bbcurl"]};/* B: Hip Thrust und Curl-Variante (inkl. Extrasatz) werden nur gekürzt, wenn 62 min sonst nicht reichen */
+function fhKeepSlots(items){const K=new Set();if(FH_QUICK)return K;const d=(typeof KX_CTX!=="undefined"&&KX_CTX.d)||"";const L=FH_KEEP[d];if(!L)return K;
+  const D=dayDef((typeof KX_CTX!=="undefined"&&KX_CTX.w)||1,d);const nf=items.filter(x=>!x.fin);
+  /* über den Plan-Platz (auch nach Ersetzen/Rotation, wenn orig nicht mehr die Plan-Übung ist), sonst über die Übung selbst */
+  if(nf.length===D.items.length)nf.forEach((x,i)=>{if(L.includes(D.items[i][0]))K.add(x.slot)});else nf.forEach(x=>{if(L.includes(x.orig||x.ex))K.add(x.slot)});return K}
+function fhLimit(day){if(FH_QUICK)return 3540;const d=day||(typeof KX_CTX!=="undefined"&&KX_CTX.d)||"";return FH_DAYLIM[d]||3540}
 function estBase312(items){return(wsOn(items)?360:480)+(wsOn(items)?WU_SECS:0)}
 function estSecs312(items){return estSecs(items,false)-estBase(items,false)+estBase312(items)}
 function blockProg(day,k){if(!DAYS.includes(day))return false;const v=new Set();let n=0;
   for(let w=1;w<=PROGRAM.length;w++){const d=dayDef(w,day);for(const it of d.items)if(it[0]===k){n++;v.add(it.slice(1).join("/"))}}return n>=2&&v.size>1}
 const MAIN_RE=/Kniebeuge|Bankdrück|Kreuzheb|Schulterdrück|Rudern|Klimmz|Chin-up/i;/* Grundübungen wie in t30 geprüft: bleiben zusätzlich geschützt */
 function mainLift(x,day){return!x.fin&&(x.slot<=2||!!(EX[x.ex]&&MAIN_RE.test(EX[x.ex].n))||blockProg(day||(typeof KX_CTX!=="undefined"&&KX_CTX.d)||"",x.orig||x.ex)||blockProg(day||(typeof KX_CTX!=="undefined"&&KX_CTX.d)||"",x.ex))}
-function fit312(items){const out=items.map(x=>({...x}));
-  for(let g=0;g<40&&estSecs312(out)>3540;g++){const f=[...out].reverse().find(x=>x.fin&&!x.blk&&x.sets>(x.hfin?1:2));if(f){f.sets--;continue}
-    const x=[...out].reverse().find(x=>!x.fin&&x.slot>0&&x.sets>2);if(x){x.sets--;continue}break}
+function fit312(items){const out=items.map(x=>({...x}));const K=fhKeepSlots(items);
+  for(let g=0;g<40&&estSecs312(out)>fhLimit();g++){const f=[...out].reverse().find(x=>x.fin&&!x.blk&&x.sets>(x.hfin?1:2));if(f){f.sets--;continue}
+    const x=[...out].reverse().find(x=>!x.fin&&x.slot>0&&x.sets>2&&!K.has(x.slot))||[...out].reverse().find(x=>!x.fin&&x.slot>0&&x.sets>2);if(x){x.sets--;continue}break}
   return out}
-function fitHour(items){const ref=fit312(items);
+function fitHour(items){const ref=fit312(items);const LIM=fhLimit();const K=fhKeepSlots(items);
   if(FH_QUICK)return ref.map((x,i)=>({...x,slot:i}));
   let out=items.map((x,i)=>mainLift(x)?{...ref[i]}:{...x});
-  for(let g=0;g<80&&estSecs(out,false)>3540;g++){
+  for(let g=0;g<80&&estSecs(out,false)>LIM;g++){
     const f=[...out].reverse().find(x=>x.fin&&!x.blk);if(f){out=out.filter(x=>x!==f);continue}
-    const x=[...out].reverse().find(x=>!x.fin&&!mainLift(x)&&x.sets>2);if(x){x.sets--;continue}
-    const y=[...out].reverse().find(x=>!x.fin&&!mainLift(x));if(y){out=out.filter(x=>x!==y);continue}break}
+    const x=[...out].reverse().find(x=>!x.fin&&!mainLift(x)&&x.sets>2&&!K.has(x.slot));if(x){x.sets--;continue}
+    const y=[...out].reverse().find(x=>!x.fin&&!mainLift(x)&&!K.has(x.slot));if(y){out=out.filter(x=>x!==y);continue}
+    /* 3.27b: erst wenn sonst nichts mehr geht, auch Hip Thrust/Curl am B-Tag (wie bisher) */
+    const x2=[...out].reverse().find(x=>!x.fin&&!mainLift(x)&&x.sets>2);if(x2){x2.sets--;continue}
+    const y2=[...out].reverse().find(x=>!x.fin&&!mainLift(x));if(y2){out=out.filter(x=>x!==y2);continue}break}
+  /* 3.27b: am B-Tag (62 min) bekommen gekürzte Grundübungen (Klimmzüge, Rudern) ihre Plan-Sätze zurück, solange 62 min reichen – vor dem Bonus */
+  if(FH_KEEP[(typeof KX_CTX!=="undefined"&&KX_CTX.d)||""])for(const o of [...out].sort((a,b)=>a.slot-b.slot)){if(o.fin||!mainLift(o))continue;const src=items.find(x=>x.slot===o.slot);
+    while(src&&o.sets<src.sets){o.sets++;if(estSecs(out,false)>LIM){o.sets--;break}}}
   /* gestrichene Bonus-Übungen kommen zurück, wenn die Zeit reicht (mit möglichst vielen Sätzen, mindestens 2) */
   for(const f of items.filter(x=>x.fin&&!x.blk)){if(out.some(x=>x.slot===f.slot))continue;
-    for(let n=f.sets;n>=2;n--){const t=[...out,{...f,sets:n}].sort((a,b)=>a.slot-b.slot);if(estSecs(t,false)<=3540){out=t;break}}}
+    for(let n=f.sets;n>=2;n--){const t=[...out,{...f,sets:n}].sort((a,b)=>a.slot-b.slot);if(estSecs(t,false)<=LIM){out=t;break}}}
   return out.map((x,i)=>({...x,slot:i}))}
 /* ---- weights per gear (catalogue only) ---- */
 const WGEAR=[["db","Kurzhanteln","Gewicht je Hantel. Leer = verstellbar, jedes Gewicht möglich.",[]],["kb","Kettlebells","Welche Kugelhanteln hast du?",[8,12,16]],["band","Widerstandsbänder","Zugkraft in kg, steht meist auf dem Band. Leer = ohne Angabe.",[]]];
@@ -6587,12 +6603,12 @@ function kxMix(day,items,week){const r=kxRound();if(!r||!week)return items;const
   return items.map((it,i)=>{const k=P.pick[i];return k?{...it,ex:k,...repsFor({...it},k),rot:1,orig:it.ex,lo0:it.lo,hi0:it.hi}:{...it}})}
 {const _pi=planItems;planItems=function(day,quick,week){const prev=KX_CTX.w,pd=KX_CTX.d;KX_CTX.w=week||progBlock();KX_CTX.d=day;try{return _pi(day,quick,week)}finally{KX_CTX.w=prev;KX_CTX.d=pd}}}
 /* 3.4: Die neuen Übungen auf Nebenplätzen dürfen nie Hauptübungen kürzen. Maßstab ist der gewohnte Plan (wie 3.3, gleiche
-   Einstellungen): jede Hauptübung behält mindestens dessen Sätze, die Einheit bleibt <= 59 min. Reicht das Kürzen von Neben-/
+   Einstellungen): jede Hauptübung behält mindestens dessen Sätze, die Einheit bleibt <= 59 min (B-Tag <= 62 min, fhLimit). Reicht das Kürzen von Neben-/
    Bonussätzen nicht, kommt auf den Nebenplatz eine kürzere neue Übung, sonst wieder die gewohnte Übung. */
 {const _fh=fitHour;const isM=x=>x.slot===0||KX_MAINRE.test(EX[x.ex].n);const back=it=>{const{rot:_r,orig:_o,lo0:_l,hi0:_h,...r}=it;return{...r,ex:it.orig,lo:it.lo0??it.lo,hi:it.hi0??it.hi}};
   fitHour=function(items){if(!items.some(x=>x.rot&&x.orig))return _fh(items);
     const ref=_fh(items.map(x=>x.rot&&x.orig?back(x):x));const need={};for(const x of ref)if(!x.fin&&isM(x))need[x.ex]=x.sets;
-    const ok=o=>(FH_QUICK?estSecs312(o):estSecs(o,false))<=3540&&o.every(x=>x.fin||!(x.ex in need)||x.sets>=need[x.ex]);
+    const ok=o=>(FH_QUICK?estSecs312(o):estSecs(o,false))<=fhLimit()&&o.every(x=>x.fin||!(x.ex in need)||x.sets>=need[x.ex]);
     let cur=items.map(x=>({...x}));let out=_fh(cur);const day=KX_CTX.d;const one=it=>estSecs([it],false)-estSecs([],false);
     for(let g=0;g<8&&!ok(out);g++){const rot=cur.map((x,i)=>i).filter(i=>cur[i].rot&&cur[i].orig&&EX[cur[i].orig]);if(!rot.length)break;let best=null;
       for(const i of rot.slice().reverse()){const it=cur[i];const base=back(it);const used=new Set(cur.map(x=>x.ex));

@@ -26,6 +26,10 @@ U='http://127.0.0.1:8881/index.html?nosplash=1';U14='http://127.0.0.1:8882/index
 fails=[]
 # 3.27 (B5): neuer Plan. Die Vergleichs-Version läuft mit dem neuen Plan (PROGRAM) und den neuen Tages-Pools (Beine hinten → B, hintere Schulter → A):
 # verglichen wird so weiter die Logik (Ersetzen, Kürzen auf ≤ 59 min, Kurz-Training, Bonus), nicht der alte Übungsplan.
+# 3.27b (Joschy: „Beides, bis ca. 62 min“): Der B-Tag hat komplett eine eigene Grenze von 62 min und schützt Curl 4/Hip Thrust 2 (FH_DAYLIM/FH_KEEP).
+# Der Vergleich mit der alten Version prüft die Kürzungslogik ohne diese Sonderregel (NOB); mit Regel gelten A/C ≤ 59, B komplett ≤ 62, Kurz ≤ 59 (Details in t50).
+NOB="()=>{window.__fhB=[FH_DAYLIM.B,FH_KEEP.B];delete FH_DAYLIM.B;delete FH_KEEP.B}"
+RESB="()=>{FH_DAYLIM.B=window.__fhB[0];FH_KEEP.B=window.__fhB[1]}"
 INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
   if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
 def chk(c,msg):
@@ -195,12 +199,12 @@ async def main():
         chk(not r['bad'] and r['kf']>=20 and r['pool']>=15 and r['days'],f"Fighter-Mobility im Aufwärm-Pool ({r['pool']}), Regeln 3.14: 10 min, Crosstrainer zuerst, 1–2 Dehnungen ({r['kf']} Einsätze in {r['n']} Einheiten) {r['bad'][:3]}")
         # ---------- 8) Kraftplan exakt wie 3.14 ----------
         G={'joschy14':OLDJ,'joschy15':NEWJ,'all':ALL14,'dbonly':['db','bench','band'],'none':[]}
-        cur=await pg.evaluate(DUMP,G)
+        curB=await pg.evaluate(DUMP,G);await pg.evaluate(NOB);cur=await pg.evaluate(DUMP,G);await pg.evaluate(RESB)
         pr=await ctx.new_page();await pr.goto(U14);await pr.wait_for_timeout(400);await pr.evaluate(PROFILE);await pr.wait_for_timeout(800);await pr.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         v14=await pr.evaluate("APP_VER");ref=await pr.evaluate(DUMP,G)
-        d=[k for k in cur if cur[k]!=ref.get(k)];mx=max(v[0] for k,v in cur.items() if not k.endswith('|true'))
+        d=[k for k in cur if cur[k]!=ref.get(k)];mx=max(v[0] for k,v in curB.items() if not k.endswith('|true') and not k.endswith('|B|false'));mxb=max(v[0] for k,v in curB.items() if k.endswith('|B|false'))
         chk(v14=='3.14' and len(cur)==len(ref)==7680 and not d,f"Kraftplan exakt wie 3.14 (Hauptübungen, Sätze, Wdh., Bonus, Dauer) in allen {len(cur)} Fällen inkl. Joschys neuer Ausrüstung {d[:3]}")
-        chk(mx<=59*60,f'Kraft-Einheiten <= 59 min ({mx/60:.1f})')
+        chk(mx<=59*60 and mxb<=62*60,f'Kraft-Einheiten <= 59 min, B komplett <= 62 min ({mx/60:.1f} / {mxb/60:.1f})')
         chk(not errs,f'keine JS-Fehler {errs[:3]}')
         await b.close()
 try:asyncio.run(main())
