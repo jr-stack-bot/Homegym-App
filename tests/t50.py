@@ -6,6 +6,9 @@
 # 5) Zeitgrenze: A/C komplett ≤ 59 min, B komplett ≤ 62 min (3.27b, Joschy: „Beides, bis ca. 62 min“), Kurz-Training ≤ 59 min, Zyklus 1 und 2, mehrere Geräte-Sets
 # 6) Migration eines 3.26-Zustands mitten im Zyklus: S.prog und Verlauf unverändert, laufende Einheit bleibt, S.rr nur für Hauptübungen gelöscht, idempotent
 # 7) own4 greift nur noch als Übergang (Übung bisher nur in alten Block-4-Einheiten), danach nie
+# 8) Abnahme 3.27: Startgewicht der Pause-/Front-Varianten aus der Grundübung, Umrechnung bei neuem Wiederholungsbereich (Epley),
+#    own4-Text nur mit echtem Verlauf, Rotation Zyklus 2 (keine zwei Ausfallschritt-Varianten, Curl-Platz echter Bizeps, Block 4 = Block 3),
+#    Technikbruch-Zeile beim ersten Satz ohne Scrollen sichtbar (360×640, 360×780, 412×800)
 # Aufruf: python3 -I tests/t50.py  (HOMEGYM_OUT = Ordner mit index.html, Standard out/)
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -93,6 +96,47 @@ async def main():
         chk(not r['keep'] and r['lim']==[3540,3720,3540],f'3.27b: Hip Thrust (bzw. Ersatz) und Curl 4 an jedem B-Tag aller Geräte-Sets, Grenze nur für B 62 min {r["keep"]} {r["lim"]}')
         r=await pg.evaluate("""()=>{S.profile={...S.profile,gear:[...JOSCHYGEAR],preset:'joschy'};ADAPT_MEMO.k=null;S.prog={...S.prog,cycle:1};return[1,2,3].map(w=>{const q=planItems('B',true,w);return[Math.round(estSecs312(q)/6)/10,q.map(x=>x.ex+':'+x.sets).join(' ')]})}""")
         chk(all(x[0]<=59 for x in r),f'Kurz-Training B wie bisher (Kürzung auf ≤ 59 min, 3.12-Zeitansatz) {r}')
+        # ---------- 8) Abnahme 3.27 ----------
+        await put(pg,"(st,ago)=>{st.history=[{date:ago(5).toISOString(),plan:'A',day:'A',week:1,dur:3000,unit:true,log:[{ex:'bench',z:[5,8],sets:[{w:85,r:7,done:true},{w:85,r:6,done:true},{w:85,r:6,done:true},{w:85,r:5,done:true}]}]},{date:ago(4).toISOString(),plan:'C',day:'C',week:1,dur:3000,unit:true,log:[{ex:'squat',z:[5,8],sets:[{w:100,r:7,done:true},{w:100,r:6,done:true}]}]}]}")
+        r=await pg.evaluate("""()=>{const f=(ex,lo,hi)=>{const x=suggest({ex,sets:4,lo,hi,slot:0});return[x.w,x.mode||'',(x.why||'').replace(/<[^>]+>/g,''),!!x.derived]};
+          return{bp:f('benchpause',6,8),ps:f('pausesquat',5,6),fs:EX.frontsquat?f('frontsquat',6,8):null,b810:f('bench',8,10),b58:f('bench',5,8),cg:f('closegrip',6,8)}}""")
+        chk(74<=r['bp'][0]<=77.5 and r['bp'][3] and 'Abgeleitet aus Bankdrücken' in r['bp'][2] and 'Erstes Mal' not in r['bp'][2],f'Pause-Bankdrücken ohne Verlauf: Start ca. 85–90 % von Bankdrücken 85 kg {r["bp"]}')
+        chk(85<=r['ps'][0]<=90 and 'Abgeleitet aus Kniebeuge' in r['ps'][2],f'Pausen-Kniebeuge ohne Verlauf: Start ca. 85–90 % von Kniebeuge 100 kg {r["ps"]}')
+        chk(r['fs'] is None or (75<=r['fs'][0]<=80 and 'Kniebeuge' in r['fs'][2]),f'Frontkniebeuge ohne Verlauf: ca. 75–80 % der Kniebeuge {r["fs"]}')
+        chk(r['b810'][1]=='rr' and 75<=r['b810'][0]<=80 and 'Neuer Wiederholungsbereich 8–10' in r['b810'][2] and 'verfehlt' not in r['b810'][2],f'Bankdrücken 85 kg × 7/6/6/5 (5–8) → Block 3 (8–10): Gewicht umgerechnet, keine „verfehlt“-Begründung {r["b810"]}')
+        chk(r['b58'][1]=='hold' and r['b58'][0]==85,f'Gleicher Bereich (5–8): normale Progression, 85 kg halten {r["b58"]}')
+        chk(r['cg'][0] is None and not r['cg'][3],f'Übung ohne Verlauf und ohne Grundübung: kein Vorschlag (normaler Erstes-Mal-Text) {r["cg"]}')
+        r=await pg.evaluate("""()=>{S.history.push({date:new Date().toISOString(),plan:'B',day:'B',week:2,dur:3000,unit:true,log:[{ex:'deadlift',z:[6,8],sets:[{w:100,r:8,done:true},{w:100,r:7,done:true},{w:100,r:7,done:true}]}]});
+          const x=suggest({ex:'deadlift',sets:3,lo:5,hi:6,slot:0});return[x.w,x.mode,x.up]}""")
+        chk(r[1]=='rr' and 102.5<=r[0]<=110 and r[2],f'Kreuzheben 100 kg × 8/7/7 (6–8) → 5–6: Gewicht hoch, höchstens +10 % {r}')
+        # Block 4 ohne jeden Verlauf: kein own4-Text; mit Verlauf nur in leichten Wochen: own4
+        await put(pg,"(st,ago)=>{st.prog.block=4}")
+        r=await pg.evaluate("()=>{const a=suggest({ex:'incline',sets:3,lo:8,hi:10,slot:1});return[!!a.own4,(a.why||''),b4own('incline')]}")
+        chk(not r[0] and 'leichten Wochen' not in r[1] and r[2] is False,f'own4-Text nicht bei Übungen ohne Verlauf {r}')
+        await put(pg,"(st,ago)=>{st.prog.block=4;st.history=[{date:ago(3).toISOString(),plan:'A',day:'A',week:3,dur:3000,unit:true,log:[{ex:'bench',z:[8,10],sets:[{w:80,r:9,done:true}]}]}]}")
+        r=await pg.evaluate("()=>{const a=suggest({ex:'benchpause',sets:4,lo:6,hi:8,slot:0});return[!!a.own4,a.mode,a.w]}")
+        chk(not r[0] and r[1]=='deload' and 40<=r[2]<=45,f'Block 4: abgeleiteter Start ohne own4, leichte Woche ca. 60 % davon {r}')
+        # Rotation Zyklus 2 und 4 (Joschys Geräte, weitere Sets)
+        r=await pg.evaluate("""()=>{const sets={joschy:[...JOSCHYGEAR],db:['db','bench'],bar:['barbell','rack','bench','pullbar'],full:GEAR.map(g=>g.id)};const bad=[],cur=[],b4=[];
+          for(const[gn,g]of Object.entries(sets)){S.profile={...S.profile,gear:g,preset:gn==='joschy'?'joschy':null};ADAPT_MEMO.k=null;
+            for(const cyc of[2,4]){S.prog={...S.prog,cycle:cyc};KX_MEMO.k=null;const P={};
+              for(let w=1;w<=4;w++)for(const d of DAYS){const it=planItems(d,false,w).filter(x=>!x.fin);P[w+d]=it.map(x=>x.ex);
+                const fam=it.filter(x=>kxFam(x.ex)==='lunge');if(fam.length>1)bad.push(gn+cyc+w+d+':'+fam.map(x=>x.ex));
+                if(d==='B'){const c=it[4];if(!c||!/^Bizeps/.test(EX[c.ex].m)||c.ex==='revcurl')cur.push(gn+cyc+w+d+':'+(c&&c.ex))}}
+              for(const d of DAYS)if(JSON.stringify(P[4+d])!==JSON.stringify(P[3+d]))b4.push(gn+cyc+d)}}
+          S.profile={...S.profile,gear:[...JOSCHYGEAR],preset:'joschy'};S.prog={...S.prog,cycle:1};KX_MEMO.k=null;return{bad,cur,b4}}""")
+        chk(not r['bad'],f'Rotation: nie zwei Ausfallschritt-/Split-Squat-Varianten in einer Einheit (4 Geräte-Sets, Zyklus 2/4) {r["bad"][:3]}')
+        chk(not r['cur'],f'Rotation: Curl-Platz am B-Tag immer echte Bizeps-Übung (keine Reverse Curls) {r["cur"][:3]}')
+        chk(not r['b4'],f'Rotation: Block 4 = Block 3 desselben Zyklus (gleiche Übungen) {r["b4"][:3]}')
+        # Technikbruch-Zeile beim ersten Satz sichtbar (nicht hinter dem Dock)
+        vis=[]
+        for W,H in [(360,640),(360,780),(412,800)]:
+            await pg.set_viewport_size({'width':W,'height':H});await put(pg,"(st)=>{st.prog.done=['A']}")
+            await pg.evaluate("()=>{startSession('B');const ss=S.session;ss.phase='work';if(ss.wu)ss.wu.skip=true;save();openTrain()}");await pg.wait_for_timeout(300)
+            v=await pg.evaluate("()=>{const t=document.querySelector('#techHint'),k=document.querySelector('#wDock');if(!t||!k)return null;const a=t.getBoundingClientRect(),q=k.getBoundingClientRect();return[a.top>=0&&a.bottom<=q.top+.5,Math.round(a.bottom),Math.round(q.top),parseFloat(getComputedStyle(t).fontSize)]}")
+            vis.append((W,H,v));await pg.evaluate("()=>{S.session=null;save();closeTrain()}")
+        await pg.set_viewport_size({'width':360,'height':640})
+        chk(all(v and v[0] and v[3]>=12 for _,_,v in vis),f'Technikbruch-Zeile beim ersten Satz ohne Scrollen sichtbar, über dem Dock {vis}')
         # ---------- 6) Migration 3.26 mitten im Zyklus ----------
         st=await pg.evaluate(f"""()=>{{const st=({BASE})({{}});const t=Date.now();st.prog={{v:1,block:2,done:['A'],cycle:3,units:25,dlLeft:0,dlAt:0}};st.rr={{bench:[8,12],squat:[10,12],deadlift:[6,8],curl:[12,15]}};
           st.history=[{{date:new Date(t-2*864e5).toISOString(),plan:'A',day:'A',week:2,dur:3000,unit:true,cyc:3,log:[{{ex:'ohp',sets:[{{w:40,r:6,done:true}}]}}]}}];

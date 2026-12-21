@@ -114,6 +114,7 @@ async def main():
         # 5b) vs. the 3.2 build before this feature: every exercise and rep target identical; only assistance/bonus sets may be shortened, block added
         po=await ctx.new_page();await po.goto(UP);await po.wait_for_timeout(300);await po.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         PL="(g)=>{S.profile={name:'Joschy',gear:eval(g),preset:'x',db37:1};const o={};for(let w=1;w<=4;w++)for(const d of DAYS)o[w+d]=planItems(d,false,w).filter(x=>!x.blk).map(x=>[x.ex,x.sets,x.lo,x.hi,x.slot===0||/Kniebeuge|Bankdrück|Kreuzheb|Schulterdrück|Rudern|Klimmz|Chin-up/i.test(EX[x.ex].n),!!x.fin]);return o}"
+        LFAM=set(await pg.evaluate("()=>Object.keys(EX).filter(k=>kxFam(k)==='lunge')"))
         BPL=await pg.evaluate("()=>Object.fromEntries([1,2,3,4].map(w=>[w+'B',dayDef(w,'B').items.map(x=>x[1])]))")
         for g in ['[...JOSCHYGEAR]','ALLGEAR','["db","bench","band"]','[]']:
             a=await pg.evaluate(PL,g);o=await po.evaluate(PL,g);diff=[]
@@ -121,6 +122,8 @@ async def main():
                 o[k]=[y for y in o[k] if not (y[5] and y[0] not in [x[0] for x in a[k]])]  # 3.13: Bonus darf ganz wegfallen (10-min-Aufwärmen)
                 if len(a[k])!=len(o[k]):diff.append((k,'len'));continue
                 for i,(x,y) in enumerate(zip(a[k],o[k])):
+                    # 3.27 · Abnahme: ohne Geräte keine zweite Ausfallschritt-Variante in einer Einheit – die alte Version setzte hier eine zweite ein (z. B. Ausfallschritt halten neben Ausfallschritten)
+                    if y[0] in LFAM and x[0] not in LFAM and not x[4] and not y[4] and x[1]==y[1] and sum(1 for z in o[k] if z[0] in LFAM)>1:continue
                     if k.endswith('B') and x[0]==y[0] and x[2:4]==y[2:4] and x[4]==y[4]:  # 3.27b, siehe Kopf
                         if i==2 and x[4] and 2<=x[1]<=y[1]:continue
                         if i in (3,4) and not x[4] and 2<=x[1]<=BPL[k][i]:continue

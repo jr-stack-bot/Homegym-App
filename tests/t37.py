@@ -124,7 +124,10 @@ async def main():
         # 3.13: das Aufwärmen dauert 10 min; die Zeit kommt nur aus Bonus und Nebenübungen. Geschützt (exakt wie 3.6): Slot 0-2,
         # Übungen mit Block-Steigerung und Grundübungen. Nebenübungen: gleiche Wdh. und Reihenfolge, 2 bis Plan-Sätze (nie 1), dürfen
         # ganz wegfallen; Bonus ganz oder gar nicht (nie 1 Satz); Griff-/Hang-Block unverändert.
-        def same36(x,y):
+        # 3.27 · Abnahme: In den Runden mit neuen Übungen (gerade Zyklen) wählt die Rotation jetzt bewusst anders (kein zweiter Ausfallschritt,
+        # Curl-Platz echter Bizeps, Block 4 = Block 3). Dort werden die Nebenübungen nur noch auf 2..Plan-Sätze geprüft, alles andere wie bisher.
+        def same36(x,y,rot=False):
+            if rot:return x[0][:4]==y[0][:4] and [a[:4] for a in x if a[5]=='blk']==[b[:4] for b in y if b[5]=='blk'] and all(2<=a[1]<=max(a[6] or 0,2) for a in x if not a[5] and x.index(a)>0)
             if [a[:4] for a in x if a[4]]!=[b[:4] for b in y if b[4]]:return False
             if [a[:4] for a in x if a[5]=='blk']!=[b[:4] for b in y if b[5]=='blk']:return False
             if any(a[5]=='fin' and a[1]<2 for a in x):return False
@@ -135,7 +138,8 @@ async def main():
                 b=next(b for b in ys if b[0]==a[0])
                 if a[2:4]!=b[2:4] or not 2<=a[1]<=max(b[1],b[6] or 0,2):return False
             return True
-        diff=[k for k in ref if not (([x[:4] for x in cur.get(k,[0,[]])[1]]==[x[:4] for x in ref[k][1]]) if k.endswith('|true') else same36(cur.get(k,[0,[]])[1],ref[k][1]))];long=[(k,round(v[0]/60,1)) for k,v in curB.items() if v[0]>(3720 if k.endswith('|B|false') else 3540)];onlyB=[k for k in cur if cur[k]!=curB[k] and not k.endswith('|B|false')]
+        diff=[k for k in ref if not (([x[:4] for x in cur.get(k,[0,[]])[1]]==[x[:4] for x in ref[k][1]] or (int(k.split('|')[0])%2==0 and same36(cur[k][1],ref[k][1],True))) if k.endswith('|true') else same36(cur.get(k,[0,[]])[1],ref[k][1],int(k.split('|')[0])%2==0))];long=[(k,round(v[0]/60,1)) for k,v in curB.items() if v[0]>(3720 if k.endswith('|B|false') else 3540)];onlyB=[k for k in cur if cur[k]!=curB[k] and not k.endswith('|B|false')]
+        for k in diff[:3]:print('DIFF',k,[x[:4] for x in cur[k][1]],[x[:4] for x in ref[k][1]])
         chk(len(cur)==len(ref)==72 and not diff,f'Plan (Zyklen 1–3 x 4 Blöcke x A/B/C x voll/kurz) wie 3.6 (mit dem Plan 3.27): geschützte Übungen (Slot 0-2, Block-Steigerung, Grundübungen) exakt, Kurz exakt, Bonus ganz oder gar nicht, Nebenübungen nie unter 2 Sätze {diff[:3]}')
         chk(not long and not onlyB,f'keine Einheit über 59 min (B komplett 62 min); die 3.27b-Regel ändert nur B komplett {long[:3]} {onlyB[:3]}')
         # Geräte-Karte zeigt Joschy Gym / Zubehör

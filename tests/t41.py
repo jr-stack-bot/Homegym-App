@@ -202,7 +202,14 @@ async def main():
         curB=await pg.evaluate(DUMP,G);await pg.evaluate(NOB);cur=await pg.evaluate(DUMP,G);await pg.evaluate(RESB)
         pr=await ctx.new_page();await pr.goto(U14);await pr.wait_for_timeout(400);await pr.evaluate(PROFILE);await pr.wait_for_timeout(800);await pr.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'))
         v14=await pr.evaluate("APP_VER");ref=await pr.evaluate(DUMP,G)
-        d=[k for k in cur if cur[k]!=ref.get(k)];mx=max(v[0] for k,v in curB.items() if not k.endswith('|true') and not k.endswith('|B|false'));mxb=max(v[0] for k,v in curB.items() if k.endswith('|B|false'))
+        # 3.27 · Abnahme: Rotation (gerade Zyklen) wählt bewusst anders – kein zweiter Ausfallschritt, Curl-Platz echter Bizeps, Block 4 = Block 3 –,
+        # ohne Geräte keine zweite Ausfallschritt-Variante (C-Tag). Diese Einheiten werden gegen die alte Version nur noch in Hauptübung (Platz 0)
+        # und Griff-/Hang-Block verglichen; die neuen Regeln selbst prüft t50.
+        def relk(k):
+            f=k.split('|');return int(f[4])%2==0 or (f[0]=='none' and f[6]=='C')
+        def relok(a,b):
+            a1,b1=a[1],b[1];return a1[0][:4]==b1[0][:4] and [x[:4] for x in a1 if 'blk' in x]==[x[:4] for x in b1 if 'blk' in x]
+        d=[k for k in cur if cur[k]!=ref.get(k) and not (relk(k) and relok(cur[k],ref[k]))];mx=max(v[0] for k,v in curB.items() if not k.endswith('|true') and not k.endswith('|B|false'));mxb=max(v[0] for k,v in curB.items() if k.endswith('|B|false'))
         chk(v14=='3.14' and len(cur)==len(ref)==7680 and not d,f"Kraftplan exakt wie 3.14 (Hauptübungen, Sätze, Wdh., Bonus, Dauer) in allen {len(cur)} Fällen inkl. Joschys neuer Ausrüstung {d[:3]}")
         chk(mx<=59*60 and mxb<=62*60,f'Kraft-Einheiten <= 59 min, B komplett <= 62 min ({mx/60:.1f} / {mxb/60:.1f})')
         chk(not errs,f'keine JS-Fehler {errs[:3]}')

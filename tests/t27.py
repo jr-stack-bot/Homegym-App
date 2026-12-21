@@ -158,7 +158,7 @@ async def main():
         await pg.click('#trainInner [data-eff=hard]');await pg.wait_for_timeout(100)
         await pg.click('#saveS');await pg.wait_for_timeout(200)
         r=await pg.evaluate("()=>{const h=S.history[0];return[h.log[0].ex,h.log[0].eff,h.log.filter(l=>l.eff).length,h.log[h.log.length-1].eff]}");chk(r==['bench','easy',2,'hard'],'3 effort saved per exercise in history '+str(r))
-        r=await pg.evaluate("""()=>{const it={ex:'bench',sets:4,lo:6,hi:8};const L=S.history[0].log[0];const o={};
+        r=await pg.evaluate("""()=>{const it={ex:'bench',sets:4,lo:6,hi:8};const L=S.history[0].log[0];delete L.z;/* 3.27: Ziel 6–8 hier künstlich – ohne gespeichertes Ziel keine Umrechnung auf einen neuen Bereich (die prüft t50) */const o={};
           for(const e of['easy','ok','hard',null]){if(e)L.eff=e;else delete L.eff;const g=suggest(it);o[e||'none']=[g.w,g.why.replace(/<[^>]+>/g,'')]}
           L.sets=T.sets(60,[8,8,8,7]);L.eff='easy';const g=suggest(it);o.early=[g.w,g.why.replace(/<[^>]+>/g,'')];
           L.sets=T.sets(60,[6,5,5,5]);L.eff='hard';o.hard1=suggest(it).w;

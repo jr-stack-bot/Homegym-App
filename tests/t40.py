@@ -182,7 +182,14 @@ async def main():
         p2=await ctx.new_page();await p2.goto(UR);await p2.wait_for_timeout(400);await p2.evaluate(PROFILE);await p2.wait_for_timeout(700)
         await p2.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'));curB=await pg.evaluate(DUMP);await pg.evaluate(NOB);cur=await pg.evaluate(DUMP);await pg.evaluate(RESB);ref=await p2.evaluate(DUMP);await p2.close()
         p3=await ctx.new_page();await p3.goto(UR13);await p3.wait_for_timeout(400);await p3.evaluate(PROFILE);await p3.wait_for_timeout(700);await p3.evaluate(INJ327,await pg.evaluate('JSON.parse(JSON.stringify(PROGRAM))'));ref13=await p3.evaluate(DUMP);await p3.close()
-        d13=[k for k in cur if cur[k]!=ref13.get(k)]
+        # 3.27 · Abnahme: Rotation (gerade Zyklen) wählt bewusst anders – kein zweiter Ausfallschritt, Curl-Platz echter Bizeps, Block 4 = Block 3 –,
+        # ohne Geräte keine zweite Ausfallschritt-Variante (C-Tag). Diese Einheiten werden gegen die alte Version nur noch in Hauptübung (Platz 0)
+        # und Griff-/Hang-Block verglichen; die neuen Regeln selbst prüft t50.
+        def relk(k):
+            f=k.split('|');return int(f[4])%2==0 or (f[0]=='none' and f[6]=='C')
+        def relok(a,b):
+            a1,b1=a[1],b[1];return a1[0][:4]==b1[0][:4] and [x[:4] for x in a1 if 'blk' in x]==[x[:4] for x in b1 if 'blk' in x]
+        d13=[k for k in cur if cur[k]!=ref13.get(k) and not (relk(k) and relok(cur[k],ref13[k]))]
         chk(len(ref13)==len(cur)==11520 and not d13,f'3.14 gegen 3.13 (releases/Homegym-3.13.apk): alle {len(cur)} Einheiten mit identischen Übungen, Sätzen, Wdh. und Zeitansatz {d13[:3]}')
         over=[(k,round(v[0]/60,1)) for k,v in curB.items() if v[0]>(3720 if k.endswith('|B|false') else 3540)];onlyB=[k for k in cur if cur[k]!=curB[k] and not k.endswith('|B|false')];prot=[];side=[];fin1=[];blk=[];quick=[];nb=nb0=0
         # 3.27b: B komplett läuft mit eigener 62-min-Grenze (Curl 4/Hip Thrust 2 geschützt, Rudern gibt nach) und ist nicht mehr mit der 59-min-Logik
@@ -200,6 +207,9 @@ async def main():
         for k in cur:
             a_=cur[k][1];r_=ref[k][1]
             if k.endswith('|B|false'):continue  # 3.27b: siehe oben
+            if relk(k):
+                if not relok(cur[k],ref[k]):prot.append(k)
+                continue
             if k.endswith('|true'):
                 if a_!=r_:quick.append(k)
                 continue

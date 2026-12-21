@@ -366,6 +366,7 @@ input[type=date]{background:rgba(var(--ac),.05);color:var(--fg);border:1px solid
 .dc.t{background:var(--arc);border-color:transparent}.dc.tl{background:repeating-linear-gradient(135deg,var(--arc) 0 2px,transparent 2px 4px);border-color:var(--arc)}
 /* 3.26 B1/B4/B6 (@ Joschy): Aktivität, Notizen, Zielband */
 .hint.tech{border-color:var(--warn)}.hint.tech b{color:var(--warn)}
+.stage .techline{position:absolute;left:8px;right:8px;bottom:6px;z-index:2;font-size:12px;line-height:1.3;color:var(--fg);background:rgba(0,0,0,.62);border-left:3px solid var(--warn);border-radius:6px;padding:4px 8px}.stage .techline b{color:var(--warn)}
 .dc.a{background:var(--warn);border-color:transparent}.dc.al{background:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 4px);border-color:var(--warn)}
 .actchip{padding:4px 4px 4px 12px;gap:4px}.actdel{min-width:32px;min-height:32px;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;border-radius:var(--rs)}
 .actgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actgrid .btn{min-height:56px;font-size:16px}
@@ -1008,10 +1009,27 @@ function missedOf(l,item){const d=l.sets.filter(s=>s.done);return d.length<item.
    Sie bekommen in Block 4 ihre normale Woche: Gewicht mit doppelter Progression aus den eigenen letzten Einheiten (auch denen aus Block 4),
    statt dauerhaft „leicht“ ohne Vorschlag. Alle anderen Übungen bleiben in Block 4 bei ca. 60 %. Entlastung von Hand gilt weiter für alle. */
 function hasNormal(ex){for(let i=S.history.length-1;i>=0;i--){const h=S.history[i];if(!h||h.deload||h.lite)continue;if(Array.isArray(h.log)&&h.log.some(x=>x&&x.ex===ex&&Array.isArray(x.sets)&&x.sets.some(s=>s&&s.done)))return true}return false}
-function b4own(ex){return!hasNormal(ex)}
+function hasAny(ex){for(let i=S.history.length-1;i>=0;i--){const h=S.history[i];if(h&&Array.isArray(h.log)&&h.log.some(x=>x&&x.ex===ex&&Array.isArray(x.sets)&&x.sets.some(s=>s&&s.done)))return true}return false}
+function b4own(ex){return!hasNormal(ex)&&hasAny(ex)}/* 3.27 · Abnahme: ohne jeden Verlauf kein „kam bisher nur in leichten Wochen vor“ */
 function occForP(ex,n){const own=b4own(ex);const o=[];for(let i=S.history.length-1;i>=0&&o.length<n;i--){const h=S.history[i];if(!h)continue;if(own?(h.lite==="r"||(h.deload&&+h.week!==4)):(h.deload||h.lite))continue;const l=Array.isArray(h.log)&&h.log.find(x=>x.ex===ex&&Array.isArray(x.sets)&&x.sets.some(s=>s.done));if(l)o.push({h,l})}return o}/* 3.24: leichte Einheiten zählen für die Steigerung nicht */
-function suggestRaw(item){const e=EX[item.ex];const occ=occForP(item.ex,2);const last=occ[0];if(!last)return{w:null,why:null};
+/* 3.27 · Abnahme (@ Joschy): Pause-/Front-Varianten ohne eigenen Verlauf starten aus der Grundübung statt mit der leeren Stange */
+const DERIVE={benchpause:["bench",.875,"Bankdrücken"],pausesquat:["squat",.875,"Kniebeuge"],frontsquat:["squat",.775,"Kniebeuge"]};
+function deriveStart(item){const d=DERIVE[item.ex];if(!d||!EX[d[0]])return null;const o=occForP(d[0],1)[0];if(!o)return null;
+  const w0=Math.max(...o.l.sets.filter(s=>s.done).map(s=>+s.w||0));if(!(w0>0))return null;const e=EX[item.ex];
+  const w=Math.max(e.type==="bar"?(+S.settings.bar||20):0,wNear(item.ex,w0*d[1]));
+  return{w,last:null,derived:d[0],mode:"derive",why:`<b>Abgeleitet aus ${d[2]}:</b> ca. ${Math.round(d[1]*100)} % von ${fmtKg(w0)} kg = <b>${fmtKg(w)} kg</b>. Erste Einheit dieser Variante – passe an, damit du im Ziel (${repLabel(item)}) sauber ans Muskelversagen kommst.`}}
+/* 3.27 · Abnahme: neuer Wiederholungsbereich zwischen den Blöcken (z. B. 5–8 → 8–10): Gewicht über die geschätzte Maximalkraft
+   (Epley aus dem Satz-Schnitt der letzten Einheit) auf die Mitte des neuen Bereichs umrechnen, auf vorhandene Scheiben/Hanteln gerundet,
+   höchstens +10 %. Ziel der letzten Einheit aus log.z (ab 3.26); ohne gespeichertes Ziel bleibt es bei der normalen Progression. */
+function rrShift(item,last,done,w){const z=last.l.z;if(!Array.isArray(z)||z.length!==2||!(w>0))return null;if(+z[0]===+item.lo&&+z[1]===+item.hi)return null;
+  const e=EX[item.ex];if(e.type==="time"||e.type==="bw"||e.type==="band")return null;
+  const avg=done.reduce((a,s)=>a+(+s.r||0),0)/done.length;if(!(avg>0))return null;const orm=w*(1+avg/30);const mid=(+item.lo+ +item.hi)/2;
+  let t=Math.min(orm/(1+mid/30),w*1.1);let nw=wNear(item.ex,t);if(e.type==="bar")nw=Math.max(+S.settings.bar||20,nw);
+  const reps=done.map(s=>s.r).join(" / ");
+  return{w:nw,last:done,eff:effOf(last.l),mode:"rr",up:nw>w+1e-9,rr:[+z[0],+z[1]],why:`<b>Neuer Wiederholungsbereich ${item.lo}–${item.hi}</b> (letztes Mal ${z[0]}–${z[1]}: ${fmtKg(w)} kg × ${reps}). Gewicht umgerechnet über die geschätzte Maximalkraft: <b>${fmtKg(nw)} kg</b>${nw<w-1e-9?" – mehr Wiederholungen, dafür weniger Gewicht":nw>w+1e-9?" – weniger Wiederholungen, dafür mehr Gewicht":""}.`}}
+function suggestRaw(item){const e=EX[item.ex];const occ=occForP(item.ex,2);const last=occ[0];if(!last)return deriveStart(item)||{w:null,why:null};
   const done=last.l.sets.filter(s=>s.done);const w=Math.max(...done.map(s=>+s.w||0));const eff=effOf(last.l);const isT=e.type==="time";
+  {const rs=rrShift(item,last,done,w);if(rs)return rs}
   const tol=isT?5:1;const allTop=done.length>=item.sets&&done.every(s=>+s.r>=item.hi);
   const nearTop=!allTop&&done.length>=item.sets&&done.every(s=>+s.r>=item.hi-tol)&&done.some(s=>+s.r>=item.hi);
   const missed=missedOf(last.l,item);const reps=done.map(s=>s.r+(isT?" s":"")).join(" / ");const base={w,last:done,eff};
@@ -2603,18 +2621,20 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   if(sg.why&&ss.si===0)hint+=`<div class="hint ${sg.up?"up":""}" id="sgWhy">${sg.why}</div>`;
   const pl=fresh&&!it.fin?plateauOf(it.ex):null;if(pl)hint=platCard(it,pl)+hint;
   if(it.noGear&&!canDo(it.ex))hint=`<div class="hint" id="noGearHint"><b>Gerät fehlt:</b> Für diese Übung fehlt dir laut Ausstattung ein Gerät und es gibt keine passende Alternative. Überspring sie mit „Übung überspringen“ oder schalte das Gerät unter Einstellungen wieder ein.</div>`+hint;
+  else if(sg.derived);/* 3.27: Start aus der Grundübung abgeleitet – Begründung steht schon in #sgWhy */
   else if(!sg.last&&ss.si===0&&lastFor(it.ex)&&!isTime)hint+=`<div class="hint" id="firstHint">Bisher nur leichtere Einheiten (leichte Woche oder Ampel). ${e.type==="band"?"Wähle ein Band":bw?"Wähle Zusatzgewicht (optional)":"Wähle ein Gewicht"}, mit dem du im Zielbereich (${repLabel(it)}) sauber ans Muskelversagen kommst.</div>`;/* 3.25 C1: kein „Erstes Mal“, wenn „Letztes Mal“ darüber steht */
   else if(!sg.last&&ss.si===0&&!lastFor(it.ex))hint+=`<div class="hint" id="firstHint">${/* 3.3 (@ Joschy): no "choose a weight" for bodyweight / everyday-item exercises · 3.25 A2: bis zum Muskelversagen */
     e.type==="band"?`Erstes Mal: Wähle ein Band, mit dem du im Zielbereich (${repLabel(it)}) sauber ans Muskelversagen kommst.`
     :isTime?`Erstes Mal: Halte sauber im Zielbereich (${repLabel(it)}). Zusatzgewicht brauchst du nicht.`
     :bw?`Erstes Mal: Saubere Wiederholungen bis zum Muskelversagen, Ziel ${repLabel(it)}.${e.daily&&/flasche|rucksack/i.test(e.daily)?` Als Gewicht dient: ${esc(e.daily)}. Zusatz-kg ist freiwillig – nur eintragen, wenn du das Gewicht mitschreiben willst.`:" Zusatzgewicht ist freiwillig."}`
     :`Erstes Mal: Wähle ein Gewicht, mit dem du im Zielbereich (${repLabel(it)}) sauber ans Muskelversagen kommst.`}</div>`;
-  if(techBreak(it.ex)&&(ss.si===0||lastSetOf(ss,lg)))hint=`<div class="hint tech" id="techHint"><b>Technikbruch statt Versagen.</b> ${esc(techText(it.ex))}</div>`+hint;/* 3.27 */
+  /* 3.27 · Abnahme: Technikbruch als kompakte Zeile unten in der Animationsfläche (statt „Bewegungs-Scan“) – beim ersten Satz ohne Scrollen sichtbar, auch mit Timer-Leiste und Dock; ausführlich im Übungsblatt */
+  const techLine=techBreak(it.ex)&&(ss.si===0||lastSetOf(ss,lg))?`<div class="techline" id="techHint"><b>⚠ Technikbruch:</b> ${esc(techShort(it.ex))}</div>`:"";
   if(e.note&&ss.si===0)hint+=`<div class="hint">${esc(e.note)}</div>`;
   if(e.hold&&ss.si===0)hint+=`<div class="hint"><b>Halte-Variante:</b> in jeder Wiederholung ${e.hold} Sekunden halten (${esc(e.holdAt||"")}). Der Halte-Timer zählt mit.</div>`;
   if(it.hfin&&ss.si===0)hint+=`<div class="hint"><b>Bonus:</b> Halte-Finisher zum Schluss, freiwillig. Ruhig weiteratmen, Spannung halten. Starte den Halte-Timer.</div>`;
   const wLabel=bw?(e.type==="band"?"Band / kg":"Zusatz kg <small class=\"opt\">optional</small>"):"Gewicht kg";
-  return`<div class="stage${lastSetOf(ss,lg)?" lastset":""}"><canvas id="cv"></canvas><span class="phase" id="ph"></span><span class="tempo">${tempo[0]}s · ${tempo[2]}s</span><span class="readout">BEWEGUNGS-SCAN · AKTIV</span></div>
+  return`<div class="stage${lastSetOf(ss,lg)?" lastset":""}"><canvas id="cv"></canvas><span class="phase" id="ph"></span><span class="tempo">${tempo[0]}s · ${tempo[2]}s</span>${techLine||`<span class="readout">BEWEGUNGS-SCAN · AKTIV</span>`}</div>
   <div><div class="label">${it.blk?"Griffkraft & Hängen · ":it.hfin?"Bonus · Halte-Finisher · optional · ":it.fin?"Bonus-Finisher · optional · ":""}${it.adapted?"Angepasst · ":""}${esc(e.m)}</div><h1 class="exname">${esc(e.n)}</h1><div class="muted" style="margin-top:4px">Satz <b class="num" style="color:var(--fg);font-size:18px">${Math.min(ss.si+1,it.sets)}</b> von ${it.sets} · Ziel ${repLabel(it)} · ${esc(e.eq)}</div></div>
   ${wuActive(ss)?wuCard(ss):""}
   <div class="setchips">${lg.sets.map((s,i)=>`<button class="setchip ${s.done?"done":""} ${i===ss.si?"cur":""}" data-set="${i}"><small>Satz ${i+1}</small>${s.done?(bw&&!+s.w?"":fmtKg(s.w)+"×")+s.r+(isTime?"s":""):"–"}</button>`).join("")}</div>
@@ -2639,6 +2659,7 @@ function techBreak(k){return TECH_BREAK[k]||null}
 function techText(k){const t=techBreak(k);if(!t)return"";return t==="dl"
   ?"Kreuzheben: letzter Satz nur bis zum Technikbruch, nicht bis zum Muskelversagen. Aufhören, sobald der Rücken rund wird oder die Stange vom Körper wegwandert."
   :"Schwere Kniebeuge im Rack ohne Sicherung: letzter Satz nur bis zum Technikbruch, nicht bis zum Muskelversagen. Aufhören, sobald die Wiederholung stockt oder die Technik nachlässt. Mit Sicherungsablagen auf passender Höhe: bis zum Muskelversagen wie immer."}
+function techShort(k){const t=techBreak(k);if(!t)return"";return t==="dl"?"letzter Satz nur bis zur sauberen Technik, nicht bis zum Muskelversagen.":"letzter Satz nur bis zur sauberen Technik, nicht bis zum Muskelversagen (mit Sicherungsablagen doch)."}
 const EFF3=[["easy","Leicht","mehr als Ziel"],["ok","Passend","Versagen im Ziel"],["hard","Hart","unter Ziel / Technik"]];
 function lastSetOf(ss,lg){const open=lg.sets.filter(x=>!x.done);return!lg.eff&&open.length===1&&lg.sets[ss.si]===open[0]}
 function bindWork(){const ss=S.session;const it=curItem();const e=EX[it.ex];const lg=ss.log[ss.ei];
@@ -2826,7 +2847,11 @@ function adaptCore(day,items,usage){const used=new Set(items.filter(it=>canDo(it
       let c=allowed.filter(k=>SUB[k]===SUB[it.ex]&&canDo(k)&&!used.has(k)&&AN[animOf(k)]);
       if(it.ex==="facepull")c=allowed.filter(k=>["rear","rowp"].includes(SUB[k])&&canDo(k)&&!used.has(k));
       if(!c.length&&SUB[it.ex]!=="calf")c=allowed.filter(k=>CAT[k]===CAT[it.ex]&&canDo(k)&&!used.has(k)&&AN[animOf(k)]);
-      c.sort((a,b)=>(a==="superman")-(b==="superman")||key(a)-key(b));pick=pref||c[0]||null;
+      /* 3.27 · Abnahme: Curl-Platz bleibt echter Bizeps (keine Reverse Curls), keine zweite Ausfallschritt-Variante in derselben Einheit – wenn es Alternativen gibt */
+      const famOf=k=>typeof kxFam==="function"?kxFam(k):null;const fams=new Set([...out.map(x=>famOf(x.ex)),...items.filter(x=>x!==it&&!x.fin&&canDo(x.ex)).map(x=>famOf(x.ex))].filter(Boolean));
+      const okK=k=>(!["curl","bbcurl"].includes(it.ex)||/^Bizeps/.test(EX[k].m||""))&&!(famOf(k)&&fams.has(famOf(k)));
+      {const c2=c.filter(okK);if(c2.length)c=c2}const pref2=pref&&(okK(pref)||!c.some(okK))?pref:null;
+      c.sort((a,b)=>(a==="superman")-(b==="superman")||key(a)-key(b));pick=pref2||c[0]||null;
       if(usage&&pick&&TRANK[EX[pick].type]>=3){const isT=k=>EX[k].type==="time";const lv=k=>EX[k].lvl||2;const pool=[...new Set([pick,...c])].filter(k=>TRANK[EX[k].type]>=3&&isT(k)===isT(pick)&&isHoldEx(k)===isHoldEx(pick)&&canDo(k)&&!used.has(k)&&AN[animOf(k)]&&lv(k)<3);
         let best=pool.includes(pick)?pick:pool[0]||pick,bu=usage[best]||0;for(const k of pool){const u=usage[k]||0;if(u<bu){best=k;bu=u}}pick=best}}
     if(!pick)continue;used.add(pick);out.push({...it,ex:pick,...(it.fin?convReps(it,pick):repsFor(it,pick)),adapted:true,orig:it.ex})}
@@ -3912,7 +3937,7 @@ function wUp(k,w,n){const e=EX[k];const L=wLadder(k);const inc=e.inc||2.5;
 /* heaviest loadable weight <= target (never below the bar) */
 function wFloor(k,t){const e=EX[k];const L=wLadder(k);if(!L)return Math.max(0,Math.floor(t*2+1e-9)/2);let b=L[0];for(const v of L)if(v<=t+1e-9)b=v;return b}
 function wNear(k,t){const L=wLadder(k);if(!L)return Math.max(0,Math.round(t*2)/2);return snapW(L,t)}
-function suggestBase(item){const r=suggestRaw(item);if(r.w==null||!r.last)return r;const e=EX[item.ex];const L=wLadder(item.ex);
+function suggestBase(item){const r=suggestRaw(item);if(r.w==null||!r.last)return r;if(r.mode==="rr"){const L=wLadder(item.ex);return{...r,w:L?snapW(L,r.w):r.w}}/* 3.27: schon gerundet, keine Steigerung obendrauf */const e=EX[item.ex];const L=wLadder(item.ex);
   if(e.type==="time")return r;if(!(r.w>0))return bwAdvice(item,r);
   if(L&&wGearOf(item.ex)==="db")return dbPairAdvice(item,r,L);const w=r.w;
   const plus=nw=>`<b>+${fmtKg(nw-w)} kg</b> (${fmtKg(nw)} kg), `;
@@ -6585,15 +6610,23 @@ function kxCycle(){const p=S&&S.prog;return validProg(p)?p.cycle:1}
 function kxRound(){const c=kxCycle();return c%2===0?c/2:0}/* 0 = gewohnter Plan; 1, 2, … = Runde mit neuen Übungen */
 function kxSlotOk(it){return!!it&&!it.fin&&!it.blk&&!it.kb&&it.slot>0&&EX[it.ex]&&!EX[it.ex].kx&&!KX_MAINRE.test(EX[it.ex].n)}
 function kxRotPool(day,it){const isT=EX[it.ex].type==="time";const rear=SUB[it.ex]==="rear"||it.ex==="facepull";const r0=TRANK[EX[it.ex].type]??3;
-  return KX_KEYS.filter(k=>DAYEX[day].includes(k)&&(rear?SUB[k]==="rear":SUB[k]===SUB[it.ex])&&canDo(k)&&!EX[k].jr&&(EX[k].lvl||2)<=2&&!KX_MAINRE.test(EX[k].n)&&(EX[k].type==="time")===isT&&AN[animOf(k)]
+  const bi=["curl","bbcurl"].includes(it.ex)||["curl","bbcurl"].includes(it.orig);/* 3.27 · Abnahme: der Curl-Platz (4 Sätze am B-Tag) bleibt eine echte Bizeps-Übung (keine Reverse Curls) */
+  return KX_KEYS.filter(k=>DAYEX[day].includes(k)&&(!bi||/^Bizeps/.test(EX[k].m||""))&&(rear?SUB[k]==="rear":SUB[k]===SUB[it.ex])&&canDo(k)&&!EX[k].jr&&(EX[k].lvl||2)<=2&&!KX_MAINRE.test(EX[k].n)&&(EX[k].type==="time")===isT&&AN[animOf(k)]
     &&(TRANK[EX[k].type]??3)<=Math.max(r0,1))}/* mit Gewicht bleibt mit Gewicht (Hantel/Langhantel), Band/Körpergewicht dürfen alles */
+/* 3.27 · Abnahme: Bewegungsfamilien, die in einer Einheit nur einmal vorkommen sollen */
+function kxFam(k){const e=EX[k];if(!e)return null;if(/Ausfallschritt|Split Squat|Lunge/i.test(e.n))return"lunge";return null}
 /* alle 12 Einheiten einer Runde werden zusammen gewählt: jede neue Übung höchstens 2× pro Zyklus */
 const KX_MEMO={k:null,v:null};
 function kxRoundPlan(r){const key=r+"|"+myGear().slice().sort().join(",")+"|"+kbOn()+"|"+JSON.stringify(S.settings||{});if(KX_MEMO.k===key)return KX_MEMO.v;
-  const res={},use={};
+  const res={},use={};const rep=PROGRAM.length>3&&PROGRAM[PROGRAM.length-1].theme==="Block 3 wiederholt";
   for(let w=1;w<=PROGRAM.length;w++)for(const d of DAYS){const out=_kxBase(d,w);const used=new Set(out.map(x=>x.ex));
+    /* 3.27 · Abnahme: Block 4 = Block 3 desselben Zyklus, auch bei den rotierten Nebenübungen */
+    if(rep&&w===PROGRAM.length&&res[(w-1)+d]){const p3=res[(w-1)+d];const o3=JSON.parse(p3.base);const pick={};for(const i in p3.pick)if(out[i]&&o3[i]&&out[i].ex===o3[i].ex&&!used.has(p3.pick[i]))pick[i]=p3.pick[i];res[w+d]={base:JSON.stringify(out),pick};continue}
     const el=out.map((x,i)=>i).filter(i=>kxSlotOk(out[i])&&kxRotPool(d,out[i]).length);const di=DAYS.indexOf(d);const pick={};let n=0;
-    for(let j=0;j<el.length&&n<2;j++){const i=el[(r+di+w+j)%el.length];if(pick[i])continue;const pool=kxRotPool(d,out[i]).filter(k=>!used.has(k)&&(use[k]||0)<2);if(!pool.length)continue;
+    for(let j=0;j<el.length&&n<2;j++){const i=el[(r+di+w+j)%el.length];if(pick[i])continue;
+      /* 3.27 · Abnahme: keine zweite Variante derselben Bewegungsfamilie (z. B. zwei Ausfallschritt-Übungen) in einer Einheit */
+      const fams=new Set(out.map((x,q)=>q===i?null:kxFam(pick[q]||x.ex)).filter(Boolean));
+      const pool=kxRotPool(d,out[i]).filter(k=>!used.has(k)&&(use[k]||0)<2&&!(kxFam(k)&&fams.has(kxFam(k))));if(!pool.length)continue;
       const k=pool[(r-1+w+j)%pool.length];pick[i]=k;used.add(k);use[k]=(use[k]||0)+1;n++}
     res[w+d]={base:JSON.stringify(out),pick}}
   KX_MEMO.k=key;KX_MEMO.v=res;return res}
@@ -6612,7 +6645,7 @@ function kxMix(day,items,week){const r=kxRound();if(!r||!week)return items;const
     let cur=items.map(x=>({...x}));let out=_fh(cur);const day=KX_CTX.d;const one=it=>estSecs([it],false)-estSecs([],false);
     for(let g=0;g<8&&!ok(out);g++){const rot=cur.map((x,i)=>i).filter(i=>cur[i].rot&&cur[i].orig&&EX[cur[i].orig]);if(!rot.length)break;let best=null;
       for(const i of rot.slice().reverse()){const it=cur[i];const base=back(it);const used=new Set(cur.map(x=>x.ex));
-        const pool=day?kxRotPool(day,base).filter(k=>!used.has(k)).map(k=>({...it,ex:k,...repsFor({...base},k)})).filter(c=>one(c)<one(it)).sort((a,b)=>one(a)-one(b)):[];
+        const fams=new Set(cur.map((x,q)=>q===i?null:kxFam(x.ex)).filter(Boolean));const pool=day?kxRotPool(day,base).filter(k=>!used.has(k)&&!(kxFam(k)&&fams.has(kxFam(k)))).map(k=>({...it,ex:k,...repsFor({...base},k)})).filter(c=>one(c)<one(it)).sort((a,b)=>one(a)-one(b)):[];
         for(const c of pool){const t=cur.map((x,j)=>j===i?c:x);if(ok(_fh(t))){best=t;break}}if(best)break}
       if(!best){const i=rot[rot.length-1];best=cur.map((x,j)=>j===i?back(x):x)}
       cur=best;out=_fh(cur)}

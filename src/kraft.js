@@ -631,15 +631,23 @@ function kxCycle(){const p=S&&S.prog;return validProg(p)?p.cycle:1}
 function kxRound(){const c=kxCycle();return c%2===0?c/2:0}/* 0 = gewohnter Plan; 1, 2, … = Runde mit neuen Übungen */
 function kxSlotOk(it){return!!it&&!it.fin&&!it.blk&&!it.kb&&it.slot>0&&EX[it.ex]&&!EX[it.ex].kx&&!KX_MAINRE.test(EX[it.ex].n)}
 function kxRotPool(day,it){const isT=EX[it.ex].type==="time";const rear=SUB[it.ex]==="rear"||it.ex==="facepull";const r0=TRANK[EX[it.ex].type]??3;
-  return KX_KEYS.filter(k=>DAYEX[day].includes(k)&&(rear?SUB[k]==="rear":SUB[k]===SUB[it.ex])&&canDo(k)&&!EX[k].jr&&(EX[k].lvl||2)<=2&&!KX_MAINRE.test(EX[k].n)&&(EX[k].type==="time")===isT&&AN[animOf(k)]
+  const bi=["curl","bbcurl"].includes(it.ex)||["curl","bbcurl"].includes(it.orig);/* 3.27 · Abnahme: der Curl-Platz (4 Sätze am B-Tag) bleibt eine echte Bizeps-Übung (keine Reverse Curls) */
+  return KX_KEYS.filter(k=>DAYEX[day].includes(k)&&(!bi||/^Bizeps/.test(EX[k].m||""))&&(rear?SUB[k]==="rear":SUB[k]===SUB[it.ex])&&canDo(k)&&!EX[k].jr&&(EX[k].lvl||2)<=2&&!KX_MAINRE.test(EX[k].n)&&(EX[k].type==="time")===isT&&AN[animOf(k)]
     &&(TRANK[EX[k].type]??3)<=Math.max(r0,1))}/* mit Gewicht bleibt mit Gewicht (Hantel/Langhantel), Band/Körpergewicht dürfen alles */
+/* 3.27 · Abnahme: Bewegungsfamilien, die in einer Einheit nur einmal vorkommen sollen */
+function kxFam(k){const e=EX[k];if(!e)return null;if(/Ausfallschritt|Split Squat|Lunge/i.test(e.n))return"lunge";return null}
 /* alle 12 Einheiten einer Runde werden zusammen gewählt: jede neue Übung höchstens 2× pro Zyklus */
 const KX_MEMO={k:null,v:null};
 function kxRoundPlan(r){const key=r+"|"+myGear().slice().sort().join(",")+"|"+kbOn()+"|"+JSON.stringify(S.settings||{});if(KX_MEMO.k===key)return KX_MEMO.v;
-  const res={},use={};
+  const res={},use={};const rep=PROGRAM.length>3&&PROGRAM[PROGRAM.length-1].theme==="Block 3 wiederholt";
   for(let w=1;w<=PROGRAM.length;w++)for(const d of DAYS){const out=_kxBase(d,w);const used=new Set(out.map(x=>x.ex));
+    /* 3.27 · Abnahme: Block 4 = Block 3 desselben Zyklus, auch bei den rotierten Nebenübungen */
+    if(rep&&w===PROGRAM.length&&res[(w-1)+d]){const p3=res[(w-1)+d];const o3=JSON.parse(p3.base);const pick={};for(const i in p3.pick)if(out[i]&&o3[i]&&out[i].ex===o3[i].ex&&!used.has(p3.pick[i]))pick[i]=p3.pick[i];res[w+d]={base:JSON.stringify(out),pick};continue}
     const el=out.map((x,i)=>i).filter(i=>kxSlotOk(out[i])&&kxRotPool(d,out[i]).length);const di=DAYS.indexOf(d);const pick={};let n=0;
-    for(let j=0;j<el.length&&n<2;j++){const i=el[(r+di+w+j)%el.length];if(pick[i])continue;const pool=kxRotPool(d,out[i]).filter(k=>!used.has(k)&&(use[k]||0)<2);if(!pool.length)continue;
+    for(let j=0;j<el.length&&n<2;j++){const i=el[(r+di+w+j)%el.length];if(pick[i])continue;
+      /* 3.27 · Abnahme: keine zweite Variante derselben Bewegungsfamilie (z. B. zwei Ausfallschritt-Übungen) in einer Einheit */
+      const fams=new Set(out.map((x,q)=>q===i?null:kxFam(pick[q]||x.ex)).filter(Boolean));
+      const pool=kxRotPool(d,out[i]).filter(k=>!used.has(k)&&(use[k]||0)<2&&!(kxFam(k)&&fams.has(kxFam(k))));if(!pool.length)continue;
       const k=pool[(r-1+w+j)%pool.length];pick[i]=k;used.add(k);use[k]=(use[k]||0)+1;n++}
     res[w+d]={base:JSON.stringify(out),pick}}
   KX_MEMO.k=key;KX_MEMO.v=res;return res}
@@ -658,7 +666,7 @@ function kxMix(day,items,week){const r=kxRound();if(!r||!week)return items;const
     let cur=items.map(x=>({...x}));let out=_fh(cur);const day=KX_CTX.d;const one=it=>estSecs([it],false)-estSecs([],false);
     for(let g=0;g<8&&!ok(out);g++){const rot=cur.map((x,i)=>i).filter(i=>cur[i].rot&&cur[i].orig&&EX[cur[i].orig]);if(!rot.length)break;let best=null;
       for(const i of rot.slice().reverse()){const it=cur[i];const base=back(it);const used=new Set(cur.map(x=>x.ex));
-        const pool=day?kxRotPool(day,base).filter(k=>!used.has(k)).map(k=>({...it,ex:k,...repsFor({...base},k)})).filter(c=>one(c)<one(it)).sort((a,b)=>one(a)-one(b)):[];
+        const fams=new Set(cur.map((x,q)=>q===i?null:kxFam(x.ex)).filter(Boolean));const pool=day?kxRotPool(day,base).filter(k=>!used.has(k)&&!(kxFam(k)&&fams.has(kxFam(k)))).map(k=>({...it,ex:k,...repsFor({...base},k)})).filter(c=>one(c)<one(it)).sort((a,b)=>one(a)-one(b)):[];
         for(const c of pool){const t=cur.map((x,j)=>j===i?c:x);if(ok(_fh(t))){best=t;break}}if(best)break}
       if(!best){const i=rot[rot.length-1];best=cur.map((x,j)=>j===i?back(x):x)}
       cur=best;out=_fh(cur)}
