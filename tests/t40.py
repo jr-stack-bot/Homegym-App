@@ -35,6 +35,9 @@ NOB="()=>{window.__fhB=[FH_DAYLIM.B,FH_KEEP.B];delete FH_DAYLIM.B;delete FH_KEEP
 RESB="()=>{FH_DAYLIM.B=window.__fhB[0];FH_KEEP.B=window.__fhB[1]}"
 INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
   if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
+RCHK=open(_os.path.join(_REPO,'tests','rotchk.js'),encoding='utf-8').read()
+NOFAM="()=>{window.__kxf=kxFam;kxFam=function(){return null};ADAPT_MEMO.k=null;KX_MEMO.k=null}"
+RESFAM="()=>{kxFam=window.__kxf;ADAPT_MEMO.k=null;KX_MEMO.k=null}"
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg);(None if c else fails.append(msg))
 PROFILE="()=>{S.profile={name:'Joschy',gear:[...JOSCHYGEAR],preset:'joschy'};S.settings.voiceMode='off';save();location.reload()}"
@@ -51,7 +54,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(700)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.27',5],f'Version 3.27, Backup-Format 5 {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.28',5],f'Version 3.28, Backup-Format 5 {v}')
         # 1) Dauer und Crosstrainer zuerst
         r=await pg.evaluate("""()=>{const o=[];for(const d of DAYS)for(let n=0;n<12;n++)for(const q of [false,true])for(const ws of [false,true]){const l=warmList(q,ws,d,n);
           o.push({d,n,q,ws,sec:l.reduce((a,w)=>a+(w.sec||30),0),first:l[0].anim,fn:l[0].n,rest:l.slice(1).map(w=>w.k)})}
@@ -189,6 +192,15 @@ async def main():
             f=k.split('|');return int(f[4])%2==0 or (f[0]=='none' and f[6]=='C')
         def relok(a,b):
             a1,b1=a[1],b[1];return a1[0][:4]==b1[0][:4] and [x[:4] for x in a1 if 'blk' in x]==[x[:4] for x in b1 if 'blk' in x]
+        # 3.28 (Abnahme 3.27, Gegenprobe g4/g5/g6): in diesen Einheiten wieder Sätze/Wdh. jeder Nebenübung und Pool des Tages prüfen (tests/rotchk.js),
+        # und den C-Tag ohne Geräte in ungeraden Zyklen exakt wie 3.13/3.12, wenn die neue Familien-Regel (kxFam) ausgeschaltet ist: nur die Übungswahl darf abweichen.
+        G5=await pg.evaluate("()=>({joschy:[...JOSCHYGEAR],all:ALLGEAR,dbonly:['db','bench','band'],none:[],nokb:[...JOSCHYGEAR,'kb']})")
+        rc=await pg.evaluate(RCHK,{'G':G5,'cyc':[1,2,3,4,5,6,7,8],'ws':[True,False],'km':[True,False],'rf':[.8,1,1.2],'none':'none'})
+        chk(rc['n']>0 and rc['nr']>0 and rc['nbad']==0,f"Rotation/ohne Geräte (C): {rc['n']} Einheiten, {rc['nr']} neue Übungen – Sätze 2..Plan, Wdh. wie Plan bzw. Regel, Übung im Pool des Tages {rc['bad'][:3]}")
+        await pg.evaluate(NOB);await pg.evaluate(NOFAM);curN=await pg.evaluate(DUMP);await pg.evaluate(RESFAM);await pg.evaluate(RESB)
+        nC=lambda k:k.split('|')[0]=='none' and k.split('|')[6]=='C' and int(k.split('|')[4])%2==1
+        dN=[k for k in curN if nC(k) and curN[k]!=ref13.get(k)]
+        chk(len([k for k in curN if nC(k)])>0 and not dN,f"C-Tag ohne Geräte (ungerade Zyklen) ohne die Familien-Regel exakt wie 3.13 (Ersatzwahl, Sätze, Wdh.) {dN[:3]}")
         d13=[k for k in cur if cur[k]!=ref13.get(k) and not (relk(k) and relok(cur[k],ref13[k]))]
         chk(len(ref13)==len(cur)==11520 and not d13,f'3.14 gegen 3.13 (releases/Homegym-3.13.apk): alle {len(cur)} Einheiten mit identischen Übungen, Sätzen, Wdh. und Zeitansatz {d13[:3]}')
         over=[(k,round(v[0]/60,1)) for k,v in curB.items() if v[0]>(3720 if k.endswith('|B|false') else 3540)];onlyB=[k for k in cur if cur[k]!=curB[k] and not k.endswith('|B|false')];prot=[];side=[];fin1=[];blk=[];quick=[];nb=nb0=0

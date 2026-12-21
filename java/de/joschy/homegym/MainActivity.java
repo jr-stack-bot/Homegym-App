@@ -1,4 +1,4 @@
-/* Homegym 2.3 · 3.24 · 3.25 · 3.26 · @ Joschy */
+/* Homegym 2.3 · 3.24 · 3.25 · 3.26 · 3.28 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     WebView web;
     static final String PREFS = "homegym";
     static final int DEF_BAR = 0xFF03060B;
-    static final int REQ_SAVE = 41, REQ_OPEN = 42;
+    static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_CAM = 43, REQ_GAL = 44;
     /** JSON waiting for the "save as" dialog (Android 7-9). */
     private String pendingBackup;
     /** true while the system file dialog is open: no picture-in-picture then. */
@@ -209,6 +209,11 @@ public class MainActivity extends Activity {
 
     /** 3.24: Verlauf-Export über das Android-Teilen-Menü. Datei im Cache, Zugriff nur über ExportProvider mit befristeter Leseberechtigung. */
     boolean shareFile(String text, String rawName, String mime) {
+        try { return shareBytes(text.getBytes("UTF-8"), rawName, mime); } catch (Throwable t) { return false; }
+    }
+
+    /** 3.28: gleicher Weg für Bilder (Monatsbericht PNG) und Kalender (ICS). */
+    boolean shareBytes(byte[] data, String rawName, String mime) {
         try {
             String name = ExportProvider.safeName(rawName);
             java.io.File d = new java.io.File(getCacheDir(), "export");
@@ -216,17 +221,17 @@ public class MainActivity extends Activity {
             java.io.File[] old = d.listFiles();
             if (old != null) for (java.io.File f : old) if (!f.getName().equals(name)) f.delete();
             java.io.FileOutputStream os = new java.io.FileOutputStream(new java.io.File(d, name));
-            try { os.write(text.getBytes("UTF-8")); } finally { os.close(); }
+            try { os.write(data); } finally { os.close(); }
             final Uri uri = Uri.parse("content://" + ExportProvider.AUTH + "/" + name);
             final Intent i = new Intent(Intent.ACTION_SEND);
             i.setType(mime == null || mime.length() == 0 ? "application/json" : mime);
             i.putExtra(Intent.EXTRA_STREAM, uri);
-            i.putExtra(Intent.EXTRA_SUBJECT, "Homegym-Verlauf " + name);
+            i.putExtra(Intent.EXTRA_SUBJECT, (name.startsWith("homegym-verlauf") ? "Homegym-Verlauf " : "Homegym ") + name);
             i.setClipData(android.content.ClipData.newRawUri(name, uri));
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             runOnUiThread(new Runnable() {
                 public void run() {
-                    try { startActivity(Intent.createChooser(i, "Verlauf teilen")); }
+                    try { startActivity(Intent.createChooser(i, name.startsWith("homegym-verlauf") ? "Verlauf teilen" : "Teilen")); }
                     catch (Throwable t) { js("window.hgShareFailed&&window.hgShareFailed()"); }
                 }
             });
@@ -340,11 +345,62 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** 3.28 (D5): Foto aufnehmen (Kamera-App, ohne CAMERA-Berechtigung, Ausgabe in eine befristet beschreibbare Cache-Datei)
+     *  oder aus der Galerie wählen (ohne Speicher-Berechtigung). Ergebnis: window.hgPhotoAdded(meta|null, fehler|null). */
+    void photoTake(final String src) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                boolean cam = "camera".equals(src);
+                try {
+                    Intent i;
+                    if (cam) {
+                        java.io.File d = new java.io.File(getCacheDir(), "capture");
+                        if (!d.isDirectory()) d.mkdirs();
+                        new java.io.File(d, ExportProvider.CAP_NAME).delete();
+                        Uri u = Uri.parse("content://" + ExportProvider.AUTH + "/capture/" + ExportProvider.CAP_NAME);
+                        i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                        i.putExtra(MediaStore.EXTRA_OUTPUT, u);
+                        i.setClipData(android.content.ClipData.newRawUri("capture", u));
+                        i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    } else {
+                        i = new Intent(Intent.ACTION_GET_CONTENT);
+                        i.addCategory(Intent.CATEGORY_OPENABLE);
+                        i.setType("image/*");
+                    }
+                    pickerOpen = true;
+                    startActivityForResult(i, cam ? REQ_CAM : REQ_GAL);
+                } catch (Throwable t) {
+                    pickerOpen = false;
+                    js("window.hgPhotoAdded&&window.hgPhotoAdded(null," + jsString(cam ? "Keine Kamera-App gefunden" : "Keine Galerie gefunden") + ")");
+                }
+            }
+        });
+    }
+
+    private void photoResult(final int req, final int res, final Uri uri) {
+        if (res != RESULT_OK) { js("window.hgPhotoAdded&&window.hgPhotoAdded(null,null)"); return; }
+        new Thread(new Runnable() {
+            public void run() {
+                String arg = "null", err = "null";
+                try {
+                    String m = req == REQ_CAM ? Photos.importFile(MainActivity.this, new java.io.File(new java.io.File(getCacheDir(), "capture"), ExportProvider.CAP_NAME))
+                            : Photos.importUri(MainActivity.this, uri);
+                    arg = jsString(m);
+                } catch (Throwable t) {
+                    String msg = t.getMessage();
+                    err = jsString(msg != null && msg.length() < 120 && !msg.contains("/") ? msg : "Das Foto konnte nicht gespeichert werden.");
+                }
+                js("window.hgPhotoAdded&&window.hgPhotoAdded(" + arg + "," + err + ")");
+            }
+        }).start();
+    }
+
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         pickerOpen = false;
         final Uri uri = (res == RESULT_OK && data != null) ? data.getData() : null;
+        if (req == REQ_CAM || req == REQ_GAL) { if (req == REQ_GAL && uri == null) res = RESULT_CANCELED; photoResult(req, res, uri); return; }
         if (req == REQ_SAVE) {
             final String json = pendingBackup;
             pendingBackup = null;

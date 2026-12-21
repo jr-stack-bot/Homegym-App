@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.28
+Ideen D1–D7 (Joschy: „Alles umsetzen“) und Hinweise aus der Abnahme 3.27. Training bis zum Muskelversagen bleibt die Regel, der Plan ist unverändert.
+- **Startbildschirm-Widget** (4×2, Dark, „@ Joschy“ in der Beschreibung): Wasser-Gläser mit „+1 Glas“, Ampel-Farbe von heute, nächste Einheit mit Block und Dauer. Tipps im Widget landen in einer nummerierten Warteliste und werden beim nächsten Öffnen genau einmal in den Morgen-Check übernommen (auch bei offenem Check-Formular, nach Neustart oder Backup-Import). Aktualisiert sich nach Änderungen in der App, um Mitternacht und nach Neustart/Zeitwechsel.
+- **Leichte Woche bei Bedarf**: Bei 3 roten Ampel-Tagen oder 2 Einheiten „hart & Ziel verfehlt“ in 7 Tagen schlägt die Startseite eine leichte Woche vor (3 Einheiten mit ca. 60 %), zusätzlich zum festen Block 4; nicht in Block 3/4 und nicht direkt nach leichten Einheiten. Annehmen oder ablehnen (ruht dann 7 Tage).
+- **Kraftziele** je Hauptübung (Bankdrücken, Kreuzheben, Kniebeuge, Schulterdrücken) als geschätztes 1RM: Verlauf je Woche (Epley, ohne leichte Einheiten), Diagramm mit Ziellinie und Prognose (Trend der letzten 12 Wochen). Setzen unter Verlauf → Kraft, im Bericht oder in den Einstellungen.
+- **Monatsbericht als Bild** (PNG, 1080 px): Einheiten, Zeit, Volumen, Sätze, Schlaf/Energie/Wasser mit Schlaf je Nacht, Gewicht, Rekorde, Sätze je Muskel, Maximalkraft und Ziele; Teilen wie der Export.
+- **Fortschrittsfotos privat** (Verlauf → Körper): Kamera oder Galerie ohne zusätzliche Berechtigung, verkleinert auf 1600 px (JPEG 80 %, ohne Ort/Metadaten), nur im App-Speicher – nicht im Backup, Export oder in der Android-Datensicherung. Vergleich zweier Fotos mit Datum, Löschen. „Alle Daten löschen“ entfernt sie mit.
+- **Abend-Hinweis**: Statistik „späte Trainings (Ende ab 20:30) ↔ Schlaf in der Nacht danach“ als Karte im Alltag, in den Zusammenhängen und im Export, mit n und „noch unsicher“.
+- **Kalender-Export (ICS)** in den Einstellungen: Wochentage, Uhrzeit (Standard 17:30), 4 oder 12 Wochen; Titel nach Rotation („Homegym – A: Pause-Bankdrücken“), 60 min bzw. B-Tag 62 min, Zeitzone Europe/Berlin, eine UID je Tag (neuer Export aktualisiert die Termine).
+- **Technikbruch-Zeile** einzeilig („⚠ Technikbruch · mit Ablagen bis Versagen“), verdeckt die Figur höchstens 14 % (360×640); Kurztext „mit Sicherungsablagen bis zum Versagen“.
+- **Tests**: t37/t40/t41 prüfen in den Rotations-Runden und am C-Tag ohne Geräte wieder Sätze/Wiederholungen jeder Nebenübung und den Pool des Tages (tests/rotchk.js) und den C-Tag ohne Geräte exakt gegen die alte Version (ohne die Familien-Regel). Neuer t51.
+- Nativ: Widget (WidgetProvider, nur APPWIDGET-Aktionen; WidgetAction nicht exportiert), Fotos (Photos.java), Teilen von Bildern/Kalender. Keine neuen Berechtigungen, kein Netzwerk. Backup-Format bleibt 5 (neues Feld `plus`), 3.27 liest 3.28-Backups. Version 3.28 (versionCode 43).
+
 ## 3.27
 Neuer Trainingsplan (Vorschlag B5, von Joschy freigegeben). Training bis zum Muskelversagen bleibt die Regel – mit einer Ausnahme (Technikbruch).
 - **Feste Hauptübung je Tag**: A Bankdrücken, B Kreuzheben, C Kniebeuge – jede kommt 4× in 12 Einheiten statt 1× (alle 1–1,5 Wochen). Variante und Wiederholungsbereich wechseln je Block: Block 1 schwer (5–8), Block 2 Pause-Bankdrücken / Pausen-Kniebeuge (6–8 bzw. 5–6), Block 3 Volumen (8–10); Kreuzheben 5–6 bzw. 6–8. Nebenübungen wechseln weiter.

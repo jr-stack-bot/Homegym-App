@@ -33,7 +33,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':360,'height':640},locale='de-DE',timezone_id='Europe/Berlin');pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.27','string',5],f'Version 3.27 (Text), Backup-Format bleibt 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.28','string',5],f'Version 3.28 (Text), Backup-Format bleibt 5 {v}')
         await put(pg)
         # ---------- 1) Häufigkeit ----------
         r=await pg.evaluate("""()=>{const raw={},pl={};for(let w=1;w<=4;w++)for(const d of DAYS){raw[w+d]=dayDef(w,d).items[0][0];pl[w+d]=planItems(d,false,w)[0].ex}
@@ -67,8 +67,9 @@ async def main():
         # ---------- 4) Technikbruch ----------
         await put(pg,"(st)=>{st.prog.block=1;st.prog.done=['A']}")
         await pg.evaluate("()=>{startSession('B');const ss=S.session;ss.phase='work';if(ss.wu)ss.wu.skip=true;save();openTrain()}");await pg.wait_for_timeout(400)
-        r=await pg.evaluate("()=>({ex:curItem().ex,h:document.querySelector('#techHint')?.textContent||''})")
-        chk(r['ex']=='deadlift' and 'Technikbruch' in r['h'] and 'nicht bis zum Muskelversagen' in r['h'],f'Satz-Bildschirm Kreuzheben: Hinweis Technikbruch {r}')
+        r=await pg.evaluate("()=>({ex:curItem().ex,h:document.querySelector('#techHint')?.textContent||'',t:document.querySelector('#techHint')?.title||''})")
+        # 3.28 (Abnahme 3.27): die Zeile in der Animationsfläche ist einzeilig und kurz („nicht bis zum Versagen“), der volle Text steht im title/aria-label und im Übungsblatt
+        chk(r['ex']=='deadlift' and 'Technikbruch' in r['h'] and 'nicht bis zum Versagen' in r['h'] and 'nicht bis zum Muskelversagen' in r['t'],f'Satz-Bildschirm Kreuzheben: Hinweis Technikbruch {r}')
         await pg.screenshot(path='/tmp/t50_kreuzheben_satz.png')
         await pg.evaluate("()=>{const ss=S.session;const lg=ss.log[0];lg.sets.forEach((s,i)=>{if(i<lg.sets.length-1)s.done=true});ss.si=lg.sets.length-1;save();renderTrain()}");await pg.wait_for_timeout(200)
         r=await pg.evaluate("()=>{const h=document.querySelector('#effHead');const q=h.getBoundingClientRect();return[h.textContent,q.top>0&&q.bottom<=innerHeight,parseFloat(getComputedStyle(h).fontSize),document.querySelectorAll('[data-effdone]').length]}")

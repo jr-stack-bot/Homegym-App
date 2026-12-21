@@ -1,4 +1,4 @@
-/* Homegym 2.3 · 3.24 · 3.26 · @ Joschy */
+/* Homegym 2.3 · 3.24 · 3.26 · 3.28 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -162,4 +162,33 @@ public class Bridge {
     public void saveFile(String text, String name, String mime) {
         if (a instanceof MainActivity) ((MainActivity) a).saveFile(text, name, mime);
     }
+    /** 3.28 (D4/D7): Datei als Base64 teilen (Monatsbericht PNG), gleicher Weg wie der Export. */
+    @JavascriptInterface
+    public boolean shareFileB64(String b64, String name, String mime) {
+        try {
+            byte[] d = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.DEFAULT);
+            return d.length > 0 && d.length < 20 * 1024 * 1024 && a instanceof MainActivity && ((MainActivity) a).shareBytes(d, name, mime);
+        } catch (Throwable t) { return false; }
+    }
+
+    /** 3.28 (D1): Widget – offene „+1 Glas“-Tipps lesen (löscht nichts). */
+    @JavascriptInterface
+    public String widgetPull() { return WidgetProvider.pull(a.getApplicationContext()); }
+
+    /** 3.28 (D1): Widget – Stand der App übernehmen, bestätigte Tipps (ack) löschen, Widget neu zeichnen. */
+    @JavascriptInterface
+    public void widgetPush(String json) { WidgetProvider.push(a.getApplicationContext(), json); }
+
+    /** 3.28 (D5): Foto aufnehmen ("camera") oder aus der Galerie ("gallery"); Ergebnis über window.hgPhotoAdded. */
+    @JavascriptInterface
+    public void photoTake(String src) { if (a instanceof MainActivity) ((MainActivity) a).photoTake(src); }
+
+    @JavascriptInterface
+    public String photoList() { return Photos.list(a.getApplicationContext()); }
+
+    @JavascriptInterface
+    public String photoGet(String id, int max) { return Photos.get(a.getApplicationContext(), id, max); }
+
+    @JavascriptInterface
+    public boolean photoDelete(String id) { return Photos.delete(a.getApplicationContext(), id); }
 }

@@ -360,7 +360,12 @@ input[type=date]{background:rgba(var(--ac),.05);color:var(--fg);border:1px solid
 .dc.t{background:var(--arc);border-color:transparent}.dc.tl{background:repeating-linear-gradient(135deg,var(--arc) 0 2px,transparent 2px 4px);border-color:var(--arc)}
 /* 3.26 B1/B4/B6 (@ Joschy): Aktivität, Notizen, Zielband */
 .hint.tech{border-color:var(--warn)}.hint.tech b{color:var(--warn)}
-.stage .techline{position:absolute;left:8px;right:8px;bottom:6px;z-index:2;font-size:12px;line-height:1.3;color:var(--fg);background:rgba(0,0,0,.62);border-left:3px solid var(--warn);border-radius:6px;padding:4px 8px}.stage .techline b{color:var(--warn)}
+/* 3.28 (@ Joschy): Kraftziele, Fortschrittsfotos */
+.goalrow{display:flex;flex-direction:column;gap:5px;padding:6px 0;border-bottom:1px solid var(--line)}.goalrow:last-of-type{border-bottom:0}
+.phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.phcell{display:flex;flex-direction:column;gap:3px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--muted);font-size:12px}
+.phcell img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;background:var(--stage)}.phcell[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--ac),.45);color:var(--fg)}
+.phcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phcmp figure{margin:0;display:flex;flex-direction:column;gap:4px}.phcmp img{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--stage)}.phcmp figcaption{font-size:12px;color:var(--muted)}
+.stage .techline{position:absolute;left:8px;right:auto;max-width:calc(100% - 16px);bottom:4px;z-index:2;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);background:rgba(0,0,0,.62);border-left:3px solid var(--warn);border-radius:6px;padding:2px 8px}.stage .techline b{color:var(--warn)}
 .dc.a{background:var(--warn);border-color:transparent}.dc.al{background:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 4px);border-color:var(--warn)}
 .actchip{padding:4px 4px 4px 12px;gap:4px}.actdel{min-width:32px;min-height:32px;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;border-radius:var(--rs)}
 .actgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actgrid .btn{min-height:56px;font-size:16px}
@@ -2442,7 +2447,7 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
     :bw?`Erstes Mal: Saubere Wiederholungen bis zum Muskelversagen, Ziel ${repLabel(it)}.${e.daily&&/flasche|rucksack/i.test(e.daily)?` Als Gewicht dient: ${esc(e.daily)}. Zusatz-kg ist freiwillig – nur eintragen, wenn du das Gewicht mitschreiben willst.`:" Zusatzgewicht ist freiwillig."}`
     :`Erstes Mal: Wähle ein Gewicht, mit dem du im Zielbereich (${repLabel(it)}) sauber ans Muskelversagen kommst.`}</div>`;
   /* 3.27 · Abnahme: Technikbruch als kompakte Zeile unten in der Animationsfläche (statt „Bewegungs-Scan“) – beim ersten Satz ohne Scrollen sichtbar, auch mit Timer-Leiste und Dock; ausführlich im Übungsblatt */
-  const techLine=techBreak(it.ex)&&(ss.si===0||lastSetOf(ss,lg))?`<div class="techline" id="techHint"><b>⚠ Technikbruch:</b> ${esc(techShort(it.ex))}</div>`:"";
+  const techLine=techBreak(it.ex)&&(ss.si===0||lastSetOf(ss,lg))?`<div class="techline" id="techHint" title="${esc(techShort(it.ex))}" aria-label="Technikbruch: ${esc(techShort(it.ex))}"><b>⚠ Technikbruch</b> · ${esc(techTiny(it.ex))}</div>`:"";
   if(e.note&&ss.si===0)hint+=`<div class="hint">${esc(e.note)}</div>`;
   if(e.hold&&ss.si===0)hint+=`<div class="hint"><b>Halte-Variante:</b> in jeder Wiederholung ${e.hold} Sekunden halten (${esc(e.holdAt||"")}). Der Halte-Timer zählt mit.</div>`;
   if(it.hfin&&ss.si===0)hint+=`<div class="hint"><b>Bonus:</b> Halte-Finisher zum Schluss, freiwillig. Ruhig weiteratmen, Spannung halten. Starte den Halte-Timer.</div>`;
@@ -2472,7 +2477,9 @@ function techBreak(k){return TECH_BREAK[k]||null}
 function techText(k){const t=techBreak(k);if(!t)return"";return t==="dl"
   ?"Kreuzheben: letzter Satz nur bis zum Technikbruch, nicht bis zum Muskelversagen. Aufhören, sobald der Rücken rund wird oder die Stange vom Körper wegwandert."
   :"Schwere Kniebeuge im Rack ohne Sicherung: letzter Satz nur bis zum Technikbruch, nicht bis zum Muskelversagen. Aufhören, sobald die Wiederholung stockt oder die Technik nachlässt. Mit Sicherungsablagen auf passender Höhe: bis zum Muskelversagen wie immer."}
-function techShort(k){const t=techBreak(k);if(!t)return"";return t==="dl"?"letzter Satz nur bis zur sauberen Technik, nicht bis zum Muskelversagen.":"letzter Satz nur bis zur sauberen Technik, nicht bis zum Muskelversagen (mit Sicherungsablagen doch)."}
+function techShort(k){const t=techBreak(k);if(!t)return"";return t==="dl"?"letzter Satz nur bis zur sauberen Technik, nicht bis zum Muskelversagen.":"letzter Satz nur bis zur sauberen Technik, nicht bis zum Muskelversagen – mit Sicherungsablagen bis zum Versagen."}
+/* 3.28 · Abnahme 3.27: einzeilige Fassung für die Animationsfläche (verdeckt die Figur höchstens ca. 15–20 %), ausführlich im Übungsblatt und in der Überschrift des letzten Satzes */
+function techTiny(k){const t=techBreak(k);if(!t)return"";return t==="dl"?"nicht bis zum Versagen":"mit Ablagen bis Versagen"}
 const EFF3=[["easy","Leicht","mehr als Ziel"],["ok","Passend","Versagen im Ziel"],["hard","Hart","unter Ziel / Technik"]];
 function lastSetOf(ss,lg){const open=lg.sets.filter(x=>!x.done);return!lg.eff&&open.length===1&&lg.sets[ss.si]===open[0]}
 function bindWork(){const ss=S.session;const it=curItem();const e=EX[it.ex];const lg=ss.log[ss.ei];
@@ -3476,7 +3483,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   $("#testSig").onclick=()=>{audio();beep(660,.1);setTimeout(()=>beep(660,.1),400);setTimeout(()=>{beep(990,.45);vib(500)},800)};
   for(const i of document.querySelectorAll("[data-pc]"))i.onchange=()=>{st.plates[i.dataset.pc]=Math.max(0,Math.min(10,parseInt(i.value)||0));save()};
   $("#profForm").onsubmit=e=>{e.preventDefault();const n=$("#profName").value.trim().slice(0,24);if(!n){toast("Bitte einen Namen eingeben");return}S.profile={...(S.profile||{}),name:n};save();toast("Name gespeichert")};
-  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen und laufendes Training werden gelöscht.","Alles löschen",()=>{try{localStorage.removeItem(KEY)}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;save();go("home");openOnboarding()})}
+  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen, laufendes Training und Fortschrittsfotos werden gelöscht.","Alles löschen",()=>{try{localStorage.removeItem(KEY)}catch(e){}try{phWipe()}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;save();go("home");openOnboarding()})}
 
 function userName(){return(S.profile&&S.profile.name)||"Sportler"}
 function openOnboarding(){let kg=S.body&&S.body.length?S.body[S.body.length-1].kg:75;let goal=S.settings.goal||3;let fig=S.settings.fig||"mix";
@@ -3584,7 +3591,7 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
   {const d=AN.pushup;if(d){const m=(f)=>d.A[f]+(d.B[f]-d.A[f])*.75;d.K2=[{t:.75,torso:m("torso"),thigh:m("thigh")-2,shin:m("shin")-2}];d._m319=1}}
   if(AN.bbpushpress){const d=AN.bbpushpress;d.A.neck=0;d.B.neck=4;d.K=[{t:.22,neck:-14,hand:[16,14]},{t:.5,neck:-7,hand:[11.5,34]}]}/* bar in front of the face like the press */}
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.27",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.28",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",
@@ -4417,6 +4424,7 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
   sp.classList.add(red?"still":"run");const t=setTimeout(()=>{gone=true;done()},red?600:SPL_T);/* 3.16: 7,8 s, reduced motion 0,6 s */
   sp.addEventListener("pointerdown",e=>{e.preventDefault();clearTimeout(t);hide()},{once:true})}
 /*DAILY*/
+/*PLUS*/
 /* ================= BOOT ================= */
 motion319();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
@@ -4431,6 +4439,7 @@ if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.se
 planMig327(S)&&save();/* 3.27: neuer Plan – Wiederholungsbereich nach Plateau für Hauptübungen zurücksetzen (idempotent) */
 migrate3();/* 3.0: plan position from completed units (idempotent; also runs after a backup import, which reloads) */
 dlyBoot();/* 3.24: S.daily (Morgen-Check, Wasser, Ziele; idempotent, fehlt = leer) + Erinnerung „Handy weg“ planen */
+plusBoot();/* 3.28: S.plus (Kraftziele, Kalender, leichte Woche bei Bedarf; idempotent, fehlt = Standard) + Widget-Tipps übernehmen */
 applyTheme(curTheme());
 go("home");
 if(!(S.profile&&S.profile.name))openOnboarding();

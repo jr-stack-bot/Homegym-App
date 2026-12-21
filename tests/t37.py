@@ -25,6 +25,7 @@ NOB="()=>{window.__fhB=[FH_DAYLIM.B,FH_KEEP.B];delete FH_DAYLIM.B;delete FH_KEEP
 RESB="()=>{FH_DAYLIM.B=window.__fhB[0];FH_KEEP.B=window.__fhB[1]}"
 INJ327="""(P)=>{PROGRAM.splice(0,PROGRAM.length,...P);if(!window.__dx327){window.__dx327=1;const mv=(f,t,g)=>{const keep=[];for(const k of DAYEX[f]){if(g(k)){if(!DAYEX[t].includes(k))DAYEX[t].push(k)}else keep.push(k)}DAYEX[f]=keep};
   if(typeof mgOf==='function'){mv('C','B',k=>mgOf(k)==='hinten');mv('B','A',k=>mgOf(k)==='schulter')}}for(const m of['ADAPT_MEMO','KX_MEMO'])try{const o=eval(m);if(o)o.k=null}catch(e){}}"""
+RCHK=open(_os.path.join(_REPO,'tests','rotchk.js'),encoding='utf-8').read()
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg);(None if c else fails.append(msg))
 SET=[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25]  # 3.18: + 22,5 und 25 kg
@@ -44,7 +45,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.27',5,SET],f'Version 3.27, Backup-Format 5, Set {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.28',5,SET],f'Version 3.28, Backup-Format 5, Set {v}')
         # ---------- 1) Migration ----------
         await put(pg,OLD)
         r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return{w:st.profile.weights,f:st.profile.db37,gear:st.profile.gear,pre:st.profile.preset,log:st.session.log.map(l=>l.sets.map(s=>s.w)),h:st.history[0].log.map(l=>l.sets.map(s=>s.w))}}")
@@ -140,6 +141,9 @@ async def main():
             return True
         diff=[k for k in ref if not (([x[:4] for x in cur.get(k,[0,[]])[1]]==[x[:4] for x in ref[k][1]] or (int(k.split('|')[0])%2==0 and same36(cur[k][1],ref[k][1],True))) if k.endswith('|true') else same36(cur.get(k,[0,[]])[1],ref[k][1],int(k.split('|')[0])%2==0))];long=[(k,round(v[0]/60,1)) for k,v in curB.items() if v[0]>(3720 if k.endswith('|B|false') else 3540)];onlyB=[k for k in cur if cur[k]!=curB[k] and not k.endswith('|B|false')]
         for k in diff[:3]:print('DIFF',k,[x[:4] for x in cur[k][1]],[x[:4] for x in ref[k][1]])
+        # 3.28 (Abnahme 3.27, Gegenprobe g4/g5/g6): in den Rotations-Runden wieder Sätze/Wdh. jeder Nebenübung und Pool des Tages prüfen (tests/rotchk.js)
+        rc=await pg.evaluate(RCHK,{'G':{'joschy':await pg.evaluate('[...JOSCHYGEAR]')},'cyc':[1,2,3],'ws':[await pg.evaluate('!!S.settings.warmSets')],'km':[False],'rf':[await pg.evaluate('S.settings.restF||1')],'none':'-'})
+        chk(rc['n']>0 and rc['nr']>0 and rc['nbad']==0,f"Rotation (Zyklus 2): {rc['n']} Einheiten, {rc['nr']} neue Übungen – Sätze 2..Plan, Wdh. wie Plan bzw. Regel, Übung im Pool des Tages {rc['bad'][:3]}")
         chk(len(cur)==len(ref)==72 and not diff,f'Plan (Zyklen 1–3 x 4 Blöcke x A/B/C x voll/kurz) wie 3.6 (mit dem Plan 3.27): geschützte Übungen (Slot 0-2, Block-Steigerung, Grundübungen) exakt, Kurz exakt, Bonus ganz oder gar nicht, Nebenübungen nie unter 2 Sätze {diff[:3]}')
         chk(not long and not onlyB,f'keine Einheit über 59 min (B komplett 62 min); die 3.27b-Regel ändert nur B komplett {long[:3]} {onlyB[:3]}')
         # Geräte-Karte zeigt Joschy Gym / Zubehör

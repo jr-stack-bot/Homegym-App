@@ -1,4 +1,4 @@
-/* Homegym 3.25 · 3.26 · @ Joschy – nach Neustart, App-Update, Zeit-/Zeitzonenwechsel die Erinnerungen „Handy weg“ und „Morgen-Check“ neu planen */
+/* Homegym 3.25 · 3.26 · 3.28 · @ Joschy – nach Neustart, App-Update, Zeit-/Zeitzonenwechsel die Erinnerungen „Handy weg“ und „Morgen-Check“ neu planen */
 package de.joschy.homegym;
 
 import android.content.BroadcastReceiver;
@@ -27,5 +27,7 @@ public class BootReceiver extends BroadcastReceiver {
         if (c == null || i == null || !allowed(i.getAction())) return;
         Reminder.ensureDefaults(c);
         Reminder.schedule(c);
+        WidgetProvider.refreshAll(c); // 3.28 (D1): Widget nach Neustart/Zeitwechsel neu zeichnen und Tageswechsel planen
+        WidgetProvider.scheduleMidnight(c);
     }
 }

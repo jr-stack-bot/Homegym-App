@@ -43,13 +43,16 @@ DUMP=r"""(G)=>{const keep=JSON.stringify(S);const o={};
   S.profile={name:'J',gear:[...g],preset:'x',kbMix:km};S.settings.restF=rf;S.settings.warmSets=ws;S.prog={v:1,block:w,done:[],cycle:c,units:0,dlLeft:0,dlAt:4};S.history=[];if(S.hang)S.hang.base=null;
   const it=planItems(d,q,w);o[[gn,ws,km,rf,c,w,d,q].join('|')]=[estSecs(it,q),it.map(x=>[x.ex,x.sets,x.lo,x.hi,x.fin?(x.blk?'blk':'fin'):''])]}
  S=JSON.parse(keep);save();return o}"""
+RCHK=open(_os.path.join(_REPO,'tests','rotchk.js'),encoding='utf-8').read()
+NOFAM="()=>{window.__kxf=kxFam;kxFam=function(){return null};ADAPT_MEMO.k=null;KX_MEMO.k=null}"
+RESFAM="()=>{kxFam=window.__kxf;ADAPT_MEMO.k=null;KX_MEMO.k=null}"
 CHK=open(_os.path.join(_REPO,'tests','t41_anim.js'),encoding='utf-8').read()
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'jai/' not in m.text and 'Failed to load' not in m.text else None)
         await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(800)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.27','string',5],f'Version 3.27 (Text), Backup-Format 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.28','string',5],f'Version 3.28 (Text), Backup-Format 5 {v}')
         # ---------- 1) Kategorie und Übungsdaten ----------
         r=await pg.evaluate("""()=>{const K=KF_KEYS.map(k=>({k,...KF[k]}));const cnt={};for(const f of K)cnt[f.sp]=(cnt[f.sp]||0)+1;
           const bad=K.filter(f=>!(f.n&&f.t&&f.b&&f.x&&f.dos&&f.z&&f.sec>0&&[1,2,3].includes(f.lv)&&KF_SP.some(s=>s[0]===f.sp)&&AN['f_'+f.k])).map(f=>f.k);
@@ -150,7 +153,7 @@ async def main():
           const p=parseBackup(t);const old=JSON.parse(t);delete old.state.fight;delete old.state.frun;delete old.state.timer;const po=parseBackup(JSON.stringify(old));
           const bad=JSON.parse(t);bad.state.fight={log:'x',day:'Mo'};bad.state.frun={steps:5};const pb=parseBackup(JSON.stringify(bad));
           return{v:d.v,app:d.appVer,f:JSON.stringify(p.st.fight)===JSON.stringify(S.fight),po:po.st.fight,pb:pb.st.fight,pbr:pb.st.frun}}""")
-        chk(r['v']==5 and r['app']=='3.27' and r['f'] and r['po']=={'v':1,'log':[],'high':False,'day':5} and r['pb']['log']==[] and r['pbr'] is None,f"Backup v5 enthält S.fight, alte Backups ohne Feld lesbar, kaputte Daten tolerant {r['po']} {r['pb']}")
+        chk(r['v']==5 and r['app']=='3.28' and r['f'] and r['po']=={'v':1,'log':[],'high':False,'day':5} and r['pb']['log']==[] and r['pbr'] is None,f"Backup v5 enthält S.fight, alte Backups ohne Feld lesbar, kaputte Daten tolerant {r['po']} {r['pb']}")
         keep=await pg.evaluate("JSON.stringify(S.fight)")
         await pg.evaluate("()=>{applyBackup(parseBackup(backupText()).st)}");await pg.wait_for_timeout(1200)
         r=await pg.evaluate("JSON.stringify(S.fight)");chk(r==keep,'Backup wiederherstellen: Kampf-Verlauf unverändert')
@@ -209,6 +212,13 @@ async def main():
             f=k.split('|');return int(f[4])%2==0 or (f[0]=='none' and f[6]=='C')
         def relok(a,b):
             a1,b1=a[1],b[1];return a1[0][:4]==b1[0][:4] and [x[:4] for x in a1 if 'blk' in x]==[x[:4] for x in b1 if 'blk' in x]
+        # 3.28 (Abnahme 3.27, Gegenprobe g4/g5/g6): in diesen Einheiten wieder Sätze/Wdh. jeder Nebenübung und Pool des Tages prüfen (tests/rotchk.js),
+        # und den C-Tag ohne Geräte in ungeraden Zyklen exakt wie 3.14, wenn die neue Familien-Regel (kxFam) ausgeschaltet ist: nur die Übungswahl darf abweichen.
+        rc=await pg.evaluate(RCHK,{'G':G,'cyc':[1,2,3,4,5,6,7,8],'ws':[True,False],'km':[True,False],'rf':[.8,1.2],'none':'none'})
+        chk(rc['n']>0 and rc['nr']>0 and rc['nbad']==0,f"Rotation/ohne Geräte (C): {rc['n']} Einheiten, {rc['nr']} neue Übungen – Sätze 2..Plan, Wdh. wie Plan bzw. Regel, Übung im Pool des Tages {rc['bad'][:3]}")
+        await pg.evaluate(NOB);await pg.evaluate(NOFAM);curN=await pg.evaluate(DUMP,G);await pg.evaluate(RESFAM);await pg.evaluate(RESB)
+        dN=[k for k in curN if k.split('|')[0]=='none' and k.split('|')[6]=='C' and int(k.split('|')[4])%2==1 and curN[k]!=ref.get(k)]
+        chk(len([k for k in curN if k.split('|')[0]=='none' and k.split('|')[6]=='C'])>0 and not dN,f"C-Tag ohne Geräte (ungerade Zyklen) ohne die Familien-Regel exakt wie 3.14 (Ersatzwahl, Sätze, Wdh.) {dN[:3]}")
         d=[k for k in cur if cur[k]!=ref.get(k) and not (relk(k) and relok(cur[k],ref[k]))];mx=max(v[0] for k,v in curB.items() if not k.endswith('|true') and not k.endswith('|B|false'));mxb=max(v[0] for k,v in curB.items() if k.endswith('|B|false'))
         chk(v14=='3.14' and len(cur)==len(ref)==7680 and not d,f"Kraftplan exakt wie 3.14 (Hauptübungen, Sätze, Wdh., Bonus, Dauer) in allen {len(cur)} Fällen inkl. Joschys neuer Ausrüstung {d[:3]}")
         chk(mx<=59*60 and mxb<=62*60,f'Kraft-Einheiten <= 59 min, B komplett <= 62 min ({mx/60:.1f} / {mxb/60:.1f})')

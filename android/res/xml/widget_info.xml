@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Homegym 3.28 · @ Joschy – Widget: 4×2 Zellen, aktualisiert sich selbst (keine Abfrage im Takt) -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp" android:minHeight="110dp" android:minResizeWidth="180dp" android:minResizeHeight="110dp"
+    android:targetCellWidth="4" android:targetCellHeight="2"
+    android:updatePeriodMillis="0" android:initialLayout="@layout/widget" android:previewLayout="@layout/widget"
+    android:previewImage="@drawable/wg_preview" android:description="@string/wg_desc"
+    android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>

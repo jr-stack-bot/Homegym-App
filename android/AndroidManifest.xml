@@ -25,6 +25,13 @@
         </service>
         <provider android:name="de.joschy.homegym.ExportProvider" android:authorities="de.joschy.homegym.export" android:exported="false" android:grantUriPermissions="true"/>
         <receiver android:name="de.joschy.homegym.Reminder" android:exported="false"/>
+        <receiver android:name="de.joschy.homegym.WidgetProvider" android:exported="true" android:label="@string/wg_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+        </receiver>
+        <receiver android:name="de.joschy.homegym.WidgetAction" android:exported="false"/>
         <receiver android:name="de.joschy.homegym.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

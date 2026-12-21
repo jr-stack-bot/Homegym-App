@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Homegym 3.28 · @ Joschy -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background"><shape><solid android:color="#1a2e3e"/><corners android:radius="2dp"/></shape></item>
+    <item android:id="@android:id/progress"><clip><shape><solid android:color="#3ee6ff"/><corners android:radius="2dp"/></shape></clip></item>
+</layer-list>
