@@ -172,7 +172,11 @@ async def main():
         # 3.30: die Seite nimmt die drei Zeitpunkte selbst auf (erstes Bild ab 4,9 / 6,6 / 7,5 s der Animation) – der Testrechner darf dabei langsam sein
         SAMP="""(()=>{const H="""+HOLD+""",W=[4900,6600,7500];window.__h=[];const f=()=>{const s=document.getElementById('splash');if(!s&&window.__h.length)return;const a=document.getAnimations().find(a=>a.animationName==='splOut');
           if(a){if(!window.__fo){const t=a.effect.getTiming();window.__fo={d:t.duration,dl:t.delay,ease:getComputedStyle(s).animationTimingFunction}}if(window.__h.length<3&&a.currentTime>=W[window.__h.length])window.__h.push(H())}requestAnimationFrame(f)};requestAnimationFrame(f)})()"""
-        c,q,e=await fresh();await c.add_init_script(SAMP);await q.goto(UR);await q.wait_for_function('window.__h&&window.__h.length===3',timeout=30000);h1,h2,h3=await q.evaluate('window.__h');fo=await q.evaluate('window.__fo')
+        for _ in range(5):# 3.30: fällt unter Last im letzten Fenster (7,5–7,8 s) kein einziges Bild, fehlt die Aufnahme – dann neu laden, geprüft wird unverändert
+            c,q,e=await fresh();await c.add_init_script(SAMP);await q.goto(UR);await q.wait_for_function("window.__h&&(window.__h.length===3||(window.__h.length&&!document.getElementById('splash')))",timeout=30000)
+            if await q.evaluate('window.__h.length')==3:break
+            await c.close()
+        h1,h2,h3=await q.evaluate('window.__h');fo=await q.evaluate('window.__fo')
         for hh in(h1,h2):chk(hh['sp']==1 and all(hh[k]['o']==1 and hh[k]['w']>40 and hh[k]['h']>6 for k in('txt','by')) and not hh['moving'] and hh['inf']==['splSec'],f'Haltephase bei {hh["t"]/1000:.2f} s: Schriftzug + by Joschy voll sichtbar, Szene ruhig (nur der Sekundenzeiger läuft) {hh["moving"]} {hh["inf"]}')
         chk(fo['d']==600 and fo['dl']==7200 and fo['ease'] not in('linear','ease-in','ease') and 0.02<h3['sp']<0.98 and h3['txt']['o']==1,f'weiche Ausblendung über 0,6 s ab 7,2 s ({fo["ease"]}), bei {h3["t"]/1000:.2f} s halb ausgeblendet (Deckkraft {h3["sp"]:.2f})')
         await q.wait_for_selector('#splash',state='detached',timeout=20000);chk(not e,'Ende ohne Fehler');await c.close()
