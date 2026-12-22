@@ -1,8 +1,9 @@
 # Changelog
 
 ## 3.30
-Leistung und Sauberkeit: keine neuen Funktionen, Übungsplan, Steigerung, Ampel und Aussehen unverändert (Pixelvergleich mit 3.29).
+Leistung und Sauberkeit: keine neuen Funktionen, Übungsplan, Steigerung, Ampel und Aussehen unverändert (Pixelvergleich mit 3.29) – bis auf die drei Korrekturen Intro, Bank-Übungen und Startseite.
 - **Intro**: Beim Hüpfen mit der Langhantel hob zweimal nur der Oberkörper mit der Hose ab, die Beine blieben am Boden stehen – dadurch die Lücke (je ca. 0,3 s, bis zu 42 Pixel hoch). Hocke, Strecken und Hüpfer sind jetzt für Beine und Oberkörper dieselbe Bewegung; die Figur hebt als Ganzes ab. Betraf nur die Start-Animation, keine Übung.
+- **Bankdrücken und alle Übungen auf der Bank** (17 Bewegungen, flach, schräg und mit der Brust auf dem Polster): Man sieht jetzt eine richtige Bank mit hellem Polster und Gestell in allen 8 Designs, Kopf, Schultern und Gesäß liegen auf, das zweite Bein ist zu sehen, unten steht der Unterarm beim Drücken senkrecht. Die Langhantel zeigt Stange, beide Scheiben und das Hülsenende.
 - **Übungsliste** öffnet sofort: Vorschaubilder werden erst gezeichnet, wenn sie (fast) im Bild sind.
 - **Figuren**: Das Leuchten wird nur noch im Ausschnitt der Figur berechnet (pixelgleich). Die Zeichenschleife steht, wenn die Figur verdeckt ist (Pause, Blatt, Start-Animation, Mini-Fenster), aus dem Bild gescrollt wurde oder die App im Hintergrund ist, und geht danach an derselben Stelle weiter. Auf 120-Hz-Displays gleichmäßig 60 Bilder/s, Tempo der Bewegung unverändert.
 - **Rechnen und Speichern**: Zahlen-/Datumsformate und Zeitstempel nur einmal aufbauen, Bestleistungen in einem Durchgang, „Satz erledigt“ speichert einmal statt zweimal. Der freie Timer tickt nur noch, wenn er läuft; auf der Startseite läuft kein Timer mehr.

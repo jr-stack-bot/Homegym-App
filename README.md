@@ -156,7 +156,7 @@ Aktuell: **3.30**. Details in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Wichtigste Neuerungen |
 |---|---|
-| 3.30 | Leistung und Sauberkeit: Übungsliste öffnet sofort, Figuren zeichnen schneller und nur, wenn man sie sieht (weniger Akku), Lücke zwischen Hose und Beinen im Intro behoben, Start-Knopf auch bei langer Pause ohne Scrollen |
+| 3.30 | Leistung und Sauberkeit: Übungsliste öffnet sofort, Figuren zeichnen schneller und nur, wenn man sie sieht (weniger Akku), Lücke zwischen Hose und Beinen im Intro behoben, Bankdrücken & Co. mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch bei langer Pause ohne Scrollen |
 | 3.29 | Qualitätsrunde: aufgeräumte Startseite, Aufwärmsätze mit einem großen Knopf, große Zahlen in der Pause, kurzer Morgen-Check, „Heute geschafft“, Dauer nach deinem Tempo (auch im Kalender), Tippflächen ab 44 px |
 | 3.28 | Startbildschirm-Widget (Wasser +1 Glas, Ampel, nächste Einheit), leichte Woche bei Bedarf, Kraftziele mit Prognose, Monatsbericht als Bild, Fortschrittsfotos privat, Abend-Hinweis späte Trainings ↔ Schlaf, Kalender-Export (ICS); schärfere Plan-Tests |
 | 3.27 | Neuer Plan: feste Hauptübung je Tag (A Bankdrücken, B Kreuzheben, C Kniebeuge, Variante je Block), +1 Curl-Satz und Hip Thrust am B-Tag (B bis 62 min), Block 4 = Block 3 mit 60 %, Kreuzheben/schwere Kniebeuge letzter Satz bis zum Technikbruch |
