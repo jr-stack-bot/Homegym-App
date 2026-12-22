@@ -18,7 +18,7 @@ const coIso=v=>typeof v==="string"&&isFinite(new Date(v).getTime());
 function coNorm(c){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);const num=v=>typeof v==="number"&&isFinite(v);const o={v:1,w:{},act:{},log:[],no:{}};if(!obj(c))return o;
   if(c.off===true)o.off=true;
   if(obj(c.w))for(const k of Object.keys(c.w).filter(k=>validDk(k)&&wdOf(k)===1).sort().slice(-CO.keep)){const x=c.w[k];if(!obj(x))continue;const e={};
-    if(num(x.t))e.t=x.t;if(Array.isArray(x.L)){const L=x.L.filter(l=>Array.isArray(l)&&CO_KIND[l[0]]&&typeof l[1]==="string"&&l[1]).slice(0,CO.rows).map(l=>[l[0],l[1].slice(0,400)]);if(L.length)e.L=L}
+    if(num(x.t))e.t=x.t;if(Array.isArray(x.L)){const L=x.L.filter(l=>Array.isArray(l)&&CO_KIND[l[0]]&&typeof l[1]==="string"&&l[1]).slice(0,CO.rows).map(l=>[l[0],l[1].slice(0,600)]);if(L.length)e.L=L}
     for(const f of["tip","top","lk","sk","gd"])if(typeof x[f]==="string"&&x[f])e[f]=x[f].slice(0,40);if(obj(x.m)&&CO_MET[x.m.k]&&num(x.m.v))e.m={k:x.m.k,v:x.m.v};if(x.r===true)e.r=true;for(const f of["o","oa"])if(x[f]==="krank"||x[f]==="urlaub")e[f]=x[f];if(Object.keys(e).length)o.w[k]=e}
   const okG=g=>!!(CO_G[g]||EX[g]);
   const mea=x=>{if(!obj(x)||!CO_M[x.m]||!coIso(x.at))return null;const e={m:x.m,at:x.at};for(const f of["ref","sl"])if(num(x[f])&&x[f]>0)e[f]=x[f];if(Array.isArray(x.rr)&&x.rr.length===2&&x.rr.every(v=>Number.isInteger(v)&&v>0&&v<=60)&&x.rr[0]<=x.rr[1])e.rr=x.rr.slice();if(x.m==="range"&&!e.rr)return null;
@@ -384,17 +384,20 @@ function coFirst(){let t=null;for(const h of S.history)if(hOk(h)){const k=coWs(c
 function coDue(now){const d=new Date(now||Date.now());const wd=(d.getDay()+6)%7;if(wd===6&&d.getHours()>=17)return coWs(d);if(wd<=1)return dkShift(coWs(d),-7);return null}
 function coOpenWeek(ws,now){return coDue(now)===ws}
 const CO_RM={k:"",m:{}};
+/* 3.31: Zeichen außerhalb von Latin-1 („ “ –) werden im Speicher als &#…; abgelegt. Schon ein einziges davon macht den ganzen gespeicherten Text doppelt so groß
+   und jedes save() – also auch „Satz erledigt“ – etwa doppelt so langsam. Angezeigt wird immer der entschlüsselte Text. */
+const coEnc=L=>L.map(([k,t])=>[k,t.replace(/[^\x00-\xff]/g,c=>`&#${c.charCodeAt(0)};`)]),coDec=e=>e&&e.L?{...e,L:e.L.map(([k,t])=>[k,t.replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n))])}:e;
 /* Rückblick einer Woche: gespeichert, solange sie abgeschlossen ist; im Zeitfenster (So 17 Uhr bis Di) neu berechnet; ältere ohne Eintrag aus den Daten nachgerechnet (nicht gespeichert) */
-function coWeek(ws,now,one){now=now||Date.now();const st=co().w[ws];const open=coOpenWeek(ws,now);if(st&&st.L&&!open)return one?false:st;const F=coFirst();if(!F||ws<F||ws>coWs(now))return one?false:null;
+function coWeek(ws,now,one){now=now||Date.now();const st=co().w[ws];const open=coOpenWeek(ws,now);if(st&&st.L&&!open)return one?false:coDec(st);const F=coFirst();if(!F||ws<F||ws>coWs(now))return one?false:null;
   const key=[coKey(),Object.keys(dly().days).length,dkey(now),JSON.stringify(co().w[ws]&&co().w[ws].o||"")].join("|");if(CO_RM.k!==key){CO_RM.k=key;CO_RM.m={};CO_ND.clear()}if(!open&&CO_RM.m[ws])return one?false:CO_RM.m[ws];
   const pastOf=x=>{const past=[];for(let i=1;i<=26;i++){const k=dkShift(x,-7*i);if(k<F)break;const w=co().w[k];past.push(w&&w.L?w:CO_RM.m[k]||null)}return past};
   /* fehlende Vorwochen der Reihe nach nachrechnen (höchstens 8, älteste zuerst), damit derselbe Stand immer denselben Tipp ergibt.
-     one = nur die erste fehlende (häppchenweise, siehe coLater); Rückgabe true = es war noch eine zu rechnen */
-  for(let i=8;i>=1;i--){const k=dkShift(ws,-7*i);if(k<F||(co().w[k]&&co().w[k].L)||CO_RM.m[k])continue;CO_RM.m[k]=coBuild(k,now,pastOf(k));if(one)return true}
+     one = nur die erste fehlende (häppchenweise, siehe coLater); Rückgabe true = es war noch eine zu rechnen; one = 2: nur nachsehen */
+  for(let i=8;i>=1;i--){const k=dkShift(ws,-7*i);if(k<F||(co().w[k]&&co().w[k].L)||CO_RM.m[k])continue;if(one===2)return true;CO_RM.m[k]=coBuild(k,now,pastOf(k));if(one)return true}
   if(one)return false;
-  const e=coBuild(ws,now,pastOf(ws),open?st:null);if(!open)CO_RM.m[ws]=e;return e}
+  const e=coBuild(ws,now,pastOf(ws),open?coDec(st):null);if(!open)CO_RM.m[ws]=e;return e}
 function coStore(now){now=now||Date.now();if(!coOn()||S.session)return null;const ws=coDue(now);const F=coFirst();if(!ws||!F||ws<F)return null;const C=co();const o=C.w[ws]||{};const e=coWeek(ws,now);if(!e)return null;
-  const n={...o,...e,t:o.t||now};for(const f of["tip","top","m","lk","sk","gd","oa"])if(e[f]==null)delete n[f];if(JSON.stringify(n)!==JSON.stringify(o)){C.w[ws]=n;const ks=Object.keys(C.w).sort();while(ks.length>CO.keep)delete C.w[ks.shift()];save()}return ws}
+  const n={...o,...e,L:coEnc(e.L),t:o.t||now};for(const f of["tip","top","m","lk","sk","gd","oa"])if(e[f]==null)delete n[f];if(JSON.stringify(n)!==JSON.stringify(o)){C.w[ws]=n;const ks=Object.keys(C.w).sort();while(ks.length>CO.keep)delete C.w[ks.shift()];save()}return ws}
 /* 3.31 (@ Joschy): Der Rückblick wird nie beim Zeichnen der Startseite gerechnet, sondern danach in Häppchen (je Aufruf eine Woche, dazwischen kommen
    Tippen und Zeichnen dran) und nur, wenn seit dem letzten Mal etwas gespeichert wurde. Danach erscheint die Karte. */
 let CO_SV=0;const CO_JOB={k:"",t:0};
@@ -404,6 +407,8 @@ function coLater(){if(CO_JOB.t)return;const k=coJobKey();if(!k||k===CO_JOB.k)ret
       if(coWeek(ws,null,true)){CO_JOB.t=setTimeout(step,30);return}
       const b=JSON.stringify(co().w[ws]||0);coStore();CO_JOB.k=coJobKey();if(b==="0"||JSON.stringify(co().w[ws]||0)!==b)coPut()}catch(e){hgErr("Coach-Rückblick",e);CO_JOB.k=coJobKey()}};
   CO_JOB.t=setTimeout(step,250)}
+/* Verlauf → Bericht: fehlen Vorwochen, erscheint der Bericht sofort und der Rückblick kurz danach */
+function coRepLater(ws){if(CO_JOB.r)return;const step=()=>{CO_JOB.r=0;const da=()=>TAB==="hist"&&!!$("#coRep");try{if(!da())return;if(coWeek(ws,null,true)){CO_JOB.r=setTimeout(step,16);return}renderHsub()}catch(e){hgErr("Coach: Bericht",e)}};CO_JOB.r=setTimeout(step,30)}
 function coRange(ws){const a=new Date(dT(ws)),b=new Date(dT(dkShift(ws,6)));const f=(d,y)=>d.toLocaleDateString("de-DE",{day:"numeric",month:"short",...(y?{year:"numeric"}:{})});return`${f(a)} – ${f(b,b.getFullYear()!==new Date().getFullYear())}`}
 function coLines(e){return`<div class="colist">${e.L.map(([k,t])=>`<div class="coline co-${k}"><span class="label">${CO_KIND[k]}</span><span>${esc(t)}</span></div>`).join("")}</div>`}
 let CO_VIEW=null;
@@ -414,7 +419,7 @@ function coSheet(ws){const last=coDue()||dkShift(coWs(Date.now()),-7);CO_VIEW=ws
      ${few&&recent?`<div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><span class="muted fine">Nicht bewerten, weil:</span><button class="chip" data-coo="krank" aria-pressed="${st.o==="krank"}">Krank</button><button class="chip" data-coo="urlaub" aria-pressed="${st.o==="urlaub"}">Urlaub</button></div>`:""}
      <div class="muted fine">Feste Regeln aus deinen eigenen Daten, nichts geraten. Keine medizinische Aussage.</div></div>`);
     for(const b of document.querySelectorAll("[data-cow]"))b.onclick=()=>{CO_VIEW=dkShift(CO_VIEW,7*(+b.dataset.cow));draw()};
-    for(const b of document.querySelectorAll("[data-coo]"))b.onclick=()=>{const C=co();const w=C.w[k]=C.w[k]||{};const v=b.dataset.coo;if(w.o===v)delete w.o;else w.o=v;const tmp=w.L;delete w.L;delete w.tip;const n=coWeek(k);if(n){w.L=n.L;for(const f of["tip","top","m","lk","sk","gd","oa"])if(n[f]!=null)w[f]=n[f];else delete w[f];if(!w.t)w.t=Date.now()}else if(tmp)w.L=tmp;save();draw()}};
+    for(const b of document.querySelectorAll("[data-coo]"))b.onclick=()=>{const C=co();const w=C.w[k]=C.w[k]||{};const v=b.dataset.coo;if(w.o===v)delete w.o;else w.o=v;const tmp=w.L;delete w.L;delete w.tip;const n=coWeek(k);if(n){w.L=coEnc(n.L);for(const f of["tip","top","m","lk","sk","gd","oa"])if(n[f]!=null)w[f]=n[f];else delete w[f];if(!w.t)w.t=Date.now()}else if(tmp)w.L=tmp;save();draw()}};
   draw();const w=co().w[CO_VIEW];if(w&&w.L&&!w.r){w.r=true;save()}}
 /* ---- Startseite: höchstens eine Hinweis-Karte ---- */
 /* Vorrang (3.31, gilt für alle Hinweise der Startseite, auch bei „Coach: Aus“ – dann ohne week/res/plat):
@@ -423,7 +428,7 @@ function coSheet(ws){const last=coDue()||dkShift(coWs(Date.now()),-7);CO_VIEW=ws
    wait = der Rückblick wird gerade gerechnet (kein Hinweis, damit keine Karte unter dem Finger wechselt).
    d2, dl, ab und bk zeichnen ihre eigenen Karten; coHome sagt nur, wer dran ist. */
 function coHome(now){if(S.session||!(S.profile&&S.profile.name))return null;if(d2Info().show)return{k:"d2"};if(!S.settings.deload&&S.settings.autoDeload===false&&prog().units-(prog().dlAt||0)>=21)return{k:"dl"};
-  const on=coOn();if(on){const ws=coDue(now);const w=ws&&co().w[ws];if(w&&w.L&&!w.r)return{k:"week",ws,w};if(ws&&!(w&&w.L)&&coJobKey(now)!==CO_JOB.k)return{k:"wait"};const r=coResult();if(r)return{k:"res",r}}
+  const on=coOn();if(on){const ws=coDue(now);const w=ws&&co().w[ws];if(w&&w.L&&!w.r)return{k:"week",ws,w:coDec(w)};if(ws&&!(w&&w.L)&&coJobKey(now)!==CO_JOB.k)return{k:"wait"};const r=coResult();if(r)return{k:"res",r}}
   if(AB.st&&AB.st.set&&AB.st.err)return{k:"ab"};if(bkDue())return{k:"bk"};
   if(on&&gapDays()<14&&!doneUnits().length)for(const g in CO_G){const p=coPropose(g,now);if(p)return{k:"plat",p}}return null}
 const coCard=X=>!!X&&(X.k==="week"||X.k==="res"||X.k==="plat");
@@ -439,8 +444,8 @@ function coHomeBind(X){if(!coCard(X))return;if(X.k==="week"){$("#coOpen").onclic
   else if(X.k==="res"){$("#coOk").onclick=()=>{X.r.ack=true;save();renderHome()};const m=$("#coMore");if(m)m.onclick=()=>{coMore(X.r);renderHome();toast("Läuft 3 weitere Einheiten")}}
   else coBindPlat(X.p,y=>{renderHome();toast(y?"Angenommen für 3 Einheiten":"Abgelehnt, Plan bleibt gleich")})}
 /* ---- Verlauf → Bericht: Rückblick, laufende Maßnahmen, offene Vorschläge ---- */
-function coReportHtml(){if(!coOn())return"";const ws=coDue()||dkShift(coWs(Date.now()),-7);const F=coFirst();const e=F&&ws>=F?coWeek(ws):null;const A=Object.keys(co().act).map(g=>coAct(g)||(co().act[g].m==="variant"?{...co().act[g],g,n:CO.hold}:null)).filter(Boolean);const P=Object.keys(CO_G).map(g=>coPropose(g)).filter(Boolean).slice(0,1);
-  return`<div class="card" id="coRep"><div class="row between"><div class="label">Coach-Rückblick</div><span class="muted fine">${F&&e?coRange(ws):""}</span></div>${e?coLines(e):`<div class="muted fine">Der erste Rückblick kommt am Sonntag ab 17 Uhr.</div>`}${F?`<button class="btn small ghost" id="coAll">Frühere Wochen</button>`:""}
+function coReportHtml(){if(!coOn())return"";const ws=coDue()||dkShift(coWs(Date.now()),-7);const F=coFirst();const wt=!!F&&ws>=F&&coWeek(ws,null,2);if(wt)coRepLater(ws);const e=F&&ws>=F&&!wt?coWeek(ws):null;const A=Object.keys(co().act).map(g=>coAct(g)||(co().act[g].m==="variant"?{...co().act[g],g,n:CO.hold}:null)).filter(Boolean);const P=Object.keys(CO_G).map(g=>coPropose(g)).filter(Boolean).slice(0,1);
+  return`<div class="card" id="coRep"><div class="row between"><div class="label">Coach-Rückblick</div><span class="muted fine">${F&&e?coRange(ws):""}</span></div>${e?coLines(e):wt?`<div class="muted fine" id="coWait">Wird gerade zusammengestellt …</div>`:`<div class="muted fine">Der erste Rückblick kommt am Sonntag ab 17 Uhr.</div>`}${F?`<button class="btn small ghost" id="coAll">Frühere Wochen</button>`:""}
    ${A.length?`<div class="rsec" id="coActs"><div class="label">Laufende Maßnahmen</div>${A.map(a=>`<div class="row between" style="gap:10px"><span style="font-size:14px;min-width:0">${esc(coName(a.g))}: ${esc(CO_M[a.m])}${a.m==="range"?` ${a.rr[0]}–${a.rr[1]}`:a.m==="variant"?` ${esc(EX[a.to].n)}`:""}<br><span class="muted fine">${a.n>=CO.hold?"fertig, Auswertung nach der nächsten Einheit":`${a.n} von ${CO.hold} Einheiten`}</span></span><button class="btn small ghost" data-coundo="${a.g}">Zurücknehmen</button></div>`).join("")}</div>`:""}
    ${P.map(p=>`<div class="rsec" id="coOpenP">${coPlatHtml(p)}</div>`).join("")}</div>`}
 function coReportBind(){const a=$("#coAll");if(a)a.onclick=()=>coSheet();for(const b of document.querySelectorAll("[data-coundo]"))b.onclick=()=>{coUndo(b.dataset.coundo);renderHsub();toast("Zurückgenommen")};
