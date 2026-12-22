@@ -2,7 +2,7 @@
 
 ## Download
 
-**[Homegym 3.28 herunterladen (APK, ca. 10 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.28.apk)**
+**[Homegym 3.29 herunterladen (APK, ca. 10 MB)](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.29.apk)**
 
 Auf dem Android-Handy antippen, Datei öffnen und die Installation aus unbekannter Quelle einmalig erlauben. Ab Android 7.
 
@@ -35,6 +35,7 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 - **Fortschritt**: Scheiben-Rechner, Verlauf mit Bestleistungen, Körpergewicht, Eiweiß-Zähler, Entlastungswoche.
 - **Morgen-Check & Alltag** (3.24): Schlaf, Energie, Muskelkater und Wasser-Gläser in ca. 20 Sekunden, Gewicht 1× pro Woche; Ampel vor dem Training mit Vorschlag für eine leichtere Einheit (du entscheidest, Gelb-Schwelle seit 3.25 nach deinem Schlaf-Schnitt); Block 4 automatisch als leichte Woche (60 %); tägliche Erinnerung „Handy weg“ als Android-Benachrichtigung; Gewichtsziel mit Zielkorridor und Trend-Hinweis; Übersicht „Alltag“ mit 4-Wochen-Raster, Wochenwerten und einfachen Zusammenhängen; **Verlauf-Export** als JSON, CSV pro Tag oder CSV pro Satz über das Teilen-Menü. Seit 3.26: Aktivitäten außerhalb der App (Kampfsport im Verein, Yoga-Kurs, Laufen) mit Dauer und Härte, Notizen je Tag und Training, Morgen-Erinnerung „Morgen-Check (20 s)“ um 6:00, Zielband 8–12 Sätze pro Muskel und Woche, „Satz erledigt“ per Lauter-Taste.
 - **Seit 3.28**: Startbildschirm-Widget (Wasser-Gläser per Tipp, Ampel von heute, nächste Einheit), Vorschlag „leichte Woche“ bei vielen roten Tagen oder harten Einheiten (du entscheidest), Kraftziele je Hauptübung mit Verlauf (1RM geschätzt) und Prognose, Monatsbericht als teilbares Bild, private Fortschrittsfotos mit Vergleich (bleiben nur auf dem Handy), Statistik „späte Trainings ↔ Schlaf“, Trainingstage als Kalender-Datei (.ics) für den Familienkalender.
+- **Seit 3.29**: aufgeräumte Startseite (Start-Knopf ohne Scrollen, Zusatz-Bereiche in je einer Zeile, nur ein Vorschlag auf einmal), Dauer nach deinem eigenen Tempo („ca. 70 Min. (dein Tempo)“), Aufwärmsätze mit einem großen Knopf oder der Lauter-Taste, Gewicht × Ziel groß in der Pause.
 - **Backup / Wiederherstellen** (seit 3.25 mit Erinnerung nach 28 Tagen und Warnung, falls das Speichern scheitert): alle Daten (inkl. Plan-Stand, Anstrengung, Aufwärmsätze, Körpermaße) als Datei sichern und zurückspielen, ältere Backups bleiben lesbar, auch direkt beim ersten Start (z. B. auf einem neuen Handy).
 - **Offline, keine Anmeldung**: alle Daten bleiben auf dem Handy. Beim ersten Start fragt ein kurzes Onboarding Name, Gewicht, Trainingstage und Geräte ab.
 
@@ -81,7 +82,7 @@ Android-App für Krafttraining zu Hause: geführte Trainings mit animierten Übu
 - Trainingspartner mit Pratzen
 
 ## Installation
-1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.28.apk) laden (aktuell Version 3.28; ältere Versionen liegen im Ordner [`releases/`](releases/)).
+1. Die APK über den [Download-Link ganz oben](https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.29.apk) laden (aktuell Version 3.29; ältere Versionen liegen im Ordner [`releases/`](releases/)).
 2. Auf dem Handy öffnen und „Installation aus unbekannten Quellen“ erlauben.
 3. Beim ersten Training die Benachrichtigungen zulassen.
 
@@ -151,10 +152,11 @@ Screenshots landen in `/tmp/homegym-shots/` (änderbar über `HOMEGYM_SHOTS`).
 JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine Nachbildung einer realen Person). Die 276 Ansagen wurden einmalig erzeugt, mit `jai/split.py` geschnitten, mit der Effekt-Kette „leicht“ aus `jai/fx.md` bearbeitet und liegen fertig in `android/assets/jai/`. Die App setzt sie zur Laufzeit zusammen, etwa Zahl + „Komma fünf“ + „Kilo“.
 
 ## Versionen
-Aktuell: **3.28**. Details in [CHANGELOG.md](CHANGELOG.md).
+Aktuell: **3.29**. Details in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Wichtigste Neuerungen |
 |---|---|
+| 3.29 | Qualitätsrunde: aufgeräumte Startseite, Aufwärmsätze mit einem großen Knopf, große Zahlen in der Pause, kurzer Morgen-Check, „Heute geschafft“, Dauer nach deinem Tempo (auch im Kalender), Tippflächen ab 44 px |
 | 3.28 | Startbildschirm-Widget (Wasser +1 Glas, Ampel, nächste Einheit), leichte Woche bei Bedarf, Kraftziele mit Prognose, Monatsbericht als Bild, Fortschrittsfotos privat, Abend-Hinweis späte Trainings ↔ Schlaf, Kalender-Export (ICS); schärfere Plan-Tests |
 | 3.27 | Neuer Plan: feste Hauptübung je Tag (A Bankdrücken, B Kreuzheben, C Kniebeuge, Variante je Block), +1 Curl-Satz und Hip Thrust am B-Tag (B bis 62 min), Block 4 = Block 3 mit 60 %, Kreuzheben/schwere Kniebeuge letzter Satz bis zum Technikbruch |
 | 3.26 | Aktivität schnell eintragen (Kampfsport, Yoga-Kurs, Laufen …), Notizen je Tag und Training, Export mit CSV pro Satz, Yoga/Kampf/Hang, Pausen und 1RM, Zielband 8–12 Sätze je Muskel, Morgen-Erinnerung 6:00, „Satz erledigt“ per Lauter-Taste, Ziel beim letzten Satz sichtbar |

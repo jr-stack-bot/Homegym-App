@@ -43,6 +43,7 @@ async def main():
         await pg.evaluate("()=>{S.settings.restF=.8;S.settings.warmSets=false;save()}")  # 3.13/3.14: kurze Pausen, ohne Aufwärmsätze -> Halte-Bonus passt in Training A
         assert await pg.evaluate("planItems('A',false,1).some(x=>x.hfin)")
         await pg.evaluate("()=>{S.pick={day:'A',ws:weekStart(new Date()).getTime()};S.cycleStart=weekStart(new Date()).getTime();save();go('home')}");await pg.wait_for_timeout(200)
+        await pg.evaluate("$('#exFold').open=true")# 3.29: Übungsliste ist eingeklappt – erst aufklappen
         home=(await pg.inner_text('#v-home')).lower();assert 'bonus · halten' in home and 'hochstütz halten' in home and 'bonus +' in home,home
         await pg.click('#monthBtn');await pg.wait_for_timeout(150);mt=(await pg.inner_text('#sheet')).lower();assert 'hochstütz halten' in mt and 'superman halten' in mt;await pg.click('#sheet [data-close]')
         await pg.click('#startBtn');await pg.wait_for_timeout(300);await pg.click('#wSkipAll');await pg.wait_for_timeout(300)
@@ -66,7 +67,7 @@ async def main():
         assert not any(k in r['A:bench'] for k in ['highplank','plank']),'no pure hold for main lift'
         # 4) gear editor changes plan + kettlebell weights flow into suggestions
         await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(300)
-        assert 'joschys geräte' in (await pg.inner_text('#gearCard')).lower() and 'Version 3.28' in await pg.inner_text('#verLine') and '@ Joschy' in await pg.inner_text('#verLine')
+        assert 'joschys geräte' in (await pg.inner_text('#gearCard')).lower() and 'Version 3.29' in await pg.inner_text('#verLine') and '@ Joschy' in await pg.inner_text('#verLine')
         await pg.click('[data-sgear=kb]');await pg.wait_for_timeout(100)
         chips=await pg.eval_on_selector_all('[data-wdel=kb]','e=>e.map(x=>+x.dataset.v)');assert chips==[8,12,16],chips
         await pg.fill('#wIn-kb','20');await pg.click('[data-wadd=kb]');await pg.click('[data-wdel=kb][data-v="8"]')

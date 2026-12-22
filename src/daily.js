@@ -93,9 +93,9 @@ function liteText(l,week){return l==="r"&&!dlOn(week)?"1 Satz weniger pro Übung
 /* leichtere Einheit nach Ampel: Bonus/Griffkraft bleiben, jede andere Übung 1 Satz weniger (mind. 1) */
 function liteItems(items,l){return l?items.map(x=>x.fin?x:{...x,sets:Math.max(1,x.sets-1)}):items}
 function liteW(ex,w,l,week){if(l!=="r"||dlOn(week)||!(+w>0))return w;return Math.max(EX[ex].type==="bar"?(+S.settings.bar||20):0,wNear(ex,w*.8))}
-function ampBox(ss){if(ss)return"";const dk=todayKey();const e=dlyDay(dk);const a=ampel(e,dk);const ah=actHint(dk);const ahH=ah?`<br><span id="ampAct">${esc(ah)}</span>`:"";
-  if(!a)return`<div class="amp amp-n" id="ampBox"><i class="dot"></i><div class="fine">${e&&e.skip?"Morgen-Check übersprungen":"Noch kein Morgen-Check heute"}: keine Ampel. Mit Schlaf, Energie und Muskelkater schlägt dir die App bei schlechten Werten eine leichtere Einheit vor.${ahH}</div></div>`;
-  if(a.l==="g")return`<div class="amp amp-g" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: Grün</b> · gute Werte, normal trainieren.${ahH}</div></div>`;
+function ampBox(ss){if(ss||trainedToday().length)return"";/* 3.29: nach dem Training kein Vorschlag mehr für heute */const dk=todayKey();const e=dlyDay(dk);const a=ampel(e,dk);const ah=actHint(dk);const ahH=ah?`<br><span id="ampAct">${esc(ah)}</span>`:"";
+  if(!a)return`<div class="amp amp-n" id="ampBox"><i class="dot"></i><div class="fine">${e&&e.skip?"Morgen-Check übersprungen":"Noch kein Morgen-Check"}: keine Ampel, normal trainieren.${ahH}</div></div>`;
+  if(a.l==="g")return`<div class="amp amp-g" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: Grün</b> · normal trainieren.${ahH}</div></div>`;
   const c=ampChoice();const w=curWeek();
   return`<div class="amp amp-${a.l}" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: ${AMP_TXT[a.l]}</b> · ${esc(a.why.join(", "))}<br>Vorschlag: leichtere Einheit – ${liteText(a.l,w)}. Du entscheidest.${ahH}</div>
    <div class="seg" role="group" aria-label="Vorschlag"><button data-amp="lite" aria-pressed="${c==="lite"}">Leichter</button><button data-amp="normal" aria-pressed="${c==="normal"}">Normal</button></div></div>`}
@@ -144,7 +144,7 @@ function openAct(dk0){const A={dk:dk0||todayKey(),k:null,min:0,h:3};
 let DLY_OPEN=false,DLY_DRAFT=null;
 /* Gewicht: der letzte Wert ist nur Hinweis. Gespeichert wird erst nach einem Tipp (Stepper ab dem letzten Wert oder „gleich geblieben“), sonst nichts (Abnahme 3.24: kein alter Wert als heutiges Gewicht). */
 function dlyDraft(dk){const e=dlyDay(dk)||{};const b=bodyList().find(x=>x.d===dk);const last=bodyList().filter(x=>x.d<dk).pop();
-  return{dk,sl:e.sl!=null?e.sl:sleepSuggest(),en:e.en||null,mk:e.mk||null,wa:e.wa||0,td:!!e.td,bt:typeof e.bt==="boolean"?e.bt:null,note:e.note||"",noteOn:!!e.note,kg:b?+b.kg:last?+last.kg:bodyKg(),kgOn:!!b||(weighDay(dk)&&!b),kgHad:!!b,kgSet:!!b,last:last?{d:last.d,kg:+last.kg}:null}}
+  return{dk,sl:e.sl!=null?e.sl:sleepSuggest(),en:e.en||null,mk:e.mk||null,wa:e.wa||0,td:!!e.td,bt:typeof e.bt==="boolean"?e.bt:null,note:e.note||"",noteOn:!!e.note,more:dk!==todayKey()||!!e.note||typeof e.bt==="boolean",kg:b?+b.kg:last?+last.kg:bodyKg(),kgOn:!!b||(weighDay(dk)&&!b),kgHad:!!b,kgSet:!!b,last:last?{d:last.d,kg:+last.kg}:null}}
 const GLASS_SVG=`<svg viewBox="0 0 24 30" aria-hidden="true"><path class="gw" d="M5.6 9h12.8l-1.3 17.2a2 2 0 0 1-2 1.8H8.9a2 2 0 0 1-2-1.8z"/><path class="go" d="M3.5 3h17l-2 24.4a2 2 0 0 1-2 1.6H7.5a2 2 0 0 1-2-1.6z"/></svg>`;
 function glassRow(n,goal,attr){const cnt=Math.max(goal,Math.min(30,n>=goal?n+1:goal));let h="";for(let i=1;i<=cnt;i++)h+=`<button type="button" class="gl${i<=n?" on":""}${i>goal?" ex":""}" ${attr}="${i}" aria-label="Glas ${i}${i<=n?" (getrunken)":""}" aria-pressed="${i<=n}">${GLASS_SVG}</button>`;return`<div class="glasses">${h}</div>`}
 function glassTap(n,i){return i<=n?i-1:i}
@@ -153,21 +153,25 @@ const BOTTLE=Math.max(1,Math.round(500/GLASS_ML));
 function bottleBtn(attr){return`<button type="button" class="chip bottle" ${attr}>+ Flasche 0,5 l</button>`}
 function pick5(name,val,labels){return`<div class="seg dpick" role="radiogroup">${[1,2,3,4,5].map(v=>`<button type="button" role="radio" data-${name}="${v}" aria-pressed="${val===v}" aria-checked="${val===v}"><b>${v}</b><small>${labels[v-1]}</small></button>`).join("")}</div>`}
 function dlyFormHtml(d,sheet){const c=dlyCfg();const g=glassGoal(d.dk);const wd=weighDay(d.dk);const today=d.dk===todayKey();const sug=sleepSuggest();
+  const dKgBox=`<div class="field" id="dKgBox">${d.kgOn?`<div class="row between"><span class="label">Gewicht${wd?` · Wiegetag`:""}</span><button type="button" class="linkbtn" id="dKgOff">${wd&&!d.kgHad?"heute nicht":"nicht speichern"}</button></div>
+     <div class="stepper"><div class="ctl"><button type="button" data-dkg="-1" aria-label="weniger">−</button><span class="val" id="dKg">${d.kgSet?fmtKg(d.kg):"–"}<small style="font-size:16px"> kg</small></span><button type="button" data-dkg="1" aria-label="mehr">+</button></div></div>
+     ${!d.kgSet&&d.last?`<div class="row between" style="flex-wrap:wrap;gap:6px"><span class="muted fine" id="dKgLast">Letztes Mal ${fmtKg(d.last.kg)} kg (${fDs(dT(d.last.d))}). Mit − / + ab diesem Wert.</span><button type="button" class="chip" id="dKgSame">Gleich geblieben</button></div>`:""}
+     <span class="muted fine">${wd?`Einmal pro Woche (${WDN[c.wDay-1]}) morgens wiegen, nach dem Aufstehen.`:"Optional nachgetragen. Fester Wiegetag: "+WDN[c.wDay-1]+"."}</span>`
+    :`<button type="button" class="btn small ghost block" id="dKgOn">Gewicht ${wd?"eintragen (Wiegetag)":"nachtragen (optional)"}</button>`}</div>`;/* 3.29: Pflichtfelder zuerst (Schlaf, Energie, Kater; am Wiegetag Gewicht), der Rest eingeklappt */
   return`<div class="row between"><div><div class="label">Morgen-Check${today?"":" · "+esc(new Date(dT(d.dk)).toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short"}))}</div><h2 style="font-size:24px;margin-top:4px">Wie geht's dir${today?" heute":""}?</h2></div>${sheet?`<button class="iconbtn" data-close aria-label="Schließen">${xIco}</button>`:`<span class="tag">≈ 20 s</span>`}</div>
    <div class="field"><span class="label">Schlaf</span><div class="stepper"><div class="ctl"><button type="button" data-dsl="-1" aria-label="weniger Schlaf">−</button><span class="val" id="dSl">${f1(d.sl)}<small style="font-size:16px"> h</small></span><button type="button" data-dsl="1" aria-label="mehr Schlaf">+</button></div></div>
     <span class="muted fine" id="dSlHint">${d.sl===sug?`Vorschlag aus ${c.bed}–${c.wake} Uhr: ${fH(sug)}`:`<button type="button" class="linkbtn" id="dSlSug">Vorschlag aus ${c.bed}–${c.wake} Uhr: ${fH(sug)}</button>`}</span></div>
    <div class="field"><span class="label">Energie</span>${pick5("den",d.en,EN_L)}</div>
    <div class="field"><span class="label">Muskelkater</span>${pick5("dmk",d.mk,MK_L)}</div>
+   ${wd?dKgBox:""}
+   <details class="hfold" id="dMore"${d.more?" open":""}><summary><span>Mehr: Wasser, Schlafenszeit, ${wd?"":"Gewicht, "}Notiz <small class="muted">optional</small></span><span class="chev" aria-hidden="true"></span></summary>
    <div class="field"><div class="row between"><span class="label">Wasser</span><span class="muted fine num" id="dWaTxt">${d.wa} / ${g} Gläser · ${fL(d.wa)} von ${fL(g)}</span></div>${glassRow(d.wa,g,"data-dwa")}
     <div class="row between" style="flex-wrap:wrap;gap:6px">${bottleBtn('id="dBottle"')}<span class="muted fine">Je Glas ${GLASS_ML} ml, über den Tag weiter abhaken.</span>${trainedOn(d.dk)?`<span class="tag">Trainingstag · ${c.glassT}</span>`:`<button type="button" class="chip" id="dTd" aria-pressed="${d.td}">Trainingstag · ${c.glassT}</button>`}</div></div>
    <div class="field"><span class="label">Gestern pünktlich im Bett (${c.bed})? <small class="opt">optional</small></span><div class="seg" role="radiogroup"><button type="button" data-dbt="1" aria-pressed="${d.bt===true}">Ja</button><button type="button" data-dbt="0" aria-pressed="${d.bt===false}">Nein</button></div></div>
-   <div class="field" id="dKgBox">${d.kgOn?`<div class="row between"><span class="label">Gewicht${wd?` · Wiegetag`:""}</span><button type="button" class="linkbtn" id="dKgOff">${wd&&!d.kgHad?"heute nicht":"nicht speichern"}</button></div>
-     <div class="stepper"><div class="ctl"><button type="button" data-dkg="-1" aria-label="weniger">−</button><span class="val" id="dKg">${d.kgSet?fmtKg(d.kg):"–"}<small style="font-size:16px"> kg</small></span><button type="button" data-dkg="1" aria-label="mehr">+</button></div></div>
-     ${!d.kgSet&&d.last?`<div class="row between" style="flex-wrap:wrap;gap:6px"><span class="muted fine" id="dKgLast">Letztes Mal ${fmtKg(d.last.kg)} kg (${fDs(dT(d.last.d))}). Mit − / + ab diesem Wert.</span><button type="button" class="chip" id="dKgSame">Gleich geblieben</button></div>`:""}
-     <span class="muted fine">${wd?`Einmal pro Woche (${WDN[c.wDay-1]}) morgens wiegen, nach dem Aufstehen.`:"Optional nachgetragen. Fester Wiegetag: "+WDN[c.wDay-1]+"."}</span>`
-    :`<button type="button" class="btn small ghost block" id="dKgOn">Gewicht ${wd?"eintragen (Wiegetag)":"nachtragen (optional)"}</button>`}</div>
+   ${wd?"":dKgBox}
    <div class="field" id="dNoteBox">${d.noteOn?`<label class="label" for="dNote">Notiz zum Tag <small class="opt">optional</small></label><input type="text" id="dNote" maxlength="${NOTE_MAX}" value="${esc(d.note)}" placeholder="z. B. Schulter zwickt, wenig gegessen, Arzttermin">`
      :`<button type="button" class="linkbtn" id="dNoteOn" style="align-self:flex-start">+ Notiz zum Tag (optional)</button>`}</div>
+   </details>
    <div class="row">${sheet?`<button type="button" class="btn ghost" data-close>Abbrechen</button>`:`<button type="button" class="btn ghost" id="dSkip">Überspringen</button>`}<button type="button" class="btn primary" id="dSave" style="flex:1">Speichern</button></div>`}
 function dlyFormBind(root,d,sheet,after){const q=s=>root.querySelector(s);const redraw=()=>{root.innerHTML=dlyFormHtml(d,sheet);if(sheet)for(const b of root.querySelectorAll("[data-close]"))b.onclick=closeSheet;dlyFormBind(root,d,sheet,after)};
   for(const b of root.querySelectorAll("[data-dsl]"))b.onclick=()=>{d.sl=Math.max(0,Math.min(14,d.sl+.5*(+b.dataset.dsl)));redraw()};
@@ -175,6 +179,7 @@ function dlyFormBind(root,d,sheet,after){const q=s=>root.querySelector(s);const 
   for(const b of root.querySelectorAll("[data-den]"))b.onclick=()=>{d.en=+b.dataset.den;redraw()};
   for(const b of root.querySelectorAll("[data-dmk]"))b.onclick=()=>{d.mk=+b.dataset.dmk;redraw()};
   for(const b of root.querySelectorAll("[data-dwa]"))b.onclick=()=>{d.wa=glassTap(d.wa,+b.dataset.dwa);redraw()};
+  const mo=q("#dMore");if(mo)mo.ontoggle=()=>{d.more=mo.open};
   const td=q("#dTd");if(td)td.onclick=()=>{d.td=!d.td;redraw()};
   const bo=q("#dBottle");if(bo)bo.onclick=()=>{d.wa=Math.min(30,d.wa+BOTTLE);redraw()};
   for(const b of root.querySelectorAll("[data-dbt]"))b.onclick=()=>{const v=b.dataset.dbt==="1";d.bt=d.bt===v?null:v;redraw()};/* nochmal tippen = leer */
@@ -196,8 +201,8 @@ function dlyHomeHtml(){if(!(S.profile&&S.profile.name))return"";const dk=todayKe
   if(DLY_OPEN||(!full&&!(e&&e.skip))){if(!DLY_DRAFT||DLY_DRAFT.dk!==dk)DLY_DRAFT=dlyDraft(dk);return`<section id="dlyHome"><div class="card dlyform" id="dlyCard">${dlyFormHtml(DLY_DRAFT,false)}</div></section>`}
   const g=glassGoal(dk),wa=(e&&e.wa)||0;const b=bodyList().find(x=>x.d===dk);const a=ampel(e,dk);
   return`<section id="dlyHome"><div class="card" id="dlyCard"><div class="row between"><div class="label">Heute</div><button class="btn small ghost" id="dEdit">${full?"Check bearbeiten":"Check nachholen"}</button></div>
-   ${full?`<div class="dsum"><span><b class="num">${f1(e.sl)}</b> h Schlaf</span><span><b class="num">${e.en}</b>/5 Energie</span><span><b class="num">${e.mk}</b>/5 Kater</span>${b?`<span><b class="num">${fmtKg(b.kg)}</b> kg</span>`:""}${a?`<span class="ampdot amp-${a.l}" title="Ampel ${AMP_TXT[a.l]}"><i class="dot"></i>${AMP_TXT[a.l]}</span>`:""}</div>`:`<div class="muted fine">Morgen-Check übersprungen. Du kannst ihn jederzeit nachholen.</div>`}
-   <div class="row between"><span class="label">Wasser</span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}${isTrainDay(dk)?" · Trainingstag":""}</span></div>${glassRow(wa,g,"data-hwa")}<div class="row">${bottleBtn('id="hBottle"')}</div>
+   ${full?`<div class="dsum"><span><b class="num">${f1(e.sl)}</b> h Schlaf</span><span><b class="num">${e.en}</b>/5 Energie</span><span><b class="num">${e.mk}</b>/5 Kater</span>${b?`<span><b class="num">${fmtKg(b.kg)}</b> kg</span>`:""}${a&&(S.session||trainedToday().length)?`<span class="ampdot amp-${a.l}" title="Ampel ${AMP_TXT[a.l]}"><i class="dot"></i>${AMP_TXT[a.l]}</span>`:""}</div>`:`<div class="muted fine">Morgen-Check übersprungen. Du kannst ihn jederzeit nachholen.</div>`}
+   <div class="wrow"><span><span class="label">Wasser${isTrainDay(dk)?" · Trainingstag":""}</span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}</span></span>${bottleBtn('id="hBottle"')}</div>${glassRow(wa,g,"data-hwa")}
    ${weighDay(dk)&&!b?`<button class="btn small ghost block" id="dKgNow">Wiegetag: Gewicht eintragen</button>`:""}</div></section>`}
 function dlyHomeBind(){const root=$("#dlyCard");if(!root)return;
   if(root.classList.contains("dlyform")){dlyFormBind(root,DLY_DRAFT,false,()=>renderHome());return}
@@ -505,7 +510,7 @@ const BK_DAYS=28;
 function bkT(v){return typeof v==="string"&&!isNaN(new Date(v))?new Date(v).getTime():0}
 function bkDue(now){now=now||Date.now();if(!(S.profile&&S.profile.name)||S.session)return false;if(bkT(S.bkSnooze)>now)return false;const last=bkT(S.bkLast);
   if(last)return now-last>BK_DAYS*DAYMS;return S.history.length>=3}
-function bkHomeHtml(){if(!bkDue())return"";const last=bkT(S.bkLast);const d=last?Math.floor((Date.now()-last)/DAYMS):null;
+function bkHomeHtml(){if(!bkDue()||d2Info().show)return"";/* 3.29: nur ein Vorschlag auf einmal – erst die leichte Woche, danach das Backup */const last=bkT(S.bkLast);const d=last?Math.floor((Date.now()-last)/DAYMS):null;
   return`<div class="card bkhint" id="bkHint"><div class="row between"><div class="label">Backup</div><span class="tag">${d==null?"noch nie":"vor "+d+" Tagen"}</span></div>
    <div class="muted" style="font-size:13.5px">Deine Trainings, Rekorde und Morgen-Checks liegen nur auf diesem Handy. Ein Backup dauert einen Tipp.</div>
    <div class="row"><button class="btn primary" id="bkNow" style="flex:1">Backup machen</button><button class="btn ghost" id="bkLater">Später</button></div></div>`}

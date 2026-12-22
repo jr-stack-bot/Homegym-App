@@ -10,12 +10,14 @@
    plusNorm ist tolerant und idempotent (Start und Backup); fehlt das Feld (3.26/3.27), gelten die Standardwerte. 3.27 lässt das Feld beim Lesen unberührt.
    Fotos (D5) liegen nicht in S: nativ im App-Speicher (noBackupFilesDir/fotos), im Browser in IndexedDB „homegym-fotos“ – nie im Backup oder Export. */
 const PLUS_LIFTS=["bench","deadlift","squat","ohp"];
+const UI_FOLD=["ex","y","hg","kf"];/* 3.29: dauerhaft aufgeklappte Bereiche der Startseite (S.plus.open) */
 const PLUS_CAL_DEF={t:"17:30",wk:4};
 function plusNorm(p){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);const o={v:1,goals:{},d2:{},cal:{days:null,t:PLUS_CAL_DEF.t,wk:PLUS_CAL_DEF.wk}};if(!obj(p))return o;
   if(obj(p.goals))for(const k of PLUS_LIFTS){const v=p.goals[k];if(typeof v==="number"&&isFinite(v)&&v>=20&&v<=500)o.goals[k]=Math.round(v*2)/2}
   if(obj(p.d2))for(const f of["no","yes"])if(validDk(p.d2[f]))o.d2[f]=p.d2[f];
   if(obj(p.cal)){const c=p.cal;if(Array.isArray(c.days)){const d=[...new Set(c.days.filter(x=>Number.isInteger(x)&&x>=1&&x<=7))].sort((a,b)=>a-b);if(d.length)o.cal.days=d}
     if(TIMERE.test(String(c.t)))o.cal.t=String(c.t);if(c.wk===12||c.wk===4)o.cal.wk=c.wk}
+  if(obj(p.open)){const q={};for(const k of UI_FOLD)if(p.open[k]===true)q[k]=true;if(Object.keys(q).length)o.open=q}/* 3.29 */
   if(obj(p.wg)&&/^[0-9a-f]{1,32}$/.test(String(p.wg.e))&&Number.isInteger(p.wg.s)&&p.wg.s>=0)o.wg={e:String(p.wg.e),s:p.wg.s};
   return o}
 function plus(){if(!S.plus||S.plus.v!==1||!S.plus.goals||!S.plus.d2||!S.plus.cal)S.plus=plusNorm(S.plus);return S.plus}
@@ -49,9 +51,9 @@ function wgSync(){const A=wgNat();if(!A)return 0;let res=null;try{res=JSON.parse
 function mainName(day,week,it){const dd=dayDef(week,day);const plan=(dd.items[0]||[])[0];if(it&&EX[it.ex]&&it.ex!==plan)return EX[it.ex].n;return dd.name.split(" · ").pop().replace(/ schwer$/,"")}
 /* nächste Einheit wie auf der Startseite (Name der Hauptübung nach Geräten angepasst) */
 function wgNext(){const p=prog();const ss=S.session;const cw=ss?(ss.week||1):p.block;const rem=DAYS.filter(k=>!p.done.includes(k));
-  const k=ss?ss.plan:(S.pick&&rem.includes(S.pick.day)?S.pick.day:rem[0]||"A");const key=[k,cw,!!ss,myGear().join(","),p.cycle,S.settings.autoDeload!==false,!!S.settings.deload].join("|");
+  const k=ss?ss.plan:(S.pick&&rem.includes(S.pick.day)?S.pick.day:rem[0]||"A");const key=[k,cw,!!ss,myGear().join(","),p.cycle,S.settings.autoDeload!==false,!!S.settings.deload,paceKey()].join("|");
   if(WG.nk!==key){let main="";try{const it=ss&&ss.items&&ss.items[0]?ss.items[0]:planItems(k,false,cw)[0];main=mainName(k,cw,it)}catch(e){main=""}
-    const light=dlOn(cw);WG.nv={next:`${ss?"Läuft":"Nächste"}: ${k} · ${main||dayDef(cw,k).name}`,sub:`Block ${cw} von 4${light?" · leicht (60 %)":""} · ca. ${estMin(k,false,cw)} Min.`};WG.nk=key}
+    const light=dlOn(cw);WG.nv={next:`${ss?"Läuft":"Nächste"}: ${k} · ${main||dayDef(cw,k).name}`,sub:`Block ${cw} von 4${light?" · leicht (60 %)":""} · ca. ${estDisp(k,false,cw).m} Min.`};WG.nk=key}
   return WG.nv}
 function wgState(){const dk=todayKey();const e=dlyDay(dk)||{};const a=ampel(e,dk);const w=plus().wg;const n=S.profile&&S.profile.name?wgNext():{next:"Homegym einrichten",sub:""};
   return{d:dk,wa:e.wa||0,goal:glassGoal(dk),goal0:dlyCfg().glass,amp:a?a.l:"n",next:n.next,sub:n.sub,e:w?w.e:"",ack:w?w.s:0}}
@@ -79,8 +81,8 @@ function d2Info(now){now=now||Date.now();const dk=dkey(now);const from=dkShift(d
   return{trig,show:trig&&!block,block,red,hard,why}}
 function d2Card(){const I=d2Info();if(!I.show)return"";
   return`<div class="card" id="d2Card"><div class="row between"><div class="label">Leichte Woche vorschlagen?</div><span class="tag">Du entscheidest</span></div>
-   <p class="muted" style="margin:0;font-size:13.5px">In den letzten 7 Tagen: <b style="color:var(--fg)">${esc(I.why.join(" und "))}</b>. Eine leichte Woche jetzt – 3 Einheiten mit etwa 60 % Gewicht, gleiche Übungen – gibt dem Körper Zeit zur Erholung. Zusätzlich zum festen Block 4; Sätze bis zum Muskelversagen wie immer.</p>
-   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" id="d2Yes" style="flex:1">Ja, leichte Woche</button><button class="btn ghost" id="d2No" style="flex:1">Nein, normal</button></div></div>`}
+   <p class="muted" style="margin:0;font-size:13.5px">In den letzten 7 Tagen: <b style="color:var(--fg)">${esc(I.why.join(" und "))}</b>. Vorschlag: die nächsten 3 Einheiten mit etwa 60 % Gewicht, gleiche Übungen, Sätze bis zum Muskelversagen wie immer.</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" id="d2Yes" style="flex:1 1 200px">Ja, leichte Woche</button><button class="btn ghost" id="d2No" style="flex:1 1 120px">Nein, normal</button></div></div>`}
 function d2Bind(){const y=$("#d2Yes"),n=$("#d2No");const dk=todayKey();
   if(y)y.onclick=()=>{setDeload(true);plus().d2={yes:dk};save();renderHome();toast("Leichte Woche: die nächsten 3 Einheiten mit ca. 60 %")};
   if(n)n.onclick=()=>{plus().d2={no:dk};save();renderHome();toast("Normal weiter – der Vorschlag ruht 7 Tage")}}
@@ -243,9 +245,9 @@ async function phCompare(a,b){const L=PH.list||[];const A=L.find(p=>p.id===a),B=
 /* ================= D6 · Abend-Hinweis: späte Trainings ↔ Schlaf ================= */
 /* „Spät“ = Training endet um 20:30 oder später (Ende = Speichern am Schluss). Verglichen wird der Schlaf in der Nacht danach (Morgen-Check des
    Folgetags) mit dem nach früheren Trainings. Ab 2 späten und 3 früheren Trainings mit Schlaf-Eintrag; „noch unsicher“ unter 5 bzw. 8. Nur Statistik. */
-const LATE={min:20*60+30,nL:2,nE:3,sL:5,sE:8};
+const LATE={min:20*60+30,night:4*60,nL:2,nE:3,sL:5,sE:8};
 function lateInfo(now,days){now=now||Date.now();days=days||90;const D=dly().days;const from=dkey(now-days*DAYMS),to=dkey(now);const by={};
-  for(const h of S.history){if(!hOk(h))continue;const k=dkey(h.date);if(k<from||k>to)continue;const t=new Date(h.date);const m=t.getHours()*60+t.getMinutes();if(!by[k]||m>by[k].m)by[k]={k,m,end:hhmm(t.getTime())}}
+  for(const h of S.history){if(!hOk(h))continue;const t=new Date(h.date);let k=dkey(h.date),m=t.getHours()*60+t.getMinutes();if(m<LATE.night){k=dkShift(k,-1);m+=1440}/* 3.29: Ende nach Mitternacht zählt zum Vortag */if(k<from||k>to)continue;if(!by[k]||m>by[k].m)by[k]={k,m,end:hhmm(t.getTime())}}
   const late=[],early=[];for(const x of Object.values(by)){const n=D[dkShift(x.k,1)];if(!n||n.sl==null)continue;(x.m>=LATE.min?late:early).push({dk:x.k,end:x.end,sl:n.sl})}
   late.sort((a,b)=>a.dk<b.dk?1:-1);early.sort((a,b)=>a.dk<b.dk?1:-1);const nLateAll=Object.values(by).filter(x=>x.m>=LATE.min).length;
   const ok=late.length>=LATE.nL&&early.length>=LATE.nE;const aL=avg(late.map(x=>x.sl)),aE=avg(early.map(x=>x.sl));
@@ -279,10 +281,11 @@ function icsBuild(now){now=now||Date.now();const c=calCfg();const[hh,mi]=c.t.spl
   const dates=[];for(let i=0;i<c.wk*7;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);const wd=(d.getDay()+6)%7+1;if(!c.days.includes(wd))continue;if(i===0&&pastToday)continue;dates.push(d)}
   const U=calUnits(dates.length);const p2=n=>String(n).padStart(2,"0");const loc=(d,h,m)=>`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}T${p2(h)}${p2(m)}00`;
   const st=new Date(now);const stamp=`${st.getUTCFullYear()}${p2(st.getUTCMonth()+1)}${p2(st.getUTCDate())}T${p2(st.getUTCHours())}${p2(st.getUTCMinutes())}${p2(st.getUTCSeconds())}Z`;
+  const man=!S.settings.deload?0:(prog().dlLeft>0?prog().dlLeft:Infinity);
   const ev=dates.map((d,i)=>{const u=U[i];const dd=dayDef(u.w,u.d);let main="";try{main=mainName(u.d,u.w,planItems(u.d,false,u.w)[0])}catch(e){}if(!main)main=dd.name.split(" · ").pop();
-    const light=S.settings.autoDeload!==false&&u.w===4;const dur=u.d==="B"?62:60;const e=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mi+dur);
+    const light=(S.settings.autoDeload!==false&&u.w===4)||i<man;/* 3.29: auch angenommene leichte Woche (D2) bzw. Entlastung von Hand */const dur=calDur(u);const e=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mi+dur);
     return{d,day:u.d,w:u.w,title:`Homegym – ${u.d}: ${main}${light?" (leicht)":""}`,start:loc(d,hh,mi),end:loc(e,e.getHours(),e.getMinutes()),dur,
-      desc:`${dd.name} · Block ${u.w} von 4${light?" · Leichte Woche (ca. 60 %)":""} · ca. ${dur} Min. inkl. Aufwärmen · Homegym @ Joschy`,uid:`homegym-${loc(d,0,0).slice(0,8)}@joschy.homegym`}});
+      desc:`${dd.name} · Block ${u.w} von 4${light?" · Leichte Woche (ca. 60 %)":""} · ca. ${dur} Min.${paceInfo()?" (dein Tempo)":""} inkl. Aufwärmen · Homegym @ Joschy`,uid:`homegym-${loc(d,0,0).slice(0,8)}@joschy.homegym`}});
   const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Joschy//Homegym "+APP_VER+"//DE","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Homegym","X-WR-TIMEZONE:Europe/Berlin",
     "BEGIN:VTIMEZONE","TZID:Europe/Berlin","X-LIC-LOCATION:Europe/Berlin","BEGIN:DAYLIGHT","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","TZNAME:CEST","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","END:DAYLIGHT",
     "BEGIN:STANDARD","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","TZNAME:CET","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","END:STANDARD","END:VTIMEZONE"];
@@ -297,7 +300,7 @@ function calCardHtml(){const c=calCfg();const r=icsBuild();const f=r.ev[0],l=r.e
    <div class="field"><span class="label" style="font-size:12px">Trainingstage</span><div class="seg">${WD2.map((d,i)=>`<button data-cald="${i+1}" aria-pressed="${c.days.includes(i+1)}">${d}</button>`).join("")}</div></div>
    <div class="row" style="align-items:flex-end"><label class="field" for="calT" style="flex:1;min-width:0"><span class="muted fine">Uhrzeit</span><input type="time" id="calT" value="${c.t}" step="300"></label><span style="flex:1"></span></div>
    <div class="field"><span class="muted fine">Zeitraum</span><div class="seg">${[4,12].map(w=>`<button data-calw="${w}" aria-pressed="${c.wk===w}">${w} Wochen</button>`).join("")}</div></div>
-   <span class="muted fine" id="calInfo">${r.ev.length?`${r.ev.length} Termine von ${fd(f.d)} bis ${fd(l.d)} · zuerst „${esc(f.title)}“. Dauer 60 min, B-Tag 62 min, Zeitzone Europe/Berlin.`:"Keine Termine im Zeitraum."}</span>
+   <span class="muted fine" id="calInfo">${r.ev.length?`${r.ev.length} Termine von ${fd(f.d)} bis ${fd(l.d)} · zuerst „${esc(f.title)}“. Dauer ${paceInfo()?`ca. ${f.dur} Min. (dein Tempo)`:"60 min, B-Tag 62 min"}, Zeitzone Europe/Berlin.`:"Keine Termine im Zeitraum."}</span>
    <button class="btn small" id="calShare">${expNat()?"Kalender teilen (.ics)":"Kalender herunterladen (.ics)"}</button>
    <span class="muted fine">Die Einheiten folgen der Rotation ab der nächsten Einheit. Ein neuer Export aktualisiert die Termine an denselben Tagen.</span></div>`}
 function calBind(){const P=plus();const re=()=>{save();const el=$("#calCard");if(el){el.outerHTML=calCardHtml();calBind()}};
@@ -316,5 +319,56 @@ function goalSetHtml(){const G=plus().goals;const ks=PLUS_LIFTS.filter(k=>G[k]);
     const D2=d2Info(now);d.auswertung.leichteWocheBeiBedarf={roteTage7:D2.red.length,hartZielVerfehlt7:D2.hard.length,vorschlag:D2.show,entscheidung:plus().d2};
     d.regeln.leichteWocheBeiBedarf="Vorschlag (Joschy entscheidet), wenn in 7 Tagen 3 rote Ampel-Tage oder 2 Einheiten mit hart bewerteter Hauptübung und verfehltem Ziel; nicht in Block 3/4 und nicht innerhalb von 7 Tagen nach einer leichten Einheit. Annehmen = 3 Einheiten mit ca. 60 %.";
     d.regeln.fotos="Fortschrittsfotos bleiben nur auf dem Gerät und sind nie im Export.";}catch(e){}return d}}
+
+/* ================= 3.29 · DEIN TEMPO · STARTSEITE AUFGERÄUMT · AUFWÄRMSATZ IM DOCK (@ Joschy) ================= */
+/* Dein Tempo: Median aus echt/geschätzt der letzten 6 vollständigen normalen Einheiten (mind. 3). Geschätzt wird aus den wirklich gemachten Sätzen,
+   vollständig = mind. 80 % der Plan-Zeit. Kurz, leicht, Wiedereinstieg und Ausreißer (unter 0,7 oder über 1,6 – z. B. unterbrochen) zählen nicht; Faktor begrenzt auf 0,85–1,35.
+   Wurde erst lange nach dem letzten Satz gespeichert (> 10 min), zählt die Zeit bis zum letzten Satz. NUR Anzeige: Plan, Kürzung und Zeitgrenzen rechnen weiter mit estSecs. */
+const PACE={n:6,min:3,lo:.7,hi:1.6,cLo:.85,cHi:1.35,full:.8,k:null,v:null};
+function paceKey(){const H=S.history;const l=H[H.length-1];return[H.length,l&&l.date,l&&l.dur,S.settings.restF,S.settings.warmSets!==false,myGear().join(",")].join("|")}
+function paceReal(h){const d=+h.dur;if(!(d>0))return 0;const end=new Date(h.date).getTime(),st=end-d*1000;let last=0;for(const l of h.log||[])for(const s of l&&Array.isArray(l.sets)?l.sets:[])if(s&&typeof s.at==="number"&&s.at>last&&s.at<=end)last=s.at;
+  return last>st&&end-last>6e5?(last-st)/1000:d}
+function paceInfo(){const key=paceKey();if(PACE.k===key)return PACE.v;const r=[];
+  for(let i=S.history.length-1,g=0;i>=0&&r.length<PACE.n&&g<40;i--,g++){const h=S.history[i];if(!hOk(h)||h.quick||h.unit===false||h.deload||h.lite||h.reentry||!DAYS.includes(h.plan))continue;
+    const its=h.log.filter(l=>l&&EX[l.ex]&&Array.isArray(l.sets)&&l.sets.length).map(l=>({ex:l.ex,sets:l.sets.length,hi:Array.isArray(l.z)&&+l.z[1]>0?+l.z[1]:Math.max(...l.sets.map(s=>+s.r||0))}));if(!its.length)continue;
+    let est,plan;try{est=estSecs(its,false);plan=estSecs(planItems(h.plan,false,+h.week||1),false)}catch(e){continue}
+    const q=paceReal(h)/est;if(est<plan*PACE.full||!(q>=PACE.lo&&q<=PACE.hi))continue;r.push(q)}
+  let v=null;if(r.length>=PACE.min){const a=r.slice().sort((x,y)=>x-y),m=a.length>>1;const md=a.length%2?a[m]:(a[m-1]+a[m])/2;v={f:Math.min(PACE.cHi,Math.max(PACE.cLo,md)),n:a.length}}
+  PACE.k=key;PACE.v=v;return v}
+/* angezeigte Dauer: mit eigenem Tempo die ganze Einheit inkl. Bonus, sonst wie bisher estMin */
+function estDisp(plan,quick,week){const P=paceInfo();if(!P)return{m:estMin(plan,quick,week),own:false};return{m:Math.round(estSecs(planItems(plan,quick,week),quick)*P.f/300)*5,own:true}}
+function estLine(plan,quick,week){const E=estDisp(plan,quick,week);const b=quick?0:bonusMin(plan,week);
+  return E.own?`ca. ${E.m} Min. (dein Tempo)${b>0?" inkl. Bonus":""}`:`ca. ${E.m} Min. inkl. Aufwärmen${b>0?` · Bonus +${b} Min.`:""}`}
+function calDur(u){return paceInfo()?estDisp(u.d,false,u.w).m:u.d==="B"?62:60}
+/* ---- Startseite ---- */
+const REC_TOP=8;
+function uiOpen(k){const o=plus().open;return!!(o&&o[k])}
+function uiSet(k,on){const P=plus();const o={...(P.open||{})};if(on)o[k]=true;else delete o[k];if(Object.keys(o).length)P.open=o;else delete P.open;save()}
+/* laufendes Training: wo geht es weiter */
+function nowLine(ss){if(ss.phase==="warm")return"Weiter beim <b>Aufwärmen</b>";if(ss.phase==="done")return"Alle Sätze erledigt – <b>nur noch speichern</b>";const it=ss.items[ss.ei];if(!it||!EX[it.ex])return"";
+  return`Weiter bei <b>${esc(EX[it.ex].n)}</b> · Satz ${Math.min(ss.si+1,it.sets)} von ${it.sets} · Übung ${ss.ei+1} von ${ss.items.length}`}
+/* nach dem Training: erst die Bestätigung, die nächste Einheit steht ruhiger darunter */
+function doneTodayHtml(){if(S.session)return"";const T=trainedToday().filter(hOk);if(!T.length)return"";const h=T[T.length-1];const n=h.log.reduce((a,l)=>a+l.sets.filter(s=>s&&s.done!==false).length,0);
+  return`<div class="card donetoday" id="doneToday"><div class="label">Heute geschafft ✓</div><div class="muted"><b>${h.quick?"Kurz-Training":"Training"} ${esc(h.plan||"")}</b> · ${Math.max(1,Math.round((+h.dur||0)/60))} Min. · ${n} Sätze. Jetzt erholen – am besten ein Tag Pause bis zur nächsten Einheit.</div></div>`}
+/* Zusatz-Karten (Yoga, Griffkraft, Kämpfen) auf eine Zeile einklappen. Offen: wenn Joschy sie aufgeklappt lässt, eine Einheit läuft oder sie heute dran sind (Kampftag, Hang-Test fällig). */
+const FOLD_SHUT={};
+function foldCards(){const L=[
+    ["y","#yCard","Yoga & Dehnen",()=>{const r=S.yrun;if(r&&r.ph!=="done")return["läuft gerade",true];const c=yCur();return[c.complete?"Plan geschafft ✓":c.wait?"Diese Woche erledigt ✓":`Woche ${c.week} von ${YN} · ca. ${yPlan(c.week).min} Min.`,false]}],
+    ["hg","#hgCard","Griffkraft & Hängen",()=>{const st=hangState();const due=hgTestDue()&&!S.session;const T=hgLastTest();return[due?"Hang-Test ist fällig":hgFreeDay()?`Heute möglich: Hang-Pause ${HG_PAUSE.n} × ${HG_PAUSE.hold} s`:`Stufe ${st.stage} von 4${T?` · zuletzt ${T.s} s frei`:""}`,due]}],
+    ["kf","#kfCard","Kämpfen",()=>{const r=S.frun;if(r&&r.ph!=="done")return["läuft gerade",true];if(kfWeekDone())return["Diese Woche erledigt ✓",false];const due=kfDueToday();return[`${due?"Heute dran · ":""}${kfFocName(kfFocusOf(kfUnits()))} · ca. ${kfNextPlan({quick:KF_UI.quick,partner:KF_UI.partner}).min} Min.`,due]}]];
+  for(const[k,sel,name,info]of L){const c=$(sel);if(!c||c.querySelector(".foldhead"))continue;let sum="",auto=false;try{[sum,auto]=info()}catch(e){auto=true}
+    const body=document.createElement("div");body.className="foldbody";while(c.firstChild)body.appendChild(c.firstChild);
+    const lb=body.querySelector(".label");if(lb&&lb.parentElement!==body){const r=lb.parentElement;lb.remove();r.style.justifyContent="flex-start";body.appendChild(r)}/* Titel steht schon in der Zeile darüber, „Plan“ rückt ans Ende */
+    const open=uiOpen(k)||(auto&&!FOLD_SHUT[k]);body.hidden=!open;body.id="fold_"+k;
+    const b=document.createElement("button");b.type="button";b.className="foldhead";b.id="fh_"+k;b.setAttribute("aria-expanded",String(open));b.setAttribute("aria-controls",body.id);
+    b.innerHTML=`<span><span class="label">Zusatz · ${esc(name)}</span><span class="foldsum">${esc(sum)}</span></span><span class="chev" aria-hidden="true"></span>`;
+    b.onclick=()=>{const on=body.hidden;body.hidden=!on;b.setAttribute("aria-expanded",String(on));FOLD_SHUT[k]=!on;uiSet(k,on)};c.append(b,body)}}
+{const _rh=renderHome;renderHome=function(){_rh();try{foldCards()}catch(e){}const x=$("#exFold");if(x)x.ontoggle=()=>{if(x.isConnected&&x.open!==uiOpen("ex"))uiSet("ex",x.open)}};RENDER.home=renderHome}
+/* ---- Training: lange Gewichte schmaler, nächster Aufwärmsatz als großer Knopf ---- */
+function valLong(t){return String(t).length>3?" long":""}
+function wuNow(ss){return wuActive(ss)&&wuRows(ss).some(r=>!r.done)}
+function wuDockTxt(ss){const r=wuRows(ss).find(x=>!x.done);if(!r)return"";const left=ss.wuEnd?(ss.wuEnd-Date.now())/1000:0;const e=EX[ss.wu.ex];return left>0?`Kurze Pause ${mmss(left)}, dann abhaken`:e.type==="bar"?plateText(r.w)||"abhaken, wenn geschafft":"abhaken, wenn geschafft"}
+function wuDock(ss){const R=wuRows(ss);const i=R.findIndex(x=>!x.done);const r=R[i];
+  return`<button class="btn primary block wunext" id="wuNext"><span>Aufwärmen ${i+1}/${R.length}: ${fmtKg(r.w)} kg × ${r.r}</span><small id="wuNextS">${esc(wuDockTxt(ss))}</small></button><button class="btn small ghost block" id="doneSet">Arbeitssatz 1 erledigt</button>`}
 
 function plusBoot(){const before=JSON.stringify(S.plus===undefined?null:S.plus);const p=plusNorm(S.plus);if(JSON.stringify(p)!==before){S.plus=p;save()}try{wgSync()}catch(e){}}

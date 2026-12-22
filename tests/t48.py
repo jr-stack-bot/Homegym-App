@@ -42,7 +42,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},locale='de-DE',timezone_id='Europe/Berlin');pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.28','string',5],f'Version 3.28 (Text), Backup-Format bleibt 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.29','string',5],f'Version 3.29 (Text), Backup-Format bleibt 5 {v}')
 
         # ---------- C1: Block-4-Übungen ----------
         await pg.evaluate("()=>{}")
@@ -135,7 +135,7 @@ async def main():
         # ---------- A11 / A4: Morgen-Check ----------
         await put(pg,{})
         await pg.evaluate("()=>{dlyPut(todayKey(),{sl:null,en:null,mk:null,t:null,wa:null});delete S.daily.days[todayKey()];save();go('home');renderHome()}");await pg.wait_for_timeout(200)
-        await pg.click('[data-den="4"]');await pg.click('[data-dmk="2"]');await pg.click('[data-dbt="1"]');await pg.click('#dBottle');await pg.click('#dBottle')
+        await pg.click('[data-den="4"]');await pg.click('[data-dmk="2"]');await pg.click('#dMore summary');await pg.click('[data-dbt="1"]');await pg.click('#dBottle');await pg.click('#dBottle')
         r=await pg.evaluate("()=>({wa:DLY_DRAFT.wa,bt:DLY_DRAFT.bt})");chk(r=={'wa':4,'bt':True},f'A4/A11: 2× Flasche = 4 Gläser, pünktlich ja {r}')
         await pg.click('[data-dbt="1"]');r=await pg.evaluate("DLY_DRAFT.bt");chk(r is None,'A11: nochmal tippen = keine Angabe')
         await pg.click('[data-dbt="0"]');await pg.click('#dSave');await pg.wait_for_timeout(200)

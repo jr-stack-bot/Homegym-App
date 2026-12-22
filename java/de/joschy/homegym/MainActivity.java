@@ -1,4 +1,4 @@
-/* Homegym 2.3 · 3.24 · 3.25 · 3.26 · 3.28 · @ Joschy */
+/* Homegym 2.3 · 3.24 · 3.25 · 3.26 · 3.28 · 3.29 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         inst = this;
         volKey = false;
+        if (b == null) clearCapture(); // 3.29: Rest einer abgebrochenen Aufnahme; bei Wiederherstellung (b != null) kommt das Foto evtl. erst noch an
         try { Reminder.ensureDefaults(this); Reminder.schedule(this); } catch (Throwable t) { } // 3.25 C7: planen, bevor die Web-App läuft
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         Window w = getWindow();
@@ -377,8 +378,17 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** 3.29: Zwischendatei der Kamera-App löschen (Abbruch, App-Start). */
+    private void clearCapture() {
+        try { new java.io.File(new java.io.File(getCacheDir(), "capture"), ExportProvider.CAP_NAME).delete(); } catch (Throwable t) { }
+    }
+
     private void photoResult(final int req, final int res, final Uri uri) {
-        if (res != RESULT_OK) { js("window.hgPhotoAdded&&window.hgPhotoAdded(null,null)"); return; }
+        if (res != RESULT_OK) {
+            if (req == REQ_CAM) clearCapture(); // 3.29: auch beim Abbruch keine (halbe) Aufnahme im Cache lassen
+            js("window.hgPhotoAdded&&window.hgPhotoAdded(null,null)");
+            return;
+        }
         new Thread(new Runnable() {
             public void run() {
                 String arg = "null", err = "null";

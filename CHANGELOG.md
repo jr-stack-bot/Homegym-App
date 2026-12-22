@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.29
+Qualitätsrunde: Vorhandenes einfacher und klarer, keine neuen großen Funktionen. Übungsplan, Steigerung, Kürzung und Ampel-Schwellen sind unverändert.
+- **Dein Tempo**: Die angezeigte Dauer lernt aus den letzten 6 vollständigen Einheiten (Median echt/geschätzt, ab 3 Einheiten, begrenzt auf 0,85–1,35; Ausreißer, Kurz- und leichte Einheiten zählen nicht) – „ca. 70 Min. (dein Tempo)“ auf Startseite, Widget und im Kalender-Export. Nur Anzeige.
+- **Startseite**: „Training starten“ nach dem Check ohne Scrollen, Übungsliste und Yoga/Kämpfen/Griffkraft eingeklappt (öffnen sich am Kampftag, bei fälligem Hang-Test oder laufender Einheit; Aufgeklapptes bleibt offen), nur ein Vorschlag auf einmal, Ampel nicht mehr doppelt. Nach dem Training „Heute geschafft ✓“; ein unterbrochenes Training zeigt Übung und Satz.
+- **Morgen-Check**: zuerst Schlaf, Energie, Kater (am Wiegetag Gewicht), dann Speichern; Wasser, Bett, Gewicht und Notiz unter „Mehr“.
+- **Training**: großer Knopf für den nächsten Aufwärmsatz (auch per Lauter-Taste), jede neue Übung beginnt oben, „Satz x von y · Ziel“ größer und nie verdeckt, Gewichte wie 112,5 kg passen neben die Knöpfe. Pause zeigt groß „70 kg × 6–8“, „Weiter“ und „Speichern & beenden“ sind immer sichtbar.
+- **Allgemein**: Tippflächen mindestens 44 px hoch, Meldungen oben statt über Knöpfen, 8 Bestleistungen + „Alle anzeigen“, Wochen-Tabelle im Alltag passt auf 360 px.
+- **Korrekturen**: Kamera-Abbruch und App-Start löschen die Zwischendatei `capture.jpg`; eine angenommene leichte Woche steht im Kalender als „(leicht)“; Training mit Ende nach Mitternacht zählt in der Spät-Statistik zum Vortag.
+- Keine neuen Berechtigungen, kein Netzwerk. Backup-Format bleibt 5 (neues optionales Feld `plus.open`), 3.28 liest 3.29-Backups. Neuer t52. Version 3.29 (versionCode 44).
+
 ## 3.28
 Ideen D1–D7 (Joschy: „Alles umsetzen“) und Hinweise aus der Abnahme 3.27. Training bis zum Muskelversagen bleibt die Regel, der Plan ist unverändert.
 - **Startbildschirm-Widget** (4×2, Dark, „@ Joschy“ in der Beschreibung): Wasser-Gläser mit „+1 Glas“, Ampel-Farbe von heute, nächste Einheit mit Block und Dauer. Tipps im Widget landen in einer nummerierten Warteliste und werden beim nächsten Öffnen genau einmal in den Morgen-Check übernommen (auch bei offenem Check-Formular, nach Neustart oder Backup-Import). Aktualisiert sich nach Änderungen in der App, um Mitternacht und nach Neustart/Zeitwechsel.

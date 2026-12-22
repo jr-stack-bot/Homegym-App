@@ -65,6 +65,7 @@ async def main():
         assert lk['c3']['wait'] and lk['c3']['next']==2 and lk['try2']==False
         assert lk['c4']['week']==6 and not lk['u3b']
         await pg.evaluate("()=>{S.yoga={start:weekStart(new Date()).getTime()-6*WEEKMS,done:{1:'x',2:'x',3:'x'},log:[]};save();go('home')}")
+        await pg.click('#fh_y')# 3.29: Yoga-Karte ist eingeklappt – erst aufklappen
         await pg.click('#yPlanBtn');await pg.wait_for_timeout(200)
         sh=(await pg.text_content('#sheet')).lower();assert 'gesperrt' in sh and 'stufe 2 · fortgeschritten' in sh and 'wird freigeschaltet, wenn stufe 1 abgeschlossen ist (3 von 8' in sh,sh
         assert await pg.locator('[data-yweek]').count()==1 and await pg.get_attribute('[data-yweek]','data-yweek')=='4'
@@ -157,7 +158,7 @@ async def main():
         await pg.wait_for_timeout(500)
         y=await pg.evaluate("[Object.keys(S.yoga.done).sort(),S.yoga.log.length,S.yoga.start,yCur().week]");print('restored',y);assert y[0]==['1','2'] and y[1]==1 and y[2] and y[3]>=3
         # 10) version + footer
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(200);v=await pg.text_content('#verLine');assert 'Version 3.28' in v and '@ Joschy' in v
+        await pg.click('[data-tab=set]');await pg.wait_for_timeout(200);v=await pg.text_content('#verLine');assert 'Version 3.29' in v and '@ Joschy' in v
         print('errors',errs);assert not errs
         await b.close()
     srv.kill();print('ALL OK')

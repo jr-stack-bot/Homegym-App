@@ -1,6 +1,6 @@
 # Homegym 3.28 @ Joschy – t51: Widget-Datenaustausch (Bridge-Mock), leichte Woche bei Bedarf, Kraftziele, Monatsbericht als Bild,
 # Fortschrittsfotos privat, Abend-Hinweis (späte Trainings ↔ Schlaf), Kalender-Export (ICS), Technikbruch-Zeile, Migration/Backup.
-# 0) Version 3.28 / versionCode 43, Backup-Format 5
+# 0) Version 3.29 / versionCode 44, Backup-Format 5
 # 1) D1 Widget: Stand an Android (Datum, Gläser, Ziel, Ampel, nächste Einheit, ack), Tipps aus dem Widget genau einmal übernommen
 #    (zweimal holen, Neustart, Kennung neu, anderer Tag, Obergrenze 30), offene Entwürfe (Startseite, Blatt) zählen nicht doppelt,
 #    wg gehört zum Gerät (nicht in der Backup-Datei, bleibt beim Einspielen), Push nach Änderungen; nativ: Whitelist, nicht exportierter Tipp-Empfänger
@@ -48,7 +48,7 @@ async def main():
         await pg.goto(U);await pg.wait_for_timeout(500)
         # ---------- 0) Version ----------
         v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");yml=open(_os.path.join(_REPO,'android','apktool.yml'),encoding='utf-8').read()
-        chk(v==['3.28','string',5] and "versionCode: '43'" in yml and "versionName: '3.28'" in yml,f'Version 3.28 (Text), versionCode 43, Backup-Format 5 {v}')
+        chk(v==['3.29','string',5] and "versionCode: '44'" in yml and "versionName: '3.29'" in yml,f'Version 3.29 (Text), versionCode 44, Backup-Format 5 {v}')
         # ---------- 9a) Migration ----------
         st=await pg.evaluate(DATA,{})
         await put(pg,st)
@@ -82,7 +82,7 @@ async def main():
         chk(r==[1,30,3],f'Obergrenze 30 Gläser, kaputte Einträge werden ignoriert {r}')
         # Entwurf Startseite: Check noch offen, Gläser im Formular, dann Tipp im Widget
         await pg.evaluate("()=>{const t=todayKey();delete S.daily.days[t];window.__wg.ev=[];save();DLY_DRAFT=null;go('home')}");await pg.wait_for_timeout(200)
-        await pg.click('[data-dwa="3"]');await pg.wait_for_timeout(80)
+        await pg.click('#dMore summary');await pg.click('[data-dwa="3"]');await pg.wait_for_timeout(80)
         await pg.evaluate("()=>{window.__wg.ev=[{s:4,d:todayKey(),n:1}];hgWidgetSync()}");await pg.wait_for_timeout(150)
         r=await pg.evaluate("()=>[DLY_DRAFT.wa,(S.daily.days[todayKey()]||{}).wa,$('#dWaTxt').textContent]")
         await pg.click('[data-den="4"]');await pg.click('[data-dmk="2"]');await pg.click('#dSave');await pg.wait_for_timeout(150)
@@ -265,7 +265,7 @@ async def main():
         o=await q.evaluate("(t)=>{try{const r=parseBackup(t);localStorage.setItem(KEY,JSON.stringify(r.st));return{ok:1,n:r.n,ver:APP_VER}}catch(e){return{err:String(e)}}}",bk)
         async with q.expect_navigation():await q.evaluate("location.reload()")
         await q.wait_for_timeout(700);o2=await q.evaluate("({home:document.querySelector('#nextCard')?1:0,goals:S.plus&&S.plus.goals})")
-        chk(o.get('ok') and o.get('ver')=='3.27' and o2['home']==1 and not e2,f'3.27 liest ein 3.28-Backup ohne Absturz {o} {o2} {e2[:2]}');await q.close()
+        chk(o.get('ok') and o.get('ver')=='3.27' and o2['home']==1 and not e2,f'3.27 liest ein 3.29-Backup ohne Absturz {o} {o2} {e2[:2]}');await q.close()
         chk(not errs,f'keine JS-Fehler {errs[:3]}')
         await b.close()
 try:asyncio.run(main())
