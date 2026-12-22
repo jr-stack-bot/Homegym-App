@@ -162,7 +162,7 @@ async def main():
         c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run',timeout=7000)
         vis=await q.evaluate("()=>{const s=document.getElementById('splash');const r=s.getBoundingClientRect();return{w:r.width,h:r.height,svg:!!s.querySelector('#hgUpper'),fl:s.querySelectorAll('.splSweep').length*10+s.querySelectorAll('.splStar').length,app:!!document.querySelector('#v-home').innerHTML}}")
         await q.wait_for_selector('#splash',state='detached',timeout=20000);dt=await q.evaluate('(window.__g-window.__r)/1000')
-        chk(vis['w']==390 and vis['svg'] and vis['fl']==12 and vis['app'] and 7.5<=dt<=8.5,f'Start-Animation: Icon groß über der schon fertigen App, nach {dt:.2f} s weg (7,8 s, Soll 7,5–8,5 s) {vis}')
+        chk(vis['w']==390 and vis['svg'] and vis['fl']==12 and vis['app'] and 9.0<=dt<=10.0,f'Start-Animation: Icon groß über der schon fertigen App, nach {dt:.2f} s weg (9,3 s, Soll 9,0–10,0 s) {vis}')
         async with q.expect_navigation():await q.evaluate("location.reload()")
         await q.wait_for_timeout(150);chk(await q.evaluate("!document.getElementById('splash')"),'nach einem Neuladen (z. B. Backup) keine zweite Start-Animation');await c.close()
         c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.mouse.click(195,420)

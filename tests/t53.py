@@ -1,6 +1,7 @@
 # Homegym 3.30 @ Joschy – t53: Leistung und Sauberkeit
 # 0) Version 3.31 (Text) / versionCode 46, Backup-Format 5, 12 Berechtigungen, WebView und Sprachausgabe werden beim Beenden freigegeben
-# 1) Start-Animation: Hose und Beine bleiben beim Hüpfen in jedem Schritt (1/120 s) verbunden – Geometrie und gezeichnete Pixel; Hände fest an der Stange
+# 1) Start-Animation: zwei richtige Langhantel-Kniebeugen (Füße fest, Hüfte bis unter Kniehöhe, kein Hüpfen, Stange senkrecht), keine Lücken am Körper, Hände fest an der Stange,
+#    Stange geht nur nach oben aus den Haken und nie hindurch, Haken stehen still
 # 2) Figuren-Schleife steht: Startseite, unter Pause/Übungsblatt, aus dem Bild gescrollt, Hintergrund, Mini-Fenster – und läuft danach an derselben Stelle weiter
 # 3) 120 Hz: gleichmäßig jedes zweite Bild (60/s), 60/90 Hz jedes Bild; Bewegung hängt nur an der Zeit
 # 4) keine liegenbleibenden Timer: nach Training, Yoga, Kampf und freiem Timer läuft auf der Startseite kein Intervall
@@ -48,26 +49,46 @@ async def main():
         chk(mf.count('<uses-permission')==12 and 'INTERNET' not in mf and '.destroy()' in od and 'bridge.close()' in od and od.index('web = null')<od.index('.destroy()'),'keine neue Berechtigung; WebView und Sprachausgabe werden beim Beenden freigegeben')
         await q.context.close()
         # ---------- 1 Intro ----------
-        q=await page(412,915,B,init="const _st=setTimeout;window.setTimeout=(f,ms,...a)=>ms===7800?0:_st(f,ms,...a)",device_scale_factor=2);await q.wait_for_selector('#splash.run')
+        q=await page(412,915,B,init="const _st=setTimeout;window.setTimeout=(f,ms,...a)=>ms>7000&&ms<12000?0:_st(f,ms,...a)",device_scale_factor=2);await q.wait_for_selector('#splash.run');await q.wait_for_timeout(700)# die Kniebeugen kommen kurz nach dem App-Aufbau dazu
         await q.evaluate("()=>{window.__an=document.getAnimations();__an.forEach(a=>a.pause());window.__at=t=>__an.forEach(a=>{a.currentTime=t})}")
-        r=await q.evaluate("""()=>{const R=s=>document.querySelector('#splash '+s).getBoundingClientRect();const out=[];for(let t=1900;t<3700;t+=1000/120){__at(t);const s=R('#hgUpper > path'),l=R('#hgLegL > path'),sh=R('#hgLegL > rect'),h=R('#hgHands'),a=R('#hgBar');out.push([t,s.bottom-l.top,h.top-a.top,h.left-a.left,sh.bottom,s.bottom])}return out}""")
-        bad=[x for x in r if x[1]<1];st=[]
-        for x in bad:
-            if st and x[0]-st[-1][1]<20:st[-1][1]=x[0]
-            else:st.append([x[0],x[0]])
-        chk(len(r)>200 and not bad,f'Intro: Beine reichen in allen {len(r)} Schritten in die Hose; Lücken: {[[round(a),round(c)] for a,c in st]} ms')
-        g=[x for x in r if x[0]<3500]# danach hängen die Funkel-Sterne an der Stange
-        chk(max(x[2] for x in g)-min(x[2] for x in g)<.05 and max(x[3] for x in g)-min(x[3] for x in g)<.05,'Intro: Hände bleiben fest an der Stange')
-        up=[x[5] for x in r];chk(max(up)-up[0]>8 and up[0]-min(up)>8,f'Intro: Hocke und Hüpfer sind weiter da (Hose {max(up)-up[0]:.1f} px tief, {up[0]-min(up):.1f} px hoch)')
-        await q.evaluate("""()=>{const f=document.querySelector('#splash #hgFig');const keep=new Set(f.querySelectorAll('*'));for(let e=f;e;e=e.parentElement)keep.add(e);for(const e of document.querySelectorAll('body *'))if(!keep.has(e)&&!e.closest('defs'))e.style.setProperty('visibility','hidden','important');
-          for(let e=f.parentElement;e;e=e.parentElement){e.style.setProperty('background','#00ff00','important');e.style.filter='none'}}""")
-        await q.evaluate("__at(2000)");bx=await q.evaluate("(()=>{const s=document.querySelector('#splash #hgUpper > path').getBoundingClientRect();return[s.left,s.top,s.width,s.height]})()");gaps=[]
-        for i in range(46):
-            t=2000+i*1000/30;await q.evaluate("t=>__at(t)",t);im=Image.open(io.BytesIO(await q.screenshot(clip={'x':bx[0]-4,'y':bx[1]-24,'width':bx[2]+8,'height':90}))).convert('RGB');W,H=im.size;px=im.load();free=0
-            # Zeilen, in denen unterhalb der Hosen-Oberkante und oberhalb der Schuhe gar nichts gezeichnet ist
-            rows=[all(px[x,yy][1]>200 and px[x,yy][0]<90 and px[x,yy][2]<90 for x in range(0,W,2)) for yy in range(H)];f=rows.index(False) if False in rows else 0;l=H-1-rows[::-1].index(False);free=sum(rows[f:l+1])
-            if free:gaps.append((round(t),free))
-        chk(not gaps,f'Intro: keine leere Pixelzeile zwischen Kopf und Schuhen {gaps[:6]}');await q.context.close()
+        r=await q.evaluate("""()=>{const S=document.querySelector('#splash'),Q=s=>[...S.querySelectorAll(s)],R=e=>{const b=e.getBoundingClientRect();return[b.left,b.top,b.right,b.bottom]};const bar=S.querySelector('#hgBar > rect'),hand=S.querySelector('#hgHandL'),head=S.querySelector('#hgHead'),pants=S.querySelector('#hgUpper > path');
+          const shoe=Q('.sqShoe').length?Q('.sqShoe'):[S.querySelector('#hgLegL > rect')],cap=S.querySelector('.sqCap'),hooks=Q('#hgHooks, #hgHookFront, #hgHookBack');const out=[];
+          for(let t=1000;t<6450;t+=1000/60){__at(t);const b=R(bar),nose=hooks.filter(h=>h.id==='hgHookFront'&&getComputedStyle(h).visibility==='visible'&&(bar.compareDocumentPosition(h)&4)).flatMap(h=>[...h.children]).map(R);
+            out.push({t,bar:b,hand:R(hand),head:R(head),pants:R(pants),shoe:shoe.map(R),cap:cap?R(cap):null,nose,hooks:hooks.map(R)})}
+          return{reps:(S.getAttribute('data-reps')||'2000-2750 2750-3500').split(' ').map(x=>x.split('-').map(Number)),f:out}}""")
+        F=r['f'];rp=r['reps'];X=[f for f in F if rp[0][0]-20<=f['t']<=rp[1][1]+60];st=X[0];mv=max(abs(a-b_) for f in X for p_,q_ in zip(f['shoe'],st['shoe']) for a,b_ in zip(p_,q_));chk(mv<=.3,f'Intro: Füße bleiben während der Kniebeugen fest und flach am Boden (höchstens {mv:.2f} px)')
+        by=[f['bar'][1] for f in X];H=st['shoe'][0][3]-st['head'][1];hop=by[0]-min(by);chk(hop<=.5,f'Intro: kein Hüpfen, die Stange steigt nie über den Stand ({hop:.1f} px)')
+        deep=[]
+        for a,b_ in rp:
+            g=[f for f in X if a<=f['t']<=b_];d=max(g,key=lambda f:f['bar'][1]);deep.append((round((d['bar'][1]-by[0])/H,2),bool(d['cap'] and (d['pants'][3]>(d['cap'][1]+d['cap'][3])/2+3)),round((d['t']-a)/(b_-a),2)))
+        chk(len(deep)==2 and all(d[0]>=.2 and d[1] for d in deep),f'Intro: zwei tiefe Kniebeugen, Gesäß unter Kniehöhe (Weg/Körpergröße, tief, Zeitpunkt) {deep}')
+        chk(all(d[2]>=.5 for d in deep) and all(b_-a>=1500 for a,b_ in rp),f'Intro: kontrolliert runter, schneller hoch {rp}')
+        sx=[(f['bar'][0]+f['bar'][2])/2 for f in X];fx=(min(p_[0] for p_ in st['shoe'])+max(p_[2] for p_ in st['shoe']))/2;chk(max(sx)-min(sx)<.4 and (len(st['shoe'])<2 or abs(sx[0]-fx)<1.5),'Intro: Stange bewegt sich senkrecht, mittig über den Füßen')
+        g=[(f['hand'][1]-f['bar'][1])/(f['bar'][2]-f['bar'][0]) for f in F];chk(max(g)-min(g)<.003,'Intro: Hände bleiben fest an der Stange')
+        hm=max(abs(a-b_) for f in F for p_,q_ in zip(f['hooks'],F[0]['hooks']) for a,b_ in zip(p_,q_));chk(hm<.05,f'Intro: Haken bewegen sich nie ({hm:.2f} px)')
+        b0=F[0]['bar'];cut=[]
+        for f in F:
+            b_=f['bar'];ov=any(n[1]<b_[3]-.2 and n[3]>b_[1]+.2 and n[0]<b_[2] and n[2]>b_[0] for n in f['nose'])
+            if ov and (b_[1]>b0[1]+.3 or abs(b_[0]-b0[0])>.3 or abs((b_[2]-b_[0])-(b0[2]-b0[0]))>.3):cut.append(round(f['t']))
+        chk(not cut,f'Intro: Stange verlässt die Haken nur nach oben und geht nie hindurch {cut[:3]} ({len(cut)} Bilder)')
+        sw=next((i for i,f in enumerate(F) if not f['nose']),None);chk(sw is not None and max(F[sw-1]['bar'][3],F[sw]['bar'][3])<=min(n[1] for n in F[sw-1]['nose'][-1:])+.6,'Intro: Stange kommt erst vor die Haken, wenn sie über den Nasen ist')
+        await q.evaluate("""()=>{const S=document.querySelector('#splash');const keep=new Set([...S.querySelectorAll('#hgFig,#hgFig *')]);for(let e=S.querySelector('#hgFig');e;e=e.parentElement)keep.add(e);for(const e of document.querySelectorAll('body *'))if(!keep.has(e)&&!e.closest('defs'))e.style.setProperty('visibility','hidden','important');
+          for(let e=S.querySelector('#hgFig').parentElement;e;e=e.parentElement){e.style.setProperty('background','#00ff00','important');e.style.filter='none'}S.querySelectorAll('#hgFig [filter]').forEach(e=>e.style.display='none')}""");gaps=[]
+        from collections import deque
+        for i in range(100):
+            t=1500+i*50;await q.evaluate("t=>__at(t)",t);im=Image.open(io.BytesIO(await q.screenshot(clip={'x':130,'y':380,'width':160,'height':220}))).convert('RGB').resize((160,220),Image.NEAREST);W,H=im.size;px=im.load()
+            on=[[not(px[x,y_][1]>200 and px[x,y_][0]<90 and px[x,y_][2]<90) for x in range(W)] for y_ in range(H)];parts=0
+            for y_ in range(H):
+                for x in range(W):
+                    if on[y_][x]:
+                        n=0;Z=deque([(x,y_)]);on[y_][x]=False
+                        while Z:
+                            a,b_=Z.popleft();n+=1
+                            for u,v in((a+1,b_),(a-1,b_),(a,b_+1),(a,b_-1),(a+1,b_+1),(a-1,b_-1),(a+1,b_-1),(a-1,b_+1)):
+                                if 0<=u<W and 0<=v<H and on[v][u]:on[v][u]=False;Z.append((u,v))
+                        parts+=n>12
+            if parts!=1:gaps.append((t,parts))
+        chk(not gaps,f'Intro: Körper bleibt in allen 100 Bildern ein zusammenhängendes Teil {gaps[:6]}');await q.context.close()
         # ---------- 2 Schleife ----------
         q=await page();await put(q,await q.evaluate(DATA,{'today':OK}));await q.evaluate(HOOK)
         CNT="async(ms)=>{const n=__c.length,r=__raf;await new Promise(x=>setTimeout(x,ms));const s=new Set(__c.slice(n));return{n:__c.length-n,raf:__raf-r,at:[...s].map(c=>(c.closest('#sheet,#rest,#train,#yoga,#fight,#v-lib')||{}).id||'?')}}"

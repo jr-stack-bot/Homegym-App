@@ -144,7 +144,7 @@ async def main():
         sp=await ctx.new_page();await sp.goto(UR);await sp.wait_for_timeout(120)
         r=await sp.evaluate("()=>{const s=[...document.querySelectorAll('#splash .splStar')].map(e=>getComputedStyle(e));return s.map(x=>[parseFloat(x.animationDelay),parseFloat(x.animationDuration),x.filter])}")
         await sp.close()
-        chk(len(r)==2 and all(3.5<=x[0] and x[0]+x[1]<=4.1 and x[0]+.4*x[1]<4.0 for x in r) and r[0][0]<r[1][0] and 'drop-shadow' in r[1][2],f'Start-Animation (3.10): beide Sterne im Gold-Blitz 3,5–4 s, Höhepunkt vor dem Schriftzug, leuchten {r}')
+        chk(len(r)==2 and all(6.42<=x[0] and x[0]+x[1]<=7.05 and x[0]+.4*x[1]<6.8 for x in r) and r[0][0]<r[1][0] and 'drop-shadow' in r[1][2],f'Start-Animation (3.10): beide Sterne im Gold-Blitz nach den Kniebeugen (6,45–7,05 s), Höhepunkt vor dem Schriftzug, leuchten {r}')
         chk(not errs,f'keine JS-Fehler {errs[:3]}')
         await b.close()
 asyncio.run(main());srv.terminate();srv37.terminate()
