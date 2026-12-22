@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut die eigenständige index.html aus src/app.html + src/icon.svg + src/program.js + src/yoga.js + src/hang.js + src/kraft.js + src/costume.js + src/warm.js + src/fight.js + src/daily.js + src/plus.js und bettet die Schriften ein.
+"""Baut die eigenständige index.html aus src/app.html + src/icon.svg + src/program.js + src/yoga.js + src/hang.js + src/kraft.js + src/costume.js + src/warm.js + src/fight.js + src/daily.js + src/plus.js + src/link.js + src/coach.js und bettet die Schriften ein.
 
 Aufruf: python3 tools/build_html.py <ausgabe.html>
 Schriften: Ordner mit den entpackten npm-Paketen @fontsource/rajdhani, @fontsource/orbitron,
@@ -54,6 +54,9 @@ src = src.replace('/*PLUS*/', plus_js)  # 3.28: Widget, leichte Woche bei Bedarf
 link_js = open(os.path.join(REPO, 'src', 'link.js'), encoding='utf-8').read()
 assert src.count('/*LINK*/') == 1, 'Marker /*LINK*/ fehlt in app.html'
 src = src.replace('/*LINK*/', link_js)  # LINK: Auto-Backup, Health Connect, Live-Puls
+coach_js = open(os.path.join(REPO, 'src', 'coach.js'), encoding='utf-8').read()
+assert src.count('/*COACH*/') == 1, 'Marker /*COACH*/ fehlt in app.html'
+src = src.replace('/*COACH*/', coach_js)  # COACH-HAKEN: Sonntags-Rückblick, Plateau-Hilfe, Hänge-Ziel
 # 3.21 (@ Joschy): neue JAI-Clips (manifest.json Gruppe "neu321") nur aktivieren, wenn die Datei schon in android/assets/jai liegt
 import json as _json
 _man = _json.load(open(os.path.join(REPO, 'jai', 'manifest.json'), encoding='utf-8'))

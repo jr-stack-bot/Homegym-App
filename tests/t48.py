@@ -179,7 +179,7 @@ async def main():
 
         # ---------- A8: Backup-Erinnerung ----------
         await put(pg,{'hist':None})
-        r=await pg.evaluate("()=>{S.history=[1,2,3].map(i=>({date:new Date(Date.now()-i*864e5).toISOString(),plan:'A',day:'A',week:1,dur:100,unit:true,log:[{ex:'bench',sets:[{w:40,r:8,done:true}]}]}));save();go('home');renderHome();return!!document.querySelector('#bkHint')}")
+        r=await pg.evaluate("()=>{S.history=[1,2,3].map(i=>({date:new Date(Date.now()-i*864e5).toISOString(),plan:'A',day:'A',week:1,dur:100,unit:true,log:[{ex:'bench',sets:[{w:40,r:8,done:true}]}]}));coStore();for(const k in co().w)co().w[k].r=true;/* Coach-Rückblick gelesen: höchstens eine Hinweis-Karte */save();go('home');renderHome();return!!document.querySelector('#bkHint')}")
         chk(r,'A8: noch nie ein Backup (ab 3 Trainings) → Hinweis auf der Startseite')
         await pg.click('#bkLater');await pg.wait_for_timeout(100)
         r=await pg.evaluate("()=>[!!document.querySelector('#bkHint'),bkT(S.bkSnooze)-Date.now()>6.9*864e5]");chk(r==[False,True],f'A8: „Später“ = 7 Tage Ruhe {r}')

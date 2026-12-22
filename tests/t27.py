@@ -179,8 +179,8 @@ async def main():
         chk(r['plank']==[0,10,55] and r['plankHard']==0,'3 timed exercise progresses in seconds, not kg')
         chk(r['kbEasy']==20 and r['kbOk']==16,'3 weight list: easy = two steps, ok = next weight')
 
-        # ===== 4) PLATEAU card =====
-        await put(pg,"""()=>{const st=T.base();for(let i=0;i<3;i++)st.history.push(T.rec(T.ago(12-i*3),'A',1,[{ex:'lateral',sets:T.sets(10,[13,13,12])},{ex:'plank',sets:T.sets(0,[45,45,40])}]));return st}""")
+        # ===== 4) PLATEAU card (mit Coach „Aus“ = Karte wie bisher; mit Coach prüft t55 dessen Vorschlag) =====
+        await put(pg,"""()=>{const st=T.base();st.coach={v:1,off:true};for(let i=0;i<3;i++)st.history.push(T.rec(T.ago(12-i*3),'A',1,[{ex:'lateral',sets:T.sets(10,[13,13,12])},{ex:'plank',sets:T.sets(0,[45,45,40])}]));return st}""")
         r=await pg.evaluate("[!!plateauOf('lateral'),!!plateauOf('plank')]");chk(r==[False,False],'4 three sessions only (no baseline beaten yet) -> no card')
         await pg.evaluate("()=>{S.history.push(T.rec(T.ago(1),'A',1,[{ex:'lateral',sets:T.sets(10,[13,12,12])},{ex:'plank',sets:T.sets(0,[45,40,40])}]));save()}")
         r=await pg.evaluate("[!!plateauOf('lateral'),!!plateauOf('plank'),!!plateauOf('bench')]");chk(r==[True,True,False],'4 3 sessions without progress after a baseline -> plateau')
@@ -310,7 +310,7 @@ async def main():
         print('8a gear',r)
         chk(r['ch'] and r['a']!=r['b'] and (r['wu']==r['b'] and r['rows']>0 if r['need'] else r['wu'] is None),'8a gear change: warm-up recalculated for the replacement')
         # plateau option "Variante" on the first main lift
-        await put(pg,"""()=>{const st=T.base();for(let i=0;i<4;i++)st.history.push(T.rec(T.ago(13-i*3),'A',1,[{ex:'bench',sets:T.sets(60,[8,7,7,6])}]));return st}""")
+        await put(pg,"""()=>{const st=T.base();st.coach={v:1,off:true};for(let i=0;i<4;i++)st.history.push(T.rec(T.ago(13-i*3),'A',1,[{ex:'bench',sets:T.sets(60,[8,7,7,6])}]));return st}""")
         await pg.evaluate("()=>{S.prog.block=1;S.prog.done=[];startSession('A');const ss=S.session;ss.phase='work';ss.ei=0;ss.si=0;save();renderTrain()}");await pg.wait_for_timeout(200)
         chk(await pg.is_visible('#platCard'),'8a plateau card on the first main lift')
         await pg.click('[data-plat=c]');await pg.wait_for_timeout(200)

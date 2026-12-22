@@ -201,7 +201,7 @@ async def main():
         chk(r[4]==1 and r[0].endswith('· 1 Hang-Pause') and 'Hang-Test' not in r[0] and r[1].endswith('· 1 Hang-Test · 1 Hang-Pause') and r[2].endswith(f'· {r[3]} Hang-Tests · 1 Hang-Pause'),f'backup sheet: hang tests/pauses named only when present {[x[-40:] if isinstance(x,str) else x for x in r]}')
         await pg.evaluate("closeSheet()")
         async with pg.expect_download() as dl:
-            await pg.evaluate("exportBackup()")
+            await pg.evaluate("()=>{S.coach={...coNorm(S.coach),off:true};save();exportBackup()}")  # Coach „Aus“: sonst speichert der Rückblick (So–Di) nach dem Import eine neue Zeile
         dd=await dl.value;bp=D+'/homegym-backup.json';await dd.save_as(bp);before=await pg.evaluate("localStorage.getItem(KEY)")
         await pg.evaluate("()=>{S.hang={v:1,tests:[],pauses:[],base:null};S.history=[];save();go('set');openBackup()}");await pg.wait_for_timeout(150)
         await pg.set_input_files('#bkFile',bp);await pg.wait_for_timeout(300)
