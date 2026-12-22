@@ -164,7 +164,7 @@ async def satz(s):
 async def steigerung(s):
     await to_work(s, 'C', 0)
     await s.js("()=>{const t=document.querySelector('#train');t.scrollTop=t.scrollHeight}", None, 200)
-    await s.shot('steigerung', 'Kniebeuge im Rack')
+    await s.shot('steigerung', 'Aufwärmsätze')
 
 
 async def pause(s):
@@ -214,7 +214,7 @@ async def widget(s):
     # Vorschaubild, das auch Android in der Widget-Auswahl zeigt
     w = Image.open(os.path.join(REPO, 'android', 'res', 'drawable-nodpi', 'wg_preview.png')).convert('RGBA')
     bg = Image.new('RGBA', (w.width + 60, w.height + 60), art.PANEL)
-    bg.alpha_composite(w, (30, 40))
+    bg.paste(w, (30, 40), art.round_mask(w.size, 62))      # Ecken des Vorschaubilds sind grau
     s.save(bg.convert('RGB'), 'widget', 'Widget')
 
 

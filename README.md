@@ -93,7 +93,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 <p align="center">
   <img src="docs/screenshots/start.webp" width="172" alt="Startseite mit Tageswerten, nächster Einheit und Knopf „Training starten“">
   <img src="docs/screenshots/morgencheck.webp" width="172" alt="Morgen-Check: Schlaf, Energie und Muskelkater">
-  <img src="docs/screenshots/ampel.webp" width="172" alt="Gelbe Ampel mit der Wahl „Leichter trainieren“ oder „Wie geplant trainieren“">
+  <img src="docs/screenshots/ampel.webp" width="172" alt="Gelbe Ampel mit der Wahl „Leichter trainieren“ oder „Normal trainieren“">
   <img src="docs/screenshots/zyklusplan.webp" width="172" alt="Zyklusplan mit den Einheiten A, B und C je Block">
 </p>
 
@@ -126,7 +126,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
   <img src="docs/screenshots/alltag.webp" width="172" alt="Alltag: Raster der letzten vier Wochen und Wochenwerte">
   <img src="docs/screenshots/auswertung.webp" width="172" alt="Geschätzte Maximalkraft mit Kurve">
   <img src="docs/screenshots/hang_test.webp" width="172" alt="Hang-Test mit Kurve und Ziellinien bei 1 und 2 Minuten">
-  <img src="docs/screenshots/steigerung.webp" width="172" alt="Kniebeuge mit Hinweis zum Technikbruch und Scheiben pro Seite">
+  <img src="docs/screenshots/steigerung.webp" width="172" alt="Kniebeuge mit drei Aufwärmsätzen und den Scheiben pro Seite">
   <img src="docs/screenshots/aufwaermen.webp" width="172" alt="Bibliothek: 51 Aufwärmübungen">
   <img src="docs/screenshots/kaempfen.webp" width="172" alt="Bibliothek: 49 Kampf-Übungen">
   <img src="docs/screenshots/yoga_bibliothek.webp" width="172" alt="Bibliothek: 215 Yoga-Haltungen in drei Stufen">
