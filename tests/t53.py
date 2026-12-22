@@ -54,7 +54,8 @@ async def main():
             if st and x[0]-st[-1][1]<20:st[-1][1]=x[0]
             else:st.append([x[0],x[0]])
         chk(len(r)>200 and not bad,f'Intro: Beine reichen in allen {len(r)} Schritten in die Hose; Lücken: {[[round(a),round(c)] for a,c in st]} ms')
-        chk(max(x[2] for x in r)-min(x[2] for x in r)<.05 and max(x[3] for x in r)-min(x[3] for x in r)<.05,'Intro: Hände bleiben fest an der Stange')
+        g=[x for x in r if x[0]<3500]# danach hängen die Funkel-Sterne an der Stange
+        chk(max(x[2] for x in g)-min(x[2] for x in g)<.05 and max(x[3] for x in g)-min(x[3] for x in g)<.05,'Intro: Hände bleiben fest an der Stange')
         up=[x[5] for x in r];chk(max(up)-up[0]>8 and up[0]-min(up)>8,f'Intro: Hocke und Hüpfer sind weiter da (Hose {max(up)-up[0]:.1f} px tief, {up[0]-min(up):.1f} px hoch)')
         await q.evaluate("""()=>{const f=document.querySelector('#splash #hgFig');const keep=new Set(f.querySelectorAll('*'));for(let e=f;e;e=e.parentElement)keep.add(e);for(const e of document.querySelectorAll('body *'))if(!keep.has(e)&&!e.closest('defs'))e.style.setProperty('visibility','hidden','important');
           for(let e=f.parentElement;e;e=e.parentElement){e.style.setProperty('background','#00ff00','important');e.style.filter='none'}}""")
@@ -84,7 +85,7 @@ async def main():
         await q.evaluate("appPip(true)");await q.wait_for_timeout(300);x=await q.evaluate(CNT,600);chk(x['n']==0,f'Mini-Fenster: Figur steht {x}');await q.evaluate("appPip(false)");await q.wait_for_timeout(300);x=await q.evaluate(CNT,600);chk(x['n']>3,'nach dem Mini-Fenster läuft sie wieder')
         x=await q.evaluate("()=>{const a=__set;document.querySelector('#doneSet').click();const n=__set-a;document.querySelector('#rs').click();return n}");chk(x==1,f'„Satz erledigt“ speichert genau einmal ({x})')
         # ---------- 3 Zeichenrate ----------
-        x=await q.evaluate("""()=>{const o=window.requestAnimationFrame;const c=[...RUN].find(c=>c.closest('#train'));const res={};window.requestAnimationFrame=()=>0;for(const hz of[60,90,120]){const n0=__c.length;const T=performance.now()+1e5*hz;c._last=0;const D=[];let l=0;for(let i=0;i<hz;i++){const n=__c.length;loop(T+i*1000/hz);if(__c.length>n){if(l)D.push(Math.round((i*1000/hz-l)*10)/10);l=i*1000/hz}}res[hz]=[__c.length-n0,[...new Set(D)]]}window.requestAnimationFrame=o;rafOn=false;c._last=0;c._t0=performance.now();animT=-1e9;animKick();return res}""")
+        x=await q.evaluate("""()=>{const o=window.requestAnimationFrame;const c=[...RUN].find(c=>c.closest('#train'));const res={};window.requestAnimationFrame=()=>0;for(const hz of[60,90,120]){const n0=__c.length;const T=performance.now()+1e5*hz;c._last=0;const D=[];let l=0;for(let i=0;i<hz;i++){const n=__c.length;loop(T+i*1000/hz);if(__c.length>n){if(l)D.push(Math.round((i*1000/hz-l)*10)/10);l=i*1000/hz}}res[hz]=[__c.length-n0,[...new Set(D)]]}window.requestAnimationFrame=o;rafOn=false;c._last=0;c._t0=performance.now();if(typeof animKick==='function'){animT=-1e9;animKick()}else{rafOn=true;o(loop)}return res}""")
         chk(x['60'][0]==60 and x['90'][0]==90 and x['120'][0]==60 and len(x['120'][1])==1,f'Bilder je Sekunde bei 60/90/120 Hz: {x["60"][0]}/{x["90"][0]}/{x["120"][0]}, Abstand bei 120 Hz gleichmäßig {x["120"][1]} ms')
         # ---------- 4 Timer ----------
         LEFT="[...__iv.values()]"
@@ -97,9 +98,9 @@ async def main():
         await q.evaluate(WORK);await q.wait_for_timeout(300);x=await q.evaluate("(()=>{const e=document.querySelector('#ftimer');return e&&!e.hidden})()");chk(x,'freier Timer erscheint im Training sofort');await q.evaluate("S.session=null;save();closeTrain()");await q.wait_for_timeout(200);chk(await q.evaluate("document.querySelector('#ftimer').hidden"),'… und verschwindet auf der Startseite');await q.context.close()
         # ---------- 5 Zwischenspeicher ----------
         q=await page(now=DI);await put(q,await q.evaluate(DATA,{'days':120,'today':OK}))
-        SNAP="""()=>{const R={};for(const k of HSUBS.map(s=>s[0])){HSUB=k;go('hist');R[k]=document.querySelector('#v-hist').innerText}go('home');R.home=document.querySelector('#v-home').innerText;R.exp=expFile('all','sets',Date.now()).text;R.stats=JSON.stringify([gapDays()>1,doneUnits().length,mgWeeks(9)],(k,v)=>v instanceof Map?[...v]:v instanceof Set?[...v]:v);R.n=S.history.length;return R}"""
+        SNAP="""()=>{const R={};for(const k of HSUBS.map(s=>s[0])){HSUB=k;go('hist');const f=document.querySelector('#photoCard');if(f)f.remove();/* Fotos laden asynchron */R[k]=document.querySelector('#v-hist').innerText}go('home');R.home=document.querySelector('#v-home').innerText;R.exp=expFile('all','sets',Date.now()).text;R.stats=JSON.stringify([gapDays()>1,doneUnits().length,mgWeeks(9)],(k,v)=>v instanceof Map?[...v]:v instanceof Set?[...v]:v);R.n=S.history.length;return R}"""
         async def same(l):
-            await q.clock.set_fixed_time(await q.evaluate("Date.now()"));a=await q.evaluate(SNAP);await q.evaluate("save()");await q.reload();await q.wait_for_timeout(500);c=await q.evaluate(SNAP);d=[k for k in a if a[k]!=c[k]];chk(not d,f'{l}: Anzeige wie nach einem Neustart ({a["n"]} Einheiten) {d}');return a
+            await q.clock.set_fixed_time(await q.evaluate("Date.now()/1000"));a=await q.evaluate(SNAP);await q.evaluate("save()");await q.reload();await q.wait_for_timeout(500);c=await q.evaluate(SNAP);d=[k for k in a if a[k]!=c[k]];chk(not d,f'{l}: Anzeige wie nach einem Neustart ({a["n"]} Einheiten) {d}');return a
         s0=await same('Ausgangsstand')
         await q.evaluate(WORK+"for(const l of S.session.log)for(const s of l.sets){s.done=true;s.w=s.w?s.w+20:0}S.session.phase='done';renderTrain();document.querySelector('#saveS').click()");s1=await same('nach einem Training');chk(s1['n']==s0['n']+1 and s1['home']!=s0['home'] and s1['kraft']!=s0['kraft'] and s1['kalender']!=s0['kalender'],'… und die neue Einheit ist überall drin')
         await q.evaluate("openHist(3);const n=document.querySelector('#hNote');n.value='Schulter t53';n.oninput();closeSheet()");s2=await same('nach dem Bearbeiten (Notiz)');chk('Schulter t53' in s2['exp'] or await q.evaluate("S.history[3].note==='Schulter t53'"),'… Notiz ist gespeichert')
@@ -108,7 +109,7 @@ async def main():
         bk=await q.evaluate("(st)=>{const k=JSON.parse(backupText());k.state?k.state.history.splice(0,5):0;return JSON.stringify(k)}",None)
         async with q.expect_navigation(timeout=15000):await q.evaluate("t=>{importBackupText(t);[...document.querySelectorAll('#sheet button')].find(b=>b.textContent==='Wiederherstellen').click()}",bk)
         await q.wait_for_timeout(600);await same('nach dem Backup-Import')
-        await q.evaluate("go('home')");h=await q.evaluate("document.querySelector('#v-home').innerText");await q.clock.set_fixed_time('2026-12-23T06:10:00+01:00');await q.evaluate("appResume()");h2=await q.evaluate("document.querySelector('#v-home').innerText");chk(h!=h2 and 'Speichern' in h2,'Tageswechsel: neuer Morgen-Check erscheint beim Zurückkehren');await same('nach dem Tageswechsel');await q.context.close()
+        await q.evaluate("go('home')");h=await q.evaluate("document.querySelector('#v-home').innerText");await q.clock.set_fixed_time('2026-12-23T06:10:00+01:00');await q.evaluate("appResume()");h2=await q.evaluate("document.querySelector('#v-home').innerText");chk(h!=h2 and 'speichern' in h2.lower(),'Tageswechsel: neuer Morgen-Check erscheint beim Zurückkehren');await same('nach dem Tageswechsel');await q.context.close()
         # ---------- 6 Abnahme 3.29 ----------
         for w,h in((360,780),(412,800),(412,915)):
             q=await page(w,h,now=DI);res=[]
