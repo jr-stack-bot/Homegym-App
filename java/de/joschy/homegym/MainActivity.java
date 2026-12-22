@@ -75,6 +75,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new Bridge(this), "Android");
+        web.addJavascriptInterface(new LinkBridge(this), "AndroidLink"); // LINK 1/4: Auto-Backup, Health Connect, Live-Puls (LinkBridge.java, src/link.js)
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -98,6 +99,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (isFinishing()) try { HeartRate.stop(getApplicationContext()); } catch (Throwable t) { } // LINK 2/4: App wirklich beendet -> Pulsmesser trennen (nicht bei Drehung/Neustart der Activity)
         if (inst == this) inst = null;
         super.onDestroy();
     }
@@ -409,6 +411,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         pickerOpen = false;
+        if (LinkBridge.onResult(this, req, res, data)) return; // LINK 3/4
         final Uri uri = (res == RESULT_OK && data != null) ? data.getData() : null;
         if (req == REQ_CAM || req == REQ_GAL) { if (req == REQ_GAL && uri == null) res = RESULT_CANCELED; photoResult(req, res, uri); return; }
         if (req == REQ_SAVE) {
@@ -455,6 +458,35 @@ public class MainActivity extends Activity {
                 }
             }).start();
         }
+    }
+
+    /* LINK 4/4 (@ Joschy): Systemseiten und Berechtigungs-Fragen für LinkBridge; währenddessen kein Mini-Fenster (pickerOpen). */
+    /** Öffnet die erste Seite, die es gibt. req 0 = ohne Ergebnis. */
+    void linkStart(final int req, final Intent... pages) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                for (Intent i : pages) {
+                    try {
+                        pickerOpen = req != 0;
+                        if (req != 0) startActivityForResult(i, req); else startActivity(i);
+                        return;
+                    } catch (Throwable t) { pickerOpen = false; }
+                }
+                LinkBridge.emit("noPage", "{}");
+            }
+        });
+    }
+    void linkAsk(final int req, final String[] perms) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                try { pickerOpen = true; requestPermissions(perms, req); } catch (Throwable t) { pickerOpen = false; LinkBridge.onAsked(MainActivity.this, req); }
+            }
+        });
+    }
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req == LinkBridge.ASK_HC || req == LinkBridge.ASK_BLE) { pickerOpen = false; LinkBridge.onAsked(this, req); }
     }
 
     private void backupDone(boolean ok, String where) {
