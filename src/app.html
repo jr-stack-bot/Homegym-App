@@ -414,8 +414,10 @@ details.hfold[open]>summary .chev,.foldhead[aria-expanded="true"] .chev{transfor
 /* 3.10 (@ Joschy): Ablauf 5 s bei jedem App-Start: 0–1 s dunkel, die Lampe flackert an · 1–2 s das Licht breitet sich aus, Neon flackert an,
    Uhr, Tafel und Urkunde werden sichtbar, Chromgriffe glänzen, Boxsack pendelt · 2–3,5 s zwei Wiederholungen (Dip + Hochdrücken) ·
    3,5–4 s Gold-Blitz und Kreidestaub · 4–4,65 s Schriftzug HOMEGYM und „by Joschy“ blenden ein
-   3.16: der Schriftzug steht danach ruhig bis 7,2 s, dann blendet die App über 0,6 s weich ein (Gesamtdauer 7,8 s) */
-#splash.run{animation:splOut .6s 7.2s ease-in-out both}
+   3.16: der Schriftzug steht danach ruhig bis 7,2 s, dann blendet die App über 0,6 s weich ein (Gesamtdauer 7,8 s)
+   3.30: ab 1,5 s hebt die Figur die Stange aus den Haken, tritt vor das Rack und macht zwei Kniebeugen (splSquat, bis 6,5 s) ·
+   6,45 s Gold-Blitz und Kreidestaub · 6,8–7,45 s Schriftzug · steht bis 8,7 s · Ausblenden bis 9,3 s */
+#splash.run{animation:splOut .6s 8.7s ease-in-out both}
 #splash.still{animation:splOut .16s .44s ease-in both}
 #splash.out{animation:splSkip .13s ease-in both;pointer-events:none}
 #splash .splDark,#splash .splSpread{opacity:0}
@@ -435,16 +437,14 @@ details.hfold[open]>summary .chev,.foldhead[aria-expanded="true"] .chev{transfor
 #splash .splDust{opacity:0}
 #splash.run .splDust{animation:splDust .6s ease-out both}
 #splash .splTxt,#splash .splBy{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
-#splash.run .splTxt{animation:splTxt .4s 4s ease-out both}
-#splash.run .splBy{animation:splTxt .4s 4.25s ease-out both}
+#splash.run .splTxt{animation:splTxt .4s 6.8s ease-out both}
+#splash.run .splBy{animation:splTxt .4s 7.05s ease-out both}
 #splash.still .splTxt,#splash.still .splBy{opacity:1}
-#splash.run #hgLegs{transform-box:fill-box;transform-origin:50% 100%;animation:splLegs .75s 2s cubic-bezier(.45,0,.3,1) 2 both}
-#splash.run #hgUpper{animation:splUp .75s 2s cubic-bezier(.45,0,.3,1) 2 both}
 #splash .splSweep{opacity:0}
-#splash.run .splSweep{animation:splSweep .5s 3.5s cubic-bezier(.45,0,.25,1) both}
+#splash.run .splSweep{animation:splSweep .5s 6.45s cubic-bezier(.45,0,.25,1) both}
 #splash .splStar{opacity:0;transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 1.2px #fffbe6) drop-shadow(0 0 2.6px #ffd54a)}
-#splash.run .splStar{animation:splStar .45s 3.56s ease-out both}
-#splash.run .splStar.s2{animation-delay:3.63s}
+#splash.run .splStar{animation:splStar .45s 6.51s ease-out both}
+#splash.run .splStar.s2{animation-delay:6.58s}
 @keyframes splOut{to{opacity:0}}
 @keyframes splSkip{from{opacity:1}to{opacity:0}}
 @keyframes splDark0{0%{opacity:1}96%{opacity:1}100%{opacity:0}}
@@ -456,11 +456,6 @@ details.hfold[open]>summary .chev,.foldhead[aria-expanded="true"] .chev{transfor
 @keyframes splGl{0%{opacity:0;transform:translateX(-2px)}40%{opacity:1}100%{opacity:0;transform:translateX(3px)}}
 @keyframes splDust{0%{opacity:0;transform:none}25%{opacity:var(--o,.8)}100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-60px))}}
 @keyframes splTxt{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
-/* 3.30 (@ Joschy): Beine und Hüfte gehören zusammen. Früher hob der Oberkörper beim Hüpfen 5 Einheiten ab, die Beine blieben stehen → Lücke unter der Hose.
-   Beide haben jetzt dieselben Zeitpunkte und Kurven, und die Oberkante der Beine (14,1 Einheiten hoch) folgt genau der Hüfte:
-   Hocke = Beine um 5,6 gestaucht, 60 % = gestreckt am Boden, 78 % = ganze Figur hebt ab. */
-@keyframes splLegs{0%,100%{transform:translateY(0) scale(1,1)}42%{transform:translateY(0) scale(1.12,.60284);animation-timing-function:cubic-bezier(.45,0,.75,.6)}60%{transform:translateY(0) scale(1,1);animation-timing-function:cubic-bezier(.25,.5,.45,1)}78%{transform:translateY(-5px) scale(1,1)}}
-@keyframes splUp{0%,100%{transform:translateY(0)}42%{transform:translateY(5.6px);animation-timing-function:cubic-bezier(.45,0,.75,.6)}60%{transform:translateY(0);animation-timing-function:cubic-bezier(.25,.5,.45,1)}78%{transform:translateY(-5px)}}
 @keyframes splSweep{0%{transform:translateX(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(100px);opacity:0}}
 @keyframes splStar{0%{opacity:0;transform:scale(.1) rotate(0)}40%{opacity:1;transform:scale(1.55) rotate(40deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
 .hello{position:relative}
@@ -4216,7 +4211,7 @@ new MutationObserver(()=>{FX.hd=true;fxKick();animKick()}).observe(document.body
    kleines Canvas, das als Bild in die Szene kommt. Raum in Perspektive (Augenhöhe 1,3 m, Rack 3 m entfernt), je weiter hinten, desto dunkler.
    3.10 (@ Joschy): 5 s bei jedem App-Start (nicht nach einem Neuladen); Wand mit Neon, Uhr, Kreidetafel (heutiges Training) und Urkunde (Hang-Rekord),
    lange Hantelablage mit 10 Paaren 2,5–25 kg, Bank rechts vorn, zwei Wiederholungen. Die App ist darunter längst fertig aufgebaut. */
-const SPL_T=7800;/* 3.16 (@ Joschy): Gesamtdauer der Start-Animation in ms (Schriftzug bleibt bis 7,2 s stehen, Ausblenden 7,2–7,8 s; vorher 5 s) */
+const SPL_T=9300;/* 3.30: 9,3 s (zwei richtige Kniebeugen statt Hüpfer) *//* 3.16 (@ Joschy): Gesamtdauer der Start-Animation in ms (Schriftzug bleibt bis 7,2 s stehen, Ausblenden 7,2–7,8 s; vorher 5 s) */
 /* 3.10 (@ Joschy): Kreidetafel = was der Startbildschirm als nächste/heutige Einheit zeigt (gleiche Logik wie renderHome).
    Heute schon trainiert -> „erledigt“, Wochenziel erreicht -> „Ruhetag“. */
 function splToday(){try{const p=prog(),ss=S.session,cw=ss?(ss.week||1):p.block,rem=DAYS.filter(k=>!p.done.includes(k));
@@ -4465,7 +4460,7 @@ function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.qu
   mk("path",{d:`M-8 ${r1(ly+15)}L8 ${r1(ly+15)}L92 4Q0 22-92 4Z`,fill:"#ffe9c4",opacity:".06",filter:"url(#splBlur)"},lamp);
   /* Kreidestaub im Lichtkegel */
   if(!red)for(let i=0;i<14;i++){const x=(rnd()-.5)*120,y=-18-rnd()*70,r=.6+rnd()*1.1;
-    mk("circle",{class:"splDust",cx:r1(x),cy:r1(y),r:r1(r),fill:"#fff4dc",style:`animation-delay:${(3.5+rnd()*.25).toFixed(2)}s;--dx:${r1((rnd()-.5)*24)}px;--dy:${r1(-38-rnd()*60)}px;--o:${(.45+rnd()*.5).toFixed(2)}`},g0)}
+    mk("circle",{class:"splDust",cx:r1(x),cy:r1(y),r:r1(r),fill:"#fff4dc",style:`animation-delay:${(6.45+rnd()*.25).toFixed(2)}s;--dx:${r1((rnd()-.5)*24)}px;--dy:${r1(-38-rnd()*60)}px;--o:${(.45+rnd()*.5).toFixed(2)}`},g0)}
   mk("rect",{x:-3000,y:-3000,width:6000,height:6000,fill:"url(#splVig)"},g0);
   /* 3.10 (@ Joschy): Dunkelheit in zwei Ebenen: bis 1 s ganz dunkel, danach weitet sich ein Lichtloch um den Spot (1–2 s) */
   mk("rect",{class:"splSpread",style:"transform-origin:0px -215px",x:-3000,y:-3000,width:6000,height:6000,fill:"url(#splHole)"},g0);
@@ -4489,6 +4484,61 @@ function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.qu
   /* zu lange Zeilen (Tafel, Neon, Urkunde) auf ihre Breite stauchen */
   for(const[t,mx]of fits)try{if(t.getComputedTextLength()>mx){t.setAttribute("textLength",mx);t.setAttribute("lengthAdjust","spacingAndGlyphs")}}catch(e){}
   return{bag,urls}}
+/* 3.30 (@ Joschy): Die Figur der Start-Animation hebt die Stange aus den Haken, tritt mit drei kleinen Schritten vor das Rack und macht dort zwei Langhantel-Kniebeugen.
+   Vorderansicht aus einem kleinen räumlichen Modell (Einheiten des Icons, Boden 82,9): Fuß fest, Unterschenkel kippt nach vorn und außen über die Fußspitze, Oberschenkel mit
+   fester Länge, Hüfte geht nach hinten unten bis unter Kniehöhe, Oberkörper neigt sich (verkürzt sich also), Stange bleibt auf dem oberen Rücken über der Fußmitte.
+   Ebenen von hinten: Rack und Haken, Stange, Hakennasen, Körper. Erst wenn die Stange über den Nasen ist, wechselt sie nach vorn (dort überlappt sie die Haken nicht).
+   Gezeichnet mit fertigen Schritten (element.animate, alle 40 ms), damit nichts pro Bild gerechnet werden muss. */
+const SQ={t0:1500,lift:[1500,1900],walk:[1950,2850],reps:[2950,4730],down:980,hold:90,up:600,end:6420,q0:.207,hook:2.6,sc:.08,ty:4.5};
+function sqPose(t){const cl=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)},seg=(a,b)=>(t-a)/(b-a),S=SQ;
+  let q=S.q0*(1-sm(seg(...S.lift)));for(const r of S.reps){const u=t-r;if(u>0)q=Math.max(q,u<S.down?sm(u/S.down):u<S.down+S.hold?1:1-sm(Math.pow(cl((u-S.down-S.hold)/S.up),.9)))}
+  const[a,b]=S.walk,W=k=>a+(b-a)*k,st=(x,y)=>sm(seg(W(x),W(y))),arc=(x,y)=>{const u=cl(seg(W(x),W(y)));return Math.sin(Math.PI*u)**2*1.5};
+  const w=sm(seg(a,b)),L=.55*st(0,.36)+.45*st(.66,1),R=st(.3,.7);return{q,w,f:[[L,arc(0,.36)+arc(.66,1)],[R,arc(.3,.7)]],bx:.7*(arc(0,.36)-arc(.3,.7)+arc(.66,1))/1.5}}
+function sqGeo(t){const p=sqPose(t),q=p.q,D2=Math.PI/180,s=1+SQ.sc*p.w,ty=SQ.ty*p.w,lean=36*q*D2,drop=10.4*q,H=[50.3,62.3+drop],Ls=9.2,Lt=8.8;
+  const legs=p.f.map(([wf,lift],i)=>{const sg=i?-1:1,fy=(SQ.ty*(wf-p.w)-lift)/s,fx=-sg*p.bx/s,si=32*q*D2,K0=[48+fx-Math.sin(35*D2)*Math.sin(si)*Ls,80-Ls*Math.cos(si)+fy*.45];const l=Math.hypot(K0[0]-H[0],K0[1]-H[1]);
+    return{fx,fy,K:K0,A:[48+fx,80+fy],l,f:Math.min(1,l/Lt)}});
+  return{...p,s,ty,H,legs,c:Math.cos(lean),D:drop+16.6*(1-Math.cos(lean)),head:1.5*q}}
+function splSquat(sp){const ic=sp.querySelector(".spl-in svg")||sp.querySelector(".splRoom svg"),$i=id=>ic.querySelector("#"+id),fig=$i("hgFig"),up=$i("hgUpper"),fore=$i("hgFore");if(!fig||!up||!fig.animate||!("d"in document.documentElement.style))return;
+  const NS="http://www.w3.org/2000/svg",mk=(tag,at,par,bef)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.insertBefore(e,bef||null);return e};
+  /* Haken: etwas tiefer als im Icon und mit kürzerer Nase, damit wenige Zentimeter Anheben reichen. Sie bewegen sich nie. */
+  const hooks=$i("hgHooks"),lipF=$i("hgHookFront");$i("hgLipL").innerHTML='<path d="M36.9 47.1h1.9v-1.4a.7 .7 0 0 1 1.4 0v2.7a2 2 0 0 1-2 2h-1.3z" fill="url(#hgHook)" stroke="#000" stroke-width=".3" stroke-linejoin="round"/><path d="M37.5 49.6h.9a1.3 1.3 0 0 0 1.3-1.3M39.15 45.9v1.5" stroke="#fff" stroke-width=".3" fill="none" opacity=".7" stroke-linecap="round"/>';
+  for(const h of[hooks,lipF])h.setAttribute("transform",`translate(0 ${SQ.hook})`);
+  const lipB=lipF.cloneNode(true);lipB.id="hgHookBack";for(const e of lipB.querySelectorAll("[id]"))e.removeAttribute("id");fore.insertBefore(lipB,fig);
+  const barG=mk("g",{id:"hgBarG"},fore,fig);barG.appendChild($i("hgBar"));fore.insertBefore(lipF,fig);/* Nase vor der Stange, hinter dem Körper */
+  /* Körper zerlegen: Hose | Rumpf (neigt sich) | Arme+Hände | Hals+Kopf */
+  const ch=[...up.children],ai=ch.findIndex(e=>e.id==="hgArmL"),tor=mk("g",{id:"hgTorso"},up,ch[ai]);for(const e of ch.slice(2,ai))tor.appendChild(e);
+  const arms=mk("g",{id:"hgArms"},up,ch[ai]);arms.appendChild(ch[ai]);arms.appendChild(ch[ai+1]);const hd=mk("g",{id:"hgHeadG"},up,$i("hgHands"));for(const e of ch.slice(ai+2))if(e.isConnected&&e.parentNode===up&&e.id!=="hgHands"&&e!==hd)hd.appendChild(e);
+  const shorts=ch[0],stripe=ch[1];stripe.remove();
+  const strp=[0,1].map(()=>mk("path",{fill:"url(#hgGoldBar)"},up,tor));
+  /* Beine: Schuhe fest, Unterschenkel hinter und (gebeugt) vor der Hose, Knie/Oberschenkel zum Betrachter */
+  const legs=$i("hgLegs"),l0=$i("hgLegL"),k0=[...l0.children],mir="matrix(-1 0 0 1 108 0)",front=mk("g",{id:"hgKnees"},up,arms),LG=[];legs.querySelector("use").remove();
+  for(const i of[0,1]){const g=mk("g",{class:"sqLeg",...(i?{transform:mir}:{})},legs),f=mk("g",{class:"sqKnee",...(i?{transform:mir}:{})},front);const sk=mk("g",{class:"sqShank"},g),sh=mk("g",{class:"sqShoe"},g),fs=mk("g",{},f);
+    k0.forEach((e,n)=>(n<7?sk:sh).appendChild(e.cloneNode(true)));mk("path",{d:"M46 71c-.4 1.6-.4 3.2 0 4.6-.2 1.8.2 3.2.6 4.4h3.4c.2-1.4.6-3 .4-4.4.8-1.6 1.4-3.2 1.7-4.6z",fill:"url(#hgSkin)",stroke:"#2b1206","stroke-width":".3","stroke-linejoin":"round"},fs);for(const n of[4,5,6])fs.appendChild(k0[n].cloneNode(true));
+    const cap=mk("path",{class:"sqCap",fill:"url(#hgFace)",stroke:"#2b1206","stroke-width":".3","stroke-linejoin":"round"},f),sh2=mk("path",{d:"M-2.2 1.7c1.2 1.2 3.2 1.2 4.4 0",stroke:"#2a1003","stroke-width":".5",fill:"none",opacity:".5","stroke-linecap":"round"},f),hl=mk("ellipse",{cx:-.5,cy:-1.2,rx:1.5,ry:1,fill:"#ffd2a8",opacity:".42"},f);
+    LG.push({sk,sh,fs,cap,sh2,hl})}
+  l0.remove();const shd=fore.querySelector("ellipse");
+  const r=v=>Math.round(v*100)/100,lin=(a,b,n)=>Array.from({length:n},(_,k)=>[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]),bz=(a,c,b,n)=>Array.from({length:n},(_,k)=>{const u=k/n,v=1-u;return[v*v*a[0]+2*u*v*c[0]+u*u*b[0],v*v*a[1]+2*u*v*c[1]+u*u*b[1]]}),mix=(A,B,k)=>A.map((p,i)=>[p[0]+(B[i][0]-p[0])*k,p[1]+(B[i][1]-p[1])*k]);
+  const d=P=>'path("M'+P.map(p=>r(p[0])+" "+r(p[1])).join("L")+'Z")',sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  const KF={bar:[],up:[],lg:[],tor:[],arm:[],hd:[],sho:[],shd:[],st:[[],[]],leg:LG.map(()=>({sk:[],sh:[],fs:[],cap:[],kn:[],op:[]}))};
+  const N=Math.round((SQ.end-SQ.t0)/40);for(let i=0;i<=N;i++){const G=sqGeo(SQ.t0+(SQ.end-SQ.t0)*i/N),q=G.q;
+    const T=`translate(${r(54*(1-G.s)+G.bx)}px,${r(82.9*(1-G.s)+G.ty)}px) scale(${G.s.toFixed(4)})`;KF.up.push({transform:T});KF.lg.push({transform:T});KF.bar.push({transform:T+` translate(0px,${r(G.D)}px)`});KF.arm.push({transform:`translate(0px,${r(G.D)}px)`});KF.hd.push({transform:`translate(0px,${r(G.D+G.head)}px)`});
+    KF.tor.push({transform:`translate(0px,${r(G.D+45.7*(1-G.c))}px) scale(1,${G.c.toFixed(4)})`});KF.shd.push({transform:`translate(${r(54*(1-G.s))}px,${r(82.4*(1-G.s)+G.ty)}px) scale(${G.s.toFixed(4)})`});
+    const wy=45.7+G.D+14.9*G.c,k=sm(q/.4),half=[];G.legs.forEach((g,j)=>{const H=G.H,K=g.K,dx=K[0]-H[0],dy=K[1]-H[1],l=g.l||1,dd=[dx/l,dy/l],n=[-dd[1],dd[0]],m=[n[0]<0||n[1]<0?n[0]:-n[0],n[0]<0||n[1]<0?n[1]:-n[1]],rr=4.1+1.1*k,h=[H[0]+dx*.76,H[1]+dy*.76],ho=[h[0]+m[0]*rr,h[1]+m[1]*rr],hi=[h[0]-m[0]*rr,h[1]-m[1]*rr],bu=[h[0]+dd[0]*rr*1.5*(1-g.f),h[1]+dd[1]*rr*1.5*(1-g.f)],wl=[46.8,wy],cr=[54,H[1]+3.9],o=[g.fx*.6,g.fy*.45];
+      const A=[...lin([46.8,wy],[45.2+o[0],wy+8.8+o[1]],10),...lin([45.2+o[0],wy+8.8+o[1]],[52.8+o[0],wy+9+o[1]],10),...lin([52.8+o[0],wy+9+o[1]],[54,wy+5.6],8)];
+      const B=[...bz(wl,[Math.min(wl[0],ho[0])-1.2,(wl[1]+ho[1])/2],ho,10),...bz(ho,[2*bu[0]-h[0],2*bu[1]-h[1]],hi,10),...bz(hi,[(hi[0]+cr[0])/2,Math.max(hi[1],cr[1])+1.4],cr,8)];
+      const P=mix(A,B,k);half.push(P);const bd=P.slice(0,11),ins=bd.map((v,e)=>{const a=bd[Math.max(0,e-1)],b=bd[Math.min(10,e+1)],x=b[0]-a[0],y=b[1]-a[1],z=Math.hypot(x,y)||1;return[v[0]-y/z*-1.05*1,v[1]+x/z*-1.05]});
+      let S=[...bd,...ins.reverse()];if(j)S=S.map(v=>[108-v[0],v[1]]);KF.st[j].push({d:d(S),opacity:1-sm((q-.32)/.2)});
+      const L=KF.leg[j],sy=(g.A[1]-K[1])/9.2,sx=(g.A[0]-K[0])/9.2;/* 80−y ↦ Unterschenkel */const M=`matrix(1,0,${r(sx*1e2)/1e2},${sy.toFixed(4)},${r(g.A[0]-48-80*sx)},${r(g.A[1]-80*sy)})`;L.sk.push({transform:M});L.fs.push({transform:M,opacity:sm((q-.012)/.06)});L.sh.push({transform:`translate(${r(g.fx)}px,${r(g.fy)}px)`});
+      const pf=.97-.17*k,p0=[H[0]+dx*pf,H[1]+dy*pf],ee=Math.sqrt(Math.max(0,1-g.f*g.f)),r0=3.6,r1=3.45,an=Math.atan2(dy,dx),C=[];for(let e=0;e<=12;e++){const a=an-Math.PI/2+Math.PI*e/12;C.push([K[0]+Math.cos(a)*r1,K[1]+Math.sin(a)*r1])}for(let e=0;e<=12;e++){const a=an+Math.PI/2+Math.PI*e/12;const u=Math.cos(a-an)*r0*ee,v=Math.sin(a-an)*r0;C.push([p0[0]+Math.cos(an)*u-Math.sin(an)*v,p0[1]+Math.sin(an)*u+Math.cos(an)*v])}/* Saum: je mehr der Oberschenkel zum Betrachter zeigt, desto runder */
+      const op=sm((q-.012)/.07);L.cap.push({d:d(C),opacity:op});L.kn.push({transform:`translate(${r(K[0])}px,${r(K[1])}px)`})});
+    KF.sho.push({d:d([...half[0],[54,half[0][27][1]],...half[1].map(p=>[108-p[0],p[1]]).reverse()])})}
+  const t0=((sp.getAnimations&&sp.getAnimations()[0])||{}).startTime,at=a=>{if(t0!=null)a.startTime=t0;return a};/* gleiche Uhr wie die übrige Start-Animation */
+  const opt={duration:SQ.end-SQ.t0,delay:SQ.t0,fill:"both",easing:"linear"},go=(e,f)=>{if(e){e.style.transformBox="view-box";e.style.transformOrigin="0 0";at(e.animate(f,opt))}};
+  go(barG,KF.bar);go(up,KF.up);go(legs,KF.lg);go(tor,KF.tor);go(arms,KF.arm);go($i("hgHands"),KF.arm);go(hd,KF.hd);go(shorts,KF.sho);go(shd,KF.shd);strp.forEach((e,j)=>go(e,KF.st[j]));
+  LG.forEach((g,j)=>{const L=KF.leg[j];go(g.sk,L.sk);go(g.sh,L.sh);go(g.fs,L.fs);go(g.cap,L.cap);const kn=L.kn.map((v,i)=>({...v,opacity:L.cap[i].opacity*.5}));go(g.sh2,kn);go(g.hl,kn)});
+  /* Stange ist über den Nasen: ab jetzt liegt sie vor den Haken */
+  at(lipF.animate([{visibility:"visible"},{visibility:"hidden"}],{duration:1,delay:SQ.lift[1]+30,fill:"both",easing:"steps(1,end)"}));
+  sp.setAttribute("data-reps",SQ.reps.map(x=>x+"-"+(x+SQ.down+SQ.hold+SQ.up)).join(" "))}
 function splashRun(){const sp=document.getElementById("splash");if(!sp)return;let skip=!!window.__hgNoSplash;
   try{skip=skip||/(^|[?&#])nosplash\b/.test(location.search+"&"+location.hash)||sessionStorage.getItem("hgSplash")==="1"}catch(e){}
   const done=()=>{if(sp.isConnected)sp.remove();fxKick();animKick();if(room)for(const u of room.urls)try{URL.revokeObjectURL(u)}catch(e){}};let room=null;if(skip){done();return}
@@ -4505,8 +4555,9 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
     const cg=mk("g",{"clip-path":"url(#splSC)"},pl);const sk=mk("g",{transform:"skewX(-22)"},cg);
     mk("rect",{class:"splSweep",x:"21",y:"30",width:"7",height:"32",fill:"url(#splSG)"},sk);
     for(const[x,y,c]of[[25.2,36.4,""],[82.8,37.4," s2"]])mk("path",{class:"splStar"+c,fill:"#fffbe6",d:`M${x} ${y-3.2}l.85 2.35 2.35.85-2.35.85-.85 2.35-.85-2.35-2.35-.85 2.35-.85z`},pl)}
+  if(!red)setTimeout(()=>{if(sp.isConnected&&!gone)try{splSquat(sp)}catch(e){hgErr("Start-Animation",e)}},150);/* erst nach dem Aufbau der App: bis 1 s ist es ohnehin dunkel */
   let gone=false;const hide=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(done,130)};
-  sp.classList.add(red?"still":"run");const t=setTimeout(()=>{gone=true;done()},red?600:SPL_T);/* 3.16: 7,8 s, reduced motion 0,6 s */
+  sp.classList.add(red?"still":"run");const t=setTimeout(()=>{gone=true;done()},red?600:SPL_T);/* 3.30: 9,3 s, reduced motion 0,6 s */
   sp.addEventListener("pointerdown",e=>{e.preventDefault();clearTimeout(t);hide()},{once:true})}
 /*DAILY*/
 /*PLUS*/
