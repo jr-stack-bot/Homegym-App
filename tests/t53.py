@@ -7,6 +7,8 @@
 # 5) Zwischenspeicher: nach Training, Bearbeiten, Löschen, Import und Tageswechsel gleiche Anzeige wie nach einem Neustart
 # 6) Abnahme 3.29: Start-Knopf bei langer Pause und bei Grün mit harten Aktivitäten über der Leiste (360×780), Pfeil neben „Wasser · Trainingstag“ in derselben Zeile
 # 7) Fehler werden aufgezeichnet statt verschluckt, unlesbarer Speicher bleibt als Kopie, „Satz erledigt“ speichert einmal
+# 8) Bank-Übungen: Schultern und Gesäß (bzw. Brust) liegen auf dem Polster, Polster hebt sich in allen Designs vom Hintergrund ab, Unterarm unten senkrecht,
+#    zweites Bein versetzt mit flachem Fuß, Langhantel mit zwei Scheiben, Bank steht still
 # Aufruf: python3 -I tests/t53.py  (HOMEGYM_OUT = Ordner mit index.html, Standard out/)
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -125,6 +127,28 @@ async def main():
                 else:chk('Trainingstag' in r['lab'] and r['zeile'],f'{w}×{h}: Pfeil in derselben Zeile wie „{r["lab"]}“')
                 await q.screenshot(path=f'{_SHOTS}t53_{w}x{h}_{z}.png')
             await q.context.close()
+        # ---------- 8 Bank ----------
+        q=await page(900,800);BANK="""(TH)=>{applyTheme(TH);const css=getComputedStyle(document.documentElement);const all=Object.keys(AN).filter(k=>AN[k].eq&&AN[k].eq.some(e=>e.t==='bench'||e.t==='benchF'));const ks=TH==='arc'?all:['bench','incline','chestrow'];const W=420,H=360,out=[];
+          const mk=()=>{const c=document.createElement('canvas');c.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${H}px`;document.body.appendChild(c);return c};const c1=mk(),c2=mk();const bg=document.createElement('canvas');bg.width=bg.height=1;const bx=bg.getContext('2d');bx.fillStyle=css.getPropertyValue('--bg').trim();bx.fillRect(0,0,1,1);bx.fillStyle=css.getPropertyValue('--stage').trim()||'transparent';bx.fillRect(0,0,1,1);const B0=bx.getImageData(0,0,1,1).data;
+          const lin=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},lum=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b),LB=lum(...B0);
+          for(const k of ks)for(const g of['m','f']){const F=AN[k].eq.some(e=>e.t==='benchF');const T=cycT(AN[k]);AN.__ohne={...AN[k],eq:AN[k].eq.filter(e=>e.t!=='bench'&&e.t!=='benchF'),_bb:undefined};const ex=EX[k]?k:null;
+            attachAnim(c1,k,{g,ex});RUN.delete(c1);c1._t0=0;attachAnim(c2,'__ohne',{g,ex});RUN.delete(c2);c2._t0=0;const b=boundsOf(AN[k],g,false),f=floorOf(AN[k]);c1._b={...b};c2._b={...b};c1._fl=c2._fl=f;const seat=[];
+            for(const u of[0,.5,1]){let t=0,m=9;for(let i=0;i<160;i++){const p=phaseAt(AN[k],i/160*T),d=Math.abs(p.u-u);if(d<m-1e-6){m=d;t=i/160*T}}
+              let cap=null;const od=drawFig;drawFig=function(x,d,o,tr){cap={o,tr};return od.apply(this,arguments)};renderCanvas(c1,t*1000);const{o,tr}=cap;renderCanvas(c2,t*1000);drawFig=od;const D=c1.width/W,G=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data,p=G(c1),r=G(c2);
+              const un=Math.PI/180*(o._torso),U=[Math.cos(un),Math.sin(un)],N=[Math.cos(un+(F?-1:1)*Math.PI/2),Math.sin(un+(F?-1:1)*Math.PI/2)];const px=(k1,k2)=>{const w=[o.hip[0]+U[0]*k1+N[0]*k2,o.hip[1]+U[1]*k1+N[1]*k2];return(Math.round((tr.oy-w[1]*tr.s)*D)*c1.width+Math.round((tr.ox+w[0]*tr.s)*D))*4};
+              const pad=i=>Math.abs(p[i]-r[i])+Math.abs(p[i+1]-r[i+1])+Math.abs(p[i+2]-r[i+2])+Math.abs(p[i+3]-r[i+3])>24;const C=[];let cn=0,luft=[];
+              for(const[nm,K1]of F?[['Bauch',[14,20,26,30]],['Brust',[36,40,44,48,52]]]:[['Gesäß',[5,7,9]],['Schultern',[35,41,45,49,54]]]){/* mehrere Stellen: der nahe Arm hängt teils davor */let d=null,l=99,k1=0;for(const k_ of K1){let e=null,z=0;for(let v=0;v<27;v+=.25){const i=px(k_,v);if(pad(i)){e=v;break}if(r[i+3]<60)z+=.25}if(e!=null&&z<l){d=e;l=z;k1=k_}}luft.push([nm,d,l]);
+                if(d!=null)for(let v=d;v<d+16;v+=.25){const i=px(k1,v);if(!pad(i))continue;const a=p[i+3]/255,L=lum(...[0,1,2].map(j=>p[i+j]*a+B0[j]*(1-a)));C.push((Math.max(L,LB)+.05)/(Math.min(L,LB)+.05))}}
+              C.sort((x,y)=>x-y);const X={k,g,u,luft,kon:C.length?C[C.length>>1]:0,fuss:Math.abs(o.ankle[0]-o.ankle2[0]),boden:Math.abs(o.ankle[1]-o.ankle2[1]),arm:Math.abs(o.hand[0]-o.elbow[0])};
+              out.push(X)}}
+          delete AN.__ohne;c1.remove();c2.remove();return out}"""
+        al=[]
+        for th in('arc','ironman','toxic','cyber','sunset','ice','stealth','day'):
+            r=await q.evaluate(BANK,th);al+=r;w=min(r,key=lambda x:x['kon']);bad=[(x['k'],x['g'],x['u'],l) for x in r for l in x['luft'] if l[1] is None or l[2]>1]
+            chk(len(r)>=18 and not bad,f'Bank ({th}): {len(r)} Bilder, Körper liegt überall ohne Luft auf dem Polster {bad[:3]}');chk(w['kon']>=2,f'Bank ({th}): Polster hebt sich ab, Kontrast mindestens {w["kon"]:.1f} ({w["k"]} {w["g"]})')
+        n=len({x['k'] for x in al});chk(n>=17,f'{n} Bank-Übungen geprüft');bad=[(x['k'],round(x['fuss'],1),round(x['boden'],2)) for x in al if x['fuss']<8 or x['boden']>.6];chk(not bad,f'zweites Bein versetzt (≥ 8), Fuß auf gleicher Höhe am Boden {bad[:3]}')
+        dr=[(x['k'],round(x['arm'],1)) for x in al if x['u']==1 and x['k'] in('bench','benchpause','dbbench','dbbenchuni','squeezepress','incline','bbincline')];chk(len(dr)>=14 and all(a<4 for _,a in dr),f'Drücken unten: Unterarm senkrecht (Hand höchstens {max(a for _,a in dr)} neben dem Ellbogen)')
+        x=await q.evaluate("Object.keys(AN).filter(k=>AN[k].eq&&AN[k].eq.some(e=>e.t==='bench')&&AN[k].eq.some(e=>e.t==='plate'&&e.at==='hand'&&!(e.ax>10)))");chk(x==[],f'Langhantel auf der Bank zeigt beide Scheiben und die Hülse {x}');await q.context.close()
         # ---------- 7 Fehler sichtbar ----------
         BR="window.Android=new Proxy({},{get:(t,k)=>k==='trainingState'||k==='widgetPush'?()=>{throw new Error('Brücke kaputt')}:k==='widgetPull'?()=>'{}':undefined})"
         q=await page(init=BR);await put(q,await q.evaluate(DATA,{'today':OK}));await q.evaluate(WORK+"S.session=null;save();closeTrain()");await q.wait_for_timeout(600);r=await q.evaluate("({l:hgErr.l.map(x=>x.w),toast:!document.querySelector('#toast').hidden})")

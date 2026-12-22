@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.30
+Leistung und Sauberkeit: keine neuen Funktionen, Übungsplan, Steigerung, Ampel und Aussehen unverändert (Pixelvergleich mit 3.29).
+- **Intro**: Beim Hüpfen mit der Langhantel hob zweimal nur der Oberkörper mit der Hose ab, die Beine blieben am Boden stehen – dadurch die Lücke (je ca. 0,3 s, bis zu 42 Pixel hoch). Hocke, Strecken und Hüpfer sind jetzt für Beine und Oberkörper dieselbe Bewegung; die Figur hebt als Ganzes ab. Betraf nur die Start-Animation, keine Übung.
+- **Übungsliste** öffnet sofort: Vorschaubilder werden erst gezeichnet, wenn sie (fast) im Bild sind.
+- **Figuren**: Das Leuchten wird nur noch im Ausschnitt der Figur berechnet (pixelgleich). Die Zeichenschleife steht, wenn die Figur verdeckt ist (Pause, Blatt, Start-Animation, Mini-Fenster), aus dem Bild gescrollt wurde oder die App im Hintergrund ist, und geht danach an derselben Stelle weiter. Auf 120-Hz-Displays gleichmäßig 60 Bilder/s, Tempo der Bewegung unverändert.
+- **Rechnen und Speichern**: Zahlen-/Datumsformate und Zeitstempel nur einmal aufbauen, Bestleistungen in einem Durchgang, „Satz erledigt“ speichert einmal statt zweimal. Der freie Timer tickt nur noch, wenn er läuft; auf der Startseite läuft kein Timer mehr.
+- **Aufgeräumt**: ungenutzten Code und CSS entfernt. Bisher verschluckte Fehler werden aufgezeichnet und stehen – nur wenn es welche gibt – ganz unten in den Einstellungen. Ein unlesbarer Datenstand wird als Kopie aufgehoben statt überschrieben.
+- **Android**: Beim Beenden werden WebView und Sprachausgabe freigegeben (sonst liefen die Timer der alten Seite weiter).
+- **Startseite**: Start-Knopf auch bei „Lange Pause“ und bei Grün mit harten Aktivitäten ohne Scrollen (360×780), Pfeil neben „Wasser · Trainingstag“ bleibt in der Zeile.
+- Tests: t53 neu; t29, t37 und t39 messen Zeiten in der Seite und sind robust gegen Last. Keine neuen Berechtigungen, kein Netzwerk, Backup-Format 5. Version 3.30 (versionCode 45).
+
 ## 3.29
 Qualitätsrunde: Vorhandenes einfacher und klarer, keine neuen großen Funktionen. Übungsplan, Steigerung, Kürzung und Ampel-Schwellen sind unverändert.
 - **Dein Tempo**: Die angezeigte Dauer lernt aus den letzten 6 vollständigen Einheiten (Median echt/geschätzt, ab 3 Einheiten, begrenzt auf 0,85–1,35; Ausreißer, Kurz- und leichte Einheiten zählen nicht) – „ca. 70 Min. (dein Tempo)“ auf Startseite, Widget und im Kalender-Export. Nur Anzeige.

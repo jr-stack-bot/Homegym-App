@@ -1198,7 +1198,7 @@ function boundsOf(def,g,still){const ck=(g||"_")+(still?"s":"");def._bb=def._bb|
   if(g&&typeof animPose==="function"&&typeof cycT==="function"){const st=phaseAt.still;if(still){phaseAt.still=true;try{poses.push(animPose(def,def.tempo[0]*.55,g).o)}catch(e){}}/* still preview: just the frame it shows (no lag tables for the library) */
     else{const T=cycT(def);phaseAt.still=false;for(let i=0;i<48;i++){try{poses.push(animPose(def,(i+.5)/48*T,g).o)}catch(e){}}}phaseAt.still=st}
   for(const o of poses){for(const k in o)if(Array.isArray(o[k])&&o[k].length===2&&typeof o[k][0]==="number")inc(o[k],bndR(k));
-    for(const e of def.eq){if(e.t==="plate"){const p=o[e.at];inc(p?add(p,[0,e.dy||0]):null,(e.r||21)+7)}if(e.t==="db"&&o[e.at]){const X=dbExtent(o,e.at,g,def.view==="front",DB_MAX,e.dir);inc([X[0],X[1]]);inc([X[2],X[3]])}if(e.t==="bar"){inc([-44,-4]);inc([44,20])}if(e.t==="box"){inc([e.x,e.y]);inc([e.x+e.w,e.y])}if(e.t==="band")inc(e.from);if(e.t==="rackbar"){inc(e.at,6);inc([e.at[0],0]);inc([e.at[0]+10,e.at[1]+31])}if(e.t==="bag"){inc([e.x,40]);inc([e.x+34,178]);inc([e.x+17,215])}if(e.t==="tread"){inc([-62,0]);inc([66,0])}if(e.t==="wall"){inc([e.x-8,0]);inc([e.x,190])}if(typeof extraBounds==="function")extraBounds(e,o,inc)}}
+    for(const e of def.eq){if(e.t==="plate"){const p=o[e.at];inc(p?add(p,[0,e.dy||0]):null,(e.r||21)+7)}if(e.t==="db"&&o[e.at]){const X=dbExtent(o,e.at,g,def.view==="front",DB_MAX,e.dir);inc([X[0],X[1]]);inc([X[2],X[3]])}if(e.t==="plate"&&e.ax)for(const k of[-1,1]){const p=o[e.at];if(p)inc(add(p,barAx(k*(e.ax+5))),(e.r||21)*.86+1)}if(e.t==="bar"){inc([-44,-4]);inc([44,20])}if(e.t==="box"){inc([e.x,e.y]);inc([e.x+e.w,e.y])}if(e.t==="band")inc(e.from);if(e.t==="rackbar"){inc(e.at,6);inc([e.at[0],0]);inc([e.at[0]+10,e.at[1]+31])}if(e.t==="bag"){inc([e.x,40]);inc([e.x+34,178]);inc([e.x+17,215])}if(e.t==="tread"){inc([-62,0]);inc([66,0])}if(e.t==="wall"){inc([e.x-8,0]);inc([e.x,190])}if(typeof extraBounds==="function")extraBounds(e,o,inc)}}
   const fl=floorOf(def);if(fl!=null)y0=Math.min(y0,fl);if(def.padT)y1+=def.padT;
   def._bb[ck]={x0,y0,x1,y1};return{x0,y0,x1,y1}}
 /* 3.8 (@ Joschy): Umriss einer Kurzhantel (beide Köpfe) in Figur-Einheiten: Griffmitte wie beim Zeichnen (Faustmitte), Achse wie beim Zeichnen.
@@ -1489,7 +1489,11 @@ function eqKit(ctx,s,mini){
     ctx.beginPath();ctx.ellipse(sl[0],sl[1],R_*.13,R_*.13*sq,rot,0,7);ctx.fillStyle="#cfd8de";ctx.fill()}
   /* 3.8 (@ Joschy): beladene Olympia-Stange von der Seite: list = Scheiben einer Seite (größte zuerst = innen), Farben je Scheibengewicht,
      voller Durchmesser r ab 10 kg, dicke Hülse in Silber (Chrom) oder Gold, Klemme außen */
-  function plateStack(h,r,list,d=CAM,near=1,gold){if(near)r*=.84;const u=[-d[1],d[0]];const rot=Math.atan2(u[1],u[0]);const sq=.55;
+  function plateStack(h,r,list,d=CAM,near=1,gold,far){if(near)r*=.84;
+    if(far){const u=[-d[1],d[0]],rot=Math.atan2(u[1],u[0]);let t=0;const D=list.map(p=>{const a=t;t+=Math.max(1.1,plateTh(p)*.62)*s+.25*s;return{R:r*plateRad(p)*s,a,b:t,c:shade(plateHex(p),-.38)}});const at=v=>[h[0]-d[0]*v,h[1]-d[1]*v];
+      rod(at(t),at(t+5*s),4.2*s,false,gold);for(const q of D.reverse()){const A=at(q.b),B=at(q.a);ctx.fillStyle=shade(q.c,-.5);ctx.beginPath();ctx.ellipse(A[0],A[1],q.R,q.R*.55,rot,0,7);ctx.fill();ctx.fillStyle=q.c;ctx.beginPath();ctx.ellipse(B[0],B[1],q.R,q.R*.55,rot,0,7);ctx.fill();
+        if(!mini){ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(B[0],B[1],q.R*.66,q.R*.36,rot,0,7);ctx.stroke()}}
+      ctx.fillStyle=gold?"#8a6420":"#7b8891";ctx.beginPath();ctx.ellipse(h[0],h[1],3.4*s,1.9*s,rot,0,7);ctx.fill();return}const u=[-d[1],d[0]];const rot=Math.atan2(u[1],u[0]);const sq=.55;
     let x=near?0:r*.12*s;const C0=[h[0]+d[0]*x,h[1]+d[1]*x];const sw=5*s;
     const at=t=>[C0[0]+d[0]*t,C0[1]+d[1]*t];let t=0;const discs=[];
     for(const p of list){const th=Math.max(1.1,plateTh(p)*.62)*s;discs.push({p,R:r*plateRad(p)*s,a:t,b:t+th});t+=th+.25*s}
@@ -1522,6 +1526,25 @@ function eqKit(ctx,s,mini){
   function floorShadow(c,rx){const g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],rx);g.addColorStop(0,"rgba(0,0,0,.45)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.save();ctx.translate(c[0],c[1]);ctx.scale(1,.25);ctx.translate(-c[0],-c[1]);ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],rx,0,7);ctx.fill();ctx.restore()}
   return{rod,hexHead,rubberHead,dumbbell,plate,plateStack,band,padSeg,frame,floorShadow,chromeG}}
 
+/* 3.30 (@ Joschy): Flach-/Schrägbank. Polster und Körper liegen in derselben Ebene: erst Liegefläche und Vorderkante, dann Rumpf und Kopf, dann noch einmal
+   die Vorderkante (der Körper sinkt etwas ein), davor der nahe Arm und das nahe Bein. Farben mittelhell, damit sie sich in allen Designs vom Hintergrund abheben.
+   c = Abstand der Vorderkante von der Körperachse, w = sichtbare Tiefe der Liegefläche, h = Dicke. */
+const BAR_AX=norm2([.88,.4]);const barAx=k=>[BAR_AX[0]*k,-BAR_AX[1]*k];
+function benchGeo(e,o){const T=o._torso,F=e.t==="benchF",u=V(T,1),n=V(T+(F?-90:90),1),c=F?13:10.6;const at=(p,k,m)=>[p[0]+u[0]*k+n[0]*m,p[1]+u[1]*k+n[1]*m];const flat=!F&&Math.abs(T-180)<8;const S0=[o.hip[0]+u[0]*L.to,o.hip[1]+u[1]*L.to];/* Bank steht still: Schulterpunkt ohne die Bewegung der Schulterblätter */
+  const segs=[{A:at(o.hip,flat?-12:F?-6:2,c),B:at(S0,F?9:31,c),n}];if(!F&&!flat)segs.unshift({A:[o.hip[0]+22,o.hip[1]-11],B:[o.hip[0]-7,o.hip[1]-11],n:[0,-1]});
+  return{F,flat,segs,h:7,w:5.5}}
+function benchPad(x,e,o,P,R,mini,frontOnly){const G=benchGeo(e,o);for(const g_ of G.segs){const n=g_.n,A=g_.A,B=g_.B,m=(p,k)=>[p[0]+n[0]*k,p[1]+n[1]*k];const l=norm2(sub(B,A)),r=2.2;
+    const box=(k0,k1,ex)=>{const a0=m(A,k0),a1=m(A,k1),b0=m(B,k0),b1=m(B,k1);const i=(p,k)=>P([p[0]+l[0]*k,p[1]+l[1]*k]);x.beginPath();const q=[i(a0,r+ex),i(b0,-r-ex),i(m(b0,Math.min(r,(k1-k0)/2)),-ex),i(m(b1,-Math.min(r,(k1-k0)/2)),-ex),i(b1,-r-ex),i(a1,r+ex),i(m(a1,-Math.min(r,(k1-k0)/2)),ex),i(m(a0,Math.min(r,(k1-k0)/2)),ex)];polyPath(x,q)};
+    if(!frontOnly){box(-G.w,1.5,2);x.fillStyle="#8798a5";x.fill()}
+    const p0=P(A),p1=P(m(A,G.h));const lg=x.createLinearGradient(p0[0],p0[1],p1[0],p1[1]);lg.addColorStop(0,"#778893");lg.addColorStop(.35,"#63727d");lg.addColorStop(1,"#47535c");box(0,G.h,0);x.fillStyle=lg;x.fill();
+    const a=P(m([A[0]+l[0]*2,A[1]+l[1]*2],.5)),b=P(m([B[0]-l[0]*2,B[1]-l[1]*2],.5));x.lineCap="round";x.strokeStyle="#c3d0d9";x.lineWidth=Math.max(.8,R(.8));x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
+    if(!mini){const c=P(m([A[0]+l[0]*3,A[1]+l[1]*3],G.h*.55)),d=P(m([B[0]-l[0]*3,B[1]-l[1]*3],G.h*.55));x.setLineDash([2,2.4]);x.strokeStyle="rgba(225,235,242,.4)";x.lineWidth=.7;x.beginPath();x.moveTo(c[0],c[1]);x.lineTo(d[0],d[1]);x.stroke();x.setLineDash([])}}}
+function benchFrame(ctx,EQ,e,o,P,R,fl){const G=benchGeo(e,o),fy=fl!=null?fl:-60,S=G.segs[G.segs.length-1],m=(p,k)=>[p[0]+S.n[0]*k,p[1]+S.n[1]*k];
+  const st=(A,B,w)=>{const a=P(A),b=P(B);ctx.lineCap="round";ctx.strokeStyle="#5b6872";ctx.lineWidth=R(w);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.strokeStyle="#aab8c2";ctx.lineWidth=Math.max(.7,R(w*.32));ctx.stroke()};
+  const dx=S.B[0]-S.A[0],sg=dx<0?-1:1,x0=G.flat?S.A[0]+sg*10:G.F?S.A[0]+4:o.hip[0]+12,x1=S.B[0]-sg*(G.flat?12:8),top=x=>{const k=(x-S.A[0])/(dx||1);return m([x,S.A[1]+(S.B[1]-S.A[1])*k],G.h)[1]};
+  const y0=G.flat||G.F?top(x0):o.hip[1]-18,y1=top(x1);if(fl!=null)for(const x of[x0,x1])EQ.floorShadow(P([x,fy]),R(14));
+  if(!G.flat)st([x0,fy+7],[x1,fy+7],3);st([x0,y0],[x0,fy+2.4],3.6);st([x1,y1],[x1,fy+2.4],3.6);if(G.flat)st([x0,y0-1.5],[x1,y1-1.5],3);
+  for(const x of[x0,x1])st([x-9,fy+1.3],[x+9,fy+1.3],2.8)}
 const KNOWN_EQ=new Set(["plate","db","band","grip","bandHands","bandFront","box","bench","bar","wall","rackbar","benchF","bag","tread","cross"]);
 function drawFig0(ctx,def,o,tr,g,time,c){
   const W=tr.W,H=tr.H,dpr=tr.dpr;const P=p=>[tr.ox+p[0]*tr.s,tr.oy-p[1]*tr.s];const R=r=>r*tr.s;const B=BODY[g],K=LOOK[g];const s=tr.s;
@@ -1544,15 +1567,10 @@ function drawFig0(ctx,def,o,tr,g,time,c){
   for(const e of def.eq){
     if(e.t==="box"){EQ.frame(P([e.x+6,e.y-6]),P([e.x+6,f0]),R(2.6));EQ.frame(P([e.x+e.w-6,e.y-6]),P([e.x+e.w-6,f0]),R(2.6));EQ.frame(P([e.x+2,f0+1]),P([e.x+12,f0+1]),R(2.2));EQ.frame(P([e.x+e.w-12,f0+1]),P([e.x+e.w-2,f0+1]),R(2.2));
       EQ.padSeg(P([e.x+3,e.y-3]),P([e.x+e.w-3,e.y-3]),R(7))}
-    if(e.t==="bench"){const n=V(o._torso+90,9);const a=add(o.hip,n),b=add(add(o.sh,V(o._torso,22)),n);const seatY=o.hip[1]-9;const fy=fl!=null?fl:-60;
-      if(fl!=null){EQ.floorShadow(P([o.hip[0]+18,fy]),R(12));EQ.floorShadow(P([b[0]+6,fy]),R(12))}
-      EQ.frame(P([o.hip[0]+18,seatY-4]),P([o.hip[0]+18,fy]),R(3.2));EQ.frame(P([b[0]+6,Math.min(a[1],b[1])-4]),P([b[0]+6,fy]),R(3.2));
-      EQ.frame(P([o.hip[0]+9,fy+1]),P([o.hip[0]+27,fy+1]),R(2.6));EQ.frame(P([b[0]-3,fy+1]),P([b[0]+15,fy+1]),R(2.6));
-      EQ.padSeg(P(a),P(b),R(8.5));EQ.padSeg(P([o.hip[0]-6,seatY]),P([o.hip[0]+26,seatY]),R(8.5))}
+    if(e.t==="bench"||e.t==="benchF")benchFrame(ctx,EQ,e,o,P,R,fl);
     if(e.t==="bar"){EQ.rod(P([-40,0]),P([40,0]),R(3.6),true);EQ.frame(P([-40,0]),P([-40,18]),R(3.4));EQ.frame(P([40,0]),P([40,18]),R(3.4))}
     if(e.t==="wall"){const A=P([e.x-8,190]),B0=P([e.x,f0]);const lg=ctx.createLinearGradient(A[0],0,B0[0],0);lg.addColorStop(0,ACol(0));lg.addColorStop(1,"rgba(120,150,170,.3)");ctx.fillStyle=lg;ctx.fillRect(A[0],A[1],B0[0]-A[0],B0[1]-A[1]);ctx.strokeStyle="rgba(165,180,192,.55)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(B0[0],A[1]);ctx.lineTo(B0[0],B0[1]);ctx.stroke()}
     if(e.t==="rackbar"){ctx.globalAlpha=.45;EQ.frame(P([e.at[0]+7,f0]),P([e.at[0]+7,e.at[1]+30]),R(4.5));ctx.globalAlpha=1;EQ.frame(P([e.at[0]+2,e.at[1]-4]),P([e.at[0]+9,e.at[1]-4]),R(2.6))}
-    if(e.t==="benchF"){const n=V(o._torso-90,13);const a=add(o.hip,n),b=add(add(o.sh,V(o._torso,8)),n);const fy=fl!=null?fl:-40;EQ.frame(P([a[0]+4,a[1]]),P([a[0]+4,fy]),R(3.2));EQ.frame(P([b[0]-2,b[1]]),P([b[0]-2,fy]),R(3.2));EQ.frame(P([a[0]-6,fy+1]),P([b[0]+6,fy+1]),R(2.6));EQ.padSeg(P(a),P(b),R(8.5))}
     if(e.t==="bag"){EQ.rod(P([e.x+17,178]),P([e.x+17,214]),R(1.4),false);const A=P([e.x,178]);const lg=ctx.createLinearGradient(A[0],0,A[0]+R(34),0);lg.addColorStop(0,"#07090b");lg.addColorStop(.35,"#2c3137");lg.addColorStop(.6,"#15191c");lg.addColorStop(1,"#050608");ctx.fillStyle=lg;ctx.beginPath();ctx.roundRect?ctx.roundRect(A[0],A[1],R(34),R(138),R(9)):ctx.rect(A[0],A[1],R(34),R(138));ctx.fill();
       ctx.fillStyle="rgba(200,60,45,.85)";const t=P([e.x+3,152]);ctx.fillRect(t[0],t[1],R(28),R(5));ctx.fillStyle="rgba(255,255,255,.06)";const hl=P([e.x+8,176]);ctx.fillRect(hl[0],hl[1],R(3),R(134))}
     if(e.t==="tread"){const A=P([-62,f0+7]);const lg=ctx.createLinearGradient(0,A[1],0,A[1]+R(9));lg.addColorStop(0,"#2a3138");lg.addColorStop(1,"#0c0f12");ctx.fillStyle=lg;ctx.beginPath();ctx.roundRect?ctx.roundRect(A[0],A[1],R(128),R(9),R(3)):ctx.rect(A[0],A[1],R(128),R(9));ctx.fill();
@@ -1580,6 +1598,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
   const bm=R(30)+2;bx0=Math.max(0,Math.floor((bx0-bm)*dpr));by0=Math.max(0,Math.floor((by0-bm)*dpr));const bw=Math.min(c.width,Math.ceil((bx1+bm)*dpr))-bx0,bh=Math.min(c.height,Math.ceil((by1+bm)*dpr))-by0;
   const lay=(x,cv,dx,dy)=>{if(bw>0&&bh>0)x.drawImage(cv,bx0,by0,bw,bh,bx0+dx,by0+dy,bw,bh)};
   if(front)drawFront(offB);else drawSide();
+  for(const e of def.eq)if(e.t==="plate"&&e.ax&&e.at==="hand")EQ.plateStack(P(add(GP(e.at),barAx(-e.ax))),e.r||21,ANW.bb?ANW.plates:[20],BAR_AX,1,ANW.bb&&ANW.gold,1);
   /* composite far side, then rim + body */
   if(!front){ctx.save();ctx.setTransform(1,0,0,1,0,0);lay(ctx,c._offF,0,0);ctx.restore()}
   for(const e of def.eq){if(e.t==="band"&&!front)EQ.band(P(e.from),P(o.hand2),.5)}
@@ -1590,13 +1609,14 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     const fc=hd?P(far?add(hd,[face*B.head*.18,-B.head*.22]):hd):null;const rx=hd?R(B.head*(far?1.3:1.08)):0,ry=hd?R(B.head*(far?1.42:1.08)):0;const clip=fc&&Math.hypot(...sub(P(GP(e.at)),fc))<R(D.off+D.th/2+D.rr)+ry;
     if(clip){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,2e4,2e4);ctx.moveTo(fc[0]+rx,fc[1]);ctx.ellipse(fc[0],fc[1],rx,ry,0,0,Math.PI*2,true);ctx.clip("evenodd")}fn();if(clip)ctx.restore()};
   for(const e of def.eq)if(e.t==="db"&&o[e.at]&&(e.at==="hand"||front))dbClip(e,()=>EQ.dumbbell(P(GP(e.at)),false,front?norm2([.18*(o[e.at][0]<0?-1:1),.5]):e.dir?norm2(e.dir):CAM,"far",ANW.db),1);
-  for(const e of def.eq)if(e.t==="plate"&&o[e.at]&&(e.at==="hand"))EQ.plate(P(add(GP(e.at),[0,e.dy||0])),e.r||21,CSS[e.c]||CSS["--accent"],CAM,"bar",1,ANW.bb&&ANW.gold);
+  for(const e of def.eq)if(e.t==="plate"&&o[e.at]&&e.at==="hand"){if(e.ax){EQ.rod(P(GP(e.at)),P(add(GP(e.at),barAx(-e.ax))),R(2.7),false,ANW.bb&&ANW.gold);continue}EQ.plate(P(add(GP(e.at),[0,e.dy||0])),e.r||21,CSS[e.c]||CSS["--accent"],CAM,"bar",1,ANW.bb&&ANW.gold)}
   {const rim=c._offR,rx=rim.getContext("2d");rx.setTransform(1,0,0,1,0,0);rx.clearRect(0,0,rim.width,rim.height);rx.globalCompositeOperation="source-over";lay(rx,c._offB,0,0);rx.globalCompositeOperation="source-in";rx.fillStyle=RimC(.9);rx.fillRect(0,0,rim.width,rim.height);rx.globalCompositeOperation="source-over";
     ctx.save();ctx.setTransform(1,0,0,1,0,0);const ro=(mini?.8:1.4)*dpr;
     ctx.globalAlpha=front?.35:.55;lay(ctx,rim,-Ls[0]*ro,Ls[1]*ro);ctx.globalAlpha=1;
     if(!mini){ctx.shadowColor=ACol(.22);ctx.shadowBlur=10*dpr}lay(ctx,c._offB,0,0);ctx.restore()}
   /* near equipment */
   for(const e of def.eq){
+    if(e.t==="plate"&&e.ax&&e.at==="hand"){EQ.rod(P(GP(e.at)),P(add(GP(e.at),barAx(e.ax))),R(2.7),true,ANW.bb&&ANW.gold);continue}/* Scheiben kommen nach der Hand: sie sind näher am Betrachter */
     if(e.t==="plate"){const rr=e.r||21;const p=add(GP(e.at),[e.at==="back"?-face*rr*.55:0,e.dy||0]);
       /* 2.2: a plate passing the face (overhead press) is drawn behind the head, the face stays visible */
       /* 3.19 (@ Joschy): instead of a round cut-out (dark ring around the head) the head itself is drawn again over the plate */
@@ -1617,6 +1637,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
   if(!front&&def.eq.some(e=>e.t==="plate"&&(e.at==="hand"||e.at==="back"))){const kit=bodyKit(ctx,tr,g,light,mini,false);const E_=P(o.elbow),H_=P(o.hand);
     const u0=norm2(sub(o.sh,o.hip));let nF=[u0[1],-u0[0]];if(def.flip)nF=[-nF[0],-nF[1]];const n=sideDir(E_,H_,[nF[0],-nF[1]]);
     const t0=def.eq.some(e=>e.t==="plate"&&e.at==="back")?.0:.45;kit.limb(E_,H_,B.fa,n,K.skin,t0,1);if(COS)cosFore(ctx,kit,E_,H_,n,t0);if(!(COS&&cosHand(ctx,kit,H_,E_,{m:"grip"},"hand")))drawFist(ctx,kit,H_,E_,g,s,mini,K.skin)}
+  if(!front)for(const e of def.eq)if(e.t==="plate"&&e.ax&&e.at==="hand")EQ.plateStack(P(add(GP(e.at),barAx(e.ax))),e.r||21,ANW.bb?ANW.plates:[20],BAR_AX,1,ANW.bb&&ANW.gold);
   /* 3.1 (@ Joschy): muscle definition for the man (side + front), shading only - the outline stays the build */
   function mLine(x,a,c_,b,al,w){x.strokeStyle=`rgba(0,0,0,${al})`;x.lineWidth=Math.max(.6,s*w);x.lineCap="round";x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(c_[0],c_[1],b[0],b[1]);x.stroke()}
   function mGlow(x,p,r,al){const rg=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r);rg.addColorStop(0,`rgba(255,236,214,${al})`);rg.addColorStop(1,"rgba(255,236,214,0)");x.fillStyle=rg;x.beginPath();circ(x,p,r);x.fill()}
@@ -1665,6 +1686,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
       leg(x,kit,o.hip,o.knee2,o.ankle2,o.toe2);arm(x,kit,o.sh,o.elbow2,o.hand2,K.sleeve,"hand2");
 }
     const x=offB;const kit=bodyKit(x,tr,g,light,mini,false);
+    const BN=def.eq.find(e=>e.t==="bench"||e.t==="benchF");if(BN)benchPad(x,BN,o,P,R,mini,0);
     if(COS)cFloor(x);/* 3.5: costume figure lies on the floor, never in it (feet excluded) */
     drawNeckSide(x,kit,ax,nF);/* 3.20: neck behind the torso (collar covers its base) */
     // torso
@@ -1708,6 +1730,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     if(COS)cosTorso(x,kit,{ax,nF,u,tp});
     // neck + head
     drawHeadSide(x,kit,nF);if(COS){cosHead(x,kit);x.restore()}
+    if(BN)benchPad(x,BN,o,P,R,mini,1);/* 3.30: vordere Polsterkante vor Rücken und Gesäß, hinter dem nahen Arm und Bein */
     // near leg (casts occlusion on torso/far parts)
     kit.occlude(()=>{const p=kit.limbPts(P(o.hip),P(o.knee),B.th,legSides(o.hip,o.knee,o.ankle).thigh,.42,1);smooth(x,p)},R(1.6),.3);/* 3.19: no dark ring where thigh and pelvis meet */
     leg(x,kit,o.hip,o.knee,o.ankle,o.toe,true);
@@ -3645,6 +3668,13 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
      stays a rigid plank, so its hold and the soft stop at the top stay exactly as they were */
   {const d=AN.pushup;if(d){const m=(f)=>d.A[f]+(d.B[f]-d.A[f])*.75;d.K2=[{t:.75,torso:m("torso"),thigh:m("thigh")-2,shin:m("shin")-2}];d._m319=1}}
   if(AN.bbpushpress){const d=AN.bbpushpress;d.A.neck=0;d.B.neck=4;d.K=[{t:.22,neck:-14,hand:[16,14]},{t:.5,neck:-7,hand:[11.5,34]}]}/* bar in front of the face like the press */}
+/* 3.30 (@ Joschy): Übungen auf der Bank: zweites Bein leicht versetzt (Fuß ebenfalls flach am Boden), unten steht der Unterarm senkrecht,
+   die Langhantel liegt längs ihrer Achse (nahe und ferne Scheibe sichtbar). */
+function bench330(){for(const k in AN){const d=AN[k];const e=d.eq&&d.eq.find(e=>e.t==="bench"||e.t==="benchF");if(!e||d.A.thigh2!=null)continue;const t2=e.t==="benchF"?-90:d.A.thigh===-20?-25:-11;
+    const y=L.th*Math.sin(rad(-d.A.thigh))+L.sh*Math.sin(rad(-d.A.shin)),q=(y-L.th*Math.sin(rad(-t2)))/L.sh,s2=-180+Math.asin(Math.min(1,q))*180/Math.PI;for(const X of[d.A,d.B]){X.thigh2=t2;X.shin2=s2}
+    d.eq=d.eq.map(e=>e.t==="plate"&&e.at==="hand"?{...e,ax:17}:e);
+    const h=BENCH_B[k];if(h){d.B={...d.B,hand:h[0]};d.K=[{t:.5,hand:h[1]}]}}}
+const BENCH_B={bench:[[26,12],[12,37]],benchpause:[[26,12],[12,37]],dbbench:[[26,11],[11,36]],dbbenchuni:[[26,11],[11,36]],squeezepress:[[24,14],[10,37]],incline:[[25,11],[12,36]],bbincline:[[25,11],[12,36]]};
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
 const APP_VER="3.30",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
@@ -4481,7 +4511,7 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
 /*DAILY*/
 /*PLUS*/
 /* ================= BOOT ================= */
-motion319();normTempo();
+motion319();bench330();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
 {const e=exNorm(S.extras);if(JSON.stringify(e)!==JSON.stringify(S.extras)){S.extras=e;save()}}/* 3.5 Extras (idempotent) */
 {const r=rgNorm(S.riege);if(JSON.stringify(r)!==JSON.stringify(S.riege)){S.riege=r;save()}}/* Riege: Charakter-Wahl (idempotent, fehlt = kein Charakter) */
