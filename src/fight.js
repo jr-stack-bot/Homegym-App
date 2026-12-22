@@ -17,7 +17,6 @@ const KG={hand:[15,3],hand2:[19,1],bend:-1,bend2:-1};/* Deckung: Fäuste am Kinn
 const kfG=(hip,f1,f2,torso,x)=>kfSt(hip,f1,f2,torso,{...KG,...x});
 const KH=[0,88],KF1=[-20,0],KF2=[14,0];/* Grundstellung */
 const KGL=[{t:"kfglove",at:"hand"},{t:"kfglove2",at:"hand2"}];/* Boxhandschuhe */
-const KGF=[{t:"kfgloveF"}];
 const KFIST=[{t:"kffist"}];
 /* Vorderansicht: Deckung */
 const KFG={yf:1,ua:-96,us:.6,fa:100,fs:1,uaL:-84,usL:.6,faL:80,fsL:1,aR:[14,0],aL:[-14,0],kR:[15,46],kL:[-15,46]};/* Fäuste an den Wangen, Ellbogen unten an den Rippen (Unterarme zeigen zur Kamera, daher verkürzt) */
@@ -507,7 +506,7 @@ function kfNative(force){const A=nat();if(!A||!S.frun||$("#fight").hidden)return
   if(r.ph==="done"){o.phase="done";o.title="Kampf-Einheit geschafft";o.text="Tippen zum Abschließen"}
   else if(r.paused){o.phase="set";o.title="Kämpfen pausiert";o.text=st.n}
   else{const nx=r.steps[r.i+1];o.phase="rest";o.endTime=r.end;o.title=`Kämpfen · ${st.n}${st.round?" · Runde "+st.round:""}`;o.text=`Schritt ${r.i+1} von ${r.steps.length} · ${r.title}`;o.alert=r.ph==="prep"?"Los: "+st.n:nx?"Weiter: "+nx.n:"Kampf-Einheit geschafft";o.endSeq=[]}
-  const j=JSON.stringify(o);if(!force&&j===nativeState._last)return true;nativeState._last=j;window.__natLog&&window.__natLog.push(o);try{A.trainingState(j)}catch(e){}return true}
+  const j=JSON.stringify(o);if(!force&&j===nativeState._last)return true;nativeState._last=j;window.__natLog&&window.__natLog.push(o);try{A.trainingState(j)}catch(e){hgErr("Trainings-Benachrichtigung",e)}return true}
 {const _ns=nativeState;nativeState=function(force){if(kfNative(force))return;return _ns(force)};
   const _pip=pipRender;pipRender=function(){const v=$("#pipView");if(v&&S.frun&&!$("#fight").hidden){const r=S.frun;if(r.ph==="done"){v.innerHTML=`<div class="pipL">Kämpfen</div><div class="pipT">✓</div><div class="pipS">Geschafft</div>`;return}
       const st=kfCur();const left=r.paused?r.left:Math.max(0,(r.end-Date.now())/1000);v.innerHTML=`<div class="pipL">${esc(st.round?"Runde "+st.round:KF_PARTN[st.part]||"")}</div><div class="pipT">${mmss(left)}</div><div class="pipS">${esc(st.n)}</div>`;return}return _pip()};
@@ -549,7 +548,9 @@ function ftEnd(){const T=ftS();const r=T.run;if(!r||r.fired)return;r.fired=true;
 function ftCtx(){const vis=id=>{const e=$(id);return!!e&&!e.hidden};if(vis("#onb")||!$("#ftimer"))return null;
   if(vis("#train")||vis("#rest")||vis("#yoga")||vis("#fight"))return"ov";if(vis("#sheetBg")&&document.querySelector("#sheet .stage"))return"sheet";
   return null}/* Startbildschirm & Co.: Timer läuft unsichtbar weiter, Ende mit Ton, Vibration und Hinweis */
-function ftRender(){const el=$("#ftimer");if(!el)return;const ctx=ftCtx();const T=ftS();const r=T.run;
+/* 3.30 (@ Joschy): Takt nur, solange der freie Timer läuft; Ansichtswechsel meldet der Beobachter unten (sofort statt alle 250 ms abfragen) */
+function ftSync(){const r=ftS().run;const on=!!r&&!r.paused&&!r.fired;if(on&&!FT.iv)FT.iv=setInterval(ftTick,250);else if(!on&&FT.iv){clearInterval(FT.iv);FT.iv=null}}
+function ftRender(){const el=$("#ftimer");if(!el)return;ftSync();const ctx=ftCtx();const T=ftS();const r=T.run;
   el.hidden=!ctx;document.body.classList.toggle("ftOn",!!ctx);if(!ctx){FT.open=false;return}
   el.dataset.ctx=ctx;el.classList.toggle("ftRun",!!r);el.classList.toggle("ftBlink",!!(r&&r.fired));
   if(!r){el.innerHTML=`${FT.open?`<div class="ftpick" role="dialog" aria-label="Timer wählen"><div class="label">Timer · @ Joschy</div><div class="ftgrid">${FT_VALS.map(v=>`<button class="chip" data-ft="${v}">${mmss(v)}</button>`).join("")}</div>${T.last?`<button class="btn small block" data-ft="${T.last}" id="ftAgain">Nochmal ${mmss(T.last)}</button>`:""}</div>`:""}
@@ -582,14 +583,14 @@ function ftTick(){if(!$("#ftimer"))return;const T=ftS();const r=T.run;const el=$
 body.ftOn .overlay,body.ftOn .sheet-bg{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){#ftimer.ftBlink .ftpill{animation:none;background:var(--red)}}`;document.head.appendChild(st);
   const d=document.createElement("div");d.id="ftimer";d.hidden=true;d.setAttribute("aria-label","Freier Timer @ Joschy");document.body.appendChild(d);
-  FT.iv=setInterval(ftTick,250);document.addEventListener("visibilitychange",()=>{if(!document.hidden)ftTick()});window.addEventListener("resize",()=>ftRender());
+  {const mo=new MutationObserver(ftTick);mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});mo.observe($("#sheet"),{childList:true})}document.addEventListener("visibilitychange",()=>{if(!document.hidden)ftTick()});window.addEventListener("resize",()=>ftRender());
   /* Android: läuft kein Training, meldet der Timer sein Ende über die vorhandene Benachrichtigung (wie der Pausen-Timer) */
   /* Android: der freie Timer meldet sein Ende über die vorhandene Benachrichtigung (wie der Pausen-Timer), auch während eines Trainings:
      es gewinnt das frühere Ende (Pause/Haltung/Runde des Trainings oder freier Timer); danach meldet sich wieder das Training */
   const _ns=nativeState;nativeState=function(force){const A=nat();const r=ftS().run;
     if(A&&r&&!r.paused&&!r.fired){const oe=ftOtherEnd();if(oe==null||r.end<=oe){const tr=S.session?"Kraft-Training":S.yrun?"Yoga":S.frun?"Kampf-Einheit":"";
       const o={active:true,pip:false,notif:S.settings.notif!==false,jai:false,sound:S.settings.sound!==false,start:r.end-r.dur*1000,phase:"rest",endTime:r.end,title:"Timer · "+mmss(r.dur),text:tr?"Freier Timer · "+tr+" läuft":"Freier Timer läuft",alert:"Timer abgelaufen",endSeq:[],ftimer:true};
-      const j=JSON.stringify(o);if(!force&&j===nativeState._last)return;nativeState._last=j;window.__natLog&&window.__natLog.push(o);try{A.trainingState(j)}catch(e){}return}}
+      const j=JSON.stringify(o);if(!force&&j===nativeState._last)return;nativeState._last=j;window.__natLog&&window.__natLog.push(o);try{A.trainingState(j)}catch(e){hgErr("Trainings-Benachrichtigung",e)}return}}
     return _ns(force)};
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&ftS().run)nativeState(true)});
   const r=ftS().run;if(r&&!r.paused&&!r.fired&&Date.now()>=r.end){r.fired=true;save()}/* beim Neustart abgelaufen: nur noch kurz anzeigen */

@@ -98,7 +98,7 @@ function liteW(ex,w,l,week){if(l!=="r"||dlOn(week)||!(+w>0))return w;return Math
 function ampBox(ss){if(ss)return"";const dk=todayKey();const e=dlyDay(dk);const a=ampel(e,dk);const ah=actHint(dk);const dl=dlOn(curWeek());
   if((!a||a.l==="g")&&doneUnits().length)return"";const ahH=ah?`<span id="ampAct">${esc(ah)}</span>`:"";const go=dl?"leicht trainieren wie geplant":"normal trainieren";
   if(!a)return`<div class="amp amp-n" id="ampBox"><i class="dot"></i><div class="fine">${e&&e.skip?"Check übersprungen":"Noch kein Morgen-Check"}: keine Ampel, ${go}.${ahH?"<br>"+ahH:""}</div></div>`;
-  if(a.l==="g")return`<div class="amp amp-g" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: Grün</b> · ${go}.${ahH?"<br>"+ahH:""}</div></div>`;
+  if(a.l==="g")return`<div class="amp amp-g${ahH?" ampc":""}" id="ampBox">${ahH?"":`<i class="dot"></i>`}<div class="fine">${ahH?`<i class="dot"></i>`:""}<b>Ampel: Grün</b> · ${go}.${ahH?"<br>"+ahH:""}</div></div>`;
   const c=ampChoice();const w=curWeek();
   return`<div class="amp amp-${a.l} ampc" id="ampBox"><div class="fine"><i class="dot"></i><b>Ampel: ${AMP_TXT[a.l]}</b> · ${esc(a.why.join(", "))}<br><b>Vorschlag:</b> leichtere Einheit – ${liteShort(a.l,w)}. Du entscheidest.${ahH?"<br>"+ahH:""}</div>
    <div class="seg" role="group" aria-label="Vorschlag"><button data-amp="lite" aria-pressed="${c==="lite"}">Leichter</button><button data-amp="normal" aria-pressed="${c==="normal"}">${dl?"Wie geplant":"Normal"}</button></div></div>`}
@@ -209,7 +209,7 @@ function dlyHomeHtml(){if(!(S.profile&&S.profile.name))return"";const dk=todayKe
   const g=glassGoal(dk),wa=(e&&e.wa)||0;const b=bodyList().find(x=>x.d===dk);const a=ampel(e,dk);
   return`<section id="dlyHome"><div class="card" id="dlyCard"><div class="row between"><div class="label">Heute</div><button class="btn small ghost" id="dEdit">${full?"Check bearbeiten":"Check nachholen"}</button></div>
    ${full?`<div class="dsum${b?" w4":""}"><span><b class="num">${f1(e.sl)}</b> h Schlaf</span><span><b class="num">${e.en}</b>/5 Energie</span><span><b class="num">${e.mk}</b>/5 Kater</span>${b?`<span><b class="num">${fmtKg(b.kg)}</b> kg</span>`:""}${a&&(S.session||(a.l==="g"&&doneUnits().length))?`<span class="ampdot amp-${a.l}" title="Ampel ${AMP_TXT[a.l]}"><i class="dot"></i>${AMP_TXT[a.l]}</span>`:""}</div>`:`<div class="muted fine">Morgen-Check übersprungen. Du kannst ihn jederzeit nachholen.</div>`}
-   <div class="wrow"><button type="button" class="wfold" id="hWaFold" aria-expanded="${glassOpen(a)}" aria-label="Gläser ${glassOpen(a)?"einklappen":"zeigen"}"><span class="label">Wasser${isTrainDay(dk)?" · Trainingstag":""} <i class="chev"></i></span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}</span></button>${bottleBtn('id="hBottle"')}</div>${glassOpen(a)?glassRow(wa,g,"data-hwa"):""}</div></section>`}
+   <div class="wrow"><button type="button" class="wfold" id="hWaFold" aria-expanded="${glassOpen(a)}" aria-label="Gläser ${glassOpen(a)?"einklappen":"zeigen"}"><span class="label${isTrainDay(dk)?" wtd":""}">Wasser${isTrainDay(dk)?" · Trainingstag":""} <i class="chev"></i></span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}</span></button>${bottleBtn('id="hBottle"')}</div>${glassOpen(a)?glassRow(wa,g,"data-hwa"):""}</div></section>`}
 /* 3.29: Wiegetag ohne Gewicht – Knopf unter der nächsten Einheit, damit der Start-Knopf oben bleibt */
 function weighHomeHtml(){const dk=todayKey();if(!(S.profile&&S.profile.name)||!weighDay(dk)||bodyList().some(x=>x.d===dk))return"";const e=dlyDay(dk);if(DLY_OPEN||(!dlyFull(e)&&!(e&&e.skip)))return"";
   return`<button class="btn small ghost block" id="dKgNow">Wiegetag: Gewicht eintragen</button>`}
@@ -272,7 +272,8 @@ const SBD={a:null,n:-1,f:null,l:null,m:null};
 function sesByDay(){const H=S.history;const f=H[0],l=H[H.length-1];if(SBD.m&&SBD.a===H&&SBD.n===H.length&&SBD.f===f&&SBD.l===l&&SBD.ld===(l&&l.date))return SBD.m;
   const m={};for(const h of H){if(!h||!h.date||isNaN(new Date(h.date)))continue;const k=dkey(h.date);(m[k]=m[k]||[]).push(h)}Object.assign(SBD,{a:H,n:H.length,f,l,ld:l&&l.date,m});return m}
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-function dkShift(dk,n){const t=new Date(dT(dk));t.setDate(t.getDate()+n);return dkey(t)}
+function dkShift(dk,n){if(validDk(dk)&&Number.isInteger(n)){const p=v=>v<10?"0"+v:""+v,d=+dk.slice(8,10)+n;if(d>0&&d<29)return dk.slice(0,8)+p(d);const t=new Date(Date.UTC(+dk.slice(0,4),+dk.slice(5,7)-1,d));return t.getUTCFullYear()+"-"+p(t.getUTCMonth()+1)+"-"+p(t.getUTCDate())}/* 3.30: reine Kalenderrechnung, ohne Zeitzone */
+  const t=new Date(dT(dk));t.setDate(t.getDate()+n);return dkey(t)}
 function dlyInsights(now){now=now||Date.now();const D=dly().days;const from=dkey(now-90*DAYMS),to=dkey(now);
   const ks=Object.keys(D).filter(k=>k>=from&&k<=to).sort();const checks=ks.filter(k=>dlyFull(D[k]));const out=[];const MIN=7;
   if(checks.length<MIN)return{n:checks.length,few:true,items:[]};
@@ -362,7 +363,7 @@ function remPayload(){const c=dlyCfg();const[h,m]=c.remT.split(":").map(Number);
     mrem:{on:!!c.mrem,h:mh,m:mm,title:MREM_TITLE,text:MREM_TEXT},checkDay:dlyFull(dlyDay(dk))||(dlyDay(dk)||{}).skip?dk:""}}
 /* Android: echte tägliche Benachrichtigung (AlarmManager, neustartfest). Sonst (Browser): Hinweis in der offenen App. */
 function remSync(ask){const p=remPayload();const A=remNat();const askM=!!ask;
-  if(A){try{p.ask=askM;const s=A.setReminder(JSON.stringify(p));REM.st=s?JSON.parse(s):null}catch(e){REM.st=null}return REM.st}
+  if(A){try{p.ask=askM;const s=A.setReminder(JSON.stringify(p));REM.st=s?JSON.parse(s):null}catch(e){hgErr("Erinnerung planen",e);REM.st=null}return REM.st}
   clearTimeout(REM.t);if(!p.on)return null;const now=new Date();const t=new Date(now);t.setHours(p.h,p.m,0,0);if(t<=now)t.setDate(t.getDate()+1);
   REM.t=setTimeout(()=>{const dk=todayKey();const D=dly();if(D.rem!==dk){D.rem=dk;save();openSheet(`<h2 style="font-size:28px">Handy weg</h2><p class="muted" style="margin:0">${esc(p.text)}</p><button class="btn primary block" data-close>Gute Nacht</button>`)}remSync()},Math.min(t-now,2147e6));return null}
 function remStatusTxt(){const c=dlyCfg();if(!c.rem&&!c.mrem)return"Beide Erinnerungen aus.";const A=remNat();
@@ -510,7 +511,7 @@ function openExport(){const f=expFile(EXP.range,EXP.fmt);const share=!!expNat();
    ${share?`<button class="btn primary block" id="expShare">Teilen</button>`:""}<button class="btn${share?"":" primary"} block" id="expSave">${share?"In Downloads speichern":"Herunterladen"}</button>`);
   for(const b of document.querySelectorAll("[data-exr]"))b.onclick=()=>{EXP.range=b.dataset.exr;openExport()};
   for(const b of document.querySelectorAll("[data-exf]"))b.onclick=()=>{EXP.fmt=b.dataset.exf;openExport()};
-  const sh=$("#expShare");if(sh)sh.onclick=()=>{const g=expFile(EXP.range,EXP.fmt);let ok=false;try{ok=!!expNat().shareFile(g.text,g.name,g.mime)}catch(e){}if(!ok){toast("Teilen nicht möglich – Datei wird gespeichert");expDownload(g)}else closeSheet()};
+  const sh=$("#expShare");if(sh)sh.onclick=()=>{const g=expFile(EXP.range,EXP.fmt);let ok=false;try{ok=!!expNat().shareFile(g.text,g.name,g.mime)}catch(e){hgErr("Export teilen",e)}if(!ok){toast("Teilen nicht möglich – Datei wird gespeichert");expDownload(g)}else closeSheet()};
   $("#expSave").onclick=()=>{expDownload(expFile(EXP.range,EXP.fmt));closeSheet()}}
 
 /* ================= 3.25 · BACKUP-ERINNERUNG (@ Joschy) =================

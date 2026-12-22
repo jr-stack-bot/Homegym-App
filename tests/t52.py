@@ -1,5 +1,5 @@
 # Homegym 3.29 @ Joschy – t52: Qualitätsrunde (dein Tempo, Startseite aufgeräumt, Trainingsablauf) und Reste aus der Abnahme 3.28
-# 0) Version 3.29 / versionCode 44, Backup-Format 5
+# 0) Version 3.30 / versionCode 45, Backup-Format 5
 # 1) Nativ: Kamera-Abbruch und App-Start löschen cache/capture/capture.jpg; keine neue Berechtigung
 # 2) Kalender: angenommene leichte Woche (D2) als „(leicht)“ – genau die nächsten 3 bzw. übrigen Einheiten
 # 3) Spät-Statistik: Ende nach Mitternacht zählt zum Vortag (Schlaf aus dem Check am Morgen danach)
@@ -8,7 +8,7 @@
 # 6) Morgen-Check: 3 Pflichtfelder + Speichern ohne Scrollen, Rest unter „Mehr“, Wiegetag sichtbar
 # 7) Training: Aufwärmsatz im Dock (auch Lauter-Taste), neue Übung oben, Satz/Ziel nie verdeckt, 112,5 kg passt, Pause mit Gewicht × Ziel, „Weiter“ und „Speichern“ sichtbar
 # 8) Tippflächen ≥ 44 px, Schrift ≥ 12 px, nichts ragt über den Rand (3 Größen)
-# 9) Migration idempotent, 3.27-/3.28-Backups importierbar, 3.28 liest ein 3.29-Backup; frischer Start
+# 9) Migration idempotent, 3.27-/3.28-Backups importierbar, 3.28 liest ein 3.30-Backup; frischer Start
 # 10) Abnahme-Hinweise: Sperre gegen Doppeldruck beim Aufwärmen, Start-Knopf bei Grün/Gelb/Rot, Entlastung über dem Start-Knopf, 4-Uhr-Regel für „Heute geschafft“,
 #     Ampel-Vorschlag vor einer weiteren Einheit, Wochentage und Aufwärm-Zeilen ≥ 44 px
 # Aufruf: python3 -I tests/t52.py  (HOMEGYM_OUT = Ordner mit index.html, Standard out/)
@@ -50,7 +50,7 @@ async def main():
         async def seed(pg,o):st=await pg.evaluate(DATA,o);await put(pg,st);return st
         # ---------- 0/1) Version, nativ ----------
         pg=await page(U);v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read()
-        yml=rd('android','apktool.yml');chk(v==['3.29','string',5] and "versionCode: '44'" in yml and "versionName: '3.29'" in yml,f'Version 3.29 (Text), versionCode 44, Backup-Format 5 {v}')
+        yml=rd('android','apktool.yml');chk(v==['3.30','string',5] and "versionCode: '45'" in yml and "versionName: '3.30'" in yml,f'Version 3.30 (Text), versionCode 45, Backup-Format 5 {v}')
         J=rd('java','de','joschy','homegym','MainActivity.java');pr=J[J.index('private void photoResult('):];canc=pr[pr.index('res != RESULT_OK'):pr.index('new Thread')]
         chk('clearCapture()' in canc and 'REQ_CAM' in canc and canc.index('clearCapture()')<canc.index('return'),'Kamera-Abbruch löscht capture.jpg vor dem Rücksprung')
         oc=J[J.index('void onCreate('):J.index('loadUrl(')];chk('if (b == null) clearCapture();' in oc,'App-Start räumt auf – nicht bei Wiederherstellung, solange das Kamera-Ergebnis noch aussteht')
@@ -97,10 +97,10 @@ async def main():
         await pg.wait_for_timeout(400);chk(json.loads(raw)==json.loads(await pg.evaluate("localStorage.getItem(KEY)")),'zweiter Start ändert nichts (idempotent)')
         r=await pg.evaluate("[plusNorm({open:{kf:true,x:true,y:1,ex:false}}).open,plusNorm({open:[1]}).open===undefined,plusNorm({}).open===undefined]");chk(r==[{'kf':True},True,True],f'S.plus.open tolerant {r}')
         bk=await pg.evaluate("backupText()");RB="(t)=>{try{const r=parseBackup(t);const st=r.st;return{ok:!!st&&Array.isArray(st.history),n:st.history&&st.history.length,st}}catch(e){return{ok:false,e:String(e)}}}"
-        n=await pg.evaluate("S.history.length");q=await page(O('3.28'));e0=len(errs);r=await q.evaluate(RB,bk);chk(r.get('ok') and r.get('n')==n,f"3.28 liest ein 3.29-Backup ({r.get('n')} Trainings) {r.get('e','')}")
+        n=await pg.evaluate("S.history.length");q=await page(O('3.28'));e0=len(errs);r=await q.evaluate(RB,bk);chk(r.get('ok') and r.get('n')==n,f"3.28 liest ein 3.30-Backup ({r.get('n')} Trainings) {r.get('e','')}")
         await put(q,r['st']);r=await q.evaluate("()=>{for(const t of['home','lib','hist','tips','set'])go(t);go('home');return[APP_VER,S.history.length,!!$('#startBtn')]}");chk(r==['3.28',n,True] and len(errs)==e0,f'3.28 läuft damit ohne Fehler {r}')
         for v in ['3.27','3.28']:
-            q=await page(O(v));await put(q,st);t=await q.evaluate("backupText()");r=await pg.evaluate(RB,t);chk(r.get('ok') and r.get('n')==len(st['history']),f'{v}-Backup importierbar');await put(pg,r['st']);chk(await pg.evaluate("[S.history.length,!!$('#startBtn'),!!paceInfo()]")==[len(st['history']),True,True],f'{v}-Backup läuft in 3.29');await q.context.close()
+            q=await page(O(v));await put(q,st);t=await q.evaluate("backupText()");r=await pg.evaluate(RB,t);chk(r.get('ok') and r.get('n')==len(st['history']),f'{v}-Backup importierbar');await put(pg,r['st']);chk(await pg.evaluate("[S.history.length,!!$('#startBtn'),!!paceInfo()]")==[len(st['history']),True,True],f'{v}-Backup läuft in 3.30');await q.context.close()
         # ---------- 5) Startseite ----------
         await seed(pg,{'block':1,'done':['A'],'today':CHECK})
         r=await pg.evaluate("()=>{const f=k=>[$('#fh_'+k).getAttribute('aria-expanded'),$('#fold_'+k).hidden];return{y:f('y'),hg:f('hg'),kf:f('kf'),ex:$('#exFold').open,n:document.querySelectorAll('#exFold li').length,h:document.documentElement.scrollHeight,prim:[...document.querySelectorAll('#v-home .btn.primary')].filter(b=>b.offsetParent).map(b=>b.id)}}")

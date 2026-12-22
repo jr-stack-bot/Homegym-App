@@ -1177,7 +1177,7 @@ function yCur(){const fo=yFirstOpen();if(fo>YN)return{week:YN,complete:true,wait
 function yValidRun(r){return r&&typeof r==="object"&&Array.isArray(r.steps)&&r.steps.length&&r.steps.every(s=>s&&YP[s.k]&&s.sec>0)&&typeof r.i==="number"}
 (function yInit(){yS();if(S.yrun&&!yValidRun(S.yrun))S.yrun=null;if(S.yrun&&S.yrun.ph!=="done"&&!S.yrun.paused){/* app was closed: continue paused at the current pose */const r=S.yrun;const st=r.steps[Math.min(r.i,r.steps.length-1)];r.paused=true;r.left=r.ph==="hold"?st.sec:yPrepOf(r);r.end=null}})();
 function yPrepOf(r){const st=r.steps[r.i];return st&&st.side===2?YSW:YPREP}
-function trainedToday(){const t=todayKey();return S.history.filter(h=>{const d=new Date(h.date);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===t})}
+function trainedToday(){const t=todayKey();return S.history.filter(h=>dkey(h.date)===t)}
 
 /* ---------- start / run ---------- */
 let yT=null;
@@ -1362,7 +1362,7 @@ function yNative(force){const A=nat();if(!A||!S.yrun||$("#yoga").hidden)return f
   else if(r.paused){o.phase="set";o.title="Yoga pausiert";o.text=p.n}
   else{const nx=r.steps[r.i+1];o.phase="rest";o.endTime=yHoldEnd();o.title=`Yoga · ${p.n}${st.side?" · Seite "+st.side:""}`;o.text=`Haltung ${r.i+1} von ${r.steps.length} · ${r.title}`;
     o.alert=nx?(nx.k===st.k&&nx.side===2?"Seite wechseln: "+p.n:"Weiter: "+YP[nx.k].n):"Yoga-Einheit geschafft";o.endSeq=[]}
-  const j=JSON.stringify(o);if(!force&&j===nativeState._last)return true;nativeState._last=j;window.__natLog&&window.__natLog.push(o);try{A.trainingState(j)}catch(e){}return true}
+  const j=JSON.stringify(o);if(!force&&j===nativeState._last)return true;nativeState._last=j;window.__natLog&&window.__natLog.push(o);try{A.trainingState(j)}catch(e){hgErr("Trainings-Benachrichtigung",e)}return true}
 function yPip(v){const r=S.yrun;if(r.ph==="done"){v.innerHTML=`<div class="pipL">Yoga</div><div class="pipT">✓</div><div class="pipS">Geschafft</div>`;return}
   const st=yCurStep();const now=Date.now();const left=r.paused?r.left:Math.max(0,(r.end-now)/1000);const tot=r.ph==="prep"?yPrepOf(r):st.sec;const C=2*Math.PI*44;const off=C*(1-Math.max(0,Math.min(1,left/tot)));
   v.innerHTML=`<div class="pipL">${r.paused?"Pausiert":r.ph==="prep"?(st.side===2?"Seite wechseln":"Gleich"):"Halten"}</div><div class="pipRing"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="pb"/><circle cx="50" cy="50" r="44" class="pf" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div class="pipT">${mmss(left)}</div></div><div class="pipS">${esc(YP[st.k].n)}</div><div class="pipS2">${r.i+1}/${r.steps.length}${st.side?" · Seite "+st.side:""}</div>`}

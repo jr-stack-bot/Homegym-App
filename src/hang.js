@@ -93,7 +93,7 @@ function hgS(){if(!S.hang||S.hang.v!==1||!Array.isArray(S.hang.tests)||!Array.is
 {const n=hgNorm(S.hang);if(JSON.stringify(n)!==JSON.stringify(S.hang)){S.hang=n;save()}}
 
 /* history occurrences of the given exercises, oldest first */
-function hgOcc(keys,after){const out=[];(Array.isArray(S.history)?S.history:[]).forEach((h,i)=>{if(!h||typeof h!=="object"||!Array.isArray(h.log))return;const t=new Date(h.date).getTime();if(!isFinite(t)||(after!=null&&t<=after))return;
+function hgOcc(keys,after){const out=[];(Array.isArray(S.history)?S.history:[]).forEach((h,i)=>{if(!h||typeof h!=="object"||!Array.isArray(h.log))return;const t=tOf(h.date);if(!isFinite(t)||(after!=null&&t<=after))return;
   for(const l of h.log)if(l&&keys.includes(l.ex)&&Array.isArray(l.sets))out.push({h,l,t,i})});return out.sort((a,b)=>a.t-b.t||a.i-b.i)}
 const hgSecs=l=>l.sets.filter(s=>sDone(s)).map(s=>Math.max(0,Math.round(+s.r||0)));
 /* hang ladder, replayed from the history */

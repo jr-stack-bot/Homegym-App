@@ -45,7 +45,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844});pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.29',5,SET],f'Version 3.29, Backup-Format 5, Set {v}')
+        v=await pg.evaluate("[APP_VER,BK_VER,JOSCHY_DB]");chk(v==['3.30',5,SET],f'Version 3.30, Backup-Format 5, Set {v}')
         # ---------- 1) Migration ----------
         await put(pg,OLD)
         r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return{w:st.profile.weights,f:st.profile.db37,gear:st.profile.gear,pre:st.profile.preset,log:st.session.log.map(l=>l.sets.map(s=>s.w)),h:st.history[0].log.map(l=>l.sets.map(s=>s.w))}}")
@@ -155,18 +155,20 @@ async def main():
         await pg.evaluate("()=>{S.history=[];S.session=null;save();window.__hgShine=Date.now();go('home')}");await pg.wait_for_timeout(100)
         r=await pg.evaluate("()=>{const m=document.querySelector('#hgMark');const a=m&&m.classList.contains('shine');go('home');const b=document.querySelector('#hgMark').classList.contains('shine');return[a,b]}")
         chk(r==[True,False],'Gold-Glanz über den Scheiben im Kopf einmal nach dem Training '+str(r))
+        # 3.30: Dauer in der Seite messen (Start der Animation bzw. Antippen → Splash entfernt), nicht mit Seitenaufbau und Last des Testrechners
+        OBS="addEventListener('pointerdown',()=>{window.__p=performance.now()},true);new MutationObserver(()=>{const s=document.getElementById('splash');if(s&&/\\b(run|still)\\b/.test(s.className)&&!window.__r)window.__r=performance.now();if(window.__r&&!s&&!window.__g)window.__g=performance.now()}).observe(document,{subtree:true,childList:true,attributes:true})"
         async def fresh(**kw):
-            c=await b.new_context(viewport={'width':390,'height':844},**kw);q=await c.new_page();e=[];q.on('pageerror',lambda x:e.append(str(x)));return c,q,e
-        c,q,e=await fresh();t0=time.time();await q.goto(UR);await q.wait_for_selector('#splash.run',timeout=2000)
+            c=await b.new_context(viewport={'width':390,'height':844},**kw);await c.add_init_script(OBS);q=await c.new_page();e=[];q.on('pageerror',lambda x:e.append(str(x)));return c,q,e
+        c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run',timeout=7000)
         vis=await q.evaluate("()=>{const s=document.getElementById('splash');const r=s.getBoundingClientRect();return{w:r.width,h:r.height,svg:!!s.querySelector('#hgUpper'),fl:s.querySelectorAll('.splSweep').length*10+s.querySelectorAll('.splStar').length,app:!!document.querySelector('#v-home').innerHTML}}")
-        await q.wait_for_selector('#splash',state='detached',timeout=12000);dt=time.time()-t0
-        chk(vis['w']==390 and vis['svg'] and vis['fl']==12 and vis['app'] and 7.5<=dt<=8.5,f'Start-Animation: Icon groß über der schon fertigen App, nach {dt:.2f} s weg (7,8 s + Laden, Soll 7,5–8,5 s) {vis}')
+        await q.wait_for_selector('#splash',state='detached',timeout=20000);dt=await q.evaluate('(window.__g-window.__r)/1000')
+        chk(vis['w']==390 and vis['svg'] and vis['fl']==12 and vis['app'] and 7.5<=dt<=8.5,f'Start-Animation: Icon groß über der schon fertigen App, nach {dt:.2f} s weg (7,8 s, Soll 7,5–8,5 s) {vis}')
         async with q.expect_navigation():await q.evaluate("location.reload()")
         await q.wait_for_timeout(150);chk(await q.evaluate("!document.getElementById('splash')"),'nach einem Neuladen (z. B. Backup) keine zweite Start-Animation');await c.close()
-        c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');t0=time.time();await q.mouse.click(195,420)
-        await q.wait_for_selector('#splash',state='detached',timeout=1000);chk(time.time()-t0<.6 and not e,f'Tippen überspringt ({time.time()-t0:.2f} s)');await c.close()
-        c,q,e=await fresh(reduced_motion='reduce');t0=time.time();await q.goto(UR);await q.wait_for_selector('#splash',state='detached',timeout=2000)
-        chk(time.time()-t0<1.0 and not e,f'reduced motion: stark verkürzt ({time.time()-t0:.2f} s)');await c.close()
+        c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.mouse.click(195,420)
+        await q.wait_for_selector('#splash',state='detached',timeout=20000);dt=await q.evaluate('(window.__g-window.__p)/1000');chk(0<dt<.6 and not e,f'Tippen überspringt ({dt:.2f} s)');await c.close()
+        c,q,e=await fresh(reduced_motion='reduce');await q.goto(UR);await q.wait_for_function('window.__g>0',timeout=20000);dt=await q.evaluate('(window.__g-window.__r)/1000')
+        chk(0<dt<1.0 and not e,f'reduced motion: stark verkürzt ({dt:.2f} s)');await c.close()
         chk(not errs,f'keine JS-Fehler {errs[:3]}')
         await b.close()
     srv.terminate();srv36.terminate()
