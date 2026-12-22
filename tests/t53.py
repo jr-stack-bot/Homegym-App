@@ -72,6 +72,9 @@ async def main():
             if ov and (b_[1]>b0[1]+.3 or abs(b_[0]-b0[0])>.3 or abs((b_[2]-b_[0])-(b0[2]-b0[0]))>.3):cut.append(round(f['t']))
         chk(not cut,f'Intro: Stange verlässt die Haken nur nach oben und geht nie hindurch {cut[:3]} ({len(cut)} Bilder)')
         sw=next((i for i,f in enumerate(F) if not f['nose']),None);chk(sw is not None and max(F[sw-1]['bar'][3],F[sw]['bar'][3])<=min(n[1] for n in F[sw-1]['nose'][-1:])+.6,'Intro: Stange kommt erst vor die Haken, wenn sie über den Nasen ist')
+        r=await q.evaluate("""()=>{const S=document.querySelector('#splash');const y=(e,v)=>{const m=e.getScreenCTM();return m.d*v+m.f};__at(1500);const bar=S.querySelector('#hgBar > rect'),lip=S.querySelector('#hgHookFront path');const gap=y(lip,47.1)-y(bar,+bar.getAttribute('y')+ +bar.getAttribute('height'));let soft=0,on=0;
+          for(let t=1500;t<6450;t+=10){__at(t);for(const e of S.querySelectorAll('.sqCap,.sqKnee,.sqKnee > g')){const c=getComputedStyle(e);if(c.visibility==='visible'){on++;if(+c.opacity<1)soft++}}}return{gap,soft,on}}""")
+        chk(abs(r['gap'])<=.8,f"Intro: die Stange liegt am Anfang in der Hakenmulde ({r['gap']:.2f} px)");chk(r['soft']==0 and r['on']>500,f"Intro: Knie nie durchsichtig {r}")
         await q.evaluate("""()=>{const S=document.querySelector('#splash');const keep=new Set([...S.querySelectorAll('#hgFig,#hgFig *')]);for(let e=S.querySelector('#hgFig');e;e=e.parentElement)keep.add(e);for(const e of document.querySelectorAll('body *'))if(!keep.has(e)&&!e.closest('defs'))e.style.setProperty('visibility','hidden','important');
           for(let e=S.querySelector('#hgFig').parentElement;e;e=e.parentElement){e.style.setProperty('background','#00ff00','important');e.style.filter='none'}S.querySelectorAll('#hgFig [filter]').forEach(e=>e.style.display='none')}""");gaps=[]
         from collections import deque

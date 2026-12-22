@@ -4518,7 +4518,7 @@ function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.qu
    fester Länge, Hüfte geht nach hinten unten bis unter Kniehöhe, Oberkörper neigt sich (verkürzt sich also), Stange bleibt auf dem oberen Rücken über der Fußmitte.
    Ebenen von hinten: Rack und Haken, Stange, Hakennasen, Körper. Erst wenn die Stange über den Nasen ist, wechselt sie nach vorn (dort überlappt sie die Haken nicht).
    Gezeichnet mit fertigen Schritten (element.animate, alle 40 ms), damit nichts pro Bild gerechnet werden muss. */
-const SQ={t0:1500,lift:[1500,1900],walk:[1950,2850],reps:[2950,4730],down:980,hold:90,up:600,end:6420,q0:.207,hook:2.6,sc:.08,ty:4.5};
+const SQ={t0:1500,lift:[1500,1900],walk:[1950,2850],reps:[2950,4730],down:980,hold:90,up:600,end:6420,q0:.207,hook:2.02,sc:.08,ty:4.5};
 function sqPose(t){const cl=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)},seg=(a,b)=>(t-a)/(b-a),S=SQ;
   let q=S.q0*(1-sm(seg(...S.lift)));for(const r of S.reps){const u=t-r;if(u>0)q=Math.max(q,u<S.down?sm(u/S.down):u<S.down+S.hold?1:1-sm(Math.pow(cl((u-S.down-S.hold)/S.up),.9)))}
   const[a,b]=S.walk,W=k=>a+(b-a)*k,st=(x,y)=>sm(seg(W(x),W(y))),arc=(x,y)=>{const u=cl(seg(W(x),W(y)));return Math.sin(Math.PI*u)**2*1.5};
@@ -4552,19 +4552,20 @@ function splSquat(sp){const ic=sp.querySelector(".spl-in svg")||sp.querySelector
   const N=Math.round((SQ.end-SQ.t0)/40);for(let i=0;i<=N;i++){const G=sqGeo(SQ.t0+(SQ.end-SQ.t0)*i/N),q=G.q;
     const T=`translate(${r(54*(1-G.s)+G.bx)}px,${r(82.9*(1-G.s)+G.ty)}px) scale(${G.s.toFixed(4)})`;KF.up.push({transform:T});KF.lg.push({transform:T});KF.bar.push({transform:T+` translate(0px,${r(G.D)}px)`});KF.arm.push({transform:`translate(0px,${r(G.D)}px)`});KF.hd.push({transform:`translate(0px,${r(G.D+G.head)}px)`});
     KF.tor.push({transform:`translate(0px,${r(G.D+45.7*(1-G.c))}px) scale(1,${G.c.toFixed(4)})`});KF.shd.push({transform:`translate(${r(54*(1-G.s))}px,${r(82.4*(1-G.s)+G.ty)}px) scale(${G.s.toFixed(4)})`});
-    const wy=45.7+G.D+14.9*G.c,k=sm(q/.4),half=[];G.legs.forEach((g,j)=>{const H=G.H,K=g.K,dx=K[0]-H[0],dy=K[1]-H[1],l=g.l||1,dd=[dx/l,dy/l],n=[-dd[1],dd[0]],m=[n[0]<0||n[1]<0?n[0]:-n[0],n[0]<0||n[1]<0?n[1]:-n[1]],rr=4.1+1.1*k,h=[H[0]+dx*.76,H[1]+dy*.76],ho=[h[0]+m[0]*rr,h[1]+m[1]*rr],hi=[h[0]-m[0]*rr,h[1]-m[1]*rr],bu=[h[0]+dd[0]*rr*1.5*(1-g.f),h[1]+dd[1]*rr*1.5*(1-g.f)],wl=[46.8,wy],cr=[54,H[1]+3.9],o=[g.fx*.6,g.fy*.45];
+    const wy=45.7+G.D+14.9*G.c,k=sm(q/.4),half=[];G.legs.forEach((g,j)=>{const H=G.H,K=g.K,dx=K[0]-H[0],dy=K[1]-H[1],l=g.l||1,dd=[dx/l,dy/l],n=[-dd[1],dd[0]],m=[n[0]<0||n[1]<0?n[0]:-n[0],n[0]<0||n[1]<0?n[1]:-n[1]],fr=k*sm((1-g.f)/.45),rr=(4.1+1.1*k)*(1-fr)+2.6*fr/* 3.31: zeigt der Oberschenkel zum Betrachter, liegt der Saum ganz hinter dem Knie (keine Zipfel daneben) */,h=[H[0]+dx*.76,H[1]+dy*.76],ho=[h[0]+m[0]*rr,h[1]+m[1]*rr],hi=[h[0]-m[0]*rr,h[1]-m[1]*rr],bu=[h[0]+dd[0]*rr*1.5*(1-g.f),h[1]+dd[1]*rr*1.5*(1-g.f)],wl=[46.8,wy],cr=[54,H[1]+3.9],o=[g.fx*.6,g.fy*.45];
       const A=[...lin([46.8,wy],[45.2+o[0],wy+8.8+o[1]],10),...lin([45.2+o[0],wy+8.8+o[1]],[52.8+o[0],wy+9+o[1]],10),...lin([52.8+o[0],wy+9+o[1]],[54,wy+5.6],8)];
       const B=[...bz(wl,[Math.min(wl[0],ho[0])-1.2,(wl[1]+ho[1])/2],ho,10),...bz(ho,[2*bu[0]-h[0],2*bu[1]-h[1]],hi,10),...bz(hi,[(hi[0]+cr[0])/2,Math.max(hi[1],cr[1])+1.4],cr,8)];
       const P=mix(A,B,k);half.push(P);const bd=P.slice(0,11),ins=bd.map((v,e)=>{const a=bd[Math.max(0,e-1)],b=bd[Math.min(10,e+1)],x=b[0]-a[0],y=b[1]-a[1],z=Math.hypot(x,y)||1;return[v[0]-y/z*-1.05*1,v[1]+x/z*-1.05]});
       let S=[...bd,...ins.reverse()];if(j)S=S.map(v=>[108-v[0],v[1]]);KF.st[j].push({d:d(S),opacity:1-sm((q-.32)/.2)});
-      const L=KF.leg[j],sy=(g.A[1]-K[1])/9.2,sx=(g.A[0]-K[0])/9.2;/* 80−y ↦ Unterschenkel */const M=`matrix(1,0,${r(sx*1e2)/1e2},${sy.toFixed(4)},${r(g.A[0]-48-80*sx)},${r(g.A[1]-80*sy)})`;L.sk.push({transform:M});L.fs.push({transform:M,opacity:sm((q-.012)/.06)});L.sh.push({transform:`translate(${r(g.fx)}px,${r(g.fy)}px)`});
+      const L=KF.leg[j],sy=(g.A[1]-K[1])/9.2,sx=(g.A[0]-K[0])/9.2;/* 80−y ↦ Unterschenkel */const M=`matrix(1,0,${r(sx*1e2)/1e2},${sy.toFixed(4)},${r(g.A[0]-48-80*sx)},${r(g.A[1]-80*sy)})`;L.sk.push({transform:M});L.fs.push({transform:M,visibility:q>.06?"visible":"hidden"})/* erst wenn das Knie ihre Oberkante verdeckt */;L.sh.push({transform:`translate(${r(g.fx)}px,${r(g.fy)}px)`});
       const pf=.97-.17*k,p0=[H[0]+dx*pf,H[1]+dy*pf],ee=Math.sqrt(Math.max(0,1-g.f*g.f)),r0=3.6,r1=3.45,an=Math.atan2(dy,dx),C=[];for(let e=0;e<=12;e++){const a=an-Math.PI/2+Math.PI*e/12;C.push([K[0]+Math.cos(a)*r1,K[1]+Math.sin(a)*r1])}for(let e=0;e<=12;e++){const a=an+Math.PI/2+Math.PI*e/12;const u=Math.cos(a-an)*r0*ee,v=Math.sin(a-an)*r0;C.push([p0[0]+Math.cos(an)*u-Math.sin(an)*v,p0[1]+Math.sin(an)*u+Math.cos(an)*v])}/* Saum: je mehr der Oberschenkel zum Betrachter zeigt, desto runder */
-      const op=sm((q-.012)/.07);L.cap.push({d:d(C),opacity:op});L.kn.push({transform:`translate(${r(K[0])}px,${r(K[1])}px)`})});
+      /* 3.31: Das Knie schiebt sich beim Beugen deckend aus dem Saum heraus (und beim Strecken wieder hinein), statt durchsichtig überzublenden */
+      const e=sm((q-.012)/.085),cx=49+o[0],nx=.84+.16*e,hy=wy+8.9+o[1],vis=q>.012?"visible":"hidden",fy_=y=>hy+(y-hy)*e;L.cap.push({d:d(C.map(p=>[cx+(p[0]-cx)*nx,fy_(p[1])])),visibility:vis});L.kn.push({transform:`translate(${r(K[0])}px,${r(fy_(K[1]))}px) scale(1,${Math.max(.01,e).toFixed(3)})`,visibility:vis})});
     KF.sho.push({d:d([...half[0],[54,half[0][27][1]],...half[1].map(p=>[108-p[0],p[1]]).reverse()])})}
   const t0=((sp.getAnimations&&sp.getAnimations()[0])||{}).startTime,at=a=>{if(t0!=null)a.startTime=t0;return a};/* gleiche Uhr wie die übrige Start-Animation */
   const opt={duration:SQ.end-SQ.t0,delay:SQ.t0,fill:"both",easing:"linear"},go=(e,f)=>{if(e){e.style.transformBox="view-box";e.style.transformOrigin="0 0";at(e.animate(f,opt))}};
   go(barG,KF.bar);go(up,KF.up);go(legs,KF.lg);go(tor,KF.tor);go(arms,KF.arm);go($i("hgHands"),KF.arm);go(hd,KF.hd);go(shorts,KF.sho);go(shd,KF.shd);strp.forEach((e,j)=>go(e,KF.st[j]));
-  LG.forEach((g,j)=>{const L=KF.leg[j];go(g.sk,L.sk);go(g.sh,L.sh);go(g.fs,L.fs);go(g.cap,L.cap);const kn=L.kn.map((v,i)=>({...v,opacity:L.cap[i].opacity*.5}));go(g.sh2,kn);go(g.hl,kn)});
+  LG.forEach((g,j)=>{const L=KF.leg[j];go(g.sk,L.sk);go(g.sh,L.sh);go(g.fs,L.fs);go(g.cap,L.cap);go(g.sh2,L.kn);go(g.hl,L.kn)});
   /* Stange ist über den Nasen: ab jetzt liegt sie vor den Haken */
   at(lipF.animate([{visibility:"visible"},{visibility:"hidden"}],{duration:1,delay:SQ.lift[1]+30,fill:"both",easing:"steps(1,end)"}));
   sp.setAttribute("data-reps",SQ.reps.map(x=>x+"-"+(x+SQ.down+SQ.hold+SQ.up)).join(" "))}
