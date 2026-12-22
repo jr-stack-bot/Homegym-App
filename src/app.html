@@ -4510,6 +4510,7 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
   sp.addEventListener("pointerdown",e=>{e.preventDefault();clearTimeout(t);hide()},{once:true})}
 /*DAILY*/
 /*PLUS*/
+/*LINK*/
 /* ================= BOOT ================= */
 motion319();bench330();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
@@ -4525,6 +4526,7 @@ planMig327(S)&&save();/* 3.27: neuer Plan – Wiederholungsbereich nach Plateau 
 migrate3();/* 3.0: plan position from completed units (idempotent; also runs after a backup import, which reloads) */
 dlyBoot();/* 3.24: S.daily (Morgen-Check, Wasser, Ziele; idempotent, fehlt = leer) + Erinnerung „Handy weg“ planen */
 plusBoot();/* 3.28: S.plus (Kraftziele, Kalender, leichte Woche bei Bedarf; idempotent, fehlt = Standard) + Widget-Tipps übernehmen */
+linkBoot();/* LINK (src/link.js): Auto-Backup, Schlaf/Puls vom Band, Live-Puls */
 applyTheme(curTheme());
 go("home");
 if(!(S.profile&&S.profile.name))openOnboarding();

@@ -110,7 +110,7 @@ async def main():
         man=open(_os.path.join(_REPO,'android','AndroidManifest.xml'),encoding='utf-8').read()
         lay=open(_os.path.join(_REPO,'android','res','layout','widget.xml'),encoding='utf-8').read();strs=open(_os.path.join(_REPO,'android','res','values','strings.xml'),encoding='utf-8').read()
         info=open(_os.path.join(_REPO,'android','res','xml','widget_info.xml'),encoding='utf-8').read()
-        chk(re.search(r'WidgetAction" android:exported="false"',man) and re.search(r'WidgetProvider" android:exported="true"',man) and man.count('APPWIDGET_UPDATE')==1 and man.count('uses-permission')==8 and 'INTERNET' not in man and 'CAMERA' not in man,
+        chk(re.search(r'WidgetAction" android:exported="false"',man) and re.search(r'WidgetProvider" android:exported="true"',man) and man.count('APPWIDGET_UPDATE')==1 and man.count('uses-permission')==12 and 'INTERNET' not in man and 'CAMERA' not in man,
             'Manifest: Widget-Empfänger nur mit APPWIDGET_UPDATE, Tipp-Empfänger nicht exportiert, keine neue Berechtigung (auch keine Kamera), kein Netzwerk')
         noext=all(x not in s for s in (wp,wa_) for x in ('getExtras','getStringExtra','getIntExtra','getIntArrayExtra','super.onReceive'))
         chk('allowed(i.getAction())' in wp and 'allowed(i.getAction())' in wa_ and 'default:' in wp and noext and wp.count('FLAG_IMMUTABLE')>=3 and 'scheduleMidnight' in br and 'refreshAll' in br and '@ Joschy' in wp and '@ Joschy' in wa_,
