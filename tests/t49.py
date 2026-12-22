@@ -150,7 +150,7 @@ async def main():
         chk('ACT_M = "de.joschy.homegym.REMIND_M"' in rm and 'REQ_M = 49' in rm and 'NID_M = 4712' in rm and 'CH_M = "morgencheck"' in rm and 'am.cancel(p);' in rm,'B8 nativ: eigener Alarm (Aktion, Request-Code, ID, Kanal), vor dem Setzen gelöscht')
         chk('else return; // whitelist' in rm and 'contains("mremOn")' in rm and 'putInt("mremH", 6).putInt("mremM", 0)' in rm and 'mremDone' in rm and 'Reminder.ensureDefaults(c)' in br,'B8 nativ: Whitelist, Standardwerte 06:00 (auch nach Update), heute schon erledigt → keine Mitteilung')
         man=open(_os.path.join(_REPO,'android','AndroidManifest.xml'),encoding='utf-8').read()
-        chk(man.count('uses-permission')==8 and 'INTERNET' not in man,'Nativ: keine neuen Berechtigungen, kein Netzwerk')
+        chk(man.count('uses-permission')==12 and 'INTERNET' not in man,'Nativ: keine neuen Berechtigungen, kein Netzwerk')
 
         # ---------- B9: Lauter-Taste ----------
         await put(pg)

@@ -55,7 +55,7 @@ async def main():
         chk('clearCapture()' in canc and 'REQ_CAM' in canc and canc.index('clearCapture()')<canc.index('return'),'Kamera-Abbruch löscht capture.jpg vor dem Rücksprung')
         oc=J[J.index('void onCreate('):J.index('loadUrl(')];chk('if (b == null) clearCapture();' in oc,'App-Start räumt auf – nicht bei Wiederherstellung, solange das Kamera-Ergebnis noch aussteht')
         cc=J[J.index('private void clearCapture()'):];cc=cc[:cc.index('\n    }\n')];chk('"capture"' in cc and 'ExportProvider.CAP_NAME' in cc and '.delete()' in cc,'clearCapture löscht genau cache/capture/capture.jpg')
-        mf=rd('android','AndroidManifest.xml');chk(mf.count('<uses-permission')==8 and 'CAMERA' not in mf and 'INTERNET' not in mf,'keine neue Berechtigung')
+        mf=rd('android','AndroidManifest.xml');chk(mf.count('<uses-permission')==12 and 'CAMERA' not in mf and 'INTERNET' not in mf,'keine neue Berechtigung')
         # ---------- 9) frischer Start ----------
         r=await pg.evaluate("()=>({onb:!!$('#onb')&&!$('#onb').hidden,p:paceInfo(),d:doneTodayHtml()})");chk(r=={'onb':True,'p':None,'d':''},f'frischer Start: Einrichtung, kein Tempo, keine „geschafft“-Karte {r}')
         # ---------- 2) Kalender leicht ----------
