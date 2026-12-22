@@ -1,7 +1,7 @@
 /* ================= COACH · SONNTAGS-RÜCKBLICK · PLATEAU-HILFE · HÄNGE-ZIEL (@ Joschy) =================
    Homegym @ Joschy. Wird von tools/build_html.py an der Stelle des Markers COACH in app.html eingesetzt (nach PLUS, vor BOOT).
    Haken außerhalb dieser Datei: Marker COACH + coachBoot() in app.html, eine Zeile in tools/build_html.py. Alles andere hängt sich hier an
-   vorhandene Funktionen an (Abschnitt HAKEN am Ende). Regeln und Schwellen: /home/claude/v331c/STAND.md.
+   vorhandene Funktionen an (Abschnitt HAKEN am Ende). 
 
    Daten: S.coach = {v:1, off, w:{"JJJJ-MM-TT" (Montag): {t,L:[[Art,Text]],tip,top,m,r,o}}, act:{Gruppe:{m,at,ref,…}}, log:[…], no:{Gruppe:{m,d}}, hang:{on,goal,b0,i0,ev}}
      off   Coach aus = Plateau-Karte und Startseite genau wie 3.29
@@ -18,7 +18,7 @@ function coNorm(c){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);cons
   if(c.off===true)o.off=true;
   if(obj(c.w))for(const k of Object.keys(c.w).filter(k=>validDk(k)&&wdOf(k)===1).sort().slice(-CO.keep)){const x=c.w[k];if(!obj(x))continue;const e={};
     if(num(x.t))e.t=x.t;if(Array.isArray(x.L)){const L=x.L.filter(l=>Array.isArray(l)&&CO_KIND[l[0]]&&typeof l[1]==="string"&&l[1]).slice(0,CO.rows).map(l=>[l[0],l[1].slice(0,400)]);if(L.length)e.L=L}
-    for(const f of["tip","top","lk","sk"])if(typeof x[f]==="string"&&x[f])e[f]=x[f].slice(0,40);if(obj(x.m)&&CO_MET[x.m.k]&&num(x.m.v))e.m={k:x.m.k,v:x.m.v};if(x.r===true)e.r=true;for(const f of["o","oa"])if(x[f]==="krank"||x[f]==="urlaub")e[f]=x[f];if(Object.keys(e).length)o.w[k]=e}
+    for(const f of["tip","top","lk","sk","gd"])if(typeof x[f]==="string"&&x[f])e[f]=x[f].slice(0,40);if(obj(x.m)&&CO_MET[x.m.k]&&num(x.m.v))e.m={k:x.m.k,v:x.m.v};if(x.r===true)e.r=true;for(const f of["o","oa"])if(x[f]==="krank"||x[f]==="urlaub")e[f]=x[f];if(Object.keys(e).length)o.w[k]=e}
   const okG=g=>!!(CO_G[g]||EX[g]);
   const mea=x=>{if(!obj(x)||!CO_M[x.m]||!coIso(x.at))return null;const e={m:x.m,at:x.at};for(const f of["ref","sl"])if(num(x[f])&&x[f]>0)e[f]=x[f];if(Array.isArray(x.rr)&&x.rr.length===2&&x.rr.every(v=>Number.isInteger(v)&&v>0&&v<=60)&&x.rr[0]<=x.rr[1])e.rr=x.rr.slice();if(x.m==="range"&&!e.rr)return null;
     if(typeof x.to==="string"&&EX[x.to])e.to=x.to;if(x.m==="variant"&&!e.to)return null;return e};
@@ -95,7 +95,7 @@ function coPropose(g,now){now=now||Date.now();if(!coOn()||dlOn(curWeek()))return
   if(I.hard>=2)add("back",`Auffällig: ${I.hard} der letzten 3 Einheiten waren hart und unter dem Ziel.`);
   if(I.mk!=null&&I.mk>=3.5)add("setm",`Auffällig: viel Muskelkater (Ø ${f1(I.mk)} von 5) in den letzten 3 Wochen.`);
   if(I.mg&&I.sets>18)add("setm",`Auffällig: rund ${Math.round(I.sets)} Sätze pro Woche für diese Muskelgruppe – das ist viel.`);
-  if(I.mg&&I.sets<6)add("setp",`Auffällig: nur rund ${Math.round(I.sets)} Sätze pro Woche für diese Muskelgruppe.`);
+  if(I.mg&&I.sets<(main?6:4))add("setp",`Auffällig: nur rund ${Math.round(I.sets)} Sätze pro Woche für diese Muskelgruppe.`);
   const calm="Kein klarer Grund in deinen Daten. Dann hilft oft ein neuer Reiz.";add(main?"range":"variant",calm);add("range",calm);add("back",calm);add("setp",calm);add("variant",calm);
   const h=L.find(([m])=>can[m]&&!used.has(m));if(!h)return null;const[m,why]=h;const p={g,m,why,F,ex:x.ex,ref:Math.round(avg([...F.P,...F.L].map(x=>x.v))*100)/100};
   if(m==="range")p.rr=coAltRange(g,x);if(m==="variant")p.to=va;if(m==="step")p.st=st-x.w;if(m==="sleep")p.sl=Math.round(I.sl*10)/10;p.what=coWhat(p);return p}
@@ -202,23 +202,25 @@ const coEnd=ws=>dT(dkShift(ws,7))-8*36e5;/* Montag 04:00: Nacht zählt zum Vorta
 const CO_ILL=/(?<!nicht (mehr )?)(?<!un)\b(krank(heit)?|erk[äa]ltet|erk[äa]ltung|grippe|fieber|infekt)\b/i,CO_HOL=/\b(urlaub|verreist|ferienhaus)\b/i,CO_SH=/schulter/i,CO_PAIN=/(zwick|schmerz|tut weh|zieht|sticht|gereizt)/i,CO_NOPAIN=/(kein\w* schmerz|schmerzfrei|zwickt nicht|wieder gut)/i;
 /* Messwerte: Vergleich „Tipp geholfen?“ – [Wert(ctx) (null = nicht zu beurteilen), Richtung, Mindest-Unterschied, Name, Text(Wert)] */
 const coH=v=>"Ø "+fH(Math.round(v*10)/10),coN=v=>v?`${v}×`:"kein Mal";
-const CO_MET={sl:[c=>c.nSl>=4?c.sl:null,1,.2,"Schlaf",coH],slT:[c=>c.slT,1,.25,"Schlaf vor Trainingstagen",coH],sd:[c=>c.sd,-1,.2,"Schwankung im Schlaf",v=>f1(v)+" h"],bt:[c=>c.nBt>=3?c.bt:null,1,.15,"pünktliche Abende",v=>Math.round(v*100)+" %"],
-  wa:[c=>c.nWa>=4?c.wa:null,1,.7,"Wasser pro Tag",v=>`Ø ${f1(v)} Gläser`],waT:[c=>c.waT,1,.7,"Wasser an Trainingstagen",v=>`Ø ${f1(v)} Gläser`],n:[c=>c.n,1,1,"Einheiten",v=>String(v)],ck:[c=>c.nCk,1,2,"Morgen-Checks",v=>String(v)],we:[c=>c.nWe,1,1,"Wiegen",v=>v?"erledigt":"offen"],kg:[c=>0,1,1,"Gewicht",v=>""],
+const CO_MET={sl:[c=>c.nSl>=4?c.sl:null,1,.4,"Schlaf",coH],slT:[c=>c.slT,1,.5,"Schlaf vor Trainingstagen",coH],sd:[c=>c.sd,-1,.3,"Schwankung im Schlaf",v=>f1(v)+" h"],bt:[c=>c.nBt>=3?c.bt:null,1,.25,"pünktliche Abende",v=>Math.round(v*100)+" %"],
+  wa:[c=>c.nWa>=4?c.wa:null,1,1,"Wasser pro Tag",v=>`Ø ${f1(v)} Gläser`],waT:[c=>c.waT,1,1,"Wasser an Trainingstagen",v=>`Ø ${f1(v)} Gläser`],n:[c=>c.n,1,1,"Einheiten",v=>String(v)],ck:[c=>c.nCk,1,2,"Morgen-Checks",v=>String(v)],we:[c=>c.nWe,1,1,"Wiegen",v=>v?"erledigt":"offen"],kg:[c=>0,1,1,"Gewicht",v=>""],
   ea:[c=>c.easy,-1,.15,"Übungen mit „leicht“",v=>Math.round(v*100)+" %"],ef:[c=>c.nEx>=4?c.rated:null,1,.2,"bewertete Übungen",v=>Math.round(v*100)+" %"],lt:[c=>c.n?c.late:null,-1,1,"spätes Training",coN],ms:[c=>c.nArm,1,1,"Messung",v=>v?"erledigt":"offen"],ht:[c=>c.nHt,1,1,"Hang-Test",v=>v?"erledigt":"offen"],hp:[c=>c.nHp?1:0,1,1,"Hang-Pause",v=>v?"gemacht":"nicht gemacht"],
-  mk:[c=>c.nMk>=4?c.mk:null,-1,.3,"Muskelkater",v=>"Ø "+f1(v)],pa:[c=>c.pa,1,15,"Pausen bei Hauptübungen",v=>`etwa ${Math.round(v/5)*5} s`],du:[c=>c.du,-1,4,"Dauer",v=>`Ø ${Math.round(v)} Min.`],bb:[c=>c.n>1?c.back2:null,-1,1,"Krafttage ohne Ruhetag dazwischen",coN],yo:[c=>c.nYo,1,1,"Yoga",coN],wu:[c=>c.norm.length?c.wuMiss:null,-1,1,"Einheiten ohne Aufwärmsätze",v=>String(v)],arm:[c=>c.n?c.arm:null,1,2,"Sätze für die Arme",v=>String(v)],hm:[c=>c.norm.length?c.nHard:null,-1,1,"Hauptübungen unter dem Ziel",v=>String(v)],vr:[c=>c.n?Math.min(1,c.newEx):null,1,1,"neue Übung",v=>v?"dabei":"keine"]};
+  mk:[c=>c.nMk>=4?c.mk:null,-1,.5,"Muskelkater",v=>"Ø "+f1(v)],pa:[c=>c.pa,1,15,"Pausen bei Hauptübungen",v=>`etwa ${Math.round(v/5)*5} s`],du:[c=>c.du,-1,4,"Dauer",v=>`Ø ${Math.round(v)} Min.`],bb:[c=>c.n>1?c.back2:null,-1,1,"Krafttage ohne Ruhetag dazwischen",coN],yo:[c=>c.nYo,1,1,"Yoga",coN],wu:[c=>c.norm.length?c.wuMiss:null,-1,1,"Einheiten ohne Aufwärmsätze",v=>String(v)],arm:[c=>c.n?c.arm:null,1,2,"Sätze für die Arme",v=>String(v)],hm:[c=>c.norm.length?c.nHard:null,-1,1,"Hauptübungen unter dem Ziel",v=>String(v)],vr:[c=>c.n?Math.min(1,c.newEx):null,1,1,"neue Übung",v=>v?"dabei":"keine"]};
 const coMed=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null};
+/* Gewichtstrend für den Rückblick: Gerade über 8 Wochen, erst ab 5 Wiegungen über mindestens 4 Wochen. 4 Wochen allein schwanken zu stark (Wasser, Essen). */
+function coTrend(B,at){const P=B.map(b=>({t:dT(b.d)/DAYMS,v:+b.kg})).filter(p=>p.t>=at/DAYMS-56.5);if(P.length<5||P[P.length-1].t-P[0].t<27.5)return null;const mt=avg(P.map(p=>p.t)),mv=avg(P.map(p=>p.v));let a=0,b=0;for(const p of P){a+=(p.t-mt)*(p.v-mv);b+=(p.t-mt)**2}return b?a/b*30.44:null}
 /* alles, was die Regeln brauchen: Woche ws (Montag), Stand asOf */
-function coCtx(ws,now){now=now||Date.now();const end=coEnd(ws);const at=Math.min(now,end-1);const days=[];for(let i=0;i<7;i++)days.push(dkShift(ws,i));const lastD=days[6];const D=dly().days;const C={ws,at,days,live:now<end,cur:now-end<2.2*DAYMS};
+function coCtx(ws,now){now=now||Date.now();const end=coEnd(ws);const at=Math.min(now,end-1);const days=[];for(let i=0;i<7;i++)days.push(dkShift(ws,i));const lastD=days[6];const D=dly().days;const pw=co().w[dkShift(ws,-7)];const C={ws,at,days,wasOff:!!(pw&&(pw.o||pw.oa)),live:now<end,cur:now-end<2.2*DAYMS};
   const H=S.history.filter(h=>hOk(h)&&coT(h)<=at).sort((a,b)=>coT(a)-coT(b));const W=H.filter(h=>{const k=nightDay(h.date);return k>=ws&&k<=lastD});const cnt=k=>H.filter(h=>{const d=nightDay(h.date);return d>=k&&d<dkShift(k,7)}).length;
   Object.assign(C,{H,W,n:W.length,goal:S.settings.goal||3,prev:[1,2,3,4,5].map(i=>cnt(dkShift(ws,-7*i)))});C.need=C.goal>=3?C.goal-1:C.goal;C.started=H.length>0&&coWs(coT(H[0]))<ws;
-  C.light=W.length>0&&W.every(h=>h.deload||h.lite);C.anyLight=W.some(h=>h.deload);C.norm=W.filter(coNormal);C.gap=H.length>W.length&&W.length?(coT(W[0])-coT(H[H.length-W.length-1]))/DAYMS:0;C.since=H.length?(at-coT(H[H.length-1]))/DAYMS:null;
+  C.light=W.length>0&&W.every(h=>h.deload||h.lite);C.anyLight=W.some(h=>h.deload);{const P=H.filter(h=>{const k=nightDay(h.date);return k>=dkShift(ws,-7)&&k<ws});C.light2=P.length>0&&P.every(h=>h.deload)}C.norm=W.filter(coNormal);C.gap=H.length>W.length&&W.length?(coT(W[0])-coT(H[H.length-W.length-1]))/DAYMS:0;C.since=H.length?(at-coT(H[H.length-1]))/DAYMS:null;
   const E=days.map(k=>D[k]).filter(Boolean),P=days.map(k=>D[dkShift(k,-7)]).filter(Boolean);const col=(L,f)=>L.filter(e=>e[f]!=null).map(e=>e[f]);
   const sl=col(E,"sl"),en=col(E,"en"),mk=col(E,"mk"),wa=col(E,"wa").filter(v=>v>0),bt=E.filter(e=>typeof e.bt==="boolean").map(e=>e.bt?1:0);
   Object.assign(C,{nCk:E.filter(dlyFull).length,nSl:sl.length,sl:avg(sl),nEn:en.length,en:avg(en),nMk:mk.length,mk:avg(mk),nWa:wa.length,wa:avg(wa),nBt:bt.length,bt:avg(bt),pSl:col(P,"sl").length>=4?avg(col(P,"sl")):null});
-  C.sLow=sl.filter(v=>v<6.5).length;C.sd=sl.length>=5?Math.sqrt(avg(sl.map(v=>(v-C.sl)**2))):null;C.waOk=days.filter(k=>D[k]&&D[k].wa>0&&D[k].wa>=(sesByDay()[k]||D[k].td?dlyCfg().glassT:dlyCfg().glass)).length;
+  C.sLow=sl.filter(v=>v<6.5).length;C.sMin=sl.length?Math.min(...sl):null;C.sd=sl.length>=5?Math.sqrt(avg(sl.map(v=>(v-C.sl)**2))):null;C.waOk=days.filter(k=>D[k]&&D[k].wa>0&&D[k].wa>=(sesByDay()[k]||D[k].td?dlyCfg().glassT:dlyCfg().glass)).length;
   const T=new Set(W.map(h=>nightDay(h.date)));const tS=days.filter(k=>T.has(k)&&D[k]&&D[k].sl!=null).map(k=>D[k].sl);C.slT=tS.length>=2?avg(tS):null;const tW=days.filter(k=>T.has(k)&&D[k]&&D[k].wa>0).map(k=>D[k].wa);C.waT=tW.length>=2?avg(tW):null;
   C.back2=[...T].filter(k=>T.has(dkShift(k,1))).length;C.late=W.filter(h=>{const d=new Date(h.date),m=d.getHours()*60+d.getMinutes();return m>=LATE.min||m<LATE.night}).length;
-  const NT=[...days.map(k=>D[k]&&D[k].note),...W.map(h=>h.note)].filter(Boolean);const man=co().w[ws]&&co().w[ws].o;C.off=man||(W.length<C.need?NT.some(n=>CO_ILL.test(n))?"krank":NT.some(n=>CO_HOL.test(n))?"urlaub":null:null);C.sh=NT.some(n=>CO_SH.test(n)&&CO_PAIN.test(n)&&!CO_NOPAIN.test(n));
+  const NT=[...days.map(k=>D[k]&&D[k].note),...W.map(h=>h.note)].filter(Boolean);const man=co().w[ws]&&co().w[ws].o;C.off=man||(W.length<C.need?NT.some(n=>CO_ILL.test(n))?"krank":NT.some(n=>CO_HOL.test(n))?"urlaub":null:null);const shN=n=>!!n&&CO_SH.test(n)&&CO_PAIN.test(n)&&!CO_NOPAIN.test(n);C.sh=NT.some(shN);/* Schulter-Notiz in den letzten 5 Wochen: keine Tipps zum Hängen */C.shR=C.sh||[...Array(28)].some((_,i)=>D[dkShift(ws,-1-i)]&&shN(D[dkShift(ws,-1-i)].note))||H.some(h=>coT(h)>at-35*DAYMS&&shN(h.note));
   const LG=C.norm.flatMap(h=>h.log.filter(l=>l&&EX[l.ex]&&Array.isArray(l.sets)));const rat=LG.filter(l=>CAT[l.ex]!=="cardio");const ef=rat.filter(l=>effOf(l));C.nEx=rat.length;C.nEff=ef.length;C.rated=rat.length?ef.length/rat.length:null;const ea=ef.filter(l=>!techBreak(l.ex));C.easy=ea.length>=4?ea.filter(l=>l.eff==="easy").length/ea.length:null;
   C.sets=W.reduce((a,h)=>a+h.log.reduce((b,l)=>b+(l&&Array.isArray(l.sets)?l.sets.filter(sDone).length:0),0),0);C.arm=0;for(const h of W)if(!h.deload)for(const l of h.log)if(l&&["bizeps","trizeps"].includes(mgOf(l.ex)))C.arm+=l.sets.filter(sDone).length;
   C.hard=C.norm.map(h=>({h,l:h.log.find(l=>l&&EX[l.ex])})).filter(x=>d2Hard(x.h)&&coG(x.l.ex));C.nHard=C.hard.length;C.plans=[...new Set(W.filter(h=>DAYS.includes(h.plan)).map(h=>h.plan))].sort();
@@ -226,7 +228,7 @@ function coCtx(ws,now){now=now||Date.now();const end=coEnd(ws);const at=Math.min
   const pa=[];for(const h of C.norm){const l=h.log[0];if(!l||!CO_G[coG(l.ex)])continue;const s=l.sets.filter(s=>typeof s.at==="number");for(let i=1;i<s.length;i++){const d=(s[i].at-s[i-1].at)/1000-35;if(d>10&&d<900)pa.push(d)}}C.pa=pa.length>=3?coMed(pa):null;
   C.wuMiss=C.norm.filter(h=>h.log[0]&&EX[h.log[0].ex]&&EX[h.log[0].ex].type==="bar"&&Math.max(0,...h.log[0].sets.map(s=>+s.w||0))>(+S.settings.bar||20)+20&&!(h.warmup&&h.warmup.length)).length;
   const before=H.slice(0,H.length-W.length);const old=new Set(before.flatMap(h=>h.log.map(l=>l&&l.ex)));C.newEx=W.flatMap(h=>h.log.map(l=>l&&l.ex)).filter(k=>EX[k]&&!old.has(k)).length;
-  const B=bodyList().filter(b=>b.d<=lastD);C.nWe=B.filter(b=>b.d>=ws).length?1:0;C.lastWe=B.length?(dT(lastD)-dT(B[B.length-1].d))/DAYMS:null;C.kg=B.length?+B[B.length-1].kg:null;const r=wTrend(at);const nB=B.filter(b=>dT(b.d)>=at-28*DAYMS).length;C.tr=r.ok&&nB>=3?r.slope:null;
+  const B=bodyList().filter(b=>b.d<=lastD);C.nWe=B.filter(b=>b.d>=ws).length?1:0;C.lastWe=B.length?(dT(lastD)-dT(B[B.length-1].d))/DAYMS:null;C.kg=B.length?+B[B.length-1].kg:null;C.tr=coTrend(B,at);
   const M=(S.meas||[]).filter(x=>x.d<=lastD&&x.arm!=null);C.nArm=M.some(x=>x.d>=ws)?1:0;C.lastArm=M.length?(dT(lastD)-dT(M[M.length-1].d))/DAYMS:null;C.armD=C.nArm&&M.length>1?M[M.length-1].arm-M[M.length-2].arm:null;C.armV=M.length?M[M.length-1].arm:null;
   const HT=hgS().tests.filter(x=>x.d<=lastD);const hw=HT.filter(x=>x.d>=ws);C.nHt=hw.length;C.ht=hw.length?hw[hw.length-1].s:null;const hb=HT.filter(x=>x.d<ws);C.htB=hb.length?Math.max(...hb.map(x=>x.s)):null;C.nHp=hgS().pauses.filter(x=>x.d>=ws&&x.d<=lastD).reduce((a,x)=>a+x.n,0);
   const AU=appUnitsByDay();C.nYo=days.reduce((a,k)=>a+(AU[k]||[]).filter(x=>x.art==="yoga").length+actList(k).filter(x=>x.k==="yoga").length,0);C.nKa=days.reduce((a,k)=>a+(AU[k]||[]).filter(x=>x.art!=="yoga").length+actList(k).filter(x=>x.k==="kampf").length,0);
@@ -241,6 +243,9 @@ function coCtx(ws,now){now=now||Date.now();const end=coEnd(ws);const at=Math.min
   for(const g in CO_G){const R=coSeries(g,at);const x=R[R.length-1];if(!x||nightDay(x.h.date)<ws)continue;const p=R.slice(-4,-1).filter(y=>y.seg===x.seg);if(p.length>=2&&x.v<avg(p.map(y=>y.v))*.955)C.down.push({g,d:1-x.v/avg(p.map(y=>y.v))})}
   C.pr.sort((a,b)=>b.m-a.m||b.v/b.b-a.v/a.b);C.more.sort((a,b)=>b.m-a.m||b.p-a.p);
   C.flat=C.light||C.off?[]:Object.keys(CO_G).map(g=>coFlat(g,at)).filter(F=>F&&nightDay(F.L[2].h.date)>=ws);
+  if(C.cur)C.flat=C.flat.filter(F=>!coAct(F.g));/* läuft schon eine Maßnahme, steht sie in einer eigenen Zeile */
+  C.flat.sort((a,b)=>C.cur?(coPropose(b.g)?1:0)-(coPropose(a.g)?1:0):0);
+  C.hard=C.hard.filter(x=>!C.pr.some(p=>p.g===coG(x.l.ex)));C.nHard=C.hard.length;
   {const f=new Set(C.flat.map(F=>F.g));C.pr=C.pr.filter(p=>!f.has(p.g));C.more=C.more.filter(p=>!f.has(p.g))}/* nie „Fortschritt“ und „Plateau“ zur selben Übung */
   C.wk=(()=>{let k=C.n>=C.goal?1:0;if(k)for(const v of[...Array(20)].map((_,i)=>cnt(dkShift(ws,-7*(i+1))))){if(v>=C.goal)k++;else break}return k})();
   C.nx=C.cur?{d:nextUnit(),b:prog().block,name:dayDef(prog().block,nextUnit()).name.split(" · ").pop()}:null;
@@ -260,7 +265,7 @@ function coLinks(C){const D=dly().days,from=dkey(C.at-90*DAYMS),to=dkey(C.at);co
 const coUp=s=>s.charAt(0).toUpperCase()+s.slice(1);
 /* Feststellungen: [id, Thema, Priorität, Text(ctx) oder ""] – je Rückblick höchstens eine gute und eine, die stockt */
 const CO_GOOD=[
-  ["g_leicht","kraft",96,c=>c.light&&c.anyLight?"Leichte Woche wie geplant gemacht. Gewichte vergleiche ich erst wieder danach.":""],
+  ["g_leicht","kraft",96,c=>c.light&&c.anyLight?c.light2?`Weiter leicht mit ${c.plans.join(", ")||"einer Einheit"}, so wie der Plan es vorsieht.`:"Leichte Woche wie geplant gemacht. Gewichte vergleiche ich erst wieder danach.":""],
   ["g_zurueck","einheiten",94,c=>c.gap>=14&&!c.light?`Wieder drin: erste Einheit nach ${Math.floor(c.gap)} Tagen Pause.`:""],
   ["g_hangbest","haengen",92,c=>c.ht!=null&&c.htB!=null&&c.ht>c.htB?`Hang-Test: ${c.ht} s frei gehangen, bisher waren es ${c.htB} s.`:""],
   ["g_pr","kraft",90,c=>{const p=c.pr[0];return p?`${EX[p.ex].n}: geschätztes 1RM ${coKg(p.v)}, bisher ${coKg(p.b)}.${c.pr.length>1?` Dazu ${c.pr.length-1} weitere${c.pr.length===2?"r":""} Bestwert${c.pr.length===2?"":"e"}.`:""}`:""}],
@@ -268,9 +273,9 @@ const CO_GOOD=[
   ["g_arm","arme",85,c=>c.armD!=null&&c.armD>=.3?`Oberarm ${f1(c.armV)} cm, ${f1(c.armD)} cm mehr als bei der letzten Messung.`:""],
   ["g_serie","einheiten",74,c=>c.wk>=3&&c.wk%2===1?`${c.wk} Wochen in Folge dein Ziel von ${c.goal} Einheiten geschafft.`:""],
   ["g_schlafplus","schlaf",72,c=>c.pSl!=null&&c.nSl>=4&&c.sl-c.pSl>=.4?`Mehr Schlaf: Ø ${fH(Math.round(c.sl*10)/10)} statt ${fH(Math.round(c.pSl*10)/10)} in der Vorwoche.`:""],
-  ["g_schlaf","schlaf",64,c=>c.nSl>=4&&c.sl>=7?`Ø ${fH(Math.round(c.sl*10)/10)} Schlaf – das reicht für gute Erholung.`:""],
+  ["g_schlaf","schlaf",64,c=>c.nSl>=4&&c.sl>=7?`Ø ${fH(Math.round(c.sl*10)/10)} Schlaf – so darf es bleiben.`:""],
   ["g_ziel","einheiten",66,c=>c.n>=c.goal?`${c.n} Einheiten, dein Wochenziel ist geschafft.`:""],
-  ["g_gewicht","gewicht",62,c=>c.tr!=null&&c.kg<dlyCfg().gLo&&c.tr>=dlyCfg().rate*.6&&c.tr<=dlyCfg().rate*1.5?`Gewicht steigt im geplanten Tempo: ${fSign(Math.round(c.tr*10)/10,"kg")} pro Monat, jetzt ${coKg(c.kg)}.`:c.tr!=null&&c.kg>=dlyCfg().gLo&&c.kg<=dlyCfg().gHi?`Gewicht im Ziel: ${coKg(c.kg)}.`:""],
+  ["g_gewicht","gewicht",62,c=>c.tr!=null&&c.kg<dlyCfg().gLo&&c.tr>=dlyCfg().rate*.6&&c.tr<=dlyCfg().rate*1.5?`Gewicht steigt im geplanten Tempo: ${fSign(Math.round(c.tr*10)/10,"kg")} pro Monat (letzte 8 Wochen), jetzt ${coKg(c.kg)}.`:c.tr!=null&&c.kg>=dlyCfg().gLo&&c.kg<=dlyCfg().gHi?`Gewicht im Ziel: ${coKg(c.kg)}.`:""],
   ["g_wasser","wasser",58,c=>c.nWa>=5&&c.waOk>=5?`An ${c.waOk} Tagen das Wasserziel geschafft.`:""],
   ["g_arme","arme",50,c=>c.arm>=12&&!c.light?`${c.arm} Sätze für Bizeps und Trizeps – gut für die Arme.`:""],
   ["g_beides","einheiten",48,c=>c.n>=2&&c.nKa>=1?`${c.n} Krafteinheiten und ${c.nKa}× Kampfsport in einer Woche.`:""],
@@ -278,16 +283,16 @@ const CO_GOOD=[
   ["g_n","einheiten",30,c=>c.n>=c.need?`${c.n} ${c.n===1?"Einheit":"Einheiten"} mit ${c.sets} Sätzen gemacht.`:""]];
 const CO_STUCK=[
   ["s_flat","kraft",90,c=>{const F=c.flat[0];return F?`${coName(F.g)}: seit 3 vergleichbaren Einheiten kein Fortschritt.`:""}],
-  ["s_null","einheiten",88,c=>c.n===0&&c.started?`Kein Training diese Woche${c.prev[0]===0?", das ist die zweite in Folge":""}.`:""],
+  ["s_null","einheiten",88,c=>c.n===0&&c.started?c.wasOff?"Noch kein Training seit der Pause.":`Kein Training diese Woche${c.prev[0]===0?", wie schon in der Woche davor":""}.`:""],
   ["s_hart","kraft",80,c=>c.nHard?`${coName(coG(c.hard[0].l.ex))} war hart und unter dem Ziel.`:""],
   ["s_down","kraft",78,c=>c.down.length&&!c.flat.length?`${coName(c.down[0].g)} lag ${Math.round(c.down[0].d*100)} % unter den letzten Einheiten. Ein schwacher Tag ist normal.`:""],
   ["s_wenig","einheiten",76,c=>c.n>0&&c.n<c.need&&c.started?`Nur ${c.n} ${c.n===1?"Einheit":"Einheiten"}, dein Ziel sind ${c.goal}.`:""],
-  ["s_schlaf","schlaf",74,c=>c.nSl>=4&&c.sl<6.5?`Wenig Schlaf: ${c.sLow} von ${c.nSl} Nächten unter 6,5 h.`:""],
+  ["s_schlaf","schlaf",74,c=>c.nSl>=4&&c.sl<6.5?c.sLow*2>=c.nSl?`Wenig Schlaf: ${c.sLow} von ${c.nSl} Nächten unter 6,5 h.`:`Schlaf knapp: im Schnitt unter 6,5 h, die kürzeste Nacht hatte ${fH(c.sMin)}.`:""],
   ["s_energie","schlaf",60,c=>c.nEn>=4&&c.en<=2.4?`Energie niedrig: Ø ${f1(c.en)} von 5.`:""],
   ["s_kater","erholung",62,c=>c.nMk>=4&&c.mk>=3.5?`Viel Muskelkater: Ø ${f1(c.mk)} von 5.`:""],
-  ["s_wasser","wasser",56,c=>c.nWa>=4&&c.waOk<=Math.min(2,c.nWa/2)?`Wasser: Ø ${f1(c.wa)} Gläser, das Ziel an ${c.waOk} von ${c.nWa} Tagen geschafft.`:""],
-  ["s_leicht","gewicht",58,c=>c.tr!=null&&c.kg<dlyCfg().gLo&&c.tr<dlyCfg().rate*.4?`Gewicht: ${fSign(Math.round(c.tr*10)/10,"kg")} pro Monat, geplant sind +${f1(dlyCfg().rate)} kg.`:""],
-  ["s_schnell","gewicht",54,c=>c.tr!=null&&c.tr>dlyCfg().rate*1.8&&c.kg>=dlyCfg().gLo-2?`Gewicht steigt schneller als geplant: ${fSign(Math.round(c.tr*10)/10,"kg")} pro Monat.`:""],
+  ["s_wasser","wasser",56,c=>c.nWa>=4&&c.wa<dlyCfg().glass*.9&&c.waOk<=Math.min(2,c.nWa/2)?`Wasser: Ø ${f1(c.wa)} Gläser, das Ziel an ${c.waOk?`${c.waOk} von ${c.nWa} Tagen`:"keinem Tag"} geschafft.`:""],
+  ["s_leicht","gewicht",58,c=>c.tr!=null&&c.kg<dlyCfg().gLo&&c.tr<dlyCfg().rate*.4?`Gewicht: ${fSign(Math.round(c.tr*10)/10,"kg")} pro Monat (letzte 8 Wochen), geplant sind +${f1(dlyCfg().rate)} kg.`:""],
+  ["s_schnell","gewicht",54,c=>c.tr!=null&&c.tr>dlyCfg().rate*1.8&&c.kg>=dlyCfg().gLo-2?`Gewicht steigt schneller als geplant: ${fSign(Math.round(c.tr*10)/10,"kg")} pro Monat (letzte 8 Wochen).`:""],
   ["s_ruhe","erholung",52,c=>c.back2?`Zwei Krafttage direkt hintereinander${c.back2>1?`, das ${c.back2}×`:""}.`:""],
   ["s_daten","daten",45,c=>c.nCk<3&&(c.started||c.n)?`Zu Schlaf und Energie kann ich wenig sagen: ${c.nCk?`nur ${c.nCk} Morgen-Check${c.nCk===1?"":"s"}`:"kein Morgen-Check"} diese Woche.`:""],
   ["s_lang","zeit",42,c=>c.du!=null&&c.du>=80?`Die Einheiten dauerten im Schnitt ${Math.round(c.du)} Minuten.`:""]];
@@ -308,31 +313,31 @@ const CO_TIPS=[
   {id:"t_puenktlich",th:"schlaf",p:c=>c.nBt>=3&&c.bt<.5?70:0,t:c=>`Plane drei Abende mit Licht aus um ${dlyCfg().bed} Uhr. Diese Woche hat es an ${Math.round(c.bt*c.nBt)} von ${c.nBt} Abenden geklappt.`,k:"pünktlich ins Bett",m:"bt"},
   {id:"t_rhythmus",th:"schlaf",p:c=>c.sd!=null&&c.sd>=1.1?57:0,t:c=>"Halte die Aufstehzeit auch am Wochenende höchstens eine Stunde später. Dein Schlaf schwankt stark von Nacht zu Nacht.",k:"gleichmäßiger Schlaf",m:"sd"},
   {id:"t_spaet",th:"schlaf",p:c=>c.late>=1&&c.nSl>=4&&c.sl<6.8?60:0,t:c=>"Fang eine Einheit spätestens um 19 Uhr an, damit nach dem Training Zeit zum Runterkommen bleibt.",k:"früher trainieren",m:"lt"},
-  {id:"t_hart",th:"kraft",p:c=>c.nHard&&!c.flat.length?64:0,t:c=>`Nimm ${coBei(coG(c.hard[0].l.ex))} genau das vorgeschlagene Gewicht, nicht mehr, und hol im ersten Satz eine Wiederholung mehr als diesmal.`,k:"vorgeschlagenes Gewicht nehmen",m:"hm"},
+  {id:"t_hart",th:"kraft",p:c=>c.nHard&&!c.flat.length&&!(c.nx&&c.nx.b===4&&dlAuto(4))?64:0,t:c=>`Nimm ${coBei(coG(c.hard[0].l.ex))} höchstens das vorgeschlagene Gewicht. Erst wenn alle Sätze im Ziel sind, kommt mehr drauf.`,k:"vorgeschlagenes Gewicht nehmen",m:"hm"},
   {id:"t_versagen",th:"kraft",p:c=>c.easy!=null&&c.easy>=.5?63:0,t:c=>`Geh in den letzten Sätzen wirklich bis zum Muskelversagen. ${Math.round(c.easy*100)} % der bewerteten Übungen waren „leicht“.`,k:"näher ans Versagen",m:"ea"},
   {id:"t_pausen",th:"kraft",p:c=>c.pa!=null&&c.pa<100?59:0,t:c=>"Nimm dir bei der Hauptübung volle 2 Minuten Pause zwischen den Sätzen. Mit mehr Pause schaffst du mehr Wiederholungen.",k:"längere Pausen",m:"pa"},
   {id:"t_aufwaermen",th:"kraft",p:c=>c.wuMiss>=2?56:0,t:c=>"Mach vor der Hauptübung die Aufwärmsätze aus der App mit. Sie dauern rund 4 Minuten und machen den ersten Arbeitssatz besser.",k:"Aufwärmsätze mitmachen",m:"wu"},
-  {id:"t_trinken",th:"wasser",p:c=>c.nWa>=4&&c.waOk<=c.nWa/2?62:0,t:c=>"Stell morgens eine 0,5-l-Flasche an deinen Arbeitsplatz und trink sie bis zum Mittag leer.",k:"Flasche am Arbeitsplatz",m:"wa"},
+  {id:"t_trinken",th:"wasser",p:c=>c.nWa>=4&&c.wa<dlyCfg().glass*.9&&c.waOk<=c.nWa/2?62:0,t:c=>"Stell morgens eine 0,5-l-Flasche an deinen Arbeitsplatz und trink sie bis zum Mittag leer.",k:"Flasche am Arbeitsplatz",m:"wa"},
   {id:"t_trinkenT",th:"wasser",p:c=>c.waT!=null&&c.waT<dlyCfg().glassT*.75?55:0,t:c=>"Trink an Trainingstagen eine Flasche (0,5 l) in den zwei Stunden vor dem Training und eine währenddessen.",k:"mehr trinken an Trainingstagen",m:"waT"},
-  {id:"t_trinkenE",th:"wasser",p:c=>c.nWa>=4&&c.waOk<=c.nWa/2?48:0,t:c=>"Trink zu jeder Mahlzeit ein großes Glas Wasser. Das sind drei Gläser, ohne dass du daran denken musst.",k:"Glas zu jeder Mahlzeit",m:"wa"},
-  {id:"t_essen",th:"gewicht",p:c=>c.tr!=null&&c.kg<dlyCfg().gLo&&c.tr<dlyCfg().rate*.4?65:0,t:c=>"Iss abends eine Portion mehr von dem, was es ohnehin gibt: ein Löffel Reis und eine Kelle Linsen oder Curry extra.",k:"eine Portion mehr",m:"kg"},
+  {id:"t_trinkenE",th:"wasser",p:c=>c.nWa>=4&&c.wa<dlyCfg().glass*.9&&c.waOk<=c.nWa/2?48:0,t:c=>"Trink zu jeder Mahlzeit ein großes Glas Wasser. Das sind drei Gläser, ohne dass du daran denken musst.",k:"Glas zu jeder Mahlzeit",m:"wa"},
+  {id:"t_essen",th:"gewicht",p:c=>c.tr!=null&&c.kg<dlyCfg().gLo&&c.tr<dlyCfg().rate*.4?65:0,t:c=>"Iss abends eine Portion mehr von dem, was es ohnehin gibt: zum Beispiel ein großer Löffel Reis, Nudeln oder Kartoffeln extra.",k:"eine Portion mehr",m:"kg"},
   {id:"t_snack",th:"gewicht",p:c=>c.tr!=null&&c.kg<dlyCfg().gLo&&c.tr<dlyCfg().rate*.4?58:0,t:c=>"Nimm dir für den Nachmittag eine feste Zwischenmahlzeit mit, zum Beispiel Brot mit Ei oder Joghurt mit Nüssen.",k:"feste Zwischenmahlzeit",m:"kg"},
   {id:"t_weniger",th:"gewicht",p:c=>c.tr!=null&&c.tr>dlyCfg().rate*1.8&&c.kg>=dlyCfg().gLo-2?57:0,t:c=>"Lass an trainingsfreien Tagen den Nachschlag weg. So nimmst du etwas langsamer zu.",k:"etwas langsamer zunehmen",m:"kg"},
-  {id:"t_wiegen",th:"gewicht",p:c=>c.lastWe==null||c.lastWe>=13?54:0,t:c=>`Wieg dich am ${WDN[dlyCfg().wDay-1]} direkt nach dem Aufstehen. ${c.lastWe==null?"Bisher fehlt mir dein Gewicht":`Der letzte Wert ist ${Math.round(c.lastWe/7)} Wochen alt`}.`,k:"wiegen",m:"we"},
-  {id:"t_check",th:"daten",p:c=>c.nCk<4?(c.nCk<2?67:50):0,t:c=>"Mach den Morgen-Check an fünf Tagen. Er dauert 20 Sekunden, und ohne ihn kann ich Schlaf und Training nicht vergleichen.",k:"Morgen-Check",m:"ck"},
-  {id:"t_bewerten",th:"daten",p:c=>c.nEx>=5&&c.rated<.5?53:0,t:c=>"Tippe beim letzten Satz auf leicht, passend oder hart. Damit werden die Gewichtsvorschläge genauer.",k:"Sätze bewerten",m:"ef"},
-  {id:"t_messen",th:"arme",p:c=>c.started&&(c.lastArm==null||c.lastArm>=35)?51:0,t:c=>`Miss einmal deinen Oberarm (Verlauf → Körper)${c.lastArm==null?". Nur so siehst du, ob die Arme wachsen":`. Die letzte Messung ist ${Math.round(c.lastArm/7)} Wochen her`}.`,k:"Oberarm messen",m:"ms"},
-  {id:"t_arme",th:"arme",p:c=>c.n>0&&!c.light&&c.arm<6&&c.started?56:0,t:c=>`Lass in der nächsten Woche ${c.plans.includes("B")?"die A-Einheit":"die B-Einheit"} nicht aus. Dort stecken die Sätze für ${c.plans.includes("B")?"den Trizeps":"den Bizeps"}.`,k:"Armsätze mitnehmen",m:"arm"},
+  {id:"t_wiegen",mx:3,th:"gewicht",p:c=>c.lastWe==null||c.lastWe>=13?54:0,t:c=>`Wieg dich am ${WDN[dlyCfg().wDay-1]} direkt nach dem Aufstehen. ${c.lastWe==null?"Bisher fehlt mir dein Gewicht":`Der letzte Wert ist ${Math.round(c.lastWe/7)} Wochen alt`}.`,k:"wiegen",m:"we"},
+  {id:"t_check",mx:4,th:"daten",p:c=>c.nCk<4?(c.nCk<2?67:50):0,t:c=>"Mach den Morgen-Check an fünf Tagen. Er dauert 20 Sekunden, und ohne ihn kann ich Schlaf und Training nicht vergleichen.",k:"Morgen-Check",m:"ck"},
+  {id:"t_bewerten",mx:3,th:"daten",p:c=>c.nEx>=5&&c.rated<.5?53:0,t:c=>"Tippe beim letzten Satz auf leicht, passend oder hart. Damit werden die Gewichtsvorschläge genauer.",k:"Sätze bewerten",m:"ef"},
+  {id:"t_messen",mx:3,th:"arme",p:c=>c.started&&(c.lastArm==null||c.lastArm>=35)?51:0,t:c=>`Miss einmal deinen Oberarm (Verlauf → Körper)${c.lastArm==null?". Nur so siehst du, ob die Arme wachsen":`. Die letzte Messung ist ${Math.round(c.lastArm/7)} Wochen her`}.`,k:"Oberarm messen",m:"ms"},
+  {id:"t_arme",th:"arme",p:c=>c.n>0&&!c.anyLight&&c.arm<6&&c.started&&(!c.plans.includes("A")||!c.plans.includes("B"))?56:0,t:c=>`Plane nächste Woche ${c.plans.includes("B")?"die A-Einheit fest ein. Dort stecken die Sätze für den Trizeps":"die B-Einheit fest ein. Dort stecken die Sätze für den Bizeps"}.`,k:"Armsätze mitnehmen",m:"arm"},
   {id:"t_langsam",th:"arme",p:c=>c.arm>=6&&!c.light?41:0,t:c=>"Lass die Hantel bei den Curls drei Sekunden lang ab, ohne Schwung. Das macht dieselben Sätze für die Arme anstrengender.",k:"Curls langsam ablassen"},
   {id:"t_hangziel",th:"haengen",mx:2,p:c=>c.cur&&canDo("deadhang")&&!hgo()?61:0,t:c=>`Starte das Hänge-Ziel (Startseite → Griffkraft & Hängen → Plan)${hgoBest()!=null?`. Dein Weg beginnt bei deinem Bestwert von ${hgoBest()} s`:""}.`,k:"Hänge-Ziel starten"},
-  {id:"t_hangtest",th:"haengen",p:c=>c.cur&&hgTestDue()&&!(hgo()&&hgoState().paused)?55:0,t:c=>"Mach vor der nächsten B-Einheit den Hang-Test: ein Versuch, so lange es sauber geht.",k:"Hang-Test",m:"ht"},
+  {id:"t_hangtest",mx:3,th:"haengen",p:c=>c.cur&&hgTestDue()&&!(hgo()&&hgoState().paused)?55:0,t:c=>"Mach vor der nächsten B-Einheit den Hang-Test: ein Versuch, so lange es sauber geht.",k:"Hang-Test",m:"ht"},
   {id:"t_hangpause",th:"haengen",p:c=>c.cur&&hgo()&&!hgoState().paused&&!c.nHp?44:0,t:c=>"Mach an einem trainingsfreien Tag eine Hang-Pause: 3 × 10 s, die Füße dürfen helfen.",k:"Hang-Pause",m:"hp"},
   {id:"t_ruhetag",th:"erholung",p:c=>c.back2?60:0,t:c=>"Lass zwischen zwei Krafteinheiten einen Tag frei. An diesem Tag sind Spaziergang oder Yoga völlig in Ordnung.",k:"Ruhetag dazwischen",m:"bb"},
   {id:"t_kampf",th:"erholung",p:c=>c.legKa?58:0,t:c=>"Leg die Beineinheit C nicht auf den Tag nach dem Kampfsport. Tausche im Block lieber mit A oder B.",k:"C nicht nach dem Kampfsport"},
   {id:"t_kater",th:"erholung",p:c=>c.nMk>=4&&c.mk>=3.3?59:0,t:c=>"Nimm bei Muskelkater 4 oder 5 den leichteren Vorschlag der Ampel an, statt normal zu trainieren.",k:"bei Muskelkater leichter",m:"mk"},
   {id:"t_ampel",th:"erholung",p:c=>c.red>=1?61:0,t:c=>"Du hast an einem roten Tag normal trainiert. Nimm beim nächsten roten Tag die leichtere Einheit – sie zählt trotzdem.",k:"rote Ampel ernst nehmen"},
   {id:"t_energie",th:"erholung",p:c=>c.nEn>=4&&c.en<=2.4?58:0,t:c=>"Leg die nächste Krafteinheit auf einen Tag mit Energie 3 oder mehr. Einen Tag schieben ist besser als halb trainieren.",k:"Training auf gute Tage legen"},
-  {id:"t_yoga",th:"erholung",p:c=>c.started&&c.yo3===0?46:0,t:c=>"Mach an einem freien Tag eine Yoga-Einheit aus der App. Das bringt Abwechslung und hält Hüfte und Schultern beweglich.",k:"Yoga am freien Tag",m:"yo"},
+  {id:"t_yoga",mx:3,th:"erholung",p:c=>c.started&&c.yo3===0?46:0,t:c=>"Mach an einem freien Tag eine Yoga-Einheit aus der App. Das bringt Abwechslung und hält Hüfte und Schultern beweglich.",k:"Yoga am freien Tag",m:"yo"},
   {id:"t_leichtw",th:"plan",cd:11,p:c=>c.nx&&c.nx.b===4&&dlAuto(4)&&!c.anyLight?71:0,t:c=>"Als Nächstes kommt die leichte Woche. Bleib bei den 60 %, auch wenn es sich zu leicht anfühlt – danach geht es wieder schwer weiter.",k:"leichte Woche wirklich leicht"},
   {id:"t_nachleicht",th:"plan",cd:11,p:c=>c.light&&c.anyLight&&c.nx&&c.nx.b!==4?64:0,t:c=>`Steig bei ${c.nx.d} (${c.nx.name}) wieder mit dem normalen vorgeschlagenen Gewicht ein. Die leichte Woche ändert daran nichts.`,k:"normal weiter nach der leichten Woche"},
   {id:"t_dauer",th:"zeit",p:c=>c.du!=null&&c.du>=80?54:0,t:c=>"Lass den Bonus am Ende weg, wenn du nach 65 Minuten noch nicht fertig bist. Hauptübungen und Armsätze gehen vor.",k:"Einheit kürzer halten",m:"du"},
@@ -346,24 +351,28 @@ const CO_TIPS=[
 function coNear(c){if(!c.cur)return null;for(const g of["bench","squat","deadlift"]){const goal=plus().goals[g];if(!goal)continue;const p=c.pr.find(x=>x.ex===g);if(p&&p.v<goal&&goal-p.v<=goal*.03)return{g,goal,v:p.v}}return null}
 const CO_TIP=Object.fromEntries(CO_TIPS.map(t=>[t.id,t]));
 /* Tipp wählen: höchste Priorität nach Abzügen. Letzte Woche: gesperrt. 2–6 Wochen her: −45 … −9. Gleiches Thema wie letzte Woche −12, je Nutzung in 12 Wochen −4. */
-function coPickTip(C,past){let best=null;for(const t of CO_TIPS){let p=0;try{p=t.p(C)}catch(e){p=0}if(!p||(past[0]&&past[0].tip===t.id))continue;if(t.cd&&past.slice(0,t.cd).some(x=>x&&x.tip===t.id))continue;if(t.mx&&past.filter(x=>x&&x.tip===t.id).length>=t.mx)continue;if(C.off&&t.th!=="pause"&&t.th!=="schulter")continue;
+const CO_NEED=["t_schlafvor","t_hangziel","t_hangtest","t_hangpause","t_messen","t_trinkenT"];/* sinnlos in einer Woche ganz ohne Training */
+function coPickTip(C,past){let best=null;for(const t of CO_TIPS){let p=0;try{p=t.p(C)}catch(e){p=0}if(C.n===0&&CO_NEED.includes(t.id))p=0;if(C.shR&&t.th==="haengen")p=0;if(!p||(past[0]&&past[0].tip===t.id))continue;if(t.cd&&past.slice(0,t.cd).some(x=>x&&x.tip===t.id))continue;if(t.mx&&past.filter(x=>x&&x.tip===t.id).length>=t.mx)continue;if(C.off&&t.th!=="pause"&&t.th!=="schulter")continue;
     for(let i=1;i<6;i++)if(past[i]&&past[i].tip===t.id){p-=54-9*i;break}p-=4*past.slice(0,12).filter(x=>x&&x.tip===t.id).length;if(past[0]&&past[0].top===t.th&&t.th!=="pause")p-=12;if(!best||p>best.p)best={p,t}}return best&&best.t}
-function coPick(L,C,past,pre,f){let b=null;for(const[id,th,p0,fn]of L){let s="";try{s=fn(C)}catch(e){}if(!s)continue;const p=p0+(pre&&pre===th?30:0)-(past&&past[0]&&past[0].sk===id?35:0)-(past&&past[1]&&past[1].sk===id?12:0);if(f&&!f(id,th))continue;if(!b||p>b.p)b={p,id,th,s}}return b}
-function coCheckLine(C,pw){if(!pw||!pw.tip||!pw.m||C.off||C.light)return"";const t=CO_TIP[pw.tip],M=CO_MET[pw.m.k];if(!t||!M)return"";const q=`„${coUp(t.k)}“`;if(pw.m.k==="kg")return`${q}: Beim Gewicht ist es nach einer Woche zu früh für eine Aussage.`;const v=M[0](C);if(v==null)return`${q}: Dafür fehlen diese Woche die Daten.`;
+const CO_AGAIN=["s_null","s_flat","s_wenig"];/* dürfen zweimal in Folge stehen, weil sie sonst fehlen würden */
+function coPick(L,C,past,pre,f){let b=null;for(const[id,th,p0,fn]of L){let s="";try{s=fn(C)}catch(e){}if(!s)continue;if(past&&past[0]&&past[0].sk===id&&!CO_AGAIN.includes(id))continue;const p=p0+(pre&&pre===th?30:0)-(past&&past[0]&&past[0].sk===id?35:0)-(past&&past[0]&&past[0].gd===id&&!["g_pr","g_hangbest","g_leicht"].includes(id)?25:0)-(past&&past[1]&&past[1].sk===id?12:0);if(f&&!f(id,th))continue;if(!b||p>b.p)b={p,id,th,s}}return b}
+const CO_TRM=["n","hm","ea","ef","pa","arm","vr","wu","bb"];/* Messwerte aus dem Training: in einer leichten Woche nicht vergleichbar */
+function coCheckLine(C,pw){if(!pw||!pw.tip||!pw.m||C.off||(C.light&&CO_TRM.includes(pw.m.k))||(C.wasOff&&C.n===0))return"";const t=CO_TIP[pw.tip],M=CO_MET[pw.m.k];if(!t||!M)return"";const q=`„${coUp(t.k)}“`;if(pw.m.k==="kg")return`${q}: Ob das wirkt, zeigt dein Gewicht erst nach einigen Wochen.`;const v=M[0](C);if(v==null)return`${q}: Dafür fehlen diese Woche die Daten.`;
   const d=(v-pw.m.v)*M[1];const zu=M[4](v),vor=M[4](pw.m.v);if(["we","ms","ht","hp","vr"].includes(pw.m.k))return v?`${q}: Erledigt.`:`${q}: Noch offen.`;const vgl=zu===vor?`${M[3]} weiter ${zu}`:`${M[3]} jetzt ${zu}, vorher ${vor}`;
-  if(d>=M[2]-1e-9)return`${q} hat geklappt: ${vgl}.`;if(d<=-M[2]+1e-9)return`${q} hat nicht geklappt: ${vgl}.`;return`${q} hat noch nichts geändert: ${vgl}.`}
-function coBuild(ws,now,past){const C=coCtx(ws,now);const L=[];const tip=coPickTip(C,past);const act=C.cur?Object.keys(co().act).map(coAct).filter(Boolean)[0]:null;
+  if(d>=M[2]-1e-9)return`${q} – besser geworden: ${vgl}.`;if(d<=-M[2]+1e-9)return`${q} – noch nicht besser: ${vgl}.`;return`${q} – kaum Veränderung: ${vgl}.`}
+function coBuild(ws,now,past){const C=coCtx(ws,now);const L=[];const act=C.cur?Object.keys(co().act).map(coAct).filter(Boolean)[0]:null;
   if(!C.off&&C.n===0&&C.nCk===0&&past[0]&&past[0].oa&&!C.live)C.off=past[0].oa;/* Krankheit/Urlaub läuft weiter, solange gar nichts eingetragen ist */
+  const tip=coPickTip(C,past);
   const base=`${C.n?`${C.n} ${C.n===1?"Einheit":"Einheiten"}`:"Kein Training"}${C.plans.length?` (${C.plans.join(", ")})`:""}${C.n?` · ${C.sets} Sätze`:""}${C.nSl>=3?` · Ø ${fH(Math.round(C.sl*10)/10)} Schlaf`:""}`;
   if(C.off)L.push(["info",`${C.off==="krank"?"Krank":"Urlaub"}: Diese Woche wird nicht bewertet.${C.n?` ${C.n} ${C.n===1?"Einheit":"Einheiten"} hast du trotzdem gemacht.`:""}`]);
   else L.push(["info",base+(C.live?" · Stand jetzt":"")+"."]);
   let g=null,s=null,lk=null;
-  if(!C.off){g=coPick(CO_GOOD,C);s=coPick(CO_STUCK,C,past,tip&&tip.th,(id,th)=>!(C.light&&["kraft","einheiten"].includes(th))&&!(g&&g.th===th&&th!=="kraft")&&!(id==="s_wenig"&&C.live&&C.n>=C.need-1&&C.need>1));
+  if(!C.off){g=coPick(CO_GOOD,C,past);s=coPick(CO_STUCK,C,past,tip&&tip.th,(id,th)=>!(C.light&&["kraft","einheiten"].includes(th))&&!(g&&g.th===th&&th!=="kraft")&&!(id==="s_wenig"&&C.live&&C.n>=C.need-1&&C.need>1));
     if(g&&!(g.id==="g_n"&&s&&s.th==="einheiten"))L.push(["good",g.s]);if(s)L.push(["stuck",s.s]);
     const seen=new Set(past.slice(0,8).map(x=>x&&x.lk).filter(Boolean));lk=coLinks(C).find(([id])=>!seen.has(id))||null;if(lk)L.push(["link",lk[1]]);
     const ck=coCheckLine(C,past[0]);if(ck)L.push(["check",ck]);
     if(act&&!C.light&&L.length<CO.rows-1)L.push(["info",`Maßnahme ${coBei(act.g)} läuft: ${CO_M[act.m]}, ${act.n} von ${CO.hold} Einheiten gemacht.`])}
-  const e={L};if(tip){L.push(["tip",tip.t(C)]);e.tip=tip.id;e.top=tip.th;if(tip.m){const v=CO_MET[tip.m][0](C);if(v!=null)e.m={k:tip.m,v:Math.round(v*100)/100}}}if(lk)e.lk=lk[0];if(s)e.sk=s.id;if(C.off)e.oa=C.off;return e}
+  const e={L};if(tip){L.push(["tip",tip.t(C)]);e.tip=tip.id;e.top=tip.th;if(tip.m){const v=CO_MET[tip.m][0](C);if(v!=null)e.m={k:tip.m,v:Math.round(v*100)/100}}}if(lk)e.lk=lk[0];if(s)e.sk=s.id;if(g)e.gd=g.id;if(C.off)e.oa=C.off;return e}
 /* erste Woche mit Daten */
 function coFirst(){let t=null;for(const h of S.history)if(hOk(h)){const k=coWs(coT(h));if(!t||k<t)t=k}const D=Object.keys(dly().days).sort()[0];if(D){const k=coWs(dT(D));if(!t||k<t)t=k}return t}
 /* Woche, deren Rückblick jetzt ansteht: So ab 17 Uhr die laufende, Mo/Di die letzte */
@@ -377,7 +386,7 @@ function coWeek(ws,now,dep){now=now||Date.now();dep=dep||0;const st=co().w[ws];c
   if(!past[0]&&dep<8&&dkShift(ws,-7)>=F){const p=coWeek(dkShift(ws,-7),now,dep+1);past[0]=p}
   const e=coBuild(ws,now,past);if(!open)CO_RM.m[ws]=e;return e}
 function coStore(now){now=now||Date.now();if(!coOn()||S.session)return null;const ws=coDue(now);const F=coFirst();if(!ws||!F||ws<F)return null;const C=co();const o=C.w[ws]||{};const e=coWeek(ws,now);if(!e)return null;
-  const n={...o,...e,t:o.t||now};for(const f of["tip","top","m","lk","sk","oa"])if(e[f]==null)delete n[f];if(JSON.stringify(n)!==JSON.stringify(o)){C.w[ws]=n;const ks=Object.keys(C.w).sort();while(ks.length>CO.keep)delete C.w[ks.shift()];save()}return ws}
+  const n={...o,...e,t:o.t||now};for(const f of["tip","top","m","lk","sk","gd","oa"])if(e[f]==null)delete n[f];if(JSON.stringify(n)!==JSON.stringify(o)){C.w[ws]=n;const ks=Object.keys(C.w).sort();while(ks.length>CO.keep)delete C.w[ks.shift()];save()}return ws}
 function coRange(ws){const a=new Date(dT(ws)),b=new Date(dT(dkShift(ws,6)));const f=(d,y)=>d.toLocaleDateString("de-DE",{day:"numeric",month:"short",...(y?{year:"numeric"}:{})});return`${f(a)} – ${f(b,b.getFullYear()!==new Date().getFullYear())}`}
 function coLines(e){return`<div class="colist">${e.L.map(([k,t])=>`<div class="coline co-${k}"><span class="label">${CO_KIND[k]}</span><span>${esc(t)}</span></div>`).join("")}</div>`}
 let CO_VIEW=null;
@@ -388,7 +397,7 @@ function coSheet(ws){const last=coDue()||dkShift(coWs(Date.now()),-7);CO_VIEW=ws
      ${few&&recent?`<div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><span class="muted fine">Nicht bewerten, weil:</span><button class="chip" data-coo="krank" aria-pressed="${st.o==="krank"}">Krank</button><button class="chip" data-coo="urlaub" aria-pressed="${st.o==="urlaub"}">Urlaub</button></div>`:""}
      <div class="muted fine">Feste Regeln aus deinen eigenen Daten, nichts geraten. Keine medizinische Aussage.</div></div>`);
     for(const b of document.querySelectorAll("[data-cow]"))b.onclick=()=>{CO_VIEW=dkShift(CO_VIEW,7*(+b.dataset.cow));draw()};
-    for(const b of document.querySelectorAll("[data-coo]"))b.onclick=()=>{const C=co();const w=C.w[k]=C.w[k]||{};const v=b.dataset.coo;if(w.o===v)delete w.o;else w.o=v;const tmp=w.L;delete w.L;const n=coWeek(k);if(n){w.L=n.L;for(const f of["tip","top","m","lk","sk","oa"])if(n[f]!=null)w[f]=n[f];else delete w[f];if(!w.t)w.t=Date.now()}else if(tmp)w.L=tmp;save();draw()}};
+    for(const b of document.querySelectorAll("[data-coo]"))b.onclick=()=>{const C=co();const w=C.w[k]=C.w[k]||{};const v=b.dataset.coo;if(w.o===v)delete w.o;else w.o=v;const tmp=w.L;delete w.L;const n=coWeek(k);if(n){w.L=n.L;for(const f of["tip","top","m","lk","sk","gd","oa"])if(n[f]!=null)w[f]=n[f];else delete w[f];if(!w.t)w.t=Date.now()}else if(tmp)w.L=tmp;save();draw()}};
   draw();const w=co().w[CO_VIEW];if(w&&w.L&&!w.r){w.r=true;save()}}
 /* ---- Startseite: höchstens eine Hinweis-Karte ---- */
 /* Reihenfolge: leichte Woche (D2) / Entlastung → Rückblick (So 17 Uhr–Di, bis gelesen) → Ergebnis einer Maßnahme → Plateau-Vorschlag (nur Hauptübungen) → Backup */
