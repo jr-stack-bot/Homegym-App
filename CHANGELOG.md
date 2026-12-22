@@ -2,11 +2,26 @@
 
 Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 
-**3.x** &nbsp; [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
+**3.x** &nbsp; [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
 
 **2.x** &nbsp; [2.3](#version-23) · [2.2](#version-22) · [2.1](#version-21) · [2.0](#version-20)
 
 **1.x** &nbsp; [1.9](#version-19) · [1.8](#version-18) · [1.7](#version-17) · [1.6](#version-16) · [1.5](#version-15) · [1.4](#version-14) · [1.3](#version-13) · [1.2](#version-12) · [1.1](#version-11) · [1.0](#version-10)
+
+---
+
+## Version 3.31
+Die App sichert von selbst, kennt deinen Schlaf und Puls vom Band und gibt dir sonntags einen kurzen Rückblick. Alles davon ist freiwillig: Ohne deine Zustimmung bleiben Plan, Gewichte und Zeiten genau wie bisher.
+- **Automatisches Backup**:<br>Einmal einen Ordner wählen (Einstellungen → Datensicherung), dann sichert die App nach jedem Training und einmal täglich nach dem Morgen-Check. Die letzten 10 Stände bleiben. Klappt es einmal nicht, steht es auf der Startseite. Fotos sind nie dabei.
+- **Schlaf vom Band**:<br>Der Schlaf der letzten Nacht steht schon als Vorschlag im Morgen-Check. Du kannst ihn immer ändern. Die Daten kommen aus Health Connect (ab Android 14), dafür in Mi Fitness die Verbindung einschalten.
+- **Puls im Training**:<br>Ein Brustgurt oder ein Band, das den Puls per Bluetooth sendet, zeigt ihn live an, mit fünf Zonen (ab Android 12). Ohne Pulsmesser kommt der Puls nach dem Training vom Band dazu. Beides steht danach im Verlauf.
+- **Coach-Rückblick am Sonntag**:<br>Ab 17 Uhr ein paar Zeilen: Was lief gut, was stockt, und genau ein Tipp für die nächste Woche. In der Woche darauf steht dabei, ob es besser geworden ist. Alles nach festen Regeln aus deinen eigenen Daten. Frühere Wochen findest du unter Verlauf → Bericht.
+- **Hilfe bei Stillstand**:<br>Geht es beim Bankdrücken, bei der Kniebeuge oder beim Kreuzheben mehrere Einheiten nicht voran, nennt die App den wahrscheinlichen Grund und schlägt eine Änderung vor. Sie gilt nur, wenn du sie annimmst, höchstens 3 Einheiten lang, und lässt sich zurücknehmen. Danach steht da, ob es geholfen hat.
+- **Ziel fürs Hängen**:<br>In 24 kleinen Stufen zu 60 oder 120 Sekunden frei hängen (Griffkraft & Hängen → Plan). Bei Schmerzen mit einem Tipp pausieren.
+- **Startseite**:<br>Nie mehr als ein Hinweis gleichzeitig, und immer unter dem Start-Knopf. Reihenfolge: leichte Woche, Rückblick, Ergebnis einer Änderung, Backup, Stillstand.
+- **Bank, Kiste und Stuhl**:<br>Bei Hip Thrust, einarmigem Rudern und 37 weiteren Bewegungen ist die Bank jetzt so hell und klar wie beim Bankdrücken, und man sieht, worauf der Körper liegt, sitzt oder sich stützt. Die SZ-Stange hat zwei Scheiben.
+- **Übungsliste**:<br>Nach dem Tipp auf eine Kategorie sind die kleinen Bilder am Ziel sofort da.
+- Für Neugierige: vier neue Berechtigungen (Schlaf und Puls lesen, Bluetooth suchen und verbinden), alle erst beim Einschalten abgefragt, weiter kein Internetzugriff. Backup-Format bleibt 5, Backups aus 3.29 und 3.30 passen in beide Richtungen. Neue Tests t54, t55 und t57. Version 3.31 (versionCode 46).
 
 ---
 

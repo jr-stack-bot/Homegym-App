@@ -1199,7 +1199,7 @@ function boundsOf(def,g,still){const ck=(g||"_")+(still?"s":"");def._bb=def._bb|
   if(g&&typeof animPose==="function"&&typeof cycT==="function"){const st=phaseAt.still;if(still){phaseAt.still=true;try{poses.push(animPose(def,def.tempo[0]*.55,g).o)}catch(e){}}/* still preview: just the frame it shows (no lag tables for the library) */
     else{const T=cycT(def);phaseAt.still=false;for(let i=0;i<48;i++){try{poses.push(animPose(def,(i+.5)/48*T,g).o)}catch(e){}}}phaseAt.still=st}
   for(const o of poses){for(const k in o)if(Array.isArray(o[k])&&o[k].length===2&&typeof o[k][0]==="number")inc(o[k],bndR(k));
-    for(const e of def.eq){if(e.t==="plate"){const p=o[e.at];inc(p?add(p,[0,e.dy||0]):null,(e.r||21)+7)}if(e.t==="db"&&o[e.at]){const X=dbExtent(o,e.at,g,def.view==="front",DB_MAX,e.dir);inc([X[0],X[1]]);inc([X[2],X[3]])}if(e.t==="plate"&&e.ax)for(const k of[-1,1]){const p=o[e.at];if(p)inc(add(p,barAx(k*(e.ax+5))),(e.r||21)*.86+1)}if(e.t==="bar"){inc([-44,-4]);inc([44,20])}if(e.t==="box"){inc([e.x,e.y]);inc([e.x+e.w,e.y])}if(e.t==="band")inc(e.from);if(e.t==="rackbar"){inc(e.at,6);inc([e.at[0],0]);inc([e.at[0]+10,e.at[1]+31])}if(e.t==="bag"){inc([e.x,40]);inc([e.x+34,178]);inc([e.x+17,215])}if(e.t==="tread"){inc([-62,0]);inc([66,0])}if(e.t==="wall"){inc([e.x-8,0]);inc([e.x,190])}if(typeof extraBounds==="function")extraBounds(e,o,inc)}}
+    for(const e of def.eq){if(e.t==="plate"){const p=o[e.at];inc(p?add(p,[0,e.dy||0]):null,(e.r||21)+7)}if(e.t==="db"&&o[e.at]){const X=dbExtent(o,e.at,g,def.view==="front",DB_MAX,e.dir);inc([X[0],X[1]]);inc([X[2],X[3]])}if(axEq(e))for(const k of[-1,1]){const p=o[e.at];if(p)inc(add(p,barAx(k*(e.ax+5))),(e.r||21)*.86+1)}if(e.t==="bar"){inc([-44,-4]);inc([44,20])}if(e.t==="box"){inc([e.x,e.y]);inc([e.x+e.w,e.y])}if(e.t==="band")inc(e.from);if(e.t==="rackbar"){inc(e.at,6);inc([e.at[0],0]);inc([e.at[0]+10,e.at[1]+31])}if(e.t==="bag"){inc([e.x,40]);inc([e.x+34,178]);inc([e.x+17,215])}if(e.t==="tread"){inc([-62,0]);inc([66,0])}if(e.t==="wall"){inc([e.x-8,0]);inc([e.x,190])}if(typeof extraBounds==="function")extraBounds(e,o,inc)}}
   const fl=floorOf(def);if(fl!=null)y0=Math.min(y0,fl);if(def.padT)y1+=def.padT;
   def._bb[ck]={x0,y0,x1,y1};return{x0,y0,x1,y1}}
 /* 3.8 (@ Joschy): Umriss einer Kurzhantel (beide Köpfe) in Figur-Einheiten: Griffmitte wie beim Zeichnen (Faustmitte), Achse wie beim Zeichnen.
@@ -1530,7 +1530,8 @@ function eqKit(ctx,s,mini){
 /* 3.30 (@ Joschy): Flach-/Schrägbank. Polster und Körper liegen in derselben Ebene: erst Liegefläche und Vorderkante, dann Rumpf und Kopf, dann noch einmal
    die Vorderkante (der Körper sinkt etwas ein), davor der nahe Arm und das nahe Bein. Farben mittelhell, damit sie sich in allen Designs vom Hintergrund abheben.
    c = Abstand der Vorderkante von der Körperachse, w = sichtbare Tiefe der Liegefläche, h = Dicke. */
-const BAR_AX=norm2([.88,.4]);const barAx=k=>[BAR_AX[0]*k,-BAR_AX[1]*k];
+const BAR_AX=norm2([.88,.4]);const axEq=e=>!!e.ax&&e.at==="hand"&&(e.t==="plate"||e.t==="ezbar");/* 3.31: Stange längs mit naher und ferner Scheibe, auch SZ-Stange */
+const axPl=e=>e.t==="ezbar"?[10]:ANW.bb?ANW.plates:[20];const barAx=k=>[BAR_AX[0]*k,-BAR_AX[1]*k];
 function benchGeo(e,o){const T=o._torso,F=e.t==="benchF",u=V(T,1),n=V(T+(F?-90:90),1),c=F?13:10.6;const at=(p,k,m)=>[p[0]+u[0]*k+n[0]*m,p[1]+u[1]*k+n[1]*m];const flat=!F&&Math.abs(T-180)<8;const S0=[o.hip[0]+u[0]*L.to,o.hip[1]+u[1]*L.to];/* Bank steht still: Schulterpunkt ohne die Bewegung der Schulterblätter */
   const segs=[{A:at(o.hip,flat?-12:F?-6:2,c),B:at(S0,F?9:31,c),n}];if(!F&&!flat)segs.unshift({A:[o.hip[0]+22,o.hip[1]-11],B:[o.hip[0]-7,o.hip[1]-11],n:[0,-1]});
   return{F,flat,segs,h:7,w:5.5}}
@@ -1540,8 +1541,19 @@ function benchPad(x,e,o,P,R,mini,frontOnly){const G=benchGeo(e,o);for(const g_ o
     const p0=P(A),p1=P(m(A,G.h));const lg=x.createLinearGradient(p0[0],p0[1],p1[0],p1[1]);lg.addColorStop(0,"#778893");lg.addColorStop(.35,"#63727d");lg.addColorStop(1,"#47535c");box(0,G.h,0);x.fillStyle=lg;x.fill();
     const a=P(m([A[0]+l[0]*2,A[1]+l[1]*2],.5)),b=P(m([B[0]-l[0]*2,B[1]-l[1]*2],.5));x.lineCap="round";x.strokeStyle="#c3d0d9";x.lineWidth=Math.max(.8,R(.8));x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
     if(!mini){const c=P(m([A[0]+l[0]*3,A[1]+l[1]*3],G.h*.55)),d=P(m([B[0]-l[0]*3,B[1]-l[1]*3],G.h*.55));x.setLineDash([2,2.4]);x.strokeStyle="rgba(225,235,242,.4)";x.lineWidth=.7;x.beginPath();x.moveTo(c[0],c[1]);x.lineTo(d[0],d[1]);x.stroke();x.setLineDash([])}}}
+const benchSt=(ctx,P,R)=>(A,B,w)=>{const a=P(A),b=P(B);ctx.lineCap="round";ctx.strokeStyle="#5b6872";ctx.lineWidth=R(w);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.strokeStyle="#aab8c2";ctx.lineWidth=Math.max(.7,R(w*.32));ctx.stroke()};
+/* 3.31 (@ Joschy): Bank quer, Kiste, Stuhl, Stufe (t:"box") im selben hellen Look. e.y = Oberkante. Liegefläche und Gestell liegen hinter der Figur,
+   die Vorderkante (boxFront) kommt nach Rumpf und Kopf noch einmal, aber vor dem nahen Arm und Bein: der Körper liegt bzw. sitzt sichtbar darauf. */
+function boxBack(ctx,EQ,e,P,R,mini,f0,fl){const st=benchSt(ctx,P,R),x0=e.x+6,x1=e.x+e.w-6;
+  if(fl!=null)for(const x of[x0,x1])EQ.floorShadow(P([x,f0]),R(12));
+  if(e.y-f0>14){for(const x of[x0,x1])st([x,e.y-6],[x,f0+2.2],3.4);st([x0,f0+9],[x1,f0+9],2.4);for(const x of[x0,x1])st([x-5,f0+1.2],[x+5,f0+1.2],2.6)}
+  const a=[[e.x+2.5,e.y+3.4],[e.x+e.w-2.5,e.y+3.4],[e.x+e.w,e.y-1],[e.x,e.y-1]].map(P);ctx.beginPath();polyPath(ctx,a);ctx.fillStyle="#8798a5";ctx.fill();boxFront(ctx,e,P,R,mini,f0)}
+function boxFront(x,e,P,R,mini,f0){const h=Math.min(7,e.y-f0),A=P([e.x,e.y]),w=R(e.w),H=R(h),r=Math.min(R(2.2),H/2);const lg=x.createLinearGradient(0,A[1],0,A[1]+H);lg.addColorStop(0,"#778893");lg.addColorStop(.35,"#63727d");lg.addColorStop(1,"#47535c");
+  x.fillStyle=lg;x.beginPath();x.moveTo(A[0]+r,A[1]);x.arcTo(A[0]+w,A[1],A[0]+w,A[1]+H,r);x.arcTo(A[0]+w,A[1]+H,A[0],A[1]+H,r);x.arcTo(A[0],A[1]+H,A[0],A[1],r);x.arcTo(A[0],A[1],A[0]+w,A[1],r);x.closePath();x.fill();
+  x.lineCap="round";x.strokeStyle="#c3d0d9";x.lineWidth=Math.max(.8,R(.8));x.beginPath();x.moveTo(A[0]+R(2),A[1]+R(.5));x.lineTo(A[0]+w-R(2),A[1]+R(.5));x.stroke();
+  if(!mini&&h>5){x.setLineDash([2,2.4]);x.strokeStyle="rgba(225,235,242,.4)";x.lineWidth=.7;x.beginPath();x.moveTo(A[0]+R(3),A[1]+H*.55);x.lineTo(A[0]+w-R(3),A[1]+H*.55);x.stroke();x.setLineDash([])}}
 function benchFrame(ctx,EQ,e,o,P,R,fl){const G=benchGeo(e,o),fy=fl!=null?fl:-60,S=G.segs[G.segs.length-1],m=(p,k)=>[p[0]+S.n[0]*k,p[1]+S.n[1]*k];
-  const st=(A,B,w)=>{const a=P(A),b=P(B);ctx.lineCap="round";ctx.strokeStyle="#5b6872";ctx.lineWidth=R(w);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.strokeStyle="#aab8c2";ctx.lineWidth=Math.max(.7,R(w*.32));ctx.stroke()};
+  const st=benchSt(ctx,P,R);
   const dx=S.B[0]-S.A[0],sg=dx<0?-1:1,x0=G.flat?S.A[0]+sg*10:G.F?S.A[0]+4:o.hip[0]+12,x1=S.B[0]-sg*(G.flat?12:8),top=x=>{const k=(x-S.A[0])/(dx||1);return m([x,S.A[1]+(S.B[1]-S.A[1])*k],G.h)[1]};
   const y0=G.flat||G.F?top(x0):o.hip[1]-18,y1=top(x1);if(fl!=null)for(const x of[x0,x1])EQ.floorShadow(P([x,fy]),R(14));
   if(!G.flat)st([x0,fy+7],[x1,fy+7],3);st([x0,y0],[x0,fy+2.4],3.6);st([x1,y1],[x1,fy+2.4],3.6);if(G.flat)st([x0,y0-1.5],[x1,y1-1.5],3);
@@ -1566,8 +1578,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
   if(def.mat&&fl!=null&&typeof drawMat==="function")drawMat(ctx,def,o,P,R,fl,front,tr);
   /* static equipment behind the body */
   for(const e of def.eq){
-    if(e.t==="box"){EQ.frame(P([e.x+6,e.y-6]),P([e.x+6,f0]),R(2.6));EQ.frame(P([e.x+e.w-6,e.y-6]),P([e.x+e.w-6,f0]),R(2.6));EQ.frame(P([e.x+2,f0+1]),P([e.x+12,f0+1]),R(2.2));EQ.frame(P([e.x+e.w-12,f0+1]),P([e.x+e.w-2,f0+1]),R(2.2));
-      EQ.padSeg(P([e.x+3,e.y-3]),P([e.x+e.w-3,e.y-3]),R(7))}
+    if(e.t==="box")boxBack(ctx,EQ,e,P,R,mini,f0,fl);
     if(e.t==="bench"||e.t==="benchF")benchFrame(ctx,EQ,e,o,P,R,fl);
     if(e.t==="bar"){EQ.rod(P([-40,0]),P([40,0]),R(3.6),true);EQ.frame(P([-40,0]),P([-40,18]),R(3.4));EQ.frame(P([40,0]),P([40,18]),R(3.4))}
     if(e.t==="wall"){const A=P([e.x-8,190]),B0=P([e.x,f0]);const lg=ctx.createLinearGradient(A[0],0,B0[0],0);lg.addColorStop(0,ACol(0));lg.addColorStop(1,"rgba(120,150,170,.3)");ctx.fillStyle=lg;ctx.fillRect(A[0],A[1],B0[0]-A[0],B0[1]-A[1]);ctx.strokeStyle="rgba(165,180,192,.55)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(B0[0],A[1]);ctx.lineTo(B0[0],B0[1]);ctx.stroke()}
@@ -1598,8 +1609,11 @@ function drawFig0(ctx,def,o,tr,g,time,c){
   let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;for(const k in o){const v=o[k];if(k.charCodeAt(0)!==95&&Array.isArray(v)&&v.length===2&&typeof v[0]==="number"){const q=P(v);if(q[0]<bx0)bx0=q[0];if(q[0]>bx1)bx1=q[0];if(q[1]<by0)by0=q[1];if(q[1]>by1)by1=q[1]}}
   const bm=R(30)+2;bx0=Math.max(0,Math.floor((bx0-bm)*dpr));by0=Math.max(0,Math.floor((by0-bm)*dpr));const bw=Math.min(c.width,Math.ceil((bx1+bm)*dpr))-bx0,bh=Math.min(c.height,Math.ceil((by1+bm)*dpr))-by0;
   const lay=(x,cv,dx,dy)=>{if(bw>0&&bh>0)x.drawImage(cv,bx0,by0,bw,bh,bx0+dx,by0+dy,bw,bh)};
+  /* SZ-Stange: gewellter Griff (Knick zwischen Hand und Scheibe) */
+  const axRod=(e,k,c1)=>{const h=GP(e.at),q=e.t==="ezbar"?[h,add(h,[barAx(k*5)[0],barAx(k*5)[1]+2.4]),add(h,[barAx(k*10)[0],barAx(k*10)[1]-1.2]),add(h,barAx(k*13)),add(h,barAx(k*e.ax))]:[h,add(h,barAx(k*e.ax))];
+    for(let i=1;i<q.length;i++)EQ.rod(P(q[i-1]),P(q[i]),R(2.7),c1,ANW.bb&&ANW.gold)};
   if(front)drawFront(offB);else drawSide();
-  for(const e of def.eq)if(e.t==="plate"&&e.ax&&e.at==="hand")EQ.plateStack(P(add(GP(e.at),barAx(-e.ax))),e.r||21,ANW.bb?ANW.plates:[20],BAR_AX,1,ANW.bb&&ANW.gold,1);
+  for(const e of def.eq)if(axEq(e))EQ.plateStack(P(add(GP(e.at),barAx(-e.ax))),e.r||21,axPl(e),BAR_AX,1,ANW.bb&&ANW.gold,1);
   /* composite far side, then rim + body */
   if(!front){ctx.save();ctx.setTransform(1,0,0,1,0,0);lay(ctx,c._offF,0,0);ctx.restore()}
   for(const e of def.eq){if(e.t==="band"&&!front)EQ.band(P(e.from),P(o.hand2),.5)}
@@ -1610,14 +1624,14 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     const fc=hd?P(far?add(hd,[face*B.head*.18,-B.head*.22]):hd):null;const rx=hd?R(B.head*(far?1.3:1.08)):0,ry=hd?R(B.head*(far?1.42:1.08)):0;const clip=fc&&Math.hypot(...sub(P(GP(e.at)),fc))<R(D.off+D.th/2+D.rr)+ry;
     if(clip){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,2e4,2e4);ctx.moveTo(fc[0]+rx,fc[1]);ctx.ellipse(fc[0],fc[1],rx,ry,0,0,Math.PI*2,true);ctx.clip("evenodd")}fn();if(clip)ctx.restore()};
   for(const e of def.eq)if(e.t==="db"&&o[e.at]&&(e.at==="hand"||front))dbClip(e,()=>EQ.dumbbell(P(GP(e.at)),false,front?norm2([.18*(o[e.at][0]<0?-1:1),.5]):e.dir?norm2(e.dir):CAM,"far",ANW.db),1);
-  for(const e of def.eq)if(e.t==="plate"&&o[e.at]&&e.at==="hand"){if(e.ax){EQ.rod(P(GP(e.at)),P(add(GP(e.at),barAx(-e.ax))),R(2.7),false,ANW.bb&&ANW.gold);continue}EQ.plate(P(add(GP(e.at),[0,e.dy||0])),e.r||21,CSS[e.c]||CSS["--accent"],CAM,"bar",1,ANW.bb&&ANW.gold)}
+  for(const e of def.eq)if(((e.t==="plate"&&e.at==="hand")||axEq(e))&&o[e.at]){if(e.ax){axRod(e,-1,false);continue}EQ.plate(P(add(GP(e.at),[0,e.dy||0])),e.r||21,CSS[e.c]||CSS["--accent"],CAM,"bar",1,ANW.bb&&ANW.gold)}
   {const rim=c._offR,rx=rim.getContext("2d");rx.setTransform(1,0,0,1,0,0);rx.clearRect(0,0,rim.width,rim.height);rx.globalCompositeOperation="source-over";lay(rx,c._offB,0,0);rx.globalCompositeOperation="source-in";rx.fillStyle=RimC(.9);rx.fillRect(0,0,rim.width,rim.height);rx.globalCompositeOperation="source-over";
     ctx.save();ctx.setTransform(1,0,0,1,0,0);const ro=(mini?.8:1.4)*dpr;
     ctx.globalAlpha=front?.35:.55;lay(ctx,rim,-Ls[0]*ro,Ls[1]*ro);ctx.globalAlpha=1;
     if(!mini){ctx.shadowColor=ACol(.22);ctx.shadowBlur=10*dpr}lay(ctx,c._offB,0,0);ctx.restore()}
   /* near equipment */
   for(const e of def.eq){
-    if(e.t==="plate"&&e.ax&&e.at==="hand"){EQ.rod(P(GP(e.at)),P(add(GP(e.at),barAx(e.ax))),R(2.7),true,ANW.bb&&ANW.gold);continue}/* Scheiben kommen nach der Hand: sie sind näher am Betrachter */
+    if(axEq(e)){axRod(e,1,true);continue}/* Scheiben kommen nach der Hand: sie sind näher am Betrachter */
     if(e.t==="plate"){const rr=e.r||21;const p=add(GP(e.at),[e.at==="back"?-face*rr*.55:0,e.dy||0]);
       /* 2.2: a plate passing the face (overhead press) is drawn behind the head, the face stays visible */
       /* 3.19 (@ Joschy): instead of a round cut-out (dark ring around the head) the head itself is drawn again over the plate */
@@ -1631,14 +1645,14 @@ function drawFig0(ctx,def,o,tr,g,time,c){
       EQ.frame(P([h[0]-3,fl+3]),P([h[0]-1,h[1]-1]),R(2.2));EQ.frame(P([h[0]+3,fl+3]),P([h[0]+1,h[1]-1]),R(2.2))}
     else if(e.t==="bandHands"&&front){EQ.band(P(o.handL),P(o.handR),1,.03)}
     else if(e.t==="bandFront"&&front){EQ.band(P(o.handL),P([0,120]),1,.05);EQ.band(P(o.handR),P([0,120]),1,.05)}
-    else if(!KNOWN_EQ.has(e.t)&&!(typeof EXTRA_EQ_LAYER!=="undefined"&&EXTRA_EQ_LAYER[e.t]==="back")){if(typeof drawExtraEq==="function")drawExtraEq(ctx,e,oG,P,R,fl,front)}
+    else if(!KNOWN_EQ.has(e.t)&&!e.ax&&!(typeof EXTRA_EQ_LAYER!=="undefined"&&EXTRA_EQ_LAYER[e.t]==="back")){if(typeof drawExtraEq==="function")drawExtraEq(ctx,e,oG,P,R,fl,front)}
   }
 
   /* grip hand stays visible in front of a plate */
-  if(!front&&def.eq.some(e=>e.t==="plate"&&(e.at==="hand"||e.at==="back"))){const kit=bodyKit(ctx,tr,g,light,mini,false);const E_=P(o.elbow),H_=P(o.hand);
+  if(!front&&def.eq.some(e=>(e.t==="plate"&&(e.at==="hand"||e.at==="back"))||axEq(e))){const kit=bodyKit(ctx,tr,g,light,mini,false);const E_=P(o.elbow),H_=P(o.hand);
     const u0=norm2(sub(o.sh,o.hip));let nF=[u0[1],-u0[0]];if(def.flip)nF=[-nF[0],-nF[1]];const n=sideDir(E_,H_,[nF[0],-nF[1]]);
     const t0=def.eq.some(e=>e.t==="plate"&&e.at==="back")?.0:.45;kit.limb(E_,H_,B.fa,n,K.skin,t0,1);if(COS)cosFore(ctx,kit,E_,H_,n,t0);if(!(COS&&cosHand(ctx,kit,H_,E_,{m:"grip"},"hand")))drawFist(ctx,kit,H_,E_,g,s,mini,K.skin)}
-  if(!front)for(const e of def.eq)if(e.t==="plate"&&e.ax&&e.at==="hand")EQ.plateStack(P(add(GP(e.at),barAx(e.ax))),e.r||21,ANW.bb?ANW.plates:[20],BAR_AX,1,ANW.bb&&ANW.gold);
+  if(!front)for(const e of def.eq)if(axEq(e))EQ.plateStack(P(add(GP(e.at),barAx(e.ax))),e.r||21,axPl(e),BAR_AX,1,ANW.bb&&ANW.gold);
   /* 3.1 (@ Joschy): muscle definition for the man (side + front), shading only - the outline stays the build */
   function mLine(x,a,c_,b,al,w){x.strokeStyle=`rgba(0,0,0,${al})`;x.lineWidth=Math.max(.6,s*w);x.lineCap="round";x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(c_[0],c_[1],b[0],b[1]);x.stroke()}
   function mGlow(x,p,r,al){const rg=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r);rg.addColorStop(0,`rgba(255,236,214,${al})`);rg.addColorStop(1,"rgba(255,236,214,0)");x.fillStyle=rg;x.beginPath();circ(x,p,r);x.fill()}
@@ -1731,6 +1745,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
     if(COS)cosTorso(x,kit,{ax,nF,u,tp});
     // neck + head
     drawHeadSide(x,kit,nF);if(COS){cosHead(x,kit);x.restore()}
+    for(const e of def.eq)if(e.t==="box"&&!e.nf)boxFront(x,e,P,R,mini,f0);
     if(BN)benchPad(x,BN,o,P,R,mini,1);/* 3.30: vordere Polsterkante vor Rücken und Gesäß, hinter dem nahen Arm und Bein */
     // near leg (casts occlusion on torso/far parts)
     kit.occlude(()=>{const p=kit.limbPts(P(o.hip),P(o.knee),B.th,legSides(o.hip,o.knee,o.ankle).thigh,.42,1);smooth(x,p)},R(1.6),.3);/* 3.19: no dark ring where thigh and pelvis meet */
@@ -2262,13 +2277,24 @@ function animKick(){if(rafOn||!RUN.size||document.hidden)return;rafOn=true;reque
 function loop(now){if(document.hidden||document.body.classList.contains("pip")){rafOn=false;return}
   if(now-animT<ANIM_MS&&now>=animT){requestAnimationFrame(loop);return}animT=now;
   const top=animTop(),t0=performance.now();let more=false;
+  const Q=[];
   for(const c of RUN){if(!c.isConnected){RUN.delete(c);if(ANIM_IO)ANIM_IO.unobserve(c);continue}
-    if(c._still){if(c._done||(ANIM_IO&&!c._in))continue;if(performance.now()-t0>10){more=true;continue}renderCanvas(c,now);continue}
+    if(c._still){if(!c._done&&(!ANIM_IO||c._in||c._pri))Q.push(c);continue}
     if(c._in===false||(top&&!top.contains(c)))continue;more=true;
     if(c._last&&now-c._last>ANIM_GAP&&!reduce)c._t0+=now-c._last;
     if(reduce&&c._last&&now-c._last<ANIM_GAP)continue;/* ohne Bewegung reicht ein Bild ab und zu (Gewicht geändert) */
     c._last=now;renderCanvas(c,now)}
+  /* 3.31 (@ Joschy): Vorschaubilder in der Reihenfolge, in der man sie sieht: erst das Ziel eines Kategorie-Sprungs, dann der Bildschirm, dann der Vorlauf */
+  if(Q.length){if(Q.length>1){const H=innerHeight;for(const c of Q){const b=c.getBoundingClientRect();c._o=(c._pri?0:b.bottom>0&&b.top<H?1e6:2e6)+Math.abs(b.top)}Q.sort((a,b)=>a._o-b._o)}
+    for(const c of Q){if(performance.now()-t0>10&&c!==Q[0]){more=true;break}renderCanvas(c,now);c._pri=0}}
+  if(!more)stillIdle();
   if(more)requestAnimationFrame(loop);else rafOn=false}
+/* Ist alles Sichtbare gezeichnet, kommen die übrigen Vorschaubilder in den Leerlauf-Lücken dran (einmal je Öffnen, danach Ruhe): ein Kategorie-Sprung findet sie dann fertig vor. */
+let idleT=0;
+function stillIdle(){if(idleT||typeof requestIdleCallback!=="function"||document.hidden)return;let any=false;for(const c of RUN)if(c._still&&!c._done&&c.clientWidth){any=true;break}if(!any)return;
+  idleT=requestIdleCallback(d=>{idleT=0;if(document.hidden||animTop())return;for(const c of RUN){if(d.timeRemaining()<8)break;if(c._still&&!c._done&&c.isConnected&&c.clientWidth)renderCanvas(c,performance.now())}stillIdle()})}
+/* Kategorie-Sprung: die Karten am Ziel zuerst zeichnen, noch während die Liste dorthin rollt */
+function stillAt(el){const top=el.getBoundingClientRect().top;let n=0;for(const c of document.querySelectorAll("#v-lib [data-mini]")){const y=c.getBoundingClientRect().top;if(y<top)continue;if(y>top+innerHeight)break;if(!c._done){c._pri=1;n++}}if(n)animKick()}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function animSpd(){const v=S&&S.settings&&+S.settings.animSpd;return v===.75?.75:1}
 /* 3.3: fit box = body bounds + the yoga mat (drawMat sizes the mat from the body bounds bx0/bx1, which stay as they were) */
@@ -3153,7 +3179,7 @@ function renderLib(){
   <div class="row" style="flex-wrap:wrap;gap:6px">${CATS.map(([k,l])=>`<button class="chip" data-cat="${k}">${l}</button>`).join("")}</div>
   ${CATS.map(([k,l])=>{const ks=Object.keys(EX).filter(x=>CAT[x]===k);return`<div class="label" id="cat-${k}" style="margin-top:6px">${l} · ${ks.length}</div>${ks.map(x=>`<button class="libitem${canDo(x)?"":" off"}" data-ex="${x}"><canvas data-mini="${x}"></canvas><span><b>${esc(EX[x].n)}</b><small>${canDo(x)?esc(EX[x].m):"Gerät fehlt: "+esc(missingGear(x).join(", "))}</small></span><span class="sr">${(u=>u.length>3?u.slice(0,3).join(" ")+" …":u.join(" "))(usedInCodes(x))}</span></button>`).join("")}`}).join("")}`;
   for(const c of document.querySelectorAll("[data-mini]"))attachAnim(c,animOf(c.dataset.mini),{still:1,ex:c.dataset.mini});
-  for(const b of document.querySelectorAll("[data-cat]"))b.onclick=()=>{const el=$("#cat-"+b.dataset.cat);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
+  for(const b of document.querySelectorAll("[data-cat]"))b.onclick=()=>{const el=$("#cat-"+b.dataset.cat);if(el){stillAt(el);el.scrollIntoView({behavior:"smooth",block:"start"})}};
   for(const b of document.querySelectorAll("[data-ex]"))b.onclick=()=>openExSheet(b.dataset.ex)}
 
 /* ================= HISTORY ================= */
@@ -3671,7 +3697,9 @@ function motion319(){/* runs at boot, after all modules (kraft, warm, fight, han
   if(AN.bbpushpress){const d=AN.bbpushpress;d.A.neck=0;d.B.neck=4;d.K=[{t:.22,neck:-14,hand:[16,14]},{t:.5,neck:-7,hand:[11.5,34]}]}/* bar in front of the face like the press */}
 /* 3.30 (@ Joschy): Übungen auf der Bank: zweites Bein leicht versetzt (Fuß ebenfalls flach am Boden), unten steht der Unterarm senkrecht,
    die Langhantel liegt längs ihrer Achse (nahe und ferne Scheibe sichtbar). */
-function bench330(){for(const k in AN){const d=AN[k];const e=d.eq&&d.eq.find(e=>e.t==="bench"||e.t==="benchF");if(!e||d.A.thigh2!=null)continue;const t2=e.t==="benchF"?-90:d.A.thigh===-20?-25:-11;
+function bench330(){for(const k of["ezskull","ezcurl"])AN[k].eq=AN[k].eq.map(e=>e.t==="ezbar"?{...e,ax:15,r:17}:e);/* 3.31 */
+  for(const k of["chairdip","chairdipx","jeffcurl"])AN[k].eq=AN[k].eq.map(e=>e.t==="box"?{...e,nf:1}:e);/* Rumpf senkt sich vor der Bank ab: Vorderkante bleibt hinter ihm */
+  for(const k in AN){const d=AN[k];const e=d.eq&&d.eq.find(e=>e.t==="bench"||e.t==="benchF");if(!e||d.A.thigh2!=null)continue;const t2=e.t==="benchF"?-90:d.A.thigh===-20?-25:-11;
     const y=L.th*Math.sin(rad(-d.A.thigh))+L.sh*Math.sin(rad(-d.A.shin)),q=(y-L.th*Math.sin(rad(-t2)))/L.sh,s2=-180+Math.asin(Math.min(1,q))*180/Math.PI;for(const X of[d.A,d.B]){X.thigh2=t2;X.shin2=s2}
     d.eq=d.eq.map(e=>e.t==="plate"&&e.at==="hand"?{...e,ax:17}:e);
     const h=BENCH_B[k];if(h){d.B={...d.B,hand:h[0]};d.K=[{t:.5,hand:h[1]}]}}}

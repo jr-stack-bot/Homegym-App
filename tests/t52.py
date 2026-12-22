@@ -16,7 +16,7 @@ import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
 _SHOTS=_os.environ.get('HOMEGYM_SHOTS','/tmp/homegym-shots-t52/');_os.makedirs(_SHOTS,exist_ok=True)
-import asyncio,subprocess,time,sys,json,re,zipfile,tempfile
+import asyncio,subprocess,time,sys,json,re,zipfile,tempfile,datetime
 from playwright.async_api import async_playwright
 _V=tempfile.mkdtemp(prefix='hg-t52-')
 for v in ['3.27','3.28']:
@@ -177,6 +177,7 @@ async def main():
             q=await page(U);await seed(q,{'block':1,'done':['A'],'today':CHECK});await q.click('#startBtn');await q.click('#wSkipAll');hh=await q.evaluate("[...document.querySelectorAll('.wurow')].map(e=>e.getBoundingClientRect().height)")
             if how=='taste':chk(len(hh)==3 and min(hh)>=43.5,f'Aufwärm-Zeilen ≥ 44 px {hh}')
             PR={'taste':"()=>{hgVolKey('up');hgVolKey('up');hgVolKey('up')}",'knopf':"()=>{for(let i=0;i<3;i++)($('#wuNext')||$('#doneSet')).click();$('#doneSet').click()}",'gemischt':"()=>{$('#wuNext').click();hgVolKey('up');$('#doneSet').click()}"}[how];seq=[]
+            await q.clock.pause_at(datetime.datetime.fromisoformat('2026-12-22T17:45:00+01:00'))  # 3.31: Uhr steht, nur run_for bewegt sie – Last des Testrechners zählt nicht als Zeit zwischen zwei Drücken
             for i in range(3):
                 await q.evaluate(PR);seq.append(await q.evaluate(ST));await q.clock.run_for(600 if i<2 else 1500);await q.evaluate("()=>{hgVolKey('up');$('#doneSet').click()}") if i==2 else None
                 if i<2:await q.clock.run_for(500)
