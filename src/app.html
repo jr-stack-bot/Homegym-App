@@ -362,6 +362,7 @@ input[type=date],input[type=time]{background:rgba(var(--ac),.05);color:var(--fg)
 .hint.tech{border-color:var(--warn)}.hint.tech b{color:var(--warn)}
 /* 3.28 (@ Joschy): Kraftziele, Fortschrittsfotos */
 .goalrow{display:flex;flex-direction:column;gap:5px;padding:6px 0;border-bottom:1px solid var(--line)}.goalrow:last-of-type{border-bottom:0}
+.colist{display:flex;flex-direction:column;gap:10px}.coline{display:flex;flex-direction:column;gap:2px;font-size:14.5px;line-height:1.4;padding-left:10px;border-left:2px solid var(--line2)}.coline .label{font-size:12px}.co-good{border-left-color:var(--good)}.co-stuck{border-left-color:var(--warn)}.co-tip{border-left-color:var(--arc)}.co-tip>span:last-child{color:var(--fg);font-weight:600}#coSheet{display:flex;flex-direction:column;gap:14px}/* COACH-HAKEN */
 .phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.phcell{display:flex;flex-direction:column;gap:3px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--muted);font-size:12px}
 .phcell img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;background:var(--stage)}.phcell[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--ac),.45);color:var(--fg)}
 .phcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phcmp figure{margin:0;display:flex;flex-direction:column;gap:4px}.phcmp img{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--stage)}.phcmp figcaption{font-size:12px;color:var(--muted)}
@@ -3513,7 +3514,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   $("#testSig").onclick=()=>{audio();beep(660,.1);setTimeout(()=>beep(660,.1),400);setTimeout(()=>{beep(990,.45);vib(500)},800)};
   for(const i of document.querySelectorAll("[data-pc]"))i.onchange=()=>{st.plates[i.dataset.pc]=Math.max(0,Math.min(10,parseInt(i.value)||0));save()};
   $("#profForm").onsubmit=e=>{e.preventDefault();const n=$("#profName").value.trim().slice(0,24);if(!n){toast("Bitte einen Namen eingeben");return}S.profile={...(S.profile||{}),name:n};save();toast("Name gespeichert")};
-  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen, laufendes Training und Fortschrittsfotos werden gelöscht.","Alles löschen",()=>{try{localStorage.removeItem(KEY)}catch(e){}try{phWipe()}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;save();go("home");openOnboarding()})}
+  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen, laufendes Training und Fortschrittsfotos werden gelöscht.","Alles löschen",()=>{try{localStorage.removeItem(KEY)}catch(e){}try{phWipe()}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;delete S.coach;/* COACH-HAKEN */save();go("home");openOnboarding()})}
 
 function userName(){return(S.profile&&S.profile.name)||"Sportler"}
 function openOnboarding(){let kg=S.body&&S.body.length?S.body[S.body.length-1].kg:75;let goal=S.settings.goal||3;let fig=S.settings.fig||"mix";
@@ -4455,6 +4456,7 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
   sp.addEventListener("pointerdown",e=>{e.preventDefault();clearTimeout(t);hide()},{once:true})}
 /*DAILY*/
 /*PLUS*/
+/*COACH*/
 /* ================= BOOT ================= */
 motion319();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
@@ -4470,6 +4472,7 @@ planMig327(S)&&save();/* 3.27: neuer Plan – Wiederholungsbereich nach Plateau 
 migrate3();/* 3.0: plan position from completed units (idempotent; also runs after a backup import, which reloads) */
 dlyBoot();/* 3.24: S.daily (Morgen-Check, Wasser, Ziele; idempotent, fehlt = leer) + Erinnerung „Handy weg“ planen */
 plusBoot();/* 3.28: S.plus (Kraftziele, Kalender, leichte Woche bei Bedarf; idempotent, fehlt = Standard) + Widget-Tipps übernehmen */
+coachBoot();/* COACH-HAKEN: S.coach (Rückblick, Maßnahmen, Hänge-Ziel; idempotent, fehlt = nichts aktiv) */
 applyTheme(curTheme());
 go("home");
 if(!(S.profile&&S.profile.name))openOnboarding();

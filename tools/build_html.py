@@ -51,6 +51,9 @@ src = src.replace('/*DAILY*/', daily)  # 3.24: Morgen-Check, Ampel, leichte Woch
 plus_js = open(os.path.join(REPO, 'src', 'plus.js'), encoding='utf-8').read()
 assert src.count('/*PLUS*/') == 1, 'Marker /*PLUS*/ fehlt in app.html'
 src = src.replace('/*PLUS*/', plus_js)  # 3.28: Widget, leichte Woche bei Bedarf, Kraftziele, Bericht als Bild, Fotos, Abend-Hinweis, Kalender
+coach_js = open(os.path.join(REPO, 'src', 'coach.js'), encoding='utf-8').read()
+assert src.count('/*COACH*/') == 1, 'Marker /*COACH*/ fehlt in app.html'
+src = src.replace('/*COACH*/', coach_js)  # COACH-HAKEN: Sonntags-Rückblick, Plateau-Hilfe, Hänge-Ziel
 # 3.21 (@ Joschy): neue JAI-Clips (manifest.json Gruppe "neu321") nur aktivieren, wenn die Datei schon in android/assets/jai liegt
 import json as _json
 _man = _json.load(open(os.path.join(REPO, 'jai', 'manifest.json'), encoding='utf-8'))
