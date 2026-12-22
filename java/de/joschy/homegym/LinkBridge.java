@@ -70,6 +70,6 @@ public class LinkBridge {
     @JavascriptInterface public void hrForget() { HeartRate.forget(c); }
     @JavascriptInterface public void hrStart(String key) { HeartRate.start(c, key == null ? "" : key); }
     @JavascriptInterface public void hrStop() { HeartRate.stop(c); }
-    @JavascriptInterface public String hrFinish(String key, double from, double to, int max) { return HeartRate.finish(key, (long) from, (long) to, max); }
+    @JavascriptInterface public String hrFinish(String key, double from, double to, int max) { return HeartRate.finish(c, key, (long) from, (long) to, max); }
     @JavascriptInterface public void hrClear() { HeartRate.clear(c); }
 }

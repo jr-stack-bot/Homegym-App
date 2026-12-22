@@ -75,6 +75,20 @@ final class LinkLogic {
         return n <= 0 ? 0 : n > 5 ? 60000L : 1000L << n;
     }
 
+    /** Gesicherte Aufzeichnung lesen: 1. Zeile Kennung, dann „Zeit Wert“. Abgeschnittene/kaputte Zeilen fallen weg. {Zeiten, Werte} oder null (andere Kennung, leer). */
+    static long[][] readRec(java.io.BufferedReader r, String key, int cap) throws java.io.IOException {
+        if (!key.equals(r.readLine())) return null;
+        ArrayList<long[]> l = new ArrayList<long[]>();
+        for (String x; l.size() < cap && (x = r.readLine()) != null; ) {
+            int s = x.indexOf(' ');
+            try { if (s > 0) { long b = Long.parseLong(x.substring(s + 1)); if (b >= 25 && b <= 250) l.add(new long[]{Long.parseLong(x.substring(0, s)), b}); } } catch (NumberFormatException e) { }
+        }
+        if (l.isEmpty()) return null;
+        long[][] o = new long[2][l.size()];
+        for (int i = 0; i < l.size(); i++) { o[0][i] = l.get(i)[0]; o[1][i] = l.get(i)[1]; }
+        return o;
+    }
+
     /* ================= Puls-Zusammenfassung ================= */
     static final int POINTS = 120;
 

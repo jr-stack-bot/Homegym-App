@@ -62,6 +62,7 @@ def quell():
     chk(all('@ Joschy' in t for t in J.values()) and '@ Joschy' in rd('src','link.js') and 'bleiben auf dem Handy' in J['HealthInfoActivity'],'„@ Joschy“ in allen neuen Dateien, Erklärung „bleiben auf dem Handy“')
     chk(all(f'LINK {i}/4' in J['MainActivity'] for i in(1,2,3,4)),'vier markierte Haken in MainActivity')
     chk('insertRecords' not in J['Health'] and 'SDK_INT < 34' in J['Health'] and 'SDK_INT >= 31' in J['HeartRate'],'Health Connect nur lesend ab Android 14, Bluetooth ab Android 12')
+    chk('if (scan == me) { scan = null' in J['HeartRate'] and 'read(k)' in J['HeartRate'][J['HeartRate'].index('static String finish('):],'gescheiterte Suche blockiert das Verbinden nicht; Aufzeichnung übersteht einen App-Neustart vor dem Speichern')
     chk('hrAddr' not in rd('src','link.js') and 'getAddress' not in J['LinkBridge'],'Geräteadresse verlässt die Android-Seite nicht')
 async def main():
     async with async_playwright() as p:
@@ -179,6 +180,10 @@ async def main():
         chk(r==['ble',128,164,[600,900,900,500,100],240,True,0,True],f'Live-Puls gespeichert, Health Connect nicht zusätzlich gefragt {r}')
         await pg.evaluate("(f)=>{__L.fin={...f,s:30,n:20};__L.puAll=null}",FIN);await train('A');await pg.wait_for_timeout(1700)
         r=await pg.evaluate("()=>{const h=S.history[S.history.length-1];return[h.hr||null,__L.log.some(x=>x[0]==='hcPulse'&&x[1]===h.date)]}");chk(r==[None,True],f'nur 30 s Live-Werte: Health Connect übernimmt {r}')
+        # App auf dem Abschluss-Bildschirm neu gestartet: keine laufende Verbindung, die Aufzeichnung kommt trotzdem dazu
+        await pg.evaluate("()=>{startSession('B');const ss=S.session;ss.start=Date.now()-36e5;ss.phase='done';for(const l of ss.log)for(const s of l.sets){s.done=true;s.at=Date.now()-6e5}save()}");await reload(pg)
+        await pg.evaluate("(f)=>{__L.fin=f;__L.log=[];openTrain()}",FIN);await pg.click('#saveS');await pg.wait_for_timeout(100)
+        r=await pg.evaluate("()=>{const h=S.history.pop();save();__L.fin=null;return[h.hr&&h.hr.q,__L.log.some(x=>x[0]==='hrStart'),__L.log.some(x=>x[0]==='hrFinish')]}");chk(r==['ble',False,True],f'Neustart vor dem Speichern: Live-Puls bleibt erhalten {r}')
         await pg.evaluate("()=>openHist(S.history.length-2)");await pg.wait_for_timeout(80);t=await pg.inner_text('#hHr');chk('128' in t and '164' in t and 'zone 5' in t.lower() and 'keine medizinische' in t and await pg.is_visible('#hHr svg'),'Trainingsdetails: Ø, max, Zonen, Verlauf')
         r=await pg.evaluate(MEAS,'#hHr');chk(r==[],f'Details: Maße {r}');await pg.evaluate("$('#hHr').scrollIntoView()");await pg.screenshot(path=_SHOTS+'details.png');await pg.evaluate("closeSheet()")
         # Kampf

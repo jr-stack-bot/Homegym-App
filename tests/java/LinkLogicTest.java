@@ -25,7 +25,9 @@ public class LinkLogicTest {
     static String sleep(LinkLogic.Ses... s) { return LinkLogic.sleep(Arrays.asList(s), D0); }
     static String num(String j, String k) { java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"" + k + "\":(-?[0-9]+)").matcher(j); return m.find() ? m.group(1) : "-"; }
 
-    public static void main(String[] a) {
+    static long[][] rec(String s, String k) throws IOException { return LinkLogic.readRec(new java.io.BufferedReader(new java.io.StringReader(s)), k, 30000); }
+
+    public static void main(String[] a) throws Exception {
         /* ---- Pulspaket ---- */
         eq(LinkLogic.parseHr(b(0, 72)), 72, "8 Bit");
         eq(LinkLogic.parseHr(b(0, 200)), 200, "8 Bit über 127 (ohne Vorzeichen)");
@@ -55,6 +57,10 @@ public class LinkLogicTest {
         eq(LinkLogic.pulse(new long[]{3000, 1000, 1000}, new int[]{110, 90, 90}, 3, 0, 4000, 0, 10000).startsWith("{\"a\":97,\"m\":110,\"n\":2"), true, "unsortiert und doppelt");
         eq(LinkLogic.pulse(new long[]{5}, new int[]{0}, 1, 0, 10, 180, 1000) + LinkLogic.pulse(t, h, 0, 0, 10, 180, 1000) + LinkLogic.pulse(t, h, 9, 10, 10, 0, 1), "", "ohne brauchbare Werte leer");
         eq(num(LinkLogic.pulse(t, h, 3600, 1800000, 3599000, 180, 10000), "a"), "160", "nur der Trainingszeitraum");
+        /* ---- gesicherte Aufzeichnung (App-Neustart) ---- */
+        eq(Arrays.deepToString(rec("t5\n1000 90\n2000 95\n30", "t5")), "[[1000, 2000], [90, 95]]", "Aufzeichnung gelesen, abgeschnittene Zeile fällt weg");
+        eq(Arrays.deepToString(rec("t5\n1000 90\nx y\n2000 999\n 7\n3000 91", "t5")), "[[1000, 3000], [90, 91]]", "kaputte Zeilen fallen weg");
+        eq(rec("t4\n1000 90", "t5") == null && rec("", "t5") == null && rec("t5\n", "t5") == null, true, "anderes Training oder leer: nichts");
         /* ---- Schlaf ---- */
         eq(num(sleep(ses("band", -1.5, 6, st(-1.5, 2, 4), st(2, 2.5, 1), st(2.5, 6, 5))), "m"), "420", "Wachphase zählt nicht (7,5 h im Bett, 7 h Schlaf)");
         eq(num(sleep(ses("band", -1.5, 6)), "m"), "450", "ohne Phasen = Sitzungsdauer");

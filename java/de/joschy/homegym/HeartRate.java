@@ -116,7 +116,10 @@ final class HeartRate {
             app = c;
             uiScan = startScan(c, new ScanCallback() {
                 @Override public void onScanResult(int type, ScanResult r) { add(r); }
-                @Override public void onScanFailed(int code) { uiErr = "scan"; uiScan = false; }
+                @Override public void onScanFailed(int code) {
+                    final ScanCallback me = this;
+                    h().post(new Runnable() { public void run() { if (scan == me) { scan = null; uiErr = "scan"; uiScan = false; h().removeCallbacks(uiEnd); } } }); // „scan“ freigeben, sonst käme keine Verbindung mehr zustande
+                }
             });
             if (!uiScan) uiErr = "scan"; else h().postDelayed(uiEnd, T_UI);
         } });
@@ -323,33 +326,35 @@ final class HeartRate {
         } catch (Throwable t) { }
     }
     private static void load(String k) {
-        synchronized (LOCK) { key = k; cnt = 0; }
-        if (k.length() == 0) return;
-        BufferedReader r = null;
-        try {
-            File f = file(k);
-            if (!f.isFile()) return;
-            r = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"));
-            if (!k.equals(r.readLine())) return;
-            for (String l; (l = r.readLine()) != null; ) {
-                int s = l.indexOf(' ');
-                if (s > 0) record0(Long.parseLong(l.substring(0, s)), Integer.parseInt(l.substring(s + 1)));
-            }
-        } catch (Throwable t) { } finally { if (r != null) try { r.close(); } catch (Throwable t) { } }
-    }
-    private static void record0(long t, int b) {
+        long[][] r = read(k);
         synchronized (LOCK) {
-            if (cnt >= CAP) return;
-            if (cnt == ts.length) { ts = java.util.Arrays.copyOf(ts, cnt * 2); bs = java.util.Arrays.copyOf(bs, cnt * 2); }
-            ts[cnt] = t; bs[cnt++] = b;
+            key = k; cnt = 0;
+            if (r != null) { cnt = r[0].length; ts = java.util.Arrays.copyOf(r[0], Math.max(2048, cnt)); bs = new int[ts.length]; for (int i = 0; i < cnt; i++) bs[i] = (int) r[1][i]; }
         }
     }
-    /** Zusammenfassung des Trainings, "" ohne Werte. */
-    static String finish(String k, long from, long to, int max) {
-        long[] t; int[] b;
+    /** gesicherte Aufzeichnung dieses Trainings: {Zeiten, Werte} oder null */
+    private static long[][] read(String k) {
+        if (k == null || k.length() == 0) return null;
+        try {
+            File f = file(k);
+            if (!f.isFile()) return null;
+            BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"));
+            try { return LinkLogic.readRec(r, k, CAP); } finally { r.close(); }
+        } catch (Throwable t) { return null; }
+    }
+    /** Zusammenfassung des Trainings, "" ohne Werte. Wurde die App auf dem Abschluss-Bildschirm neu gestartet, zählt die gesicherte Datei. */
+    static String finish(Context c, String k, long from, long to, int max) {
+        long[] t = null; int[] b = null;
+        if (k == null || k.length() == 0) return "";
         synchronized (LOCK) {
-            if (k == null || k.length() == 0 || !k.equals(key) || cnt == 0) return "";
-            t = java.util.Arrays.copyOf(ts, cnt); b = java.util.Arrays.copyOf(bs, cnt);
+            if (app == null) app = c;
+            if (k.equals(key) && cnt > 0) { t = java.util.Arrays.copyOf(ts, cnt); b = java.util.Arrays.copyOf(bs, cnt); }
+        }
+        if (t == null) {
+            long[][] r = read(k);
+            if (r == null) return "";
+            t = r[0]; b = new int[t.length];
+            for (int i = 0; i < b.length; i++) b[i] = (int) r[1][i];
         }
         return LinkLogic.pulse(t, b, t.length, from, to, max, 10000);
     }
