@@ -78,13 +78,19 @@ async def main():
         # 3.20 (@ Joschy): a) gegen den eingefrorenen 3.20-Stand: jedes Gelenk jeder Animation (inkl. Kopf/Hals, inkl. der seit 3.0
         # bewusst geänderten Bewegungen) bleibt exakt (Toleranz 1/1000 Einheit). Neue Animationen kommen nur hinzu.
         def far(a,b_):return a is None or abs(a[0]-b_[0])>1e-3 or abs(a[1]-b_[1])>1e-3
-        d320=[(k,q) for k in gr for q in gr[k] if far(gn.get(k,{}).get(q),gr[k][q])]
+        # 3.30 (@ Joschy): Bank-Übungen bewusst geändert – nur diese Gelenke: zweites Bein versetzt (alle), beim Drücken zusätzlich die Armbahn
+        # (Unterarm unten senkrecht; Schulterblatt, Hals und Kopf ziehen minimal nach). Alles andere bleibt auch dort exakt.
+        LEG={'knee2','ankle2','toe2'};ARM=LEG|{'hand','hand2','elbow','elbow2','_gH','_gH2','sh','neck','head','back'}
+        BANK={k:LEG for k in['skull','ezskull','jmpress','tatepress','dbpullover','inclinecurl','chestrow','chestrowhold','inclineyraise','spidercurl']}|{k:ARM for k in['bench','benchpause','dbbench','dbbenchuni','squeezepress','incline','bbincline']}
+        okb=lambda k,q:q in BANK.get(k.split('|')[0],())
+        d320=[(k,q) for k in gr for q in gr[k] if not okb(k,q) and far(gn.get(k,{}).get(q),gr[k][q])]
+        nb={k.split('|')[0] for k in gr for q in gr[k] if okb(k,q) and far(gn.get(k,{}).get(q),gr[k][q])};chk(nb==set(BANK),f'3.30: genau die {len(BANK)} Bank-Übungen sind bewusst geändert {sorted(set(BANK)-nb)}')
         print('Abweichungen gegen den eingefrorenen Stand (3.21):',sorted({k.split('|')[0] for k,q in d320})[:40])
         chk(len(gn)>=len(gr)>=150*2*5 and not d320,f'joints/grip points identical to frozen 3.21: {len(gr)} frames, diffs {len(d320)} {d320[:4]}')
         # b) gegen 3.0: was im 3.20-Stand noch wie 3.0 ist (ohne Kopf/Hals, die seit 3.19 nachziehen), bleibt wie 3.0
         ch30={k.split('|')[0] for k in go for q in go[k] if q not in('neck','head') and gr.get(k,{}).get(q)!=go[k][q]}
         print('seit 3.0 bewusst geändert (laut 3.20-Stand):',len(ch30))
-        diff=[(k,q) for k in go for q in go[k] if k.split('|')[0] not in ch30 and q not in('neck','head') and gn.get(k,{}).get(q)!=go[k][q]]
+        diff=[(k,q) for k in go for q in go[k] if k.split('|')[0] not in ch30 and q not in('neck','head') and not okb(k,q) and gn.get(k,{}).get(q)!=go[k][q]]
         miss=[k for k in go if k in gr and set(go[k])-set(gn.get(k,{}))]
         na=len({k.split('|')[0] for k in gn});print('Animationen im Vergleich:',na)
         chk(na>=624,f'all animations compared ({na}, incl. warm-up and fight)')
