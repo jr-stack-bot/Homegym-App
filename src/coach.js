@@ -345,7 +345,7 @@ const CO_TIPS=[
   {id:"t_ziele",th:"kraft",mx:2,p:c=>c.cur&&c.H.length>=8&&!PLUS_LIFTS.some(k=>plus().goals[k])?43:0,t:c=>"Setz dir ein Kraftziel für eine Hauptübung (Verlauf → Kraft). Dann siehst du, ob du auf Kurs bist.",k:"Kraftziel setzen"},
   {id:"t_neu",th:"abwechslung",p:c=>c.n>=2&&c.H.length>=12&&!c.newEx&&!c.light?42:0,t:c=>"Tausche in der nächsten Einheit eine Nebenübung über „Tauschen“. Das bringt Abwechslung, die Hauptübung bleibt.",k:"eine Nebenübung tauschen",m:"vr"},
   {id:"t_notiz",th:"daten",p:c=>c.n>0?22:0,t:c=>"Schreib nach dem Training einen Satz in die Notiz: Was ging gut, was nicht? Das hilft dir beim nächsten Mal.",k:"Notiz nach dem Training"},
-  {id:"t_technik",th:"kraft",cd:8,p:c=>c.n>0?24:0,t:c=>"Halte bei der Hauptübung die Stange unten eine Sekunde ruhig, bevor du sie bewegst. So bleibt jede Wiederholung vergleichbar.",k:"saubere Wiederholungen"},
+  {id:"t_technik",th:"kraft",cd:8,p:c=>c.n>0?24:0,t:c=>"Mach bei der Hauptübung jede Wiederholung gleich: volle Tiefe, kontrolliert ablassen, kein Abprallen. Nur dann sind die Zahlen vergleichbar.",k:"saubere Wiederholungen"},
   {id:"t_erste",th:"einheiten",p:c=>!c.started&&c.n===0?80:0,t:c=>`Starte mit der ersten Einheit${c.nx?` (${c.nx.d}, ${c.nx.name})`:""}. Nimm lieber zu leichte Gewichte als zu schwere.`,k:"erste Einheit",m:"n"},
   {id:"t_weiter",th:"plan",p:c=>c.n>=c.need?20:0,t:c=>"Ändere nichts. Der Plan läuft, mach die nächsten Einheiten genauso.",k:"weiter wie bisher"}];
 function coNear(c){if(!c.cur)return null;for(const g of["bench","squat","deadlift"]){const goal=plus().goals[g];if(!goal)continue;const p=c.pr.find(x=>x.ex===g);if(p&&p.v<goal&&goal-p.v<=goal*.03)return{g,goal,v:p.v}}return null}
