@@ -148,7 +148,7 @@ async def main():
         r=await pg.evaluate("()=>{const h=S.history[S.history.length-1].hr;__L.log=[];HC.pq={};appResume();return[h.n,__L.log.filter(x=>x[0]==='hcPulse'&&x[1]===S.history[S.history.length-1].date).length]}");chk(r==[60,0],f'unvollständig → vollständiger ersetzt, danach Ruhe {r}')
         r=await pg.evaluate("()=>{const h=S.history[S.history.length-1];const a=JSON.stringify(h.hr);window.hgLink('pulse',{id:h.date,err:'io'});window.hgLink('pulse',{id:'x',a:1,n:9});window.hgLink('pulse',{id:h.date,n:99,a:'x',m:3});return a===JSON.stringify(h.hr)}");chk(r,'kaputte Antworten ändern nichts')
         # ---------- 6) Live-Puls ----------
-        await pg.evaluate("()=>{__L.ble=false;__L.log=[];go('set');$('#hrNew').click()}");await pg.wait_for_timeout(100)
+        await pg.evaluate("()=>{__L.ble=false;__L.log=[];go('set');$('#hrNew').click()}");await pg.wait_for_selector('#sheet h2')
         chk('nicht erlaubt' in await pg.text_content('#sheet') and not await L("L.log.some(x=>x[0]==='hrScan')"),'Bluetooth abgelehnt: Erklärung, keine Suche')
         await pg.evaluate("()=>{closeSheet();__L.ble=true;__L.hr.bt=false;$('#hrNew').click()}");await pg.wait_for_timeout(120);chk(await pg.is_visible('#hrBt'),'Bluetooth aus: Knopf zum Einschalten')
         await pg.click('#hrBt');await pg.wait_for_timeout(150);r=await pg.evaluate("()=>[...document.querySelectorAll('[data-hrp]')].map(b=>b.textContent)");chk(r==['Xiaomi Smart Band 10 Pro','<b>H10</b>'],f'eingeschaltet: Suche läuft, Namen als Text {r}')

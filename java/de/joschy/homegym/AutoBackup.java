@@ -117,7 +117,7 @@ final class AutoBackup {
             put(cr, tmp, data);
             if (!same(cr, tmp, data)) throw new IOException("Prüfung fehlgeschlagen");
             String fin = stem + ".json";
-            try { done = DocumentsContract.renameDocument(cr, tmp, fin); if (done == null) done = tmp; } catch (UnsupportedOperationException e) { done = null; } catch (IllegalArgumentException e) { done = null; }
+            try { done = DocumentsContract.renameDocument(cr, tmp, fin); } catch (UnsupportedOperationException e) { done = null; } catch (IllegalArgumentException e) { done = null; }
             if (done == null) { // Anbieter kann nicht umbenennen: Zieldatei schreiben und ebenso prüfen
                 done = DocumentsContract.createDocument(cr, root, "application/json", fin);
                 if (done == null) throw new IOException("Datei nicht angelegt");

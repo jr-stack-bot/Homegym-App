@@ -304,17 +304,19 @@ final class HeartRate {
         }
         if (SystemClock.elapsedRealtime() - savedAt > 30000) flush();
     }
-    private static File file() { return new File(app.getNoBackupFilesDir(), "puls_lauf.txt"); }
+    /** Kraft („t…“) und Kampf („k…“) getrennt: ein unterbrochenes Training behält seine Werte, auch wenn dazwischen gekämpft wird. */
+    private static File file(String k) { return new File(app.getNoBackupFilesDir(), "puls_" + (k.startsWith("k") ? "k" : "t") + ".txt"); }
     private static void flush() {
         savedAt = SystemClock.elapsedRealtime();
-        StringBuilder o;
+        StringBuilder o; String k;
         synchronized (LOCK) {
             if (app == null || key.length() == 0 || cnt == 0) return;
+            k = key;
             o = new StringBuilder(cnt * 18).append(key).append('\n');
             for (int i = 0; i < cnt; i++) o.append(ts[i]).append(' ').append(bs[i]).append('\n');
         }
         try {
-            File f = file(), n = new File(f.getPath() + ".neu");
+            File f = file(k), n = new File(f.getPath() + ".neu");
             FileOutputStream os = new FileOutputStream(n);
             try { os.write(o.toString().getBytes("UTF-8")); } finally { os.close(); }
             if (!n.renameTo(f)) n.delete();
@@ -325,7 +327,7 @@ final class HeartRate {
         if (k.length() == 0) return;
         BufferedReader r = null;
         try {
-            File f = file();
+            File f = file(k);
             if (!f.isFile()) return;
             r = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"));
             if (!k.equals(r.readLine())) return;
@@ -355,8 +357,9 @@ final class HeartRate {
     static void clear(final Context c) {
         h().post(new Runnable() { public void run() {
             app = c;
-            synchronized (LOCK) { key = ""; cnt = 0; }
-            try { file().delete(); } catch (Throwable t) { }
+            String k;
+            synchronized (LOCK) { k = key; key = ""; cnt = 0; }
+            if (k.length() > 0) try { file(k).delete(); } catch (Throwable t) { }
         } });
     }
 }

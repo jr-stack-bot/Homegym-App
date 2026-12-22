@@ -70,8 +70,8 @@ const hMin=m=>`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")} min`;
 function slbNorm(b){if(!b||typeof b!=="object"||Array.isArray(b))return null;const o={};if(lkInt(b.m,1,1439))o.m=b.m;
   if(o.m&&lkInt(b.s,1,4e12)&&lkInt(b.e,1,4e12)&&b.e>b.s){o.s=b.s;o.e=b.e}if(o.m&&lkInt(b.np,1,1439))o.np=b.np;if(b.p===1)o.p=1;return o.m||o.p?o:null}
 {const _n=dlyNorm;dlyNorm=function(d){const o=_n(d);const D=d&&d.days;if(D)for(const k of Object.keys(o.days)){const b=o.days[k].sl!=null&&D[k]?slbNorm(D[k].slb):null;if(b)o.days[k].slb=b}return o}}
-/* Nacht auf den Tag dk anfragen; höchstens alle 20 s dieselbe */
-function hcAskSleep(dk){if(!hcOn("sleep")||dk>todayKey()||dk<dkShift(todayKey(),-29))return;const n=Date.now();if(HC.q[dk]&&n-HC.q[dk]<2e4)return;HC.q[dk]=n;lkCall("hcSleep",dk)}
+/* Nacht auf den Tag dk anfragen; höchstens alle 3 s dieselbe */
+function hcAskSleep(dk){if(!hcOn("sleep")||dk>todayKey()||dk<dkShift(todayKey(),-29))return;const n=Date.now();if(HC.q[dk]&&n-HC.q[dk]<3e3)return;HC.q[dk]=n;lkCall("hcSleep",dk)}
 LK_ON.sleep=o=>{if(!validDk(o.d)||o.err)return;const b=slbNorm(o);if(!b||!b.m)return;delete b.p;HC.sl[o.d]=b;hcApply(o.d)};
 function hcApply(dk){const b=HC.sl[dk];if(!b)return;
   for(const d of DLY_DRAFTS)if(d&&d.dk===dk){d.slB=b;if(!d.slT)d.sl=slH(b.m)}
@@ -140,7 +140,7 @@ function hrStart(key){if(!lkNat())return;hrSync();if(!hrReady())return;HR.key=ke
 function hrStop(clear){if(!HR.key)return;clearInterval(HR.t);HR.t=null;HR.key="";lkCall("hrStop");if(clear)lkCall("hrClear")}
 function hrTick(){if(document.hidden)return;hrSync();hrPaint()}
 function hrPaint(){const v=hrView(HR.st);const mx=link().mx||0;const z=v.b?hrZone(v.b,mx):0;
-  for(const m of document.querySelectorAll(".hrmini")){m.textContent="♥ "+(v.b||"–");m.style.color=z?HRC[z-1]:"";m.setAttribute("aria-label",v.b?`Puls ${v.b}`:`Puls: ${v.t}`)}
+  for(const m of document.querySelectorAll(".hrmini")){m.innerHTML=`<i style="font-style:normal;color:${z?HRC[z-1]:"var(--red)"}">♥</i> ${v.b||"–"}`;m.setAttribute("aria-label",v.b?`Puls ${v.b}`:`Puls: ${v.t}`)}
   for(const g of document.querySelectorAll(".hrbig")){g.querySelector(".hrn").textContent=v.b||"–";g.querySelector(".hrs").textContent=v.b?(mx?(z?`Zone ${z} · ${HRZ[z-1]}`:"unter Zone 1"):"Maximalpuls einstellen für Zonen"):v.t;
     g.querySelectorAll(".hrz i").forEach((e,i)=>e.classList.toggle("on",i===z-1))}}
 const hrMini=()=>`<span class="hrmini" role="status" aria-live="off">♥ –</span>`;
