@@ -100,12 +100,13 @@ async def main():
         chk(r==[['train'],True,None],f'nach dem Training: genau eine Sicherung, das Training ist drin {r}')
         for code,txt in(('perm','entzogen'),('dir','nicht mehr da'),('full','voll'),('io','nicht schreiben')):
             await pg.evaluate("(c)=>{__L.bkFail=c;abSave('train')}",code);await pg.wait_for_timeout(120)
-            r=await pg.evaluate("()=>{go('home');const h=$('#abHint');const t=h?h.textContent:'';go('set');return[t,$('#abErr')&&$('#abErr').textContent,$('#abPick').textContent]}")
+        # 3.31: Von Sonntag 17 Uhr bis Dienstag geht der Coach-Rückblick vor (höchstens eine Karte), deshalb hier als gelesen markiert
+            r=await pg.evaluate("()=>{coStore();for(const k in co().w)co().w[k].r=true;go('home');const h=$('#abHint');const t=h?h.textContent:'';go('set');return[t,$('#abErr')&&$('#abErr').textContent,$('#abPick').textContent]}")
             chk(txt in r[0] and txt in(r[1] or '') and 'neu' in r[2],f'Fehler „{code}“: dezente Karte auf der Startseite und in den Einstellungen')
-        r=await pg.evaluate("()=>{S.bkLast=new Date(Date.now()-40*864e5).toISOString();__L.bk.last=Date.now()-40*864e5;go('home');const a=[!!$('#abHint'),!!$('#abHint #bkNow'),!!$('#bkHint')];$('#abGo').click();return[...a,TAB]}")
+        r=await pg.evaluate("()=>{S.bkLast=new Date(Date.now()-40*864e5).toISOString();__L.bk.last=Date.now()-40*864e5;coStore();for(const k in co().w)co().w[k].r=true;go('home');const a=[!!$('#abHint'),!!$('#abHint #bkNow'),!!$('#bkHint')];$('#abGo').click();return[...a,TAB]}")
         chk(r==[True,True,False,'set'],f'Fehler und letztes Backup > 28 Tage: Backup von Hand direkt anbieten {r}')
         await pg.evaluate("()=>{__L.bkFail=null;$('#abNow').click()}");await pg.wait_for_timeout(120)
-        r=await pg.evaluate("()=>{go('home');return[!!$('#abHint'),bkDue(),$('#toast').textContent]}");chk(r==[False,False,'Backup gesichert ✓'],f'danach wieder gut: Hinweis weg, keine 28-Tage-Erinnerung {r}')
+        r=await pg.evaluate("()=>{coStore();for(const k in co().w)co().w[k].r=true;go('home');return[!!$('#abHint'),bkDue(),$('#toast').textContent]}");chk(r==[False,False,'Backup gesichert ✓'],f'danach wieder gut: Hinweis weg, keine 28-Tage-Erinnerung {r}')
         await pg.evaluate("()=>{S.bkLast=new Date(Date.now()-40*864e5).toISOString();save();sessionStorage.removeItem('x')}");await reload(pg)
         chk(await pg.evaluate("!bkDue()&&Date.now()-new Date(S.bkLast)<36e5"),'Antwort verpasst (App neu gestartet): Datum wird beim Start nachgeholt')
         r=await pg.evaluate("()=>{const H=S.history,D=S.daily.days,F=S.fight.log;S.history=[];S.daily.days={};S.fight.log=[];const n=__L.log.length;const x=abSave('train');S.history=H;S.daily.days=D;S.fight.log=F;return[x,__L.log.length-n]}");chk(r==[False,0],'leere App verdrängt keine alten Stände')
@@ -207,7 +208,7 @@ async def main():
         # ---------- 8) Größen ----------
         for w,h in((360,640),(360,780),(412,915)):
             c,pg=await ctx(w,h);await pg.evaluate("()=>{Object.assign(__L.hr,{paired:true,perm:true,name:'Xiaomi Smart Band 10 Pro'});Object.assign(__L.hc,{sleep:true,hr:true});__L.bk={set:true,name:'Homegym-Sicherung',last:Date.now(),check:'',err:'dir'}}");await put(pg,json.loads(full));T=f'{w}×{h}: '
-            await pg.evaluate("()=>{delete S.daily.days[todayKey()];DLY_DRAFT=null;go('home');window.hgLink('sleep',{m:403,s:Date.now()-3e7,e:Date.now()-5e6,np:25,d:todayKey()})}");r=await pg.evaluate(MEAS,'#dlyCard,#abHint');chk(r==[],T+f'Morgen-Check und Hinweis {r}')
+            await pg.evaluate("()=>{delete S.daily.days[todayKey()];DLY_DRAFT=null;coStore();for(const k in co().w)co().w[k].r=true;go('home');window.hgLink('sleep',{m:403,s:Date.now()-3e7,e:Date.now()-5e6,np:25,d:todayKey()})}");r=await pg.evaluate(MEAS,'#dlyCard,#abHint');chk(r==[],T+f'Morgen-Check und Hinweis {r}')
             await pg.evaluate("go('set')");r=await pg.evaluate(MEAS,'#abBox,#hcCard,#hrCard');chk(r==[],T+f'Einstellungen {r}')
             await pg.evaluate("startSession('A')");await pg.wait_for_timeout(200);r=await pg.evaluate(MEAS,'#trainInner .hrbig,#trainInner .tbar');v=await pg.evaluate("()=>{const a=$('#trainInner .hrbig').getBoundingClientRect(),n=$('#wNext');n.scrollIntoView({block:'end'});const x=n.getBoundingClientRect();return[Math.round(a.height),x.bottom<=innerHeight+1]}");chk(r==[] and v[0]<=70 and v[1],T+f'Aufwärmen {r} {v}');await pg.screenshot(path=_SHOTS+f'warm_{w}x{h}.png')
             a=await pg.evaluate("()=>{const ss=S.session;ss.phase='work';save();renderTrain();const y=$('#doneSet').getBoundingClientRect(),t=$('#trainInner .tbar').getBoundingClientRect();return[Math.round(y.top),Math.round(t.height)]}");r=await pg.evaluate(MEAS,'#trainInner .tbar');await pg.wait_for_timeout(150);await pg.screenshot(path=_SHOTS+f'satz_{w}x{h}.png')

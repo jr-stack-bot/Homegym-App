@@ -42,6 +42,7 @@ async def main():
         async def put(pg,st):
             async with pg.expect_navigation():await pg.evaluate("(st)=>{window.__hgLock=true;localStorage.setItem(KEY,JSON.stringify(st));location.reload()}",st)
             await pg.wait_for_timeout(500)
+            await pg.wait_for_function("typeof CO_JOB==='undefined'||!CO_JOB.t")  # 3.31: Rückblick wird nach dem Zeichnen in Häppchen gerechnet
         async def seed(pg,o):st=await pg.evaluate(DATA,o);await put(pg,st);return st
         # ---------- 0) Rahmen ----------
         rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read();src=rd('src','coach.js');mf=rd('android','AndroidManifest.xml')

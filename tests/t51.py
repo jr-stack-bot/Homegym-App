@@ -119,8 +119,8 @@ async def main():
         chk('+1 Glas' in lay and 'wg_prog' in lay and '@ Joschy' in strs and 'android:description="@string/wg_desc"' in info and 'updatePeriodMillis="0"' in info and _os.path.isfile(_os.path.join(_REPO,'android','res','drawable-nodpi','wg_preview.png')),'Widget-Layout (+1 Glas, Fortschritt), Beschreibung mit „@ Joschy“, Vorschaubild')
         # ---------- 2) D2 ----------
         st=await pg.evaluate(DATA,{'red':3});await put(pg,st)
-        r=await pg.evaluate("()=>{const I=d2Info();return{show:I.show,red:I.red.length,hard:I.hard.length,card:!!$('#d2Card'),before:$('#d2Card')&&$('#d2Card').nextElementSibling.id,txt:$('#d2Card')?$('#d2Card').innerText:''}}")
-        chk(r['show'] and r['red']==3 and r['card'] and r['before']=='nextCard' and '3 rote Ampel-Tage' in r['txt'] and 'Du entscheidest'.upper() in r['txt'].upper(),f'3 rote Tage in 7 Tagen: Vorschlag über der nächsten Einheit, Joschy entscheidet {r}')
+        r=await pg.evaluate("()=>{const I=d2Info();return{show:I.show,red:I.red.length,hard:I.hard.length,card:!!$('#d2Card'),after:$('#d2Card')&&$('#d2Card').previousElementSibling.id,txt:$('#d2Card')?$('#d2Card').innerText:''}}")
+        chk(r['show'] and r['red']==3 and r['card'] and r['after']=='nextCard' and '3 rote Ampel-Tage' in r['txt'] and 'Du entscheidest'.upper() in r['txt'].upper(),f'3 rote Tage in 7 Tagen: Vorschlag direkt unter der nächsten Einheit, Joschy entscheidet {r}')
         await pg.screenshot(path=_SHOTS+'t51_d2.png')
         await pg.click('#d2Yes');await pg.wait_for_timeout(150)
         r=await pg.evaluate("()=>[S.settings.deload,S.prog.dlLeft,S.plus.d2.yes===todayKey(),!!$('#d2Card'),d2Info().block]")

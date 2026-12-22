@@ -13,6 +13,7 @@
 const CO={win:3,gap:14,span:8,eps:.004,rise:.005,quiet:28,again:84,home:7,help:.01,hold:3,keep:80,sleepLow:6,rows:6};
 const CO_G={bench:{n:"Bankdrücken",b:"beim Bankdrücken",ex:{bench:1,benchpause:.875}},squat:{n:"Kniebeuge",b:"bei der Kniebeuge",ex:{squat:1,pausesquat:.875,frontsquat:.775}},deadlift:{n:"Kreuzheben",b:"beim Kreuzheben",ex:{deadlift:1}}};
 const CO_M={sleep:"Erst Schlaf",back:"10 % zurück und neu aufbauen",step:"Kleinerer Gewichtsschritt",range:"Anderer Wiederholungsbereich",variant:"Variante",setp:"Ein Satz mehr",setm:"Ein Satz weniger"};
+const CO_ND=new Map();const coNd=h=>{let k=CO_ND.get(h.date);if(k===undefined){k=nightDay(h.date);CO_ND.set(h.date,k)}return k};/* Tag je Einheit (4-Uhr-Regel) nur einmal rechnen; geleert mit CO_RM */
 const coIso=v=>typeof v==="string"&&isFinite(new Date(v).getTime());
 function coNorm(c){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);const num=v=>typeof v==="number"&&isFinite(v);const o={v:1,w:{},act:{},log:[],no:{}};if(!obj(c))return o;
   if(c.off===true)o.off=true;
@@ -215,14 +216,14 @@ const coMed=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.floor(
 function coTrend(B,at){const P=B.map(b=>({t:dT(b.d)/DAYMS,v:+b.kg})).filter(p=>p.t>=at/DAYMS-56.5);if(P.length<5||P[P.length-1].t-P[0].t<27.5)return null;const mt=avg(P.map(p=>p.t)),mv=avg(P.map(p=>p.v));let a=0,b=0;for(const p of P){a+=(p.t-mt)*(p.v-mv);b+=(p.t-mt)**2}return b?a/b*30.44:null}
 /* alles, was die Regeln brauchen: Woche ws (Montag), Stand asOf */
 function coCtx(ws,now){now=now||Date.now();const end=coEnd(ws);const at=Math.min(now,end-1);const days=[];for(let i=0;i<7;i++)days.push(dkShift(ws,i));const lastD=days[6];const D=dly().days;const pw=co().w[dkShift(ws,-7)];const C={ws,at,days,wasOff:!!(pw&&(pw.o||pw.oa)),live:now<end,cur:now-end<2.2*DAYMS};
-  const H=S.history.filter(h=>hOk(h)&&coT(h)<=at).sort((a,b)=>coT(a)-coT(b));const W=H.filter(h=>{const k=nightDay(h.date);return k>=ws&&k<=lastD});const cnt=k=>H.filter(h=>{const d=nightDay(h.date);return d>=k&&d<dkShift(k,7)}).length;
+  const H=S.history.filter(h=>hOk(h)&&coT(h)<=at).sort((a,b)=>coT(a)-coT(b));const W=H.filter(h=>{const k=coNd(h);return k>=ws&&k<=lastD});const cnt=k=>H.filter(h=>{const d=coNd(h);return d>=k&&d<dkShift(k,7)}).length;
   Object.assign(C,{H,W,n:W.length,goal:S.settings.goal||3,prev:[1,2,3,4,5].map(i=>cnt(dkShift(ws,-7*i)))});C.need=C.goal>=3?C.goal-1:C.goal;C.started=H.length>0&&coWs(coT(H[0]))<ws;
-  C.light=W.length>0&&W.every(h=>h.deload||h.lite);C.anyLight=W.some(h=>h.deload);{const P=H.filter(h=>{const k=nightDay(h.date);return k>=dkShift(ws,-7)&&k<ws});C.light2=P.length>0&&P.every(h=>h.deload)}C.norm=W.filter(coNormal);C.gap=H.length>W.length&&W.length?(coT(W[0])-coT(H[H.length-W.length-1]))/DAYMS:0;C.since=H.length?(at-coT(H[H.length-1]))/DAYMS:null;
+  C.light=W.length>0&&W.every(h=>h.deload||h.lite);C.anyLight=W.some(h=>h.deload);{const P=H.filter(h=>{const k=coNd(h);return k>=dkShift(ws,-7)&&k<ws});C.light2=P.length>0&&P.every(h=>h.deload)}C.norm=W.filter(coNormal);C.gap=H.length>W.length&&W.length?(coT(W[0])-coT(H[H.length-W.length-1]))/DAYMS:0;C.since=H.length?(at-coT(H[H.length-1]))/DAYMS:null;
   const E=days.map(k=>D[k]).filter(Boolean),P=days.map(k=>D[dkShift(k,-7)]).filter(Boolean);const col=(L,f)=>L.filter(e=>e[f]!=null).map(e=>f==="sl"?coSl(e):e[f]);
   const sl=col(E,"sl"),en=col(E,"en"),mk=col(E,"mk"),wa=col(E,"wa").filter(v=>v>0),bt=E.filter(e=>typeof e.bt==="boolean").map(e=>e.bt?1:0);
   Object.assign(C,{nCk:E.filter(dlyFull).length,nSl:sl.length,sl:avg(sl),nEn:en.length,en:avg(en),nMk:mk.length,mk:avg(mk),nWa:wa.length,wa:avg(wa),nBt:bt.length,bt:avg(bt),pSl:col(P,"sl").length>=4?avg(col(P,"sl")):null});
   C.sLow=sl.filter(v=>v<6.5).length;C.sMin=sl.length?coR1(Math.min(...sl)):null;C.sd=sl.length>=5?Math.sqrt(avg(sl.map(v=>(v-C.sl)**2))):null;C.waOk=days.filter(k=>D[k]&&D[k].wa>0&&D[k].wa>=(sesByDay()[k]||D[k].td?dlyCfg().glassT:dlyCfg().glass)).length;
-  const T=new Set(W.map(h=>nightDay(h.date)));const tS=days.filter(k=>T.has(k)&&D[k]&&D[k].sl!=null).map(k=>coSl(D[k]));C.slT=tS.length>=2?avg(tS):null;const tW=days.filter(k=>T.has(k)&&D[k]&&D[k].wa>0).map(k=>D[k].wa);C.waT=tW.length>=2?avg(tW):null;
+  const T=new Set(W.map(h=>coNd(h)));const tS=days.filter(k=>T.has(k)&&D[k]&&D[k].sl!=null).map(k=>coSl(D[k]));C.slT=tS.length>=2?avg(tS):null;const tW=days.filter(k=>T.has(k)&&D[k]&&D[k].wa>0).map(k=>D[k].wa);C.waT=tW.length>=2?avg(tW):null;
   C.back2=[...T].filter(k=>T.has(dkShift(k,1))).length;C.late=W.filter(h=>{const d=new Date(h.date),m=d.getHours()*60+d.getMinutes();return m>=LATE.min||m<LATE.night}).length;
   const NT=[...days.map(k=>D[k]&&D[k].note),...W.map(h=>h.note)].filter(Boolean);const man=co().w[ws]&&co().w[ws].o;C.off=man||(W.length<C.need?NT.some(n=>CO_ILL.test(n))?"krank":NT.some(n=>CO_HOL.test(n))?"urlaub":null:null);const shN=n=>!!n&&CO_SH.test(n)&&CO_PAIN.test(n)&&!CO_NOPAIN.test(n);C.sh=NT.some(shN);/* Schulter-Notiz in den letzten 5 Wochen: keine Tipps zum Hängen */C.shR=C.sh||[...Array(28)].some((_,i)=>D[dkShift(ws,-1-i)]&&shN(D[dkShift(ws,-1-i)].note))||H.some(h=>coT(h)>at-35*DAYMS&&shN(h.note));
   const LG=C.norm.flatMap(h=>h.log.filter(l=>l&&EX[l.ex]&&Array.isArray(l.sets)));const rat=LG.filter(l=>CAT[l.ex]!=="cardio");const ef=rat.filter(l=>effOf(l));C.nEx=rat.length;C.nEff=ef.length;C.rated=rat.length?ef.length/rat.length:null;const ea=ef.filter(l=>!techBreak(l.ex));C.easy=ea.length>=4?ea.filter(l=>l.eff==="easy").length/ea.length:null;
@@ -237,7 +238,7 @@ function coCtx(ws,now){now=now||Date.now();const end=coEnd(ws);const at=Math.min
   const HT=hgS().tests.filter(x=>x.d<=lastD);const hw=HT.filter(x=>x.d>=ws);C.nHt=hw.length;C.ht=hw.length?hw[hw.length-1].s:null;const hb=HT.filter(x=>x.d<ws);C.htB=hb.length?Math.max(...hb.map(x=>x.s)):null;C.nHp=hgS().pauses.filter(x=>x.d>=ws&&x.d<=lastD).reduce((a,x)=>a+x.n,0);
   const AU=appUnitsByDay();C.nYo=days.reduce((a,k)=>a+(AU[k]||[]).filter(x=>x.art==="yoga").length+actList(k).filter(x=>x.k==="yoga").length,0);C.nKa=days.reduce((a,k)=>a+(AU[k]||[]).filter(x=>x.art!=="yoga").length+actList(k).filter(x=>x.k==="kampf").length,0);
   C.yo3=C.nYo+[1,2].reduce((a,i)=>a+days.reduce((b,k)=>b+(AU[dkShift(k,-7*i)]||[]).filter(x=>x.art==="yoga").length+actList(dkShift(k,-7*i)).filter(x=>x.k==="yoga").length,0),0);
-  C.legKa=W.some(h=>h.plan==="C"&&actList(dkShift(nightDay(h.date),-1)).some(x=>x.k==="kampf"&&x.h>=4));C.red=days.filter(k=>{const a=ampel(D[k],k);return a&&a.l==="r"&&T.has(k)&&W.some(h=>nightDay(h.date)===k&&!h.lite&&!h.deload)}).length;
+  C.legKa=W.some(h=>h.plan==="C"&&actList(dkShift(coNd(h),-1)).some(x=>x.k==="kampf"&&x.h>=4));C.red=days.filter(k=>{const a=ampel(D[k],k);return a&&a.l==="r"&&T.has(k)&&W.some(h=>coNd(h)===k&&!h.lite&&!h.deload)}).length;
   /* Fortschritt: bestes geschätztes 1RM je Übung (wie im Reiter Kraft) und Vergleich mit der letzten gleichen Einheit */
   C.pr=[];C.more=[];C.down=[];for(const h of C.norm)for(const l of h.log){if(!l||!EX[l.ex]||!Array.isArray(l.sets))continue;const g=coG(l.ex);if(!g)continue;const isM=!!CO_G[g]||l.ex==="ohp";
     const pre=H.filter(x=>x!==h&&coT(x)<coT(h)&&coNormal(x));const rb=L=>Math.max(0,...L.sets.map(s=>rmOf(l.ex,s)||0));const now1=rb(l);let was=0,cnt=0;for(const x of pre)for(const y of x.log)if(y&&y.ex===l.ex&&Array.isArray(y.sets)){was=Math.max(was,rb(y));cnt++}
@@ -253,7 +254,7 @@ function coCtx(ws,now){now=now||Date.now();const end=coEnd(ws);const at=Math.min
   {const f=new Set(C.flat.map(F=>F.g));C.pr=C.pr.filter(p=>!f.has(p.g));C.more=C.more.filter(p=>!f.has(p.g))}/* nie „Fortschritt“ und „Plateau“ zur selben Übung */
   C.wk=(()=>{let k=C.n>=C.goal?1:0;if(k)for(const v of[...Array(20)].map((_,i)=>cnt(dkShift(ws,-7*(i+1))))){if(v>=C.goal)k++;else break}return k})();
   C.nx=C.cur?{d:nextUnit(),b:prog().block,name:dayDef(prog().block,nextUnit()).name.split(" · ").pop()}:null;
-  const wd={};for(const h of H)if(coT(h)>at-56*DAYMS){const k=wdOf(nightDay(h.date));wd[k]=(wd[k]||0)+1}C.wd=Object.keys(wd).map(Number).sort((a,b)=>wd[b]-wd[a]||a-b).slice(0,2).sort((a,b)=>a-b);
+  const wd={};for(const h of H)if(coT(h)>at-56*DAYMS){const k=wdOf(coNd(h));wd[k]=(wd[k]||0)+1}C.wd=Object.keys(wd).map(Number).sort((a,b)=>wd[b]-wd[a]||a-b).slice(0,2).sort((a,b)=>a-b);
   return C}
 /* Zusammenhänge nur, wenn sie tragen: je Gruppe mindestens 8 Werte und Unterschied über dem dreifachen Zufallsfehler (sechs Vergleiche: beim doppelten wäre oft einer davon Zufall) */
 function coSolid(a,b,min){if(a.length<min||b.length<min)return null;const va=L=>{const m=avg(L);return L.reduce((s,x)=>s+(x-m)**2,0)/(L.length-1)};const d=avg(a)-avg(b);const se=Math.sqrt(va(a)/a.length+va(b)/b.length);return se>0&&Math.abs(d)>=3*se?d:null}
@@ -385,7 +386,7 @@ function coOpenWeek(ws,now){return coDue(now)===ws}
 const CO_RM={k:"",m:{}};
 /* Rückblick einer Woche: gespeichert, solange sie abgeschlossen ist; im Zeitfenster (So 17 Uhr bis Di) neu berechnet; ältere ohne Eintrag aus den Daten nachgerechnet (nicht gespeichert) */
 function coWeek(ws,now,one){now=now||Date.now();const st=co().w[ws];const open=coOpenWeek(ws,now);if(st&&st.L&&!open)return one?false:st;const F=coFirst();if(!F||ws<F||ws>coWs(now))return one?false:null;
-  const key=[coKey(),Object.keys(dly().days).length,dkey(now),JSON.stringify(co().w[ws]&&co().w[ws].o||"")].join("|");if(CO_RM.k!==key){CO_RM.k=key;CO_RM.m={}}if(!open&&CO_RM.m[ws])return one?false:CO_RM.m[ws];
+  const key=[coKey(),Object.keys(dly().days).length,dkey(now),JSON.stringify(co().w[ws]&&co().w[ws].o||"")].join("|");if(CO_RM.k!==key){CO_RM.k=key;CO_RM.m={};CO_ND.clear()}if(!open&&CO_RM.m[ws])return one?false:CO_RM.m[ws];
   const pastOf=x=>{const past=[];for(let i=1;i<=26;i++){const k=dkShift(x,-7*i);if(k<F)break;const w=co().w[k];past.push(w&&w.L?w:CO_RM.m[k]||null)}return past};
   /* fehlende Vorwochen der Reihe nach nachrechnen (höchstens 8, älteste zuerst), damit derselbe Stand immer denselben Tipp ergibt.
      one = nur die erste fehlende (häppchenweise, siehe coLater); Rückgabe true = es war noch eine zu rechnen */
@@ -401,7 +402,7 @@ function coJobKey(now){const ws=coOn()&&!S.session?coDue(now):null;return ws?[ws
 function coLater(){if(CO_JOB.t)return;const k=coJobKey();if(!k||k===CO_JOB.k)return;
   const step=()=>{CO_JOB.t=0;try{if(document.hidden||$("#splash")){CO_JOB.t=setTimeout(step,500);return}const ws=coOn()&&!S.session?coDue():null;if(!ws)return;
       if(coWeek(ws,null,true)){CO_JOB.t=setTimeout(step,30);return}
-      const b=JSON.stringify(co().w[ws]||0);coStore();CO_JOB.k=coJobKey();if(JSON.stringify(co().w[ws]||0)!==b)lkHome()}catch(e){hgErr("Coach-Rückblick",e);CO_JOB.k=coJobKey()}};
+      const b=JSON.stringify(co().w[ws]||0);coStore();CO_JOB.k=coJobKey();if(b==="0"||JSON.stringify(co().w[ws]||0)!==b)coPut()}catch(e){hgErr("Coach-Rückblick",e);CO_JOB.k=coJobKey()}};
   CO_JOB.t=setTimeout(step,250)}
 function coRange(ws){const a=new Date(dT(ws)),b=new Date(dT(dkShift(ws,6)));const f=(d,y)=>d.toLocaleDateString("de-DE",{day:"numeric",month:"short",...(y?{year:"numeric"}:{})});return`${f(a)} – ${f(b,b.getFullYear()!==new Date().getFullYear())}`}
 function coLines(e){return`<div class="colist">${e.L.map(([k,t])=>`<div class="coline co-${k}"><span class="label">${CO_KIND[k]}</span><span>${esc(t)}</span></div>`).join("")}</div>`}
@@ -426,6 +427,8 @@ function coHome(now){if(S.session||!(S.profile&&S.profile.name))return null;if(d
   if(AB.st&&AB.st.set&&AB.st.err)return{k:"ab"};if(bkDue())return{k:"bk"};
   if(on&&gapDays()<14&&!doneUnits().length)for(const g in CO_G){const p=coPropose(g,now);if(p)return{k:"plat",p}}return null}
 const coCard=X=>!!X&&(X.k==="week"||X.k==="res"||X.k==="plat");
+/* Karte nach dem Rechnen einsetzen, ohne die Startseite (und einen offenen Morgen-Check) neu zu zeichnen */
+function coPut(){if(TAB!=="home")return;const X=coHome(),nc=$("#nextCard"),o=$("#coCard");if(!coCard(X)||!nc){lkHome();return}if(o)o.remove();nc.insertAdjacentHTML("afterend",coHomeHtml(X));coHomeBind(X)}
 function coHomeHtml(X){if(!coCard(X))return"";
   if(X.k==="week"){const t=X.w.L.find(l=>l[0]==="tip");const g=X.w.L.find(l=>l[0]==="good")||X.w.L[0];return`<div class="card" id="coCard" data-co="week"><div class="row between"><div class="label">Coach-Rückblick</div><span class="muted fine">${coRange(X.ws)}</span></div><div style="font-size:14.5px">${t?`<b>Tipp:</b> ${esc(t[1])}`:esc(g[1])}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" id="coOpen" style="flex:1 1 170px">Ganzer Rückblick</button><button class="btn small ghost" id="coRead" style="flex:1 1 100px">Gelesen</button></div></div>`}
   if(X.k==="res")return`<div class="card" id="coCard" data-co="res"><div class="label">Maßnahme ausgewertet</div><div style="font-size:14.5px">${esc(coResText(X.r))}</div><div class="row" style="gap:8px;flex-wrap:wrap">${coCanMore(X.r)?`<button class="btn small" id="coMore" style="flex:1 1 170px">Noch 3 Einheiten</button>`:""}<button class="btn small ghost" id="coOk" style="flex:1 1 100px">OK</button></div></div>`;
