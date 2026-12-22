@@ -399,8 +399,13 @@ details.hfold[open]>summary .chev,.foldhead[aria-expanded="true"] .chev{transfor
 .setline{margin-top:6px;font-size:19px;color:var(--muted);line-height:1.2}.setline b{color:var(--fg);font-size:22px}
 .restnext{font-size:clamp(26px,8.4vw,36px);line-height:1.15;margin-top:8px;color:var(--fg)}.restset{font-size:16px;color:var(--muted);margin-top:4px}
 .restbtns{position:sticky;bottom:-16px;z-index:3;padding:12px 0 16px;background:linear-gradient(180deg,transparent,var(--bg) 12px)}
+#dlyHome .card:not(.dlyform){gap:10px;padding-top:10px}#nextCard{gap:10px}.dsum{gap:4px 12px}
+.lwline{font-size:13.5px;color:var(--muted);margin-top:2px}.lwline b{color:var(--arc)}
+.ampc{padding:8px 10px;gap:6px}.ampc .dot{width:11px;height:11px;margin:0 6px 0 0;vertical-align:-1px}.ampc>div.fine{line-height:1.35}
+.wurow{min-height:44px}.wulock{animation:wulock 1.8s ease-in}@keyframes wulock{from{opacity:.45}80%{opacity:.55}to{opacity:1}}
+@media (max-width:400px){.seg.wd7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
 .exname.long{font-size:28px}details.hfold small{font-size:12px}
-.wrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.wrow>span{display:flex;flex-direction:column;gap:2px;min-width:0}.wrow .chip{flex:none}.wrow .label{letter-spacing:.1em}.wrow .fine{font-family:var(--body)}.effdock>.label{letter-spacing:.1em}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.wrow>span{display:flex;flex-direction:column;gap:2px;min-width:0}.wrow .chip{flex:none}.wrow .label{letter-spacing:.1em}.wfold{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:44px;text-align:left;flex:1}.wfold .chev{display:inline-block;width:7px;height:7px;margin:0 0 3px 6px}.wfold[aria-expanded="true"] .chev{transform:rotate(-135deg);margin-bottom:-1px}.dsum.w4{font-size:12.5px;gap:4px 8px}.dsum.w4 b{font-size:14px}.wrow .fine{font-family:var(--body)}.effdock>.label{letter-spacing:.1em}
 @media (max-height:800px){#trainInner .stage.lastset canvas{height:218px}}.wdock .steppers{grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr)}
 .wdock .stepper .val.long{font-family:var(--display);font-size:29px;letter-spacing:-.02em}
 .wunext{flex-direction:column;gap:1px;line-height:1.15;min-height:56px}.wunext small{font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}
@@ -2458,30 +2463,32 @@ function renderHome(){const p=prog();const ss=S.session;const cw=ss?(ss.week||1)
   const today=(new Date().getDay()+6)%7;const dn=["Mo","Di","Mi","Do","Fr","Sa","So"];
   const hour=new Date().getHours();const greet=hour<11?"Guten Morgen":hour<18?"Hallo":"Guten Abend";
   const dlDue=!S.settings.deload&&S.settings.autoDeload===false&&p.units-(p.dlAt||0)>=21;/* 3.24: mit automatischer leichter Woche 4 überflüssig */const lw=dlAuto(cw)&&!S.settings.deload;const gap=ss?0:Math.floor(gapDays());
+  const doneN=ss?0:doneUnits().length;const man=S.settings.deload;
   $("#v-home").innerHTML=`
   <div class="hello">${hgMark()}<div class="label">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</div><h1>${greet}, ${esc(userName())}</h1></div>
   ${dlyHomeHtml()}
   ${doneTodayHtml()}
   <div class="card" id="nextCard">
-    <div class="row between"><div><div class="label" id="nextLbl">${ss?"Training läuft":"Nächste Einheit"}</div><h2 style="font-size:26px;margin-top:4px">${esc(items[0]&&items[0].adapted?dd.name.split(" · ")[0]+" · "+EX[items[0].ex].n:dd.name)}</h2>
-      <div class="muted" id="posLine" style="margin-top:2px;font-size:13.5px"><b style="color:var(--fg)">Block ${cw} von 4 · ${counts?`Einheit ${pos} von 3`:"Kurz-Training"}</b> · ${esc(PROGRAM[cw-1].theme)}${p.cycle>1?` · Zyklus ${p.cycle}`:""}</div>
-      <div class="muted" id="estLine" style="margin-top:2px">${estLine(nextKey,quick,cw)}</div></div><div class="plan-letter">${nextKey}</div></div>
-    ${progDots(p,nextKey)}
-    ${lw?`<div class="banner lw" id="lwBanner"><b>Leichte Woche (60 %).</b> Gleiche Übungen und Sätze, nur weniger Gewicht. Danach startet Block 1 wieder schwer.</div>`:""}
+    <div class="row between"><div style="flex:1;min-width:0"><div class="label" id="nextLbl">${ss?"Training läuft":"Nächste Einheit"}</div><h2 style="font-size:22.5px;margin-top:4px">${esc(items[0]&&items[0].adapted?dd.name.split(" · ")[0]+" · "+EX[items[0].ex].n:dd.name)}</h2>
+      <div class="muted" id="posLine" style="margin-top:2px;font-size:13.5px"><b style="color:var(--fg)">Block ${cw} von 4 · ${counts?`Einheit ${pos} von 3`:"Kurz-Training"}</b></div>
+      <div class="muted" id="estLine" style="margin-top:2px">${estLine(nextKey,quick,cw)}</div>
+      ${man?`<div class="lwline" id="dlBanner"><b>Entlastung aktiv</b> · ${p.dlLeft>0?`noch ${p.dlLeft}× mit 60 %`:"ca. 60 % Gewicht"}</div>`:lw?`<div class="lwline" id="lwBanner"><b>Leichte Woche (60 %)</b></div>`:""}</div><div class="plan-letter">${nextKey}</div></div>
     ${ampBox(ss)}
     ${gap>=14?`<div class="hint" id="gapHint"><b>Lange Pause (${gap} Tage):</b> Beim Start schlägt dir die App einen leichten Wiedereinstieg vor.</div>`:""}
     ${ss?`<div class="nowline" id="nowLine">${nowLine(ss)}</div>`:""}
-    <button class="btn${!ss&&trainedToday().length?"":" primary"} block" id="startBtn">${ss?"Training fortsetzen":trainedToday().length?`Heute noch ${nextKey} starten`:"Training starten"}</button>
+    <button class="btn${!ss&&doneN?"":" primary"} block" id="startBtn">${ss?"Training fortsetzen":doneN?`Heute noch ${nextKey} starten`:"Training starten"}</button>
     ${ss?"":`<div class="seg"><button data-quick="0" aria-pressed="${!quick}">Komplett · ${estDisp(nextKey,false,cw).m} Min.</button><button data-quick="1" aria-pressed="${quick}">Kurz · ${estDisp(nextKey,true,cw).m} Min.</button></div>`}
     ${!ss&&quick?`<div class="muted" style="font-size:12.5px">Kurz-Training zählt nicht als Plan-Einheit: Danach bleibt ${nextKey} die nächste komplette Einheit.</div>`:""}
+    ${progDots(p,nextKey)}
     <details class="hfold" id="exFold"${uiOpen("ex")?" open":""}><summary><span>${items.length} Übungen ansehen</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="muted fine">${esc(PROGRAM[cw-1].theme)}${p.cycle>1?` · Zyklus ${p.cycle}`:""}${dlOn(cw)?" · gleiche Übungen und Sätze, nur weniger Gewicht":""}</div>
     <ul class="exlist">${items.map(it=>`<li><span>${esc(EX[it.ex].n)}${it.blk?` <span class="tag" style="margin-left:4px">Griffkraft</span>`:it.fin?` <span class="tag" style="margin-left:4px">${it.hfin?"Bonus · Halten":"Bonus"}</span>`:""}${EX[it.ex].hold&&!it.fin?` <span class="tag" style="margin-left:4px">Halten</span>`:""}${it.adapted?` <span class="tag" style="margin-left:4px">angepasst</span>`:""}</span><span class="sr">${it.sets} × ${repLabel(it)}</span></li>`).join("")}</ul>
     </details>
     ${ss||rem.length<2?"":`<div class="row" style="flex-wrap:wrap"><span class="muted" style="font-size:13px">Im Block tauschen:</span>${DAYS.map(k=>`<button class="chip" data-pick="${k}" aria-pressed="${k===nextKey}" ${p.done.includes(k)?"disabled":""}>${k}${p.done.includes(k)?" ✓":""}</button>`).join("")}</div>`}
     <button class="btn small ghost block" id="monthBtn">Zyklus ansehen</button>
   </div>
+  ${weighHomeHtml()}
   ${actHomeHtml()}
-  ${S.settings.deload?`<div class="banner"><b>Entlastung aktiv.</b> Alle Gewichte bei etwa 60 %${p.dlLeft>0?`, noch ${p.dlLeft} Einheit${p.dlLeft>1?"en":""}`:""}. Danach automatisch wieder normal.</div>`:""}
   ${dlDue?`<div class="hint" id="dlHint"><b>Zeit für eine Entlastung?</b> Seit ${p.units-(p.dlAt||0)} Einheiten ohne leichteren Block. Drei Einheiten mit 60 % tun Gelenken und Sehnen gut. <button class="btn small ghost" id="dlOn" style="margin-top:6px">Entlastung einschalten</button></div>`:""}
   ${bkHomeHtml()}
   ${proteinCard()}
@@ -2584,7 +2591,7 @@ function nativeBg(){const A=nat();try{return !!(A&&A.isVisible&&!A.isVisible())}
 function volArmed(){const ss=S.session;return S.settings.volKey!==false&&!!ss&&ss.phase==="work"&&!$("#train").hidden&&$("#rest").hidden&&$("#sheetBg").hidden&&!document.hidden&&!!$("#doneSet")}
 let VOLK=null;
 function volSync(){let A=null;try{A=window.Android&&typeof window.Android.setVolKey==="function"?window.Android:null}catch(e){}if(!A)return;const v=volArmed();if(v===VOLK)return;VOLK=v;try{A.setVolKey(v)}catch(e){}}
-window.hgVolKey=function(dir){if(dir!=="up"||!volArmed()){volSync();return false}const eff=$('[data-effdone="ok"]');const wn=$("#wuNext");const b=wn||eff||$("#doneSet");if(!b)return false;
+window.hgVolKey=function(dir){if(dir!=="up"||!volArmed()){volSync();return false}if(wuLocked())return true;/* verbraucht, ohne Wirkung */const eff=$('[data-effdone="ok"]');const wn=$("#wuNext");const b=wn||eff||$("#doneSet");if(!b)return false;
   toast(wn?"Lauter-Taste: Aufwärmsatz erledigt ✓":eff?"Lauter-Taste: Passend ✓":"Lauter-Taste: Satz erledigt ✓");b.click();return true};
 function nativeState(force){volSync();const A=nat();if(!A)return;const ss=S.session;let o;
   if(!ss||$("#train").hidden&&$("#rest").hidden){o={active:false}}
@@ -2676,7 +2683,7 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   ${e.type==="bar"&&!wuNow(ss)?`<div class="muted" id="plateLine" style="font-size:13px;margin-top:-4px;text-align:center">${plateText(st.w)}</div>`:""}
   ${lastSetOf(ss,lg)?`<div class="effdock" id="effDock"><span class="label" id="effHead">${techBreak(it.ex)?`Letzter Satz – bis Technikbruch – Ziel ${repLabel(it)}`:`Letzter Satz – Ziel ${repLabel(it)} – wie war's?`}</span><div class="effbtns">${EFF3.map(([v,l,d])=>`<button class="btn${v==="ok"?" primary":""}" data-effdone="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div>
     <button class="linkbtn" id="doneSet">Erledigt ohne Bewertung</button></div>`
-  :wuNow(ss)?wuDock(ss):`<button class="btn primary block" id="doneSet">Satz erledigt</button>`}</div>`}
+  :wuNow(ss)?wuDock(ss):`<button class="btn primary block${wuLocked()?" wulock":""}" id="doneSet">Satz erledigt</button>`}</div>`}
 /* 3.25 B3 (@ Joschy): beim letzten Satz einer Übung ersetzt die Bewertung „Satz erledigt“ – ein Tap speichert Satz und Anstrengung.
    Bedeutung für Training bis zum Muskelversagen (A3): leicht = Versagen erst über dem Ziel, passend = im Ziel, hart = unter dem Ziel oder Technik brach ein. */
 /* 3.27 (@ Joschy, freigegeben): Kreuzheben und schwere Kniebeuge im Rack ohne Sicherung – letzter Satz nur bis zum Technikbruch, nicht bis zum Muskelversagen.
@@ -2707,8 +2714,8 @@ function bindWork(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   const pb=$("#plateBtn");if(pb)pb.onclick=()=>openPlates(+st().w);
   const hb=$("#holdBtn");if(hb)hb.onclick=()=>e.type==="time"?startHold(it.hi):startHold(e.hold,true);
   $("#skipEx").onclick=()=>confirmSheet("Übung überspringen?","Nicht erledigte Sätze werden nicht gespeichert.","Überspringen",()=>{nextExercise()});
-  for(const b of document.querySelectorAll("[data-effdone]"))b.onclick=()=>{lg.eff=b.dataset.effdone;doneSet(true)};
-  const doneSet=rated=>{audio();const s=st();if(!s){nextExercise();return}s.done=true;s.at=Date.now();/* 3.26 B2: Zeitpunkt für Abstände/Pausen im Export */vib(rated?[40,60,40]:40);
+  for(const b of document.querySelectorAll("[data-effdone]"))b.onclick=()=>{if(wuLocked())return;lg.eff=b.dataset.effdone;doneSet(true)};
+  const doneSet=rated=>{if(wuLocked())return;/* 3.29: Doppeltipp nach dem Aufwärmsatz speichert keinen Arbeitssatz */audio();const s=st();if(!s){nextExercise();return}s.done=true;s.at=Date.now();/* 3.26 B2: Zeitpunkt für Abstände/Pausen im Export */vib(rated?[40,60,40]:40);
     const nextIdx=lg.sets.findIndex(x=>!x.done);const lastOfEx=nextIdx<0;const lastOverall=lastOfEx&&ss.ei>=ss.items.length-1;if(lastOfEx)ss.effFor=ss.ei;
     if(lastOverall){ss.phase="done";save();renderTrain();return}
     let restSec=restOf(it);if(e.uni)restSec=Math.max(45,restSec-15);
@@ -3154,8 +3161,8 @@ function wuCard(ss){const rows=wuRows(ss);const e=EX[ss.wu.ex];const left=ss.wuE
    ${rows.map(r=>`<button class="wurow ${r.done?"done":""}" data-wu="${r.i}" ${r.done?"disabled":""}><span class="num">${fmtKg(r.w)} kg × ${r.r}</span><small>${Math.round(r.p*100)} %${e.type==="bar"?" · "+esc(plateText(r.w)||""):""}</small><i>${r.done?"✓":"○"}</i></button>`).join("")}
    <div class="muted" id="wuRest" style="font-size:13px">${left>0?`Kurze Pause · <b class="num" id="wuT">${mmss(left)}</b>`:all?"Aufwärmsätze erledigt. Jetzt der erste Arbeitssatz.":`Zählen nicht als Satz. Abhaken, dann ${WU_REST} s Pause.`}</div></div>`}
 function bindWu(ss){const c=$("#wuCard");if(!c)return;
-  const nb=$("#wuNext");if(nb)nb.onclick=()=>{const b=c.querySelector("[data-wu]:not([disabled])");if(b)b.click()};
-  for(const b of c.querySelectorAll("[data-wu]"))b.onclick=()=>{const i=+b.dataset.wu;const r=wuRows(ss).find(x=>x.i===i);if(!r)return;audio();vib(30);ss.wu.sets[i]={w:r.w,r:r.r,p:r.p,done:true};
+  const nb=$("#wuNext");if(nb)nb.onclick=()=>{if(wuLocked())return;const b=c.querySelector("[data-wu]:not([disabled])");if(b)b.click()};
+  for(const b of c.querySelectorAll("[data-wu]"))b.onclick=()=>{const i=+b.dataset.wu;const r=wuRows(ss).find(x=>x.i===i);if(!r)return;audio();vib(30);ss.wu.sets[i]={w:r.w,r:r.r,p:r.p,done:true};wuLock(ss);
     ss.wuEnd=wuRows(ss).every(x=>x.done)?null:Date.now()+WU_REST*1000;save();renderTrain()};
   $("#wuSkip").onclick=()=>{ss.wu.skip=true;ss.wuEnd=null;save();renderTrain()};
   clearInterval(wuT);if(ss.wuEnd){wuT=setInterval(()=>{const left=(ss.wuEnd-Date.now())/1000;const t=$("#wuT");if(t)t.textContent=mmss(left);const n=$("#wuNextS");if(n)n.textContent=wuDockTxt(ss);
@@ -8631,18 +8638,22 @@ function liteText(l,week){return l==="r"&&!dlOn(week)?"1 Satz weniger pro Übung
 /* leichtere Einheit nach Ampel: Bonus/Griffkraft bleiben, jede andere Übung 1 Satz weniger (mind. 1) */
 function liteItems(items,l){return l?items.map(x=>x.fin?x:{...x,sets:Math.max(1,x.sets-1)}):items}
 function liteW(ex,w,l,week){if(l!=="r"||dlOn(week)||!(+w>0))return w;return Math.max(EX[ex].type==="bar"?(+S.settings.bar||20):0,wNear(ex,w*.8))}
-function ampBox(ss){if(ss||trainedToday().length)return"";/* 3.29: nach dem Training kein Vorschlag mehr für heute */const dk=todayKey();const e=dlyDay(dk);const a=ampel(e,dk);const ah=actHint(dk);const ahH=ah?`<br><span id="ampAct">${esc(ah)}</span>`:"";
-  if(!a)return`<div class="amp amp-n" id="ampBox"><i class="dot"></i><div class="fine">${e&&e.skip?"Morgen-Check übersprungen":"Noch kein Morgen-Check"}: keine Ampel, normal trainieren.${ahH}</div></div>`;
-  if(a.l==="g")return`<div class="amp amp-g" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: Grün</b> · normal trainieren.${ahH}</div></div>`;
+/* 3.29: kompakt (Vorschlag und Wahl stehen vor dem Start-Knopf, der bei 360×780 ohne Scrollen sichtbar bleibt). Bei Gelb/Rot auch vor einer weiteren Einheit am selben Tag;
+   Grün und „kein Check“ nach dem Training nicht mehr. Der ausführliche Aktivitäts-Hinweis steht zusätzlich im Vorschlags-Blatt beim Start. */
+function ampBox(ss){if(ss)return"";const dk=todayKey();const e=dlyDay(dk);const a=ampel(e,dk);const ah=actHint(dk);const dl=dlOn(curWeek());
+  if((!a||a.l==="g")&&doneUnits().length)return"";const ahH=ah?`<span id="ampAct">${esc(ah)}</span>`:"";const go=dl?"leicht trainieren wie geplant":"normal trainieren";
+  if(!a)return`<div class="amp amp-n" id="ampBox"><i class="dot"></i><div class="fine">${e&&e.skip?"Check übersprungen":"Noch kein Morgen-Check"}: keine Ampel, ${go}.${ahH?"<br>"+ahH:""}</div></div>`;
+  if(a.l==="g")return`<div class="amp amp-g" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: Grün</b> · ${go}.${ahH?"<br>"+ahH:""}</div></div>`;
   const c=ampChoice();const w=curWeek();
-  return`<div class="amp amp-${a.l}" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: ${AMP_TXT[a.l]}</b> · ${esc(a.why.join(", "))}<br>Vorschlag: leichtere Einheit – ${liteText(a.l,w)}. Du entscheidest.${ahH}</div>
-   <div class="seg" role="group" aria-label="Vorschlag"><button data-amp="lite" aria-pressed="${c==="lite"}">Leichter</button><button data-amp="normal" aria-pressed="${c==="normal"}">Normal</button></div></div>`}
-function bindAmp(){for(const b of document.querySelectorAll("[data-amp]"))b.onclick=()=>{setAmpChoice(b.dataset.amp);renderHome();toast(b.dataset.amp==="lite"?"Leichtere Einheit gewählt":"Normal trainieren")}}
+  return`<div class="amp amp-${a.l} ampc" id="ampBox"><div class="fine"><i class="dot"></i><b>Ampel: ${AMP_TXT[a.l]}</b> · ${esc(a.why.join(", "))}<br><b>Vorschlag:</b> leichtere Einheit – ${liteShort(a.l,w)}. Du entscheidest.${ahH?"<br>"+ahH:""}</div>
+   <div class="seg" role="group" aria-label="Vorschlag"><button data-amp="lite" aria-pressed="${c==="lite"}">Leichter</button><button data-amp="normal" aria-pressed="${c==="normal"}">${dl?"Wie geplant":"Normal"}</button></div></div>`}
+function liteShort(l,week){return l==="r"&&!dlOn(week)?"1 Satz weniger, ca. 80 % Gewicht":"1 Satz weniger, Gewichte wie geplant"}
+function bindAmp(){for(const b of document.querySelectorAll("[data-amp]"))b.onclick=()=>{setAmpChoice(b.dataset.amp);renderHome();toast(b.dataset.amp==="lite"?"Leichtere Einheit gewählt":dlOn(curWeek())?"Training wie geplant":"Normal trainieren")}}
 /* vor dem Start: Gelb/Rot ohne Wahl → kurzer Vorschlag, sonst direkt los */
 function ampStart(plan,go){const a=ampToday();if(!a||a.l==="g"){go(null);return}const c=ampChoice();if(c){go(c==="lite"?a.l:null);return}
   const ah=actHint(todayKey());
   openSheet(`<h2 style="font-size:26px">Ampel: ${AMP_TXT[a.l]}</h2><p class="muted" style="margin:0">${esc(a.why.join(", "))}. Vorschlag für heute: <b>leichtere Einheit</b> – ${liteText(a.l,curWeek())}. Bis zum Muskelversagen wie immer, nur weniger Gesamtlast.${ah?`<br>${esc(ah)}`:""}</p>
-    <button class="btn primary block" id="ampYes">Leichter trainieren</button><button class="btn block" id="ampNo">Normal trainieren</button>`);
+    <button class="btn primary block" id="ampYes">Leichter trainieren</button><button class="btn block" id="ampNo">${dlOn(curWeek())?"Wie geplant trainieren":"Normal trainieren"}</button>`);
   $("#ampYes").onclick=()=>{setAmpChoice("lite");closeSheet();go(a.l)};$("#ampNo").onclick=()=>{setAmpChoice("normal");closeSheet();go(null)}}
 /* ---- 3.26 B1 (@ Joschy): Aktivität schnell eintragen – Kampfsport (Verein), Yoga-Kurs, Laufen, Sonstiges mit Dauer und Härte 1–5.
    3 Taps von der Startseite: „+ Aktivität“ → Art (Dauer/Härte vom letzten Mal) → Speichern. Gespeichert in S.daily.days[Tag].act.
@@ -8735,17 +8746,23 @@ function dlySave(d){const old=dlyDay(d.dk);const a0=ampel(old,d.dk);
   save();remSync();/* 3.26 B8: Morgen-Erinnerung heute nicht mehr nötig */toast(dlyFull(e)?"Morgen-Check gespeichert":"Gespeichert");return e}
 function openCheck(dk){const d=dlyDraft(dk||todayKey());openSheet(`<div id="dlySheet" class="dlyform">${dlyFormHtml(d,true)}</div>`);const root=$("#dlySheet");dlyFormBind(root,d,true,()=>{closeSheet();if(TAB==="home")renderHome();else if(TAB==="hist")renderHsub()})}
 /* ---- Startseite: Check (erster Start am Tag) oder kompakte Tageskarte mit Wasser ---- */
+/* 3.29: Gläser-Raster einklappbar. Bei Gelb/Rot vor dem Training zunächst zu, damit Vorschlag und Start-Knopf ohne Scrollen sichtbar sind; „+ Flasche“ bleibt immer da. */
+const GLF={k:"",v:null};
+function glassOpen(a){const auto=!(a&&a.l!=="g"&&!S.session&&!doneUnits().length);const k=todayKey();return GLF.k===k&&GLF.v!=null?GLF.v:auto}
 function dlyHomeHtml(){if(!(S.profile&&S.profile.name))return"";const dk=todayKey();const e=dlyDay(dk);const full=dlyFull(e);
   if(DLY_OPEN||(!full&&!(e&&e.skip))){if(!DLY_DRAFT||DLY_DRAFT.dk!==dk)DLY_DRAFT=dlyDraft(dk);return`<section id="dlyHome"><div class="card dlyform" id="dlyCard">${dlyFormHtml(DLY_DRAFT,false)}</div></section>`}
   const g=glassGoal(dk),wa=(e&&e.wa)||0;const b=bodyList().find(x=>x.d===dk);const a=ampel(e,dk);
   return`<section id="dlyHome"><div class="card" id="dlyCard"><div class="row between"><div class="label">Heute</div><button class="btn small ghost" id="dEdit">${full?"Check bearbeiten":"Check nachholen"}</button></div>
-   ${full?`<div class="dsum"><span><b class="num">${f1(e.sl)}</b> h Schlaf</span><span><b class="num">${e.en}</b>/5 Energie</span><span><b class="num">${e.mk}</b>/5 Kater</span>${b?`<span><b class="num">${fmtKg(b.kg)}</b> kg</span>`:""}${a&&(S.session||trainedToday().length)?`<span class="ampdot amp-${a.l}" title="Ampel ${AMP_TXT[a.l]}"><i class="dot"></i>${AMP_TXT[a.l]}</span>`:""}</div>`:`<div class="muted fine">Morgen-Check übersprungen. Du kannst ihn jederzeit nachholen.</div>`}
-   <div class="wrow"><span><span class="label">Wasser${isTrainDay(dk)?" · Trainingstag":""}</span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}</span></span>${bottleBtn('id="hBottle"')}</div>${glassRow(wa,g,"data-hwa")}
-   ${weighDay(dk)&&!b?`<button class="btn small ghost block" id="dKgNow">Wiegetag: Gewicht eintragen</button>`:""}</div></section>`}
+   ${full?`<div class="dsum${b?" w4":""}"><span><b class="num">${f1(e.sl)}</b> h Schlaf</span><span><b class="num">${e.en}</b>/5 Energie</span><span><b class="num">${e.mk}</b>/5 Kater</span>${b?`<span><b class="num">${fmtKg(b.kg)}</b> kg</span>`:""}${a&&(S.session||(a.l==="g"&&doneUnits().length))?`<span class="ampdot amp-${a.l}" title="Ampel ${AMP_TXT[a.l]}"><i class="dot"></i>${AMP_TXT[a.l]}</span>`:""}</div>`:`<div class="muted fine">Morgen-Check übersprungen. Du kannst ihn jederzeit nachholen.</div>`}
+   <div class="wrow"><button type="button" class="wfold" id="hWaFold" aria-expanded="${glassOpen(a)}" aria-label="Gläser ${glassOpen(a)?"einklappen":"zeigen"}"><span class="label">Wasser${isTrainDay(dk)?" · Trainingstag":""} <i class="chev"></i></span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}</span></button>${bottleBtn('id="hBottle"')}</div>${glassOpen(a)?glassRow(wa,g,"data-hwa"):""}</div></section>`}
+/* 3.29: Wiegetag ohne Gewicht – Knopf unter der nächsten Einheit, damit der Start-Knopf oben bleibt */
+function weighHomeHtml(){const dk=todayKey();if(!(S.profile&&S.profile.name)||!weighDay(dk)||bodyList().some(x=>x.d===dk))return"";const e=dlyDay(dk);if(DLY_OPEN||(!dlyFull(e)&&!(e&&e.skip)))return"";
+  return`<button class="btn small ghost block" id="dKgNow">Wiegetag: Gewicht eintragen</button>`}
 function dlyHomeBind(){const root=$("#dlyCard");if(!root)return;
   if(root.classList.contains("dlyform")){dlyFormBind(root,DLY_DRAFT,false,()=>renderHome());return}
   const ed=$("#dEdit");if(ed)ed.onclick=()=>{DLY_OPEN=true;DLY_DRAFT=dlyDraft(todayKey());renderHome()};
   const kn=$("#dKgNow");if(kn)kn.onclick=()=>{DLY_OPEN=true;DLY_DRAFT=dlyDraft(todayKey());DLY_DRAFT.kgOn=true;renderHome()};
+  const gf=$("#hWaFold");if(gf)gf.onclick=()=>{GLF.v=gf.getAttribute("aria-expanded")!=="true";GLF.k=todayKey();renderHome()};
   const hb=$("#hBottle");if(hb)hb.onclick=()=>{const dk=todayKey();const e=dlyDay(dk)||{};dlyPut(dk,{wa:Math.min(30,(e.wa||0)+BOTTLE)});save();renderHome();toast("+ 0,5 l Wasser")};
   for(const b of document.querySelectorAll("[data-hwa]"))b.onclick=()=>{const dk=todayKey();const e=dlyDay(dk)||{};dlyPut(dk,{wa:glassTap(e.wa||0,+b.dataset.hwa)});save();renderHome()}}
 /* ---- Gewichtsverlauf mit Zielkorridor ---- */
@@ -8909,7 +8926,7 @@ function dlySetHtml(){const c=dlyCfg();const st=S.settings;const A=remNat();cons
     <span class="muted fine" id="remStat">${esc(remStatusTxt())}</span>
     ${A&&(c.rem||c.mrem)&&(s.notif===false||s.exact===false)?`<div class="row" style="gap:8px;flex-wrap:wrap">${s.notif===false?`<button class="btn small ghost" id="remNotif">Benachrichtigungen erlauben</button>`:""}${s.exact===false&&typeof A.openExactAlarmSettings==="function"?`<button class="btn small ghost" id="remExact">Genaue Uhrzeit erlauben</button>`:""}</div>`:""}</div>
    <div class="field"><span class="label">Wasser · Gläser à ${GLASS_ML} ml</span><div class="row">${stp("sGl",c.glass,"Ziel","")}${stp("sGlT",c.glassT,"Trainingstag","")}</div><span class="muted fine">${fL(c.glass)} am Tag, an Trainingstagen ${fL(c.glassT)}.</span></div>
-   <div class="field"><span class="label">Wiegetag</span><div class="seg">${["Mo","Di","Mi","Do","Fr","Sa","So"].map((d,i)=>`<button data-wday="${i+1}" aria-pressed="${c.wDay===i+1}">${d}</button>`).join("")}</div><span class="muted fine">An diesem Tag fragt der Morgen-Check nach dem Gewicht. Nachtragen geht immer.</span></div>
+   <div class="field"><span class="label">Wiegetag</span><div class="seg wd7">${["Mo","Di","Mi","Do","Fr","Sa","So"].map((d,i)=>`<button data-wday="${i+1}" aria-pressed="${c.wDay===i+1}">${d}</button>`).join("")}</div><span class="muted fine">An diesem Tag fragt der Morgen-Check nach dem Gewicht. Nachtragen geht immer.</span></div>
    <div class="field"><span class="label">Gewichtsziel</span><div class="row">${stp("sGLo",f1(c.gLo),"von · kg","")}${stp("sGHi",f1(c.gHi),"bis · kg","")}</div>${stp("sRate",fmtKg(c.rate),"Tempo pro Monat","kg")}<span class="muted fine">Hinweis, wenn dein Gewicht über 4 Wochen schneller als ${fmtKg(c.rate*1.5)} kg pro Monat steigt.</span></div>
    <div class="field"><span class="label">Ampel · Schlaf-Bezug</span><div class="seg"><button data-aref="own" aria-pressed="${c.ampRef!=="fix"}">Persönlich</button><button data-aref="fix" aria-pressed="${c.ampRef==="fix"}">Fest 6,5 h</button></div><span class="muted fine" id="ampRefTxt">${(()=>{const th=slThrY(todayKey());return c.ampRef==="fix"?"Gelb ab weniger als 6,5 h Schlaf.":th.b!=null?`Gelb ab weniger als ${fH(th.t)} Schlaf (dein Schnitt der letzten 14 Nächte ${fH(Math.round(th.b*10)/10)} − 0,5 h, höchstens 6,5 h) oder 3 Nächte im Schnitt darunter.`:"Gelb ab weniger als 6,5 h, bis 5 Nächte eingetragen sind; danach nach deinem Schnitt."})()} Rot bleibt fest: Schlaf unter 6 h und Energie unter 3, oder Muskelkater 5.</span></div>
    <div class="field"><span class="label">Woche 4 leicht</span><div class="seg"><button data-adl="1" aria-pressed="${st.autoDeload!==false}">Auto · 60 %</button><button data-adl="0" aria-pressed="${st.autoDeload===false}">Aus</button></div><span class="muted fine">Block 4 im Zyklus ist eine leichte Woche: die Einheiten von Block 3 mit Gewichten von etwa 60 %. Zählt nicht als Rückschritt. Übungen ohne normale Einheit im Verlauf (nach dem Planwechsel 3.27) laufen dort normal mit Steigerung.</span></div></div>`}
@@ -9303,8 +9320,11 @@ async function phCompare(a,b){const L=PH.list||[];const A=L.find(p=>p.id===a),B=
 /* „Spät“ = Training endet um 20:30 oder später (Ende = Speichern am Schluss). Verglichen wird der Schlaf in der Nacht danach (Morgen-Check des
    Folgetags) mit dem nach früheren Trainings. Ab 2 späten und 3 früheren Trainings mit Schlaf-Eintrag; „noch unsicher“ unter 5 bzw. 8. Nur Statistik. */
 const LATE={min:20*60+30,night:4*60,nL:2,nE:3,sL:5,sE:8};
+/* 4-Uhr-Regel: bis 03:59 gehört die Zeit noch zum Vortag */
+function nightDay(t){const d=new Date(t);const k=dkey(d.getTime());return d.getHours()*60+d.getMinutes()<LATE.night?dkShift(k,-1):k}
+function doneUnits(){const k=nightDay(Date.now());return S.history.filter(h=>hOk(h)&&nightDay(h.date)===k)}
 function lateInfo(now,days){now=now||Date.now();days=days||90;const D=dly().days;const from=dkey(now-days*DAYMS),to=dkey(now);const by={};
-  for(const h of S.history){if(!hOk(h))continue;const t=new Date(h.date);let k=dkey(h.date),m=t.getHours()*60+t.getMinutes();if(m<LATE.night){k=dkShift(k,-1);m+=1440}/* 3.29: Ende nach Mitternacht zählt zum Vortag */if(k<from||k>to)continue;if(!by[k]||m>by[k].m)by[k]={k,m,end:hhmm(t.getTime())}}
+  for(const h of S.history){if(!hOk(h))continue;const t=new Date(h.date),k=nightDay(h.date);let m=t.getHours()*60+t.getMinutes();if(m<LATE.night)m+=1440;/* 3.29: Ende nach Mitternacht zählt zum Vortag */if(k<from||k>to)continue;if(!by[k]||m>by[k].m)by[k]={k,m,end:hhmm(t.getTime())}}
   const late=[],early=[];for(const x of Object.values(by)){const n=D[dkShift(x.k,1)];if(!n||n.sl==null)continue;(x.m>=LATE.min?late:early).push({dk:x.k,end:x.end,sl:n.sl})}
   late.sort((a,b)=>a.dk<b.dk?1:-1);early.sort((a,b)=>a.dk<b.dk?1:-1);const nLateAll=Object.values(by).filter(x=>x.m>=LATE.min).length;
   const ok=late.length>=LATE.nL&&early.length>=LATE.nE;const aL=avg(late.map(x=>x.sl)),aE=avg(early.map(x=>x.sl));
@@ -9354,7 +9374,7 @@ function calShare(){const r=icsBuild();if(!r.ev.length){toast("Keine Termine –
 const WD2=["Mo","Di","Mi","Do","Fr","Sa","So"];
 function calCardHtml(){const c=calCfg();const r=icsBuild();const f=r.ev[0],l=r.ev[r.ev.length-1];const fd=d=>WD2[(d.getDay()+6)%7]+" "+d.getDate()+"."+(d.getMonth()+1)+".";
   return`<div class="card" id="calCard"><div class="label">Kalender-Export (Familienkalender)</div>
-   <div class="field"><span class="label" style="font-size:12px">Trainingstage</span><div class="seg">${WD2.map((d,i)=>`<button data-cald="${i+1}" aria-pressed="${c.days.includes(i+1)}">${d}</button>`).join("")}</div></div>
+   <div class="field"><span class="label" style="font-size:12px">Trainingstage</span><div class="seg wd7">${WD2.map((d,i)=>`<button data-cald="${i+1}" aria-pressed="${c.days.includes(i+1)}">${d}</button>`).join("")}</div></div>
    <div class="row" style="align-items:flex-end"><label class="field" for="calT" style="flex:1;min-width:0"><span class="muted fine">Uhrzeit</span><input type="time" id="calT" value="${c.t}" step="300"></label><span style="flex:1"></span></div>
    <div class="field"><span class="muted fine">Zeitraum</span><div class="seg">${[4,12].map(w=>`<button data-calw="${w}" aria-pressed="${c.wk===w}">${w} Wochen</button>`).join("")}</div></div>
    <span class="muted fine" id="calInfo">${r.ev.length?`${r.ev.length} Termine von ${fd(f.d)} bis ${fd(l.d)} · zuerst „${esc(f.title)}“. Dauer ${paceInfo()?`ca. ${f.dur} Min. (dein Tempo)`:"60 min, B-Tag 62 min"}, Zeitzone Europe/Berlin.`:"Keine Termine im Zeitraum."}</span>
@@ -9405,8 +9425,8 @@ function uiSet(k,on){const P=plus();const o={...(P.open||{})};if(on)o[k]=true;el
 function nowLine(ss){if(ss.phase==="warm")return"Weiter beim <b>Aufwärmen</b>";if(ss.phase==="done")return"Alle Sätze erledigt – <b>nur noch speichern</b>";const it=ss.items[ss.ei];if(!it||!EX[it.ex])return"";
   return`Weiter bei <b>${esc(EX[it.ex].n)}</b> · Satz ${Math.min(ss.si+1,it.sets)} von ${it.sets} · Übung ${ss.ei+1} von ${ss.items.length}`}
 /* nach dem Training: erst die Bestätigung, die nächste Einheit steht ruhiger darunter */
-function doneTodayHtml(){if(S.session)return"";const T=trainedToday().filter(hOk);if(!T.length)return"";const h=T[T.length-1];const n=h.log.reduce((a,l)=>a+l.sets.filter(s=>s&&s.done!==false).length,0);
-  return`<div class="card donetoday" id="doneToday"><div class="label">Heute geschafft ✓</div><div class="muted"><b>${h.quick?"Kurz-Training":"Training"} ${esc(h.plan||"")}</b> · ${Math.max(1,Math.round((+h.dur||0)/60))} Min. · ${n} Sätze. Jetzt erholen – am besten ein Tag Pause bis zur nächsten Einheit.</div></div>`}
+function doneTodayHtml(){if(S.session)return"";const T=doneUnits();if(!T.length)return"";const h=T[T.length-1];const n=h.log.reduce((a,l)=>a+l.sets.filter(s=>s&&s.done!==false).length,0);
+  return`<div class="card donetoday" id="doneToday"><div class="label">Heute geschafft ✓</div><div class="muted"><b>${h.quick?"Kurz-Training":"Training"} ${esc(h.plan||"")}</b> · ${Math.max(1,Math.round((+h.dur||0)/60))} Min. · ${n} Sätze. ${h.quick?"Die komplette Einheit steht weiter an.":"Jetzt erholen – am besten ein Tag Pause bis zur nächsten Einheit."}</div></div>`}
 /* Zusatz-Karten (Yoga, Griffkraft, Kämpfen) auf eine Zeile einklappen. Offen: wenn Joschy sie aufgeklappt lässt, eine Einheit läuft oder sie heute dran sind (Kampftag, Hang-Test fällig). */
 const FOLD_SHUT={};
 function foldCards(){const L=[
@@ -9423,6 +9443,10 @@ function foldCards(){const L=[
 {const _rh=renderHome;renderHome=function(){_rh();try{foldCards()}catch(e){}const x=$("#exFold");if(x)x.ontoggle=()=>{if(x.isConnected&&x.open!==uiOpen("ex"))uiSet("ex",x.open)}};RENDER.home=renderHome}
 /* ---- Training: lange Gewichte schmaler, nächster Aufwärmsatz als großer Knopf ---- */
 function valLong(t){return String(t).length>3?" long":""}
+/* Sperre gegen Doppeltipp (Knopf und Lauter-Taste): 1 s zwischen Aufwärmsätzen, 1,8 s nach dem letzten – sonst wäre der zweite Druck schon Arbeitssatz 1 */
+const WU_LOCK={ms:1000,last:1800,at:0,len:0};
+function wuLock(ss){WU_LOCK.at=Date.now();WU_LOCK.len=wuNow(ss)?WU_LOCK.ms:WU_LOCK.last}
+function wuLocked(){const d=Date.now()-WU_LOCK.at;return d>=0&&d<WU_LOCK.len}
 function wuNow(ss){return wuActive(ss)&&wuRows(ss).some(r=>!r.done)}
 function wuDockTxt(ss){const r=wuRows(ss).find(x=>!x.done);if(!r)return"";const left=ss.wuEnd?(ss.wuEnd-Date.now())/1000:0;const e=EX[ss.wu.ex];return left>0?`Kurze Pause ${mmss(left)}, dann abhaken`:e.type==="bar"?plateText(r.w)||"abhaken, wenn geschafft":"abhaken, wenn geschafft"}
 function wuDock(ss){const R=wuRows(ss);const i=R.findIndex(x=>!x.done);const r=R[i];

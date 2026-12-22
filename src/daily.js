@@ -93,18 +93,22 @@ function liteText(l,week){return l==="r"&&!dlOn(week)?"1 Satz weniger pro Übung
 /* leichtere Einheit nach Ampel: Bonus/Griffkraft bleiben, jede andere Übung 1 Satz weniger (mind. 1) */
 function liteItems(items,l){return l?items.map(x=>x.fin?x:{...x,sets:Math.max(1,x.sets-1)}):items}
 function liteW(ex,w,l,week){if(l!=="r"||dlOn(week)||!(+w>0))return w;return Math.max(EX[ex].type==="bar"?(+S.settings.bar||20):0,wNear(ex,w*.8))}
-function ampBox(ss){if(ss||trainedToday().length)return"";/* 3.29: nach dem Training kein Vorschlag mehr für heute */const dk=todayKey();const e=dlyDay(dk);const a=ampel(e,dk);const ah=actHint(dk);const ahH=ah?`<br><span id="ampAct">${esc(ah)}</span>`:"";
-  if(!a)return`<div class="amp amp-n" id="ampBox"><i class="dot"></i><div class="fine">${e&&e.skip?"Morgen-Check übersprungen":"Noch kein Morgen-Check"}: keine Ampel, normal trainieren.${ahH}</div></div>`;
-  if(a.l==="g")return`<div class="amp amp-g" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: Grün</b> · normal trainieren.${ahH}</div></div>`;
+/* 3.29: kompakt (Vorschlag und Wahl stehen vor dem Start-Knopf, der bei 360×780 ohne Scrollen sichtbar bleibt). Bei Gelb/Rot auch vor einer weiteren Einheit am selben Tag;
+   Grün und „kein Check“ nach dem Training nicht mehr. Der ausführliche Aktivitäts-Hinweis steht zusätzlich im Vorschlags-Blatt beim Start. */
+function ampBox(ss){if(ss)return"";const dk=todayKey();const e=dlyDay(dk);const a=ampel(e,dk);const ah=actHint(dk);const dl=dlOn(curWeek());
+  if((!a||a.l==="g")&&doneUnits().length)return"";const ahH=ah?`<span id="ampAct">${esc(ah)}</span>`:"";const go=dl?"leicht trainieren wie geplant":"normal trainieren";
+  if(!a)return`<div class="amp amp-n" id="ampBox"><i class="dot"></i><div class="fine">${e&&e.skip?"Check übersprungen":"Noch kein Morgen-Check"}: keine Ampel, ${go}.${ahH?"<br>"+ahH:""}</div></div>`;
+  if(a.l==="g")return`<div class="amp amp-g" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: Grün</b> · ${go}.${ahH?"<br>"+ahH:""}</div></div>`;
   const c=ampChoice();const w=curWeek();
-  return`<div class="amp amp-${a.l}" id="ampBox"><i class="dot"></i><div class="fine"><b>Ampel: ${AMP_TXT[a.l]}</b> · ${esc(a.why.join(", "))}<br>Vorschlag: leichtere Einheit – ${liteText(a.l,w)}. Du entscheidest.${ahH}</div>
-   <div class="seg" role="group" aria-label="Vorschlag"><button data-amp="lite" aria-pressed="${c==="lite"}">Leichter</button><button data-amp="normal" aria-pressed="${c==="normal"}">Normal</button></div></div>`}
-function bindAmp(){for(const b of document.querySelectorAll("[data-amp]"))b.onclick=()=>{setAmpChoice(b.dataset.amp);renderHome();toast(b.dataset.amp==="lite"?"Leichtere Einheit gewählt":"Normal trainieren")}}
+  return`<div class="amp amp-${a.l} ampc" id="ampBox"><div class="fine"><i class="dot"></i><b>Ampel: ${AMP_TXT[a.l]}</b> · ${esc(a.why.join(", "))}<br><b>Vorschlag:</b> leichtere Einheit – ${liteShort(a.l,w)}. Du entscheidest.${ahH?"<br>"+ahH:""}</div>
+   <div class="seg" role="group" aria-label="Vorschlag"><button data-amp="lite" aria-pressed="${c==="lite"}">Leichter</button><button data-amp="normal" aria-pressed="${c==="normal"}">${dl?"Wie geplant":"Normal"}</button></div></div>`}
+function liteShort(l,week){return l==="r"&&!dlOn(week)?"1 Satz weniger, ca. 80 % Gewicht":"1 Satz weniger, Gewichte wie geplant"}
+function bindAmp(){for(const b of document.querySelectorAll("[data-amp]"))b.onclick=()=>{setAmpChoice(b.dataset.amp);renderHome();toast(b.dataset.amp==="lite"?"Leichtere Einheit gewählt":dlOn(curWeek())?"Training wie geplant":"Normal trainieren")}}
 /* vor dem Start: Gelb/Rot ohne Wahl → kurzer Vorschlag, sonst direkt los */
 function ampStart(plan,go){const a=ampToday();if(!a||a.l==="g"){go(null);return}const c=ampChoice();if(c){go(c==="lite"?a.l:null);return}
   const ah=actHint(todayKey());
   openSheet(`<h2 style="font-size:26px">Ampel: ${AMP_TXT[a.l]}</h2><p class="muted" style="margin:0">${esc(a.why.join(", "))}. Vorschlag für heute: <b>leichtere Einheit</b> – ${liteText(a.l,curWeek())}. Bis zum Muskelversagen wie immer, nur weniger Gesamtlast.${ah?`<br>${esc(ah)}`:""}</p>
-    <button class="btn primary block" id="ampYes">Leichter trainieren</button><button class="btn block" id="ampNo">Normal trainieren</button>`);
+    <button class="btn primary block" id="ampYes">Leichter trainieren</button><button class="btn block" id="ampNo">${dlOn(curWeek())?"Wie geplant trainieren":"Normal trainieren"}</button>`);
   $("#ampYes").onclick=()=>{setAmpChoice("lite");closeSheet();go(a.l)};$("#ampNo").onclick=()=>{setAmpChoice("normal");closeSheet();go(null)}}
 /* ---- 3.26 B1 (@ Joschy): Aktivität schnell eintragen – Kampfsport (Verein), Yoga-Kurs, Laufen, Sonstiges mit Dauer und Härte 1–5.
    3 Taps von der Startseite: „+ Aktivität“ → Art (Dauer/Härte vom letzten Mal) → Speichern. Gespeichert in S.daily.days[Tag].act.
@@ -197,17 +201,23 @@ function dlySave(d){const old=dlyDay(d.dk);const a0=ampel(old,d.dk);
   save();remSync();/* 3.26 B8: Morgen-Erinnerung heute nicht mehr nötig */toast(dlyFull(e)?"Morgen-Check gespeichert":"Gespeichert");return e}
 function openCheck(dk){const d=dlyDraft(dk||todayKey());openSheet(`<div id="dlySheet" class="dlyform">${dlyFormHtml(d,true)}</div>`);const root=$("#dlySheet");dlyFormBind(root,d,true,()=>{closeSheet();if(TAB==="home")renderHome();else if(TAB==="hist")renderHsub()})}
 /* ---- Startseite: Check (erster Start am Tag) oder kompakte Tageskarte mit Wasser ---- */
+/* 3.29: Gläser-Raster einklappbar. Bei Gelb/Rot vor dem Training zunächst zu, damit Vorschlag und Start-Knopf ohne Scrollen sichtbar sind; „+ Flasche“ bleibt immer da. */
+const GLF={k:"",v:null};
+function glassOpen(a){const auto=!(a&&a.l!=="g"&&!S.session&&!doneUnits().length);const k=todayKey();return GLF.k===k&&GLF.v!=null?GLF.v:auto}
 function dlyHomeHtml(){if(!(S.profile&&S.profile.name))return"";const dk=todayKey();const e=dlyDay(dk);const full=dlyFull(e);
   if(DLY_OPEN||(!full&&!(e&&e.skip))){if(!DLY_DRAFT||DLY_DRAFT.dk!==dk)DLY_DRAFT=dlyDraft(dk);return`<section id="dlyHome"><div class="card dlyform" id="dlyCard">${dlyFormHtml(DLY_DRAFT,false)}</div></section>`}
   const g=glassGoal(dk),wa=(e&&e.wa)||0;const b=bodyList().find(x=>x.d===dk);const a=ampel(e,dk);
   return`<section id="dlyHome"><div class="card" id="dlyCard"><div class="row between"><div class="label">Heute</div><button class="btn small ghost" id="dEdit">${full?"Check bearbeiten":"Check nachholen"}</button></div>
-   ${full?`<div class="dsum"><span><b class="num">${f1(e.sl)}</b> h Schlaf</span><span><b class="num">${e.en}</b>/5 Energie</span><span><b class="num">${e.mk}</b>/5 Kater</span>${b?`<span><b class="num">${fmtKg(b.kg)}</b> kg</span>`:""}${a&&(S.session||trainedToday().length)?`<span class="ampdot amp-${a.l}" title="Ampel ${AMP_TXT[a.l]}"><i class="dot"></i>${AMP_TXT[a.l]}</span>`:""}</div>`:`<div class="muted fine">Morgen-Check übersprungen. Du kannst ihn jederzeit nachholen.</div>`}
-   <div class="wrow"><span><span class="label">Wasser${isTrainDay(dk)?" · Trainingstag":""}</span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}</span></span>${bottleBtn('id="hBottle"')}</div>${glassRow(wa,g,"data-hwa")}
-   ${weighDay(dk)&&!b?`<button class="btn small ghost block" id="dKgNow">Wiegetag: Gewicht eintragen</button>`:""}</div></section>`}
+   ${full?`<div class="dsum${b?" w4":""}"><span><b class="num">${f1(e.sl)}</b> h Schlaf</span><span><b class="num">${e.en}</b>/5 Energie</span><span><b class="num">${e.mk}</b>/5 Kater</span>${b?`<span><b class="num">${fmtKg(b.kg)}</b> kg</span>`:""}${a&&(S.session||(a.l==="g"&&doneUnits().length))?`<span class="ampdot amp-${a.l}" title="Ampel ${AMP_TXT[a.l]}"><i class="dot"></i>${AMP_TXT[a.l]}</span>`:""}</div>`:`<div class="muted fine">Morgen-Check übersprungen. Du kannst ihn jederzeit nachholen.</div>`}
+   <div class="wrow"><button type="button" class="wfold" id="hWaFold" aria-expanded="${glassOpen(a)}" aria-label="Gläser ${glassOpen(a)?"einklappen":"zeigen"}"><span class="label">Wasser${isTrainDay(dk)?" · Trainingstag":""} <i class="chev"></i></span><span class="muted fine num" id="hWaTxt">${wa} / ${g} Gläser · ${fL(wa)} von ${fL(g)}</span></button>${bottleBtn('id="hBottle"')}</div>${glassOpen(a)?glassRow(wa,g,"data-hwa"):""}</div></section>`}
+/* 3.29: Wiegetag ohne Gewicht – Knopf unter der nächsten Einheit, damit der Start-Knopf oben bleibt */
+function weighHomeHtml(){const dk=todayKey();if(!(S.profile&&S.profile.name)||!weighDay(dk)||bodyList().some(x=>x.d===dk))return"";const e=dlyDay(dk);if(DLY_OPEN||(!dlyFull(e)&&!(e&&e.skip)))return"";
+  return`<button class="btn small ghost block" id="dKgNow">Wiegetag: Gewicht eintragen</button>`}
 function dlyHomeBind(){const root=$("#dlyCard");if(!root)return;
   if(root.classList.contains("dlyform")){dlyFormBind(root,DLY_DRAFT,false,()=>renderHome());return}
   const ed=$("#dEdit");if(ed)ed.onclick=()=>{DLY_OPEN=true;DLY_DRAFT=dlyDraft(todayKey());renderHome()};
   const kn=$("#dKgNow");if(kn)kn.onclick=()=>{DLY_OPEN=true;DLY_DRAFT=dlyDraft(todayKey());DLY_DRAFT.kgOn=true;renderHome()};
+  const gf=$("#hWaFold");if(gf)gf.onclick=()=>{GLF.v=gf.getAttribute("aria-expanded")!=="true";GLF.k=todayKey();renderHome()};
   const hb=$("#hBottle");if(hb)hb.onclick=()=>{const dk=todayKey();const e=dlyDay(dk)||{};dlyPut(dk,{wa:Math.min(30,(e.wa||0)+BOTTLE)});save();renderHome();toast("+ 0,5 l Wasser")};
   for(const b of document.querySelectorAll("[data-hwa]"))b.onclick=()=>{const dk=todayKey();const e=dlyDay(dk)||{};dlyPut(dk,{wa:glassTap(e.wa||0,+b.dataset.hwa)});save();renderHome()}}
 /* ---- Gewichtsverlauf mit Zielkorridor ---- */
@@ -371,7 +381,7 @@ function dlySetHtml(){const c=dlyCfg();const st=S.settings;const A=remNat();cons
     <span class="muted fine" id="remStat">${esc(remStatusTxt())}</span>
     ${A&&(c.rem||c.mrem)&&(s.notif===false||s.exact===false)?`<div class="row" style="gap:8px;flex-wrap:wrap">${s.notif===false?`<button class="btn small ghost" id="remNotif">Benachrichtigungen erlauben</button>`:""}${s.exact===false&&typeof A.openExactAlarmSettings==="function"?`<button class="btn small ghost" id="remExact">Genaue Uhrzeit erlauben</button>`:""}</div>`:""}</div>
    <div class="field"><span class="label">Wasser · Gläser à ${GLASS_ML} ml</span><div class="row">${stp("sGl",c.glass,"Ziel","")}${stp("sGlT",c.glassT,"Trainingstag","")}</div><span class="muted fine">${fL(c.glass)} am Tag, an Trainingstagen ${fL(c.glassT)}.</span></div>
-   <div class="field"><span class="label">Wiegetag</span><div class="seg">${["Mo","Di","Mi","Do","Fr","Sa","So"].map((d,i)=>`<button data-wday="${i+1}" aria-pressed="${c.wDay===i+1}">${d}</button>`).join("")}</div><span class="muted fine">An diesem Tag fragt der Morgen-Check nach dem Gewicht. Nachtragen geht immer.</span></div>
+   <div class="field"><span class="label">Wiegetag</span><div class="seg wd7">${["Mo","Di","Mi","Do","Fr","Sa","So"].map((d,i)=>`<button data-wday="${i+1}" aria-pressed="${c.wDay===i+1}">${d}</button>`).join("")}</div><span class="muted fine">An diesem Tag fragt der Morgen-Check nach dem Gewicht. Nachtragen geht immer.</span></div>
    <div class="field"><span class="label">Gewichtsziel</span><div class="row">${stp("sGLo",f1(c.gLo),"von · kg","")}${stp("sGHi",f1(c.gHi),"bis · kg","")}</div>${stp("sRate",fmtKg(c.rate),"Tempo pro Monat","kg")}<span class="muted fine">Hinweis, wenn dein Gewicht über 4 Wochen schneller als ${fmtKg(c.rate*1.5)} kg pro Monat steigt.</span></div>
    <div class="field"><span class="label">Ampel · Schlaf-Bezug</span><div class="seg"><button data-aref="own" aria-pressed="${c.ampRef!=="fix"}">Persönlich</button><button data-aref="fix" aria-pressed="${c.ampRef==="fix"}">Fest 6,5 h</button></div><span class="muted fine" id="ampRefTxt">${(()=>{const th=slThrY(todayKey());return c.ampRef==="fix"?"Gelb ab weniger als 6,5 h Schlaf.":th.b!=null?`Gelb ab weniger als ${fH(th.t)} Schlaf (dein Schnitt der letzten 14 Nächte ${fH(Math.round(th.b*10)/10)} − 0,5 h, höchstens 6,5 h) oder 3 Nächte im Schnitt darunter.`:"Gelb ab weniger als 6,5 h, bis 5 Nächte eingetragen sind; danach nach deinem Schnitt."})()} Rot bleibt fest: Schlaf unter 6 h und Energie unter 3, oder Muskelkater 5.</span></div>
    <div class="field"><span class="label">Woche 4 leicht</span><div class="seg"><button data-adl="1" aria-pressed="${st.autoDeload!==false}">Auto · 60 %</button><button data-adl="0" aria-pressed="${st.autoDeload===false}">Aus</button></div><span class="muted fine">Block 4 im Zyklus ist eine leichte Woche: die Einheiten von Block 3 mit Gewichten von etwa 60 %. Zählt nicht als Rückschritt. Übungen ohne normale Einheit im Verlauf (nach dem Planwechsel 3.27) laufen dort normal mit Steigerung.</span></div></div>`}

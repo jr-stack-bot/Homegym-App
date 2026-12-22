@@ -232,6 +232,7 @@ async def main():
         chk('nächsten Aufwärmsatz' in await pg.inner_text('#wuRest'),'5 pause ends inline')
         await pg.click('[data-wu="1"]');await pg.click('[data-wu="2"]');await pg.wait_for_timeout(150)
         chk('erledigt' in await pg.inner_text('#wuRest'),'5 all warm-up sets ticked')
+        await pg.wait_for_timeout(1900)# 3.29: Sperre gegen Doppeltipp – nach dem letzten Aufwärmsatz ist „Satz erledigt“ 1,8 s gesperrt
         await pg.click('#doneSet');await pg.wait_for_timeout(150);await pg.click('#rs');await pg.wait_for_timeout(150)
         chk(not await pg.is_visible('#wuCard'),'5 card gone after the first work set')
         await pg.evaluate("T.finish()");await pg.click('#saveS');await pg.wait_for_timeout(200)

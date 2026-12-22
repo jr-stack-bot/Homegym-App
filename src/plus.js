@@ -246,8 +246,11 @@ async function phCompare(a,b){const L=PH.list||[];const A=L.find(p=>p.id===a),B=
 /* „Spät“ = Training endet um 20:30 oder später (Ende = Speichern am Schluss). Verglichen wird der Schlaf in der Nacht danach (Morgen-Check des
    Folgetags) mit dem nach früheren Trainings. Ab 2 späten und 3 früheren Trainings mit Schlaf-Eintrag; „noch unsicher“ unter 5 bzw. 8. Nur Statistik. */
 const LATE={min:20*60+30,night:4*60,nL:2,nE:3,sL:5,sE:8};
+/* 4-Uhr-Regel: bis 03:59 gehört die Zeit noch zum Vortag */
+function nightDay(t){const d=new Date(t);const k=dkey(d.getTime());return d.getHours()*60+d.getMinutes()<LATE.night?dkShift(k,-1):k}
+function doneUnits(){const k=nightDay(Date.now());return S.history.filter(h=>hOk(h)&&nightDay(h.date)===k)}
 function lateInfo(now,days){now=now||Date.now();days=days||90;const D=dly().days;const from=dkey(now-days*DAYMS),to=dkey(now);const by={};
-  for(const h of S.history){if(!hOk(h))continue;const t=new Date(h.date);let k=dkey(h.date),m=t.getHours()*60+t.getMinutes();if(m<LATE.night){k=dkShift(k,-1);m+=1440}/* 3.29: Ende nach Mitternacht zählt zum Vortag */if(k<from||k>to)continue;if(!by[k]||m>by[k].m)by[k]={k,m,end:hhmm(t.getTime())}}
+  for(const h of S.history){if(!hOk(h))continue;const t=new Date(h.date),k=nightDay(h.date);let m=t.getHours()*60+t.getMinutes();if(m<LATE.night)m+=1440;/* 3.29: Ende nach Mitternacht zählt zum Vortag */if(k<from||k>to)continue;if(!by[k]||m>by[k].m)by[k]={k,m,end:hhmm(t.getTime())}}
   const late=[],early=[];for(const x of Object.values(by)){const n=D[dkShift(x.k,1)];if(!n||n.sl==null)continue;(x.m>=LATE.min?late:early).push({dk:x.k,end:x.end,sl:n.sl})}
   late.sort((a,b)=>a.dk<b.dk?1:-1);early.sort((a,b)=>a.dk<b.dk?1:-1);const nLateAll=Object.values(by).filter(x=>x.m>=LATE.min).length;
   const ok=late.length>=LATE.nL&&early.length>=LATE.nE;const aL=avg(late.map(x=>x.sl)),aE=avg(early.map(x=>x.sl));
@@ -297,7 +300,7 @@ function calShare(){const r=icsBuild();if(!r.ev.length){toast("Keine Termine –
 const WD2=["Mo","Di","Mi","Do","Fr","Sa","So"];
 function calCardHtml(){const c=calCfg();const r=icsBuild();const f=r.ev[0],l=r.ev[r.ev.length-1];const fd=d=>WD2[(d.getDay()+6)%7]+" "+d.getDate()+"."+(d.getMonth()+1)+".";
   return`<div class="card" id="calCard"><div class="label">Kalender-Export (Familienkalender)</div>
-   <div class="field"><span class="label" style="font-size:12px">Trainingstage</span><div class="seg">${WD2.map((d,i)=>`<button data-cald="${i+1}" aria-pressed="${c.days.includes(i+1)}">${d}</button>`).join("")}</div></div>
+   <div class="field"><span class="label" style="font-size:12px">Trainingstage</span><div class="seg wd7">${WD2.map((d,i)=>`<button data-cald="${i+1}" aria-pressed="${c.days.includes(i+1)}">${d}</button>`).join("")}</div></div>
    <div class="row" style="align-items:flex-end"><label class="field" for="calT" style="flex:1;min-width:0"><span class="muted fine">Uhrzeit</span><input type="time" id="calT" value="${c.t}" step="300"></label><span style="flex:1"></span></div>
    <div class="field"><span class="muted fine">Zeitraum</span><div class="seg">${[4,12].map(w=>`<button data-calw="${w}" aria-pressed="${c.wk===w}">${w} Wochen</button>`).join("")}</div></div>
    <span class="muted fine" id="calInfo">${r.ev.length?`${r.ev.length} Termine von ${fd(f.d)} bis ${fd(l.d)} · zuerst „${esc(f.title)}“. Dauer ${paceInfo()?`ca. ${f.dur} Min. (dein Tempo)`:"60 min, B-Tag 62 min"}, Zeitzone Europe/Berlin.`:"Keine Termine im Zeitraum."}</span>
@@ -348,8 +351,8 @@ function uiSet(k,on){const P=plus();const o={...(P.open||{})};if(on)o[k]=true;el
 function nowLine(ss){if(ss.phase==="warm")return"Weiter beim <b>Aufwärmen</b>";if(ss.phase==="done")return"Alle Sätze erledigt – <b>nur noch speichern</b>";const it=ss.items[ss.ei];if(!it||!EX[it.ex])return"";
   return`Weiter bei <b>${esc(EX[it.ex].n)}</b> · Satz ${Math.min(ss.si+1,it.sets)} von ${it.sets} · Übung ${ss.ei+1} von ${ss.items.length}`}
 /* nach dem Training: erst die Bestätigung, die nächste Einheit steht ruhiger darunter */
-function doneTodayHtml(){if(S.session)return"";const T=trainedToday().filter(hOk);if(!T.length)return"";const h=T[T.length-1];const n=h.log.reduce((a,l)=>a+l.sets.filter(s=>s&&s.done!==false).length,0);
-  return`<div class="card donetoday" id="doneToday"><div class="label">Heute geschafft ✓</div><div class="muted"><b>${h.quick?"Kurz-Training":"Training"} ${esc(h.plan||"")}</b> · ${Math.max(1,Math.round((+h.dur||0)/60))} Min. · ${n} Sätze. Jetzt erholen – am besten ein Tag Pause bis zur nächsten Einheit.</div></div>`}
+function doneTodayHtml(){if(S.session)return"";const T=doneUnits();if(!T.length)return"";const h=T[T.length-1];const n=h.log.reduce((a,l)=>a+l.sets.filter(s=>s&&s.done!==false).length,0);
+  return`<div class="card donetoday" id="doneToday"><div class="label">Heute geschafft ✓</div><div class="muted"><b>${h.quick?"Kurz-Training":"Training"} ${esc(h.plan||"")}</b> · ${Math.max(1,Math.round((+h.dur||0)/60))} Min. · ${n} Sätze. ${h.quick?"Die komplette Einheit steht weiter an.":"Jetzt erholen – am besten ein Tag Pause bis zur nächsten Einheit."}</div></div>`}
 /* Zusatz-Karten (Yoga, Griffkraft, Kämpfen) auf eine Zeile einklappen. Offen: wenn Joschy sie aufgeklappt lässt, eine Einheit läuft oder sie heute dran sind (Kampftag, Hang-Test fällig). */
 const FOLD_SHUT={};
 function foldCards(){const L=[
@@ -366,6 +369,10 @@ function foldCards(){const L=[
 {const _rh=renderHome;renderHome=function(){_rh();try{foldCards()}catch(e){}const x=$("#exFold");if(x)x.ontoggle=()=>{if(x.isConnected&&x.open!==uiOpen("ex"))uiSet("ex",x.open)}};RENDER.home=renderHome}
 /* ---- Training: lange Gewichte schmaler, nächster Aufwärmsatz als großer Knopf ---- */
 function valLong(t){return String(t).length>3?" long":""}
+/* Sperre gegen Doppeltipp (Knopf und Lauter-Taste): 1 s zwischen Aufwärmsätzen, 1,8 s nach dem letzten – sonst wäre der zweite Druck schon Arbeitssatz 1 */
+const WU_LOCK={ms:1000,last:1800,at:0,len:0};
+function wuLock(ss){WU_LOCK.at=Date.now();WU_LOCK.len=wuNow(ss)?WU_LOCK.ms:WU_LOCK.last}
+function wuLocked(){const d=Date.now()-WU_LOCK.at;return d>=0&&d<WU_LOCK.len}
 function wuNow(ss){return wuActive(ss)&&wuRows(ss).some(r=>!r.done)}
 function wuDockTxt(ss){const r=wuRows(ss).find(x=>!x.done);if(!r)return"";const left=ss.wuEnd?(ss.wuEnd-Date.now())/1000:0;const e=EX[ss.wu.ex];return left>0?`Kurze Pause ${mmss(left)}, dann abhaken`:e.type==="bar"?plateText(r.w)||"abhaken, wenn geschafft":"abhaken, wenn geschafft"}
 function wuDock(ss){const R=wuRows(ss);const i=R.findIndex(x=>!x.done);const r=R[i];

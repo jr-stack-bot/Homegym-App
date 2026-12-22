@@ -56,6 +56,7 @@ async def main():
         await pg.click('[data-den="2"]');await pg.click('#dSave');await pg.wait_for_timeout(100)
         r=await pg.evaluate("()=>[S.daily.days[todayKey()].en,Object.keys(S.daily.days).length]");chk(r==[2,1],f'Bearbeiten ändert denselben Eintrag (ein Eintrag pro Tag) {r}')
         # Wasser über den Tag
+        await pg.evaluate("document.querySelector('[data-hwa]')||$('#hWaFold').click()")# 3.29: bei Gelb/Rot sind die Gläser zunächst eingeklappt
         await pg.click('[data-hwa="5"]');await pg.wait_for_timeout(80);await pg.click('[data-hwa="5"]');await pg.wait_for_timeout(80);await pg.click('[data-hwa="6"]');await pg.wait_for_timeout(80)
         r=await pg.evaluate("()=>[S.daily.days[todayKey()].wa,$('#hWaTxt').textContent]");chk(r[0]==6 and '6 / 10 Gläser' in r[1] and '1,5 l von 2,5 l' in r[1],f'Gläser über den Tag abhaken (an/ab) {r}')
         # Check im Blatt für einen anderen Tag

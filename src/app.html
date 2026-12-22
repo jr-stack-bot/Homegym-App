@@ -393,8 +393,13 @@ details.hfold[open]>summary .chev,.foldhead[aria-expanded="true"] .chev{transfor
 .setline{margin-top:6px;font-size:19px;color:var(--muted);line-height:1.2}.setline b{color:var(--fg);font-size:22px}
 .restnext{font-size:clamp(26px,8.4vw,36px);line-height:1.15;margin-top:8px;color:var(--fg)}.restset{font-size:16px;color:var(--muted);margin-top:4px}
 .restbtns{position:sticky;bottom:-16px;z-index:3;padding:12px 0 16px;background:linear-gradient(180deg,transparent,var(--bg) 12px)}
+#dlyHome .card:not(.dlyform){gap:10px;padding-top:10px}#nextCard{gap:10px}.dsum{gap:4px 12px}
+.lwline{font-size:13.5px;color:var(--muted);margin-top:2px}.lwline b{color:var(--arc)}
+.ampc{padding:8px 10px;gap:6px}.ampc .dot{width:11px;height:11px;margin:0 6px 0 0;vertical-align:-1px}.ampc>div.fine{line-height:1.35}
+.wurow{min-height:44px}.wulock{animation:wulock 1.8s ease-in}@keyframes wulock{from{opacity:.45}80%{opacity:.55}to{opacity:1}}
+@media (max-width:400px){.seg.wd7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
 .exname.long{font-size:28px}details.hfold small{font-size:12px}
-.wrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.wrow>span{display:flex;flex-direction:column;gap:2px;min-width:0}.wrow .chip{flex:none}.wrow .label{letter-spacing:.1em}.wrow .fine{font-family:var(--body)}.effdock>.label{letter-spacing:.1em}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.wrow>span{display:flex;flex-direction:column;gap:2px;min-width:0}.wrow .chip{flex:none}.wrow .label{letter-spacing:.1em}.wfold{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:44px;text-align:left;flex:1}.wfold .chev{display:inline-block;width:7px;height:7px;margin:0 0 3px 6px}.wfold[aria-expanded="true"] .chev{transform:rotate(-135deg);margin-bottom:-1px}.dsum.w4{font-size:12.5px;gap:4px 8px}.dsum.w4 b{font-size:14px}.wrow .fine{font-family:var(--body)}.effdock>.label{letter-spacing:.1em}
 @media (max-height:800px){#trainInner .stage.lastset canvas{height:218px}}.wdock .steppers{grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr)}
 .wdock .stepper .val.long{font-family:var(--display);font-size:29px;letter-spacing:-.02em}
 .wunext{flex-direction:column;gap:1px;line-height:1.15;min-height:56px}.wunext small{font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}
@@ -2271,30 +2276,32 @@ function renderHome(){const p=prog();const ss=S.session;const cw=ss?(ss.week||1)
   const today=(new Date().getDay()+6)%7;const dn=["Mo","Di","Mi","Do","Fr","Sa","So"];
   const hour=new Date().getHours();const greet=hour<11?"Guten Morgen":hour<18?"Hallo":"Guten Abend";
   const dlDue=!S.settings.deload&&S.settings.autoDeload===false&&p.units-(p.dlAt||0)>=21;/* 3.24: mit automatischer leichter Woche 4 überflüssig */const lw=dlAuto(cw)&&!S.settings.deload;const gap=ss?0:Math.floor(gapDays());
+  const doneN=ss?0:doneUnits().length;const man=S.settings.deload;
   $("#v-home").innerHTML=`
   <div class="hello">${hgMark()}<div class="label">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</div><h1>${greet}, ${esc(userName())}</h1></div>
   ${dlyHomeHtml()}
   ${doneTodayHtml()}
   <div class="card" id="nextCard">
-    <div class="row between"><div><div class="label" id="nextLbl">${ss?"Training läuft":"Nächste Einheit"}</div><h2 style="font-size:26px;margin-top:4px">${esc(items[0]&&items[0].adapted?dd.name.split(" · ")[0]+" · "+EX[items[0].ex].n:dd.name)}</h2>
-      <div class="muted" id="posLine" style="margin-top:2px;font-size:13.5px"><b style="color:var(--fg)">Block ${cw} von 4 · ${counts?`Einheit ${pos} von 3`:"Kurz-Training"}</b> · ${esc(PROGRAM[cw-1].theme)}${p.cycle>1?` · Zyklus ${p.cycle}`:""}</div>
-      <div class="muted" id="estLine" style="margin-top:2px">${estLine(nextKey,quick,cw)}</div></div><div class="plan-letter">${nextKey}</div></div>
-    ${progDots(p,nextKey)}
-    ${lw?`<div class="banner lw" id="lwBanner"><b>Leichte Woche (60 %).</b> Gleiche Übungen und Sätze, nur weniger Gewicht. Danach startet Block 1 wieder schwer.</div>`:""}
+    <div class="row between"><div style="flex:1;min-width:0"><div class="label" id="nextLbl">${ss?"Training läuft":"Nächste Einheit"}</div><h2 style="font-size:22.5px;margin-top:4px">${esc(items[0]&&items[0].adapted?dd.name.split(" · ")[0]+" · "+EX[items[0].ex].n:dd.name)}</h2>
+      <div class="muted" id="posLine" style="margin-top:2px;font-size:13.5px"><b style="color:var(--fg)">Block ${cw} von 4 · ${counts?`Einheit ${pos} von 3`:"Kurz-Training"}</b></div>
+      <div class="muted" id="estLine" style="margin-top:2px">${estLine(nextKey,quick,cw)}</div>
+      ${man?`<div class="lwline" id="dlBanner"><b>Entlastung aktiv</b> · ${p.dlLeft>0?`noch ${p.dlLeft}× mit 60 %`:"ca. 60 % Gewicht"}</div>`:lw?`<div class="lwline" id="lwBanner"><b>Leichte Woche (60 %)</b></div>`:""}</div><div class="plan-letter">${nextKey}</div></div>
     ${ampBox(ss)}
     ${gap>=14?`<div class="hint" id="gapHint"><b>Lange Pause (${gap} Tage):</b> Beim Start schlägt dir die App einen leichten Wiedereinstieg vor.</div>`:""}
     ${ss?`<div class="nowline" id="nowLine">${nowLine(ss)}</div>`:""}
-    <button class="btn${!ss&&trainedToday().length?"":" primary"} block" id="startBtn">${ss?"Training fortsetzen":trainedToday().length?`Heute noch ${nextKey} starten`:"Training starten"}</button>
+    <button class="btn${!ss&&doneN?"":" primary"} block" id="startBtn">${ss?"Training fortsetzen":doneN?`Heute noch ${nextKey} starten`:"Training starten"}</button>
     ${ss?"":`<div class="seg"><button data-quick="0" aria-pressed="${!quick}">Komplett · ${estDisp(nextKey,false,cw).m} Min.</button><button data-quick="1" aria-pressed="${quick}">Kurz · ${estDisp(nextKey,true,cw).m} Min.</button></div>`}
     ${!ss&&quick?`<div class="muted" style="font-size:12.5px">Kurz-Training zählt nicht als Plan-Einheit: Danach bleibt ${nextKey} die nächste komplette Einheit.</div>`:""}
+    ${progDots(p,nextKey)}
     <details class="hfold" id="exFold"${uiOpen("ex")?" open":""}><summary><span>${items.length} Übungen ansehen</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="muted fine">${esc(PROGRAM[cw-1].theme)}${p.cycle>1?` · Zyklus ${p.cycle}`:""}${dlOn(cw)?" · gleiche Übungen und Sätze, nur weniger Gewicht":""}</div>
     <ul class="exlist">${items.map(it=>`<li><span>${esc(EX[it.ex].n)}${it.blk?` <span class="tag" style="margin-left:4px">Griffkraft</span>`:it.fin?` <span class="tag" style="margin-left:4px">${it.hfin?"Bonus · Halten":"Bonus"}</span>`:""}${EX[it.ex].hold&&!it.fin?` <span class="tag" style="margin-left:4px">Halten</span>`:""}${it.adapted?` <span class="tag" style="margin-left:4px">angepasst</span>`:""}</span><span class="sr">${it.sets} × ${repLabel(it)}</span></li>`).join("")}</ul>
     </details>
     ${ss||rem.length<2?"":`<div class="row" style="flex-wrap:wrap"><span class="muted" style="font-size:13px">Im Block tauschen:</span>${DAYS.map(k=>`<button class="chip" data-pick="${k}" aria-pressed="${k===nextKey}" ${p.done.includes(k)?"disabled":""}>${k}${p.done.includes(k)?" ✓":""}</button>`).join("")}</div>`}
     <button class="btn small ghost block" id="monthBtn">Zyklus ansehen</button>
   </div>
+  ${weighHomeHtml()}
   ${actHomeHtml()}
-  ${S.settings.deload?`<div class="banner"><b>Entlastung aktiv.</b> Alle Gewichte bei etwa 60 %${p.dlLeft>0?`, noch ${p.dlLeft} Einheit${p.dlLeft>1?"en":""}`:""}. Danach automatisch wieder normal.</div>`:""}
   ${dlDue?`<div class="hint" id="dlHint"><b>Zeit für eine Entlastung?</b> Seit ${p.units-(p.dlAt||0)} Einheiten ohne leichteren Block. Drei Einheiten mit 60 % tun Gelenken und Sehnen gut. <button class="btn small ghost" id="dlOn" style="margin-top:6px">Entlastung einschalten</button></div>`:""}
   ${bkHomeHtml()}
   ${proteinCard()}
@@ -2397,7 +2404,7 @@ function nativeBg(){const A=nat();try{return !!(A&&A.isVisible&&!A.isVisible())}
 function volArmed(){const ss=S.session;return S.settings.volKey!==false&&!!ss&&ss.phase==="work"&&!$("#train").hidden&&$("#rest").hidden&&$("#sheetBg").hidden&&!document.hidden&&!!$("#doneSet")}
 let VOLK=null;
 function volSync(){let A=null;try{A=window.Android&&typeof window.Android.setVolKey==="function"?window.Android:null}catch(e){}if(!A)return;const v=volArmed();if(v===VOLK)return;VOLK=v;try{A.setVolKey(v)}catch(e){}}
-window.hgVolKey=function(dir){if(dir!=="up"||!volArmed()){volSync();return false}const eff=$('[data-effdone="ok"]');const wn=$("#wuNext");const b=wn||eff||$("#doneSet");if(!b)return false;
+window.hgVolKey=function(dir){if(dir!=="up"||!volArmed()){volSync();return false}if(wuLocked())return true;/* verbraucht, ohne Wirkung */const eff=$('[data-effdone="ok"]');const wn=$("#wuNext");const b=wn||eff||$("#doneSet");if(!b)return false;
   toast(wn?"Lauter-Taste: Aufwärmsatz erledigt ✓":eff?"Lauter-Taste: Passend ✓":"Lauter-Taste: Satz erledigt ✓");b.click();return true};
 function nativeState(force){volSync();const A=nat();if(!A)return;const ss=S.session;let o;
   if(!ss||$("#train").hidden&&$("#rest").hidden){o={active:false}}
@@ -2489,7 +2496,7 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   ${e.type==="bar"&&!wuNow(ss)?`<div class="muted" id="plateLine" style="font-size:13px;margin-top:-4px;text-align:center">${plateText(st.w)}</div>`:""}
   ${lastSetOf(ss,lg)?`<div class="effdock" id="effDock"><span class="label" id="effHead">${techBreak(it.ex)?`Letzter Satz – bis Technikbruch – Ziel ${repLabel(it)}`:`Letzter Satz – Ziel ${repLabel(it)} – wie war's?`}</span><div class="effbtns">${EFF3.map(([v,l,d])=>`<button class="btn${v==="ok"?" primary":""}" data-effdone="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div>
     <button class="linkbtn" id="doneSet">Erledigt ohne Bewertung</button></div>`
-  :wuNow(ss)?wuDock(ss):`<button class="btn primary block" id="doneSet">Satz erledigt</button>`}</div>`}
+  :wuNow(ss)?wuDock(ss):`<button class="btn primary block${wuLocked()?" wulock":""}" id="doneSet">Satz erledigt</button>`}</div>`}
 /* 3.25 B3 (@ Joschy): beim letzten Satz einer Übung ersetzt die Bewertung „Satz erledigt“ – ein Tap speichert Satz und Anstrengung.
    Bedeutung für Training bis zum Muskelversagen (A3): leicht = Versagen erst über dem Ziel, passend = im Ziel, hart = unter dem Ziel oder Technik brach ein. */
 /* 3.27 (@ Joschy, freigegeben): Kreuzheben und schwere Kniebeuge im Rack ohne Sicherung – letzter Satz nur bis zum Technikbruch, nicht bis zum Muskelversagen.
@@ -2520,8 +2527,8 @@ function bindWork(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   const pb=$("#plateBtn");if(pb)pb.onclick=()=>openPlates(+st().w);
   const hb=$("#holdBtn");if(hb)hb.onclick=()=>e.type==="time"?startHold(it.hi):startHold(e.hold,true);
   $("#skipEx").onclick=()=>confirmSheet("Übung überspringen?","Nicht erledigte Sätze werden nicht gespeichert.","Überspringen",()=>{nextExercise()});
-  for(const b of document.querySelectorAll("[data-effdone]"))b.onclick=()=>{lg.eff=b.dataset.effdone;doneSet(true)};
-  const doneSet=rated=>{audio();const s=st();if(!s){nextExercise();return}s.done=true;s.at=Date.now();/* 3.26 B2: Zeitpunkt für Abstände/Pausen im Export */vib(rated?[40,60,40]:40);
+  for(const b of document.querySelectorAll("[data-effdone]"))b.onclick=()=>{if(wuLocked())return;lg.eff=b.dataset.effdone;doneSet(true)};
+  const doneSet=rated=>{if(wuLocked())return;/* 3.29: Doppeltipp nach dem Aufwärmsatz speichert keinen Arbeitssatz */audio();const s=st();if(!s){nextExercise();return}s.done=true;s.at=Date.now();/* 3.26 B2: Zeitpunkt für Abstände/Pausen im Export */vib(rated?[40,60,40]:40);
     const nextIdx=lg.sets.findIndex(x=>!x.done);const lastOfEx=nextIdx<0;const lastOverall=lastOfEx&&ss.ei>=ss.items.length-1;if(lastOfEx)ss.effFor=ss.ei;
     if(lastOverall){ss.phase="done";save();renderTrain();return}
     let restSec=restOf(it);if(e.uni)restSec=Math.max(45,restSec-15);
@@ -2967,8 +2974,8 @@ function wuCard(ss){const rows=wuRows(ss);const e=EX[ss.wu.ex];const left=ss.wuE
    ${rows.map(r=>`<button class="wurow ${r.done?"done":""}" data-wu="${r.i}" ${r.done?"disabled":""}><span class="num">${fmtKg(r.w)} kg × ${r.r}</span><small>${Math.round(r.p*100)} %${e.type==="bar"?" · "+esc(plateText(r.w)||""):""}</small><i>${r.done?"✓":"○"}</i></button>`).join("")}
    <div class="muted" id="wuRest" style="font-size:13px">${left>0?`Kurze Pause · <b class="num" id="wuT">${mmss(left)}</b>`:all?"Aufwärmsätze erledigt. Jetzt der erste Arbeitssatz.":`Zählen nicht als Satz. Abhaken, dann ${WU_REST} s Pause.`}</div></div>`}
 function bindWu(ss){const c=$("#wuCard");if(!c)return;
-  const nb=$("#wuNext");if(nb)nb.onclick=()=>{const b=c.querySelector("[data-wu]:not([disabled])");if(b)b.click()};
-  for(const b of c.querySelectorAll("[data-wu]"))b.onclick=()=>{const i=+b.dataset.wu;const r=wuRows(ss).find(x=>x.i===i);if(!r)return;audio();vib(30);ss.wu.sets[i]={w:r.w,r:r.r,p:r.p,done:true};
+  const nb=$("#wuNext");if(nb)nb.onclick=()=>{if(wuLocked())return;const b=c.querySelector("[data-wu]:not([disabled])");if(b)b.click()};
+  for(const b of c.querySelectorAll("[data-wu]"))b.onclick=()=>{const i=+b.dataset.wu;const r=wuRows(ss).find(x=>x.i===i);if(!r)return;audio();vib(30);ss.wu.sets[i]={w:r.w,r:r.r,p:r.p,done:true};wuLock(ss);
     ss.wuEnd=wuRows(ss).every(x=>x.done)?null:Date.now()+WU_REST*1000;save();renderTrain()};
   $("#wuSkip").onclick=()=>{ss.wu.skip=true;ss.wuEnd=null;save();renderTrain()};
   clearInterval(wuT);if(ss.wuEnd){wuT=setInterval(()=>{const left=(ss.wuEnd-Date.now())/1000;const t=$("#wuT");if(t)t.textContent=mmss(left);const n=$("#wuNextS");if(n)n.textContent=wuDockTxt(ss);

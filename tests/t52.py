@@ -9,6 +9,8 @@
 # 7) Training: Aufwärmsatz im Dock (auch Lauter-Taste), neue Übung oben, Satz/Ziel nie verdeckt, 112,5 kg passt, Pause mit Gewicht × Ziel, „Weiter“ und „Speichern“ sichtbar
 # 8) Tippflächen ≥ 44 px, Schrift ≥ 12 px, nichts ragt über den Rand (3 Größen)
 # 9) Migration idempotent, 3.27-/3.28-Backups importierbar, 3.28 liest ein 3.29-Backup; frischer Start
+# 10) Abnahme-Hinweise: Sperre gegen Doppeldruck beim Aufwärmen, Start-Knopf bei Grün/Gelb/Rot, Entlastung über dem Start-Knopf, 4-Uhr-Regel für „Heute geschafft“,
+#     Ampel-Vorschlag vor einer weiteren Einheit, Wochentage und Aufwärm-Zeilen ≥ 44 px
 # Aufruf: python3 -I tests/t52.py  (HOMEGYM_OUT = Ordner mit index.html, Standard out/)
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -125,8 +127,9 @@ async def main():
             await q.click('#startBtn');await q.evaluate("$('#train').scrollTop=400");await q.click('#wNext');chk(await q.evaluate("$('#train').scrollTop")==0,f'{w}×{h}: nächster Schritt beginnt oben')
             await q.click('#wSkipAll');await q.wait_for_timeout(100);V=[await q.evaluate(VIS,s) for s in ['.exname','.setline','#wuNext','#doneSet','[data-w="1"]','[data-r="1"]']];a=await q.evaluate(AUD,'#trainInner');chk(all(V) and not a['small'] and not a['over'],f'{w}×{h}: Name, Satz/Ziel, Aufwärmsatz und Stepper sichtbar {V} {a}')
             n=await q.evaluate("wuRows(S.session).length");await q.screenshot(path=_SHOTS+f't52_{w}x{h}_aufwaermsatz.png');await q.click('#wuNext');r=await q.evaluate("[wuRows(S.session).filter(x=>x.done).length,S.session.log[0].sets.some(x=>x.done),$('#wuNextS').textContent]");chk(r[0]==1 and not r[1] and 'Pause' in r[2],f'{w}×{h}: Dock-Knopf hakt nur den Aufwärmsatz ab {r}')
-            await q.evaluate("hgVolKey('up')");chk(await q.evaluate("[wuRows(S.session).filter(x=>x.done).length,S.session.log[0].sets.some(x=>x.done)]")==[2,False],f'{w}×{h}: Lauter-Taste hakt beim Aufwärmen den Aufwärmsatz ab')
-            for _ in range(n-2):await q.click('#wuNext')
+            await q.clock.run_for(1100);await q.evaluate("hgVolKey('up')");chk(await q.evaluate("[wuRows(S.session).filter(x=>x.done).length,S.session.log[0].sets.some(x=>x.done)]")==[2,False],f'{w}×{h}: Lauter-Taste hakt beim Aufwärmen den Aufwärmsatz ab')
+            for _ in range(n-2):await q.clock.run_for(1100);await q.click('#wuNext')
+            await q.clock.run_for(1900)
             chk(await q.evaluate("[!$('#wuNext'),$('#doneSet').textContent,$('#doneSet').classList.contains('primary')]")==[True,'Satz erledigt',True],f'{w}×{h}: danach normaler „Satz erledigt“')
             await q.evaluate("()=>{const l=S.session.log[0];for(const s of l.sets)s.w=112.5;renderTrain()}");r=await q.evaluate("()=>{const v=$('#wVal');const g=document.createRange();g.selectNodeContents(v);const a=g.getBoundingClientRect(),m=$('[data-w=\"-1\"]').getBoundingClientRect(),p=$('[data-w=\"1\"]').getBoundingClientRect();return[Math.round(m.right),Math.round(a.left),Math.round(a.right),Math.round(p.left)]}");chk(r[0]<=r[1] and r[2]<=r[3],f'{w}×{h}: „112,5“ überlappt die Knöpfe nicht {r}')
             await q.click('#doneSet');await q.wait_for_timeout(80);V=[await q.evaluate(VIS,s) for s in ['#restNext','#rs','#rt']];r=await q.evaluate("[$('#restNext').textContent,parseFloat(getComputedStyle($('#restNext')).fontSize)]");chk(all(V) and r[0].startswith('112,5 kg × ') and r[1]>=26,f'{w}×{h}: Pause zeigt groß „{r[0]}“ ({r[1]:.0f} px) {V}');await q.click('#rs')
@@ -148,6 +151,43 @@ async def main():
         r=await pg.inner_text('#nowLine');chk('Kreuzheben' in r and 'Satz 2 von 3' in r,f'unterbrochen: „{r}“');await pg.click('#startBtn');chk(await pg.evaluate("[S.session.ei,S.session.si,$('#train').scrollTop]")==[0,1,0],'Fortsetzen am richtigen Satz')
         # Wiegetag: Gewicht direkt sichtbar
         q=await page(U,now=MO);await seed(q,{'block':4,'done':[]});chk(await q.is_visible('[data-dkg="1"]') and not await q.evaluate("$('#dMore').open"),'Wiegetag: Gewicht direkt sichtbar, nicht unter „Mehr“');chk(await q.evaluate("document.querySelectorAll('#dKgBox').length")==1,'Gewicht nur einmal im Formular')
+        # ---------- 10) Nachbesserung nach der Abnahme ----------
+        # 10a) Start-Knopf nach dem Check bei jeder Ampelfarbe ohne Scrollen, Vorschlag und Wahl davor
+        COL={'g':{'sl':7,'en':4,'mk':2,'wa':4},'y':{'sl':5,'en':3,'mk':4,'wa':4},'r':{'sl':5,'en':2,'mk':3,'wa':4}}
+        for w,h in [(360,780),(412,800)]:
+            q=await page(U,w,h)
+            for l,c in COL.items():
+                pos=[]
+                for z in ['normal','kampf','block4','entlastung','gewogen','alles']:
+                    await seed(q,{'block':4 if z=='block4' else 1,'done':['A'],'today':c})
+                    r=await q.evaluate("""(z)=>{const D=dly().days;for(const k in D)if(k!==todayKey()&&k>dkShift(todayKey(),-8)){D[k].sl=6;D[k].en=3;delete D[k].act}const a=z==='alles';
+                      if(a||z==='kampf')dlyPut(dkShift(todayKey(),-1),{act:[{k:'kampf',min:90,h:4}]});if(a||z==='entlastung')setDeload(true);if(a||z==='gewogen')S.body.push({d:todayKey(),kg:72.6});renderHome();
+                      const b=s=>{const e=$(s);return e?Math.round(e.getBoundingClientRect().bottom):null};const lw=$('.lwline');return{l:ampToday().l,s:b('#startBtn'),t:$('.tabs').getBoundingClientRect().top,box:b('#ampBox'),n:document.querySelectorAll('#ampBox [data-amp]').length,d2:!!$('#d2Card'),lw:lw?[Math.round(lw.getBoundingClientRect().bottom),lw.innerText]:null,txt:$('#ampBox').innerText,all:$('#v-home').innerText}}""",z)
+                    pos.append(r['s']);ok=r['l']==l and not r['d2'] and r['s']<=r['t'] and r['box']<r['s'] and r['n']==(0 if l=='g' else 2) and (l=='g' or 'Vorschlag:' in r['txt'])
+                    if z in('entlastung','alles','block4'):ok=ok and r['lw'] and r['lw'][0]<r['box'] and ('Leichte Woche' if z=='block4' else 'Entlastung aktiv') in r['lw'][1] and 'normal trainieren' not in r['all'].lower() and (l=='g' or 'wie geplant' in r['txt'].lower())
+                    if not ok:chk(False,f'{w}×{h} {l} {z}: Start-Knopf {r}')
+                chk(max(pos)<=r['t'],f"{w}×{h} Ampel {l}: Start-Knopf-Unterkante {pos} ≤ Leiste {r['t']:.0f}, Vorschlag und Wahl davor, Entlastung/leichte Woche darüber")
+            await seed(q,{'block':1,'done':['A'],'today':COL['y']});a1=await q.is_visible('[data-hwa="1"]');await q.click('#hBottle');n1=await q.evaluate("dlyDay(todayKey()).wa");await q.click('#hWaFold');await q.click('[data-hwa="7"]');n2=await q.evaluate("dlyDay(todayKey()).wa");chk(not a1 and n1==6 and n2==7,f'{w}×{h}: bei Gelb Gläser zu, „+ Flasche“ da, ein Tipp klappt sie auf')
+            a=await q.evaluate(AUD,'#v-home');chk(a=={'small':[],'tap':[],'over':[]},f'{w}×{h}: Startseite bei Gelb {a}')
+            # 10e) Wochentage und Aufwärm-Zeilen
+            await q.evaluate("go('set')");r=await q.evaluate("[...document.querySelectorAll('[data-wday],[data-cald]')].map(e=>{const r=e.getBoundingClientRect();return[r.width,r.height]})");chk(len(r)==14 and all(x>=43.5 and y>=43.5 for x,y in r),f'{w}×{h}: 14 Wochentag-Knöpfe ≥ 44 × 44 ({min(x for x,_ in r):.0f} × {min(y for _,y in r):.0f})');await q.context.close()
+        # 10b) Doppeldruck beim Aufwärmen: Lauter-Taste, Dock-Knopf, gemischt – nie Arbeitssatz 1
+        ST="()=>[S.session.wu.sets.filter(x=>x.done).length,S.session.log[0].sets.filter(x=>x.done).length]"
+        for how in ['taste','knopf','gemischt']:
+            q=await page(U);await seed(q,{'block':1,'done':['A'],'today':CHECK});await q.click('#startBtn');await q.click('#wSkipAll');hh=await q.evaluate("[...document.querySelectorAll('.wurow')].map(e=>e.getBoundingClientRect().height)")
+            if how=='taste':chk(len(hh)==3 and min(hh)>=43.5,f'Aufwärm-Zeilen ≥ 44 px {hh}')
+            PR={'taste':"()=>{hgVolKey('up');hgVolKey('up');hgVolKey('up')}",'knopf':"()=>{for(let i=0;i<3;i++)($('#wuNext')||$('#doneSet')).click();$('#doneSet').click()}",'gemischt':"()=>{$('#wuNext').click();hgVolKey('up');$('#doneSet').click()}"}[how];seq=[]
+            for i in range(3):
+                await q.evaluate(PR);seq.append(await q.evaluate(ST));await q.clock.run_for(600 if i<2 else 1500);await q.evaluate("()=>{hgVolKey('up');$('#doneSet').click()}") if i==2 else None
+                if i<2:await q.clock.run_for(500)
+            seq.append(await q.evaluate(ST));r=await q.evaluate("hgVolKey('up')");chk(seq==[[1,0],[2,0],[3,0],[3,0]] and r is True,f'{how}: schneller Mehrfachdruck hakt je einen Aufwärmsatz ab, 1,5 s nach dem letzten noch gesperrt {seq}')
+            await q.clock.run_for(400);await q.evaluate("$('#doneSet').click()");chk(await q.evaluate(ST)==[3,1],f'{how}: danach speichert „Satz erledigt“ normal');await q.context.close()
+        # 10d) „Heute geschafft“ mit 4-Uhr-Regel, Ampel-Vorschlag vor einer weiteren Einheit
+        TR="""(o)=>{const l=JSON.parse(JSON.stringify(S.history[S.history.length-1]));l.date=o.d;if(o.q){l.quick=true;l.unit=false}S.history.push(l);renderHome();const r=[!!$('#doneToday'),!!$('#ampBox'),document.querySelectorAll('[data-amp]').length,$('#startBtn').textContent];S.history.pop();return r}"""
+        q=await page(U,now='2026-12-22T00:25:00+01:00');await seed(q,{'block':1,'done':['A']});r=await q.evaluate(TR,{'d':'2026-12-22T00:20:00+01:00'});chk(r[0],f'00:25, Ende 00:20: „Heute geschafft“ direkt nach dem Speichern {r}');await q.context.close()
+        await seed(pg,{'block':1,'done':['A'],'today':COL['y']});a=await pg.evaluate(TR,{'d':'2026-12-22T00:20:00+01:00'});b1=await pg.evaluate(TR,{'d':'2026-12-22T04:10:00+01:00'});c=await pg.evaluate(TR,{'d':'2026-12-22T12:00:00+01:00','q':1})
+        chk(a==[False,True,2,'Training starten'],f'am Tag danach zählt Ende 00:20 zum Vortag {a}');chk(b1[0] and b1[2]==2 and c[0] and c[2]==2,f'Gelb bleibt nach erster Einheit und Kurz-Training vor der nächsten Einheit wählbar {b1} {c}')
+        await seed(pg,{'block':1,'done':['A'],'today':CHECK});c=await pg.evaluate(TR,{'d':'2026-12-22T12:00:00+01:00'});chk(c[0] and not c[1],'Grün: nach dem Training kein „normal trainieren“ mehr')
         chk(not errs,f'keine JS-Fehler {errs[:4]}');await b.close()
 try:asyncio.run(main())
 except Exception as e:
