@@ -59,7 +59,7 @@ ARMW=r"""([key,g,f])=>{const{c,cap}=__r(key,g,f,390,420,0);const tr=cap.tr,o=cap
   const m=[(o.shR[0]+o.elbR[0])/2,(o.shR[1]+o.elbR[1])/2];const X=Math.round((tr.ox+m[0]*tr.s)*dpr),Y0=Math.round((tr.oy-m[1]*tr.s)*dpr);const d=ox.getImageData(X,0,1,c.height).data;
   let a=Y0,b=Y0;while(a>0&&d[(a-1)*4+3]>128)a--;while(b<c.height-1&&d[(b+1)*4+3]>128)b++;return+((b-a)/dpr/tr.s).toFixed(2)}"""
 PERF=r"""()=>{const ks=['squat','bench','deadlift','pushup','curl','lateral','y_hund','y_krieger2','y_savasana','run'];const t0=performance.now();let n=0;
-  for(let rep=0;rep<3;rep++)for(const k of ks)for(const g of['m','f'])for(let i=0;i<8;i++){__r(k,g,i/8,390,420,0);n++}return(performance.now()-t0)/n}"""
+  for(let rep=0;rep<3;rep++)for(const k of ks)for(const g of['m','f'])for(let i=0;i<8;i++){{const{c}=__r(k,g,i/8,390,420,0);c.getContext('2d').getImageData(0,0,1,1)}/* 3.30: wartet, bis das Bild wirklich fertig gezeichnet ist (vorher nur die JS-Zeit ohne Rastern) */n++}return(performance.now()-t0)/n}"""
 async def page(b,port):
     pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
@@ -69,8 +69,8 @@ async def page(b,port):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pn,en=await page(b,NEW);po,eo=await page(b,OLD)
-        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.29',5,'number'],'version 3.29 / backup format 5 '+str(v))
-        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.29 · @ Joschy' in vl,vl)
+        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.30',5,'number'],'version 3.30 / backup format 5 '+str(v))
+        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.30 · @ Joschy' in vl,vl)
         # 1) joints + grip points (all strength animations + yoga loops incl. transitions, both figures, 5 moments)
         gn=await pn.evaluate(GEO);go=await po.evaluate(GEO)
         pr,er=await page(b,REF);gr=await pr.evaluate(GEO);await pr.close()
@@ -78,13 +78,19 @@ async def main():
         # 3.20 (@ Joschy): a) gegen den eingefrorenen 3.20-Stand: jedes Gelenk jeder Animation (inkl. Kopf/Hals, inkl. der seit 3.0
         # bewusst geänderten Bewegungen) bleibt exakt (Toleranz 1/1000 Einheit). Neue Animationen kommen nur hinzu.
         def far(a,b_):return a is None or abs(a[0]-b_[0])>1e-3 or abs(a[1]-b_[1])>1e-3
-        d320=[(k,q) for k in gr for q in gr[k] if far(gn.get(k,{}).get(q),gr[k][q])]
+        # 3.30 (@ Joschy): Bank-Übungen bewusst geändert – nur diese Gelenke: zweites Bein versetzt (alle), beim Drücken zusätzlich die Armbahn
+        # (Unterarm unten senkrecht; Schulterblatt, Hals und Kopf ziehen minimal nach). Alles andere bleibt auch dort exakt.
+        LEG={'knee2','ankle2','toe2'};ARM=LEG|{'hand','hand2','elbow','elbow2','_gH','_gH2','sh','neck','head','back'}
+        BANK={k:LEG for k in['skull','ezskull','jmpress','tatepress','dbpullover','inclinecurl','chestrow','chestrowhold','inclineyraise','spidercurl']}|{k:ARM for k in['bench','benchpause','dbbench','dbbenchuni','squeezepress','incline','bbincline']}
+        okb=lambda k,q:q in BANK.get(k.split('|')[0],())
+        d320=[(k,q) for k in gr for q in gr[k] if not okb(k,q) and far(gn.get(k,{}).get(q),gr[k][q])]
+        nb={k.split('|')[0] for k in gr for q in gr[k] if okb(k,q) and far(gn.get(k,{}).get(q),gr[k][q])};chk(nb==set(BANK),f'3.30: genau die {len(BANK)} Bank-Übungen sind bewusst geändert {sorted(set(BANK)-nb)}')
         print('Abweichungen gegen den eingefrorenen Stand (3.21):',sorted({k.split('|')[0] for k,q in d320})[:40])
         chk(len(gn)>=len(gr)>=150*2*5 and not d320,f'joints/grip points identical to frozen 3.21: {len(gr)} frames, diffs {len(d320)} {d320[:4]}')
         # b) gegen 3.0: was im 3.20-Stand noch wie 3.0 ist (ohne Kopf/Hals, die seit 3.19 nachziehen), bleibt wie 3.0
         ch30={k.split('|')[0] for k in go for q in go[k] if q not in('neck','head') and gr.get(k,{}).get(q)!=go[k][q]}
         print('seit 3.0 bewusst geändert (laut 3.20-Stand):',len(ch30))
-        diff=[(k,q) for k in go for q in go[k] if k.split('|')[0] not in ch30 and q not in('neck','head') and gn.get(k,{}).get(q)!=go[k][q]]
+        diff=[(k,q) for k in go for q in go[k] if k.split('|')[0] not in ch30 and q not in('neck','head') and not okb(k,q) and gn.get(k,{}).get(q)!=go[k][q]]
         miss=[k for k in go if k in gr and set(go[k])-set(gn.get(k,{}))]
         na=len({k.split('|')[0] for k in gn});print('Animationen im Vergleich:',na)
         chk(na>=624,f'all animations compared ({na}, incl. warm-up and fight)')
@@ -116,12 +122,12 @@ async def main():
             if g=='f':chk(a['seat']>o['seat']+2.5 and a['bust']>o['bust']+1.5 and a['waist']<o['waist'],'woman: more hip/seat + bust, narrower waist (side)')
             else:chk(a['bust']>o['bust']+4 and a['waist']<o['waist'],'man: deeper chest, narrower waist (side)')
         # 5) performance unchanged (render time per frame within 25 % of 3.0)
-        # 3.25 (C5): 3 Läufe abwechselnd neu/3.0 im selben Zeitfenster, Median der Verhältnisse – Lastspitzen der Maschine treffen beide Seiten
+        # 3.25 (C5): Läufe abwechselnd neu/3.0 im selben Zeitfenster. 3.30: 5 statt 3 Läufe, verglichen wird je der schnellste – Last macht einen Lauf nur langsamer, nie schneller
         TN,TO=[],[]
-        for _ in range(3):
+        for _ in range(5):
             TN.append(await asyncio.wait_for(pn.evaluate(PERF),180));TO.append(await asyncio.wait_for(po.evaluate(PERF),180))  # 3.2: hard timeout
-        med=lambda a:sorted(a)[len(a)//2];tn,to=med(TN),med(TO);ratio=med([a/b for a,b in zip(TN,TO)])
-        chk(ratio<=1.25+.15/max(to,.1),f'render time per frame {tn:.2f} ms (3.0: {to:.2f} ms), Median-Verhältnis {ratio:.2f} aus {[round(x,2) for x in TN]} / {[round(x,2) for x in TO]}')
+        tn,to=min(TN),min(TO);ratio=tn/to
+        chk(ratio<=1.25+.15/max(to,.1),f'render time per frame {tn:.2f} ms (3.0: {to:.2f} ms), Verhältnis {ratio:.2f} aus {[round(x,2) for x in TN]} / {[round(x,2) for x in TO]}')
         chk(not en,'no JS errors 3.1 '+str(en[:3]))
         await b.close()
     print('ALL OK' if not FAIL else 'FAILED: '+str(len(FAIL)))

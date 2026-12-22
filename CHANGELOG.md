@@ -2,11 +2,25 @@
 
 Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 
-**3.x** &nbsp; [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
+**3.x** &nbsp; [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
 
 **2.x** &nbsp; [2.3](#version-23) · [2.2](#version-22) · [2.1](#version-21) · [2.0](#version-20)
 
 **1.x** &nbsp; [1.9](#version-19) · [1.8](#version-18) · [1.7](#version-17) · [1.6](#version-16) · [1.5](#version-15) · [1.4](#version-14) · [1.3](#version-13) · [1.2](#version-12) · [1.1](#version-11) · [1.0](#version-10)
+
+---
+
+## Version 3.30
+Leistung und Sauberkeit: keine neuen Funktionen, Übungsplan, Steigerung, Ampel und Aussehen unverändert (Pixelvergleich mit 3.29) – bis auf die drei Korrekturen Intro, Bank-Übungen und Startseite.
+- **Intro**:<br>Beim Hüpfen mit der Langhantel hob zweimal nur der Oberkörper mit der Hose ab, die Beine blieben am Boden stehen – dadurch die Lücke (je ca. 0,3 s, bis zu 42 Pixel hoch). Hocke, Strecken und Hüpfer sind jetzt für Beine und Oberkörper dieselbe Bewegung; die Figur hebt als Ganzes ab. Betraf nur die Start-Animation, keine Übung.
+- **Bankdrücken und alle Übungen auf der Bank** (17 Bewegungen, flach, schräg und mit der Brust auf dem Polster):<br>Man sieht jetzt eine richtige Bank mit hellem Polster und Gestell in allen 8 Designs, Kopf, Schultern und Gesäß liegen auf, das zweite Bein ist zu sehen, unten steht der Unterarm beim Drücken senkrecht. Die Langhantel zeigt Stange, beide Scheiben und das Hülsenende.
+- **Übungsliste** öffnet sofort: Vorschaubilder werden erst gezeichnet, wenn sie (fast) im Bild sind.
+- **Figuren**:<br>Das Leuchten wird nur noch im Ausschnitt der Figur berechnet (pixelgleich). Die Zeichenschleife steht, wenn die Figur verdeckt ist (Pause, Blatt, Start-Animation, Mini-Fenster), aus dem Bild gescrollt wurde oder die App im Hintergrund ist, und geht danach an derselben Stelle weiter. Auf 120-Hz-Displays gleichmäßig 60 Bilder/s, Tempo der Bewegung unverändert.
+- **Rechnen und Speichern**:<br>Zahlen-/Datumsformate und Zeitstempel nur einmal aufbauen, Bestleistungen in einem Durchgang, „Satz erledigt“ speichert einmal statt zweimal. Der freie Timer tickt nur noch, wenn er läuft; auf der Startseite läuft kein Timer mehr.
+- **Aufgeräumt**:<br>ungenutzten Code und CSS entfernt. Bisher verschluckte Fehler werden aufgezeichnet und stehen – nur wenn es welche gibt – ganz unten in den Einstellungen. Ein unlesbarer Datenstand wird als Kopie aufgehoben statt überschrieben.
+- **Android**:<br>Beim Beenden werden WebView und Sprachausgabe freigegeben (sonst liefen die Timer der alten Seite weiter).
+- **Startseite**:<br>Start-Knopf auch bei „Lange Pause“ und bei Grün mit harten Aktivitäten ohne Scrollen (360×780), Pfeil neben „Wasser · Trainingstag“ bleibt in der Zeile.
+- Tests: t53 neu; t29, t37 und t39 messen Zeiten in der Seite und sind robust gegen Last. Keine neuen Berechtigungen, kein Netzwerk, Backup-Format 5. Version 3.30 (versionCode 45).
 
 ---
 

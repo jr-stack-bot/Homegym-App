@@ -8,14 +8,14 @@
 <p align="center">Android-App für das Training zu Hause: animierte Übungen, passende Gewichte, Pausen-Timer und Sprachansagen. Läuft komplett ohne Internet.</p>
 
 <p align="center">
-  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.29.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.29 für Android herunterladen (APK, 11 MB)"></a>
+  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.30.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.30 für Android herunterladen (APK, 11 MB)"></a>
 </p>
 
 <p align="center">
-  <img src="docs/grafik/badge-version.svg" alt="Version 3.29">
+  <img src="docs/grafik/badge-version.svg" alt="Version 3.30">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
-  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="34 Testdateien"></a>
+  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="35 Testdateien"></a>
 </p>
 
 ## Schnellstart am Handy
@@ -170,6 +170,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 - **Morgen-Check & Alltag** (3.24): Schlaf, Energie, Muskelkater und Wasser-Gläser in ca. 20 Sekunden, Gewicht 1× pro Woche; Ampel vor dem Training mit Vorschlag für eine leichtere Einheit (du entscheidest, Gelb-Schwelle seit 3.25 nach deinem Schlaf-Schnitt); Block 4 automatisch als leichte Woche (60 %); tägliche Erinnerung „Handy weg“ als Android-Benachrichtigung; Gewichtsziel mit Zielkorridor und Trend-Hinweis; Übersicht „Alltag“ mit 4-Wochen-Raster, Wochenwerten und einfachen Zusammenhängen; **Verlauf-Export** als JSON, CSV pro Tag oder CSV pro Satz über das Teilen-Menü. Seit 3.26: Aktivitäten außerhalb der App (Kampfsport im Verein, Yoga-Kurs, Laufen) mit Dauer und Härte, Notizen je Tag und Training, Morgen-Erinnerung „Morgen-Check (20 s)“ um 6:00, Zielband 8–12 Sätze pro Muskel und Woche, „Satz erledigt“ per Lauter-Taste.
 - **Seit 3.28**: Startbildschirm-Widget (Wasser-Gläser per Tipp, Ampel von heute, nächste Einheit), Vorschlag „leichte Woche“ bei vielen roten Tagen oder harten Einheiten (du entscheidest), Kraftziele je Hauptübung mit Verlauf (1RM geschätzt) und Prognose, Monatsbericht als teilbares Bild, private Fortschrittsfotos mit Vergleich (bleiben nur auf dem Handy), Statistik „späte Trainings ↔ Schlaf“, Trainingstage als Kalender-Datei (.ics) für den Familienkalender.
 - **Seit 3.29**: aufgeräumte Startseite (Start-Knopf nach dem Check bei jeder Ampelfarbe ohne Scrollen, ab 360×780 und ohne offenen Vorschlag „leichte Woche“; Zusatz-Bereiche in je einer Zeile, nur ein Vorschlag auf einmal), Dauer nach deinem eigenen Tempo („ca. 70 Min. (dein Tempo)“), Aufwärmsätze mit einem großen Knopf oder der Lauter-Taste, Gewicht × Ziel groß in der Pause.
+- **Seit 3.30**: Übungsliste öffnet sofort, Figuren werden nur gezeichnet, wenn man sie sieht (weniger Akku), Bank-Übungen mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch nach langer Pause ohne Scrollen.
 
 </details>
 
@@ -275,8 +276,8 @@ Nur Knopf, Badges, Icons und Schaubild: `python3 tools/make_screenshots.py --gra
 Die Tests brauchen Python-Playwright mit Chromium und einen fertigen Build in `out/`.
 
 ```bash
-tools/run_tests.sh             # t17g bis t52
-python3 -I tests/t52.py        # ein einzelner Test
+tools/run_tests.sh             # t17g bis t56
+python3 -I tests/t53.py        # ein einzelner Test
 ```
 
 - `t17g`: Pläne, Geräte-Anpassung, Muskeltrennung
@@ -312,6 +313,7 @@ python3 -I tests/t52.py        # ein einzelner Test
 - `t50`: Trainingsplan ab 3.27, Technikbruch-Hinweis, Zeitgrenze je Tag
 - `t51`: Widget, leichte Woche bei Bedarf, Kraftziele, Monatsbericht, Fotos, Kalender-Export
 - `t52`: Dein Tempo, Startseite, Trainingsablauf, Tippflächen
+- `t53`: Leistung (Zeichenschleife, Timer, Zwischenspeicher), Intro ohne Lücke, Bank-Übungen, Fehleraufzeichnung
 - `t56`: Diese Seite: Bilder vorhanden, Version, Download-Link und Zahlen stimmen mit dem Code überein
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
@@ -331,15 +333,16 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 ## Versionen
 
-Aktuell: **3.29**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
+Aktuell: **3.30**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
+- **3.30**: Leistung und Sauberkeit: Übungsliste öffnet sofort, Figuren zeichnen schneller und nur, wenn man sie sieht (weniger Akku), Lücke zwischen Hose und Beinen im Intro behoben, Bankdrücken & Co. mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch bei langer Pause ohne Scrollen
 - **3.29**: Qualitätsrunde: aufgeräumte Startseite, Aufwärmsätze mit einem großen Knopf, große Zahlen in der Pause, kurzer Morgen-Check, „Heute geschafft“, Dauer nach deinem Tempo (auch im Kalender), Tippflächen ab 44 px
 - **3.28**: Startbildschirm-Widget (Wasser +1 Glas, Ampel, nächste Einheit), leichte Woche bei Bedarf, Kraftziele mit Prognose, Monatsbericht als Bild, Fortschrittsfotos privat, Abend-Hinweis späte Trainings ↔ Schlaf, Kalender-Export (ICS); schärfere Plan-Tests
-- **3.27**: Neuer Plan: feste Hauptübung je Tag (A Bankdrücken, B Kreuzheben, C Kniebeuge, Variante je Block), +1 Curl-Satz und Hip Thrust am B-Tag (B bis 62 min), Block 4 = Block 3 mit 60 %, Kreuzheben/schwere Kniebeuge letzter Satz bis zum Technikbruch
 
 <details>
 <summary><b>Ältere Versionen</b></summary>
 
+- **3.27**: Neuer Plan: feste Hauptübung je Tag (A Bankdrücken, B Kreuzheben, C Kniebeuge, Variante je Block), +1 Curl-Satz und Hip Thrust am B-Tag (B bis 62 min), Block 4 = Block 3 mit 60 %, Kreuzheben/schwere Kniebeuge letzter Satz bis zum Technikbruch
 - **3.26**: Aktivität schnell eintragen (Kampfsport, Yoga-Kurs, Laufen …), Notizen je Tag und Training, Export mit CSV pro Satz, Yoga/Kampf/Hang, Pausen und 1RM, Zielband 8–12 Sätze je Muskel, Morgen-Erinnerung 6:00, „Satz erledigt“ per Lauter-Taste, Ziel beim letzten Satz sichtbar
 - **3.25**: Satz-Bildschirm einhändig („Satz erledigt“ fest unten, Bewertung leicht/passend/hart direkt beim letzten Satz), „hart“ blockiert die Steigerung nicht mehr, Block-4-Übungen mit Steigerung, Ampel mit persönlichem Schlaf-Schnitt, Backup-Erinnerung und Warnung bei Speicherfehler, Wasser-Flasche, „pünktlich im Bett“, Export mit Ortszeit, Einstellungen gegliedert
 - **3.24**: Morgen-Check (Schlaf, Energie, Muskelkater, Wasser-Gläser, Gewicht 1× pro Woche), Ampel mit Vorschlag für eine leichtere Einheit, Block 4 automatisch leichte Woche (60 %), tägliche Erinnerung „Handy weg“ (21:45, auch bei geschlossener App), Gewichtsziel 74–75 kg mit Trend-Hinweis, Übersicht „Alltag“ mit Zusammenhängen, Verlauf-Export (JSON/CSV) zum Teilen

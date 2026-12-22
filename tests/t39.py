@@ -22,8 +22,8 @@ UR='http://127.0.0.1:8860/index.html'
 fails=[]
 def chk(c,msg):
     print(('ok   ' if c else 'FAIL ')+msg);(None if c else fails.append(msg))
-# misst im Browser: vom Start der Animation (Klasse run/still) bis die Start-Animation entfernt ist
-OBS="""new MutationObserver(()=>{const s=document.getElementById('splash');if(s&&/\\b(run|still)\\b/.test(s.className)&&!window.__r)window.__r=performance.now();if(window.__r&&!s&&!window.__g)window.__g=performance.now()}).observe(document,{subtree:true,childList:true,attributes:true})"""
+# misst im Browser: vom Start der Animation (Klasse run/still) bis die Start-Animation entfernt ist, und vom Antippen (pointerdown) bis dahin – unabhängig von Last und Ladezeit
+OBS="""addEventListener('pointerdown',()=>{window.__p=performance.now()},true);new MutationObserver(()=>{const s=document.getElementById('splash');if(s&&/\\b(run|still)\\b/.test(s.className)&&!window.__r)window.__r=performance.now();if(window.__r&&!s&&!window.__g)window.__g=performance.now()}).observe(document,{subtree:true,childList:true,attributes:true})"""
 BOX="""e=>{if(!e)return null;const b=e.getBoundingClientRect();return{x0:Math.round(b.left),x1:Math.round(b.right),y0:Math.round(b.top),y1:Math.round(b.bottom),w:Math.round(b.width),h:Math.round(b.height)}}"""
 ROOM="""()=>{const s=document.getElementById('splash'),r=s&&s.querySelector('.splRoom');if(!r)return null;const BOX="""+BOX+""";
  const an=[...document.getAnimations()].filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#splash'));
@@ -72,8 +72,8 @@ async def main():
             c=await b.new_context(viewport={'width':w,'height':h},**kw);await c.add_init_script(OBS);q=await c.new_page();e=[];q.on('pageerror',lambda x:e.append(str(x)));return c,q,e
         PAIRS=sorted([2.5,5,7.5,10,12.5,15,17.5,20,22.5,25]*2)
         for w,h in[(360,780),(412,915),(1280,800)]:
-            c,q,e=await fresh(w,h);await q.goto(UR);await q.wait_for_selector('#splash.run',timeout=2000)
-            r=await q.evaluate(ROOM);home=await q.evaluate(HOME);await q.wait_for_function("[...document.querySelectorAll('#splash .splRoom image')].every(e=>e.getAttribute('href'))",timeout=3000);r['imgs']=await q.evaluate(IMGS);rk=await q.evaluate(RACK)
+            c,q,e=await fresh(w,h);await q.goto(UR);await q.wait_for_selector('#splash.run',timeout=7000)
+            r=await q.evaluate(ROOM);home=await q.evaluate(HOME);await q.wait_for_function("[...document.querySelectorAll('#splash .splRoom image')].every(e=>e.getAttribute('href'))",timeout=7000);r['imgs']=await q.evaluate(IMGS);rk=await q.evaluate(RACK)
             await q.wait_for_selector('#splash',state='detached',timeout=12000);dt=await q.evaluate("(window.__g-window.__r)/1000")
             kg=sorted(float(x) for x in (r['kg'] or '').split(',') if x)
             chk(r and r['icon'] and r['img']==2 and r['gl']==20 and kg==PAIRS and r['dust']>=8 and r['bag'] and r['txt']=='HOMEGYM' and r['by']=='by Joschy' and r['dark'] and r['app'] and r['w']==w,
@@ -140,7 +140,7 @@ async def main():
             f'Uhr zeigt die echte Uhrzeit {cl["t"]} (jetzt {cl["now"]}), Zeiger h {cl["h"]}° m {cl["m"]}° s {cl["s"]}°, Sekundenzeiger läuft ({cl["run"]}, {cl["steps"]})')
         # Tafel und Urkunde aus dem App-Zustand
         async def board(setup):
-            c,q,e=await fresh();await q.goto(UR+'?nosplash=1');await q.evaluate(setup);await q.goto(UR);await q.wait_for_selector('#splash.run',timeout=3000)
+            c,q,e=await fresh();await q.goto(UR+'?nosplash=1');await q.evaluate(setup);await q.goto(UR);await q.wait_for_selector('#splash.run',timeout=7000)
             v=await q.evaluate("()=>[document.querySelector('#splash .splBoard').getAttribute('data-text'),document.querySelector('#splash .splCert').getAttribute('data-text'),document.querySelector('#splash .splRec').textContent]")
             hm=await q.evaluate(HOME);await c.close();return v,hm,e
         H="(d)=>({date:d.toISOString(),plan:'A',day:'A',week:1,dur:3000,unit:true,cyc:1,log:[{ex:'bench',sets:[{w:60,r:8,done:true}]}]})"
@@ -162,29 +162,34 @@ async def main():
             v=await q.evaluate("[window.__dcl,!!document.querySelector('#splash .splRoom'),!!document.querySelector('#v-home').innerHTML]");await c.close();return v
         mit=[];ohne=[]
         for _ in range(5):mit.append(await start(UR));ohne.append(await start(UR+'?nosplash=1'))
-        m=sorted(x[0] for x in mit[1:])[1];o=sorted(x[0] for x in ohne[1:])[1]
+        m=min(x[0] for x in mit);o=min(x[0] for x in ohne)# 3.30: je der schnellste von 5 (Last verlangsamt nur)
+
         chk(all(x[1] and x[2] for x in mit) and not any(x[1] for x in ohne) and m-o<250,f'Ladezeit: App-Start mit Start-Animation {m:.0f} ms, ohne {o:.0f} ms (+{m-o:.0f} ms, Grenze +250 ms), App darunter fertig')
         # 3.16: Haltephase 4,65–7,2 s (Schriftzug voll sichtbar, Szene ruhig), weiche Ausblendung 7,2–7,8 s, Tippen in der Haltephase überspringt
         HOLD="""()=>{const s=document.getElementById('splash'),t=(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime,g=q=>{const e=s.querySelector(q),b=e.getBoundingClientRect();return{o:+getComputedStyle(e).opacity,w:b.width,h:b.height}};
  const run=document.getAnimations().filter(a=>a.playState==='running'&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#splash')&&a.effect.target!==s);
  return{t,sp:+getComputedStyle(s).opacity,txt:g('.splTxt'),by:g('.splBy'),moving:run.filter(a=>isFinite(a.effect.getTiming().iterations)).map(a=>a.animationName),inf:run.filter(a=>!isFinite(a.effect.getTiming().iterations)).map(a=>a.animationName)}}"""
-        c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.wait_for_function("(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime>=4900",timeout=8000);h1=await q.evaluate(HOLD)
-        await q.wait_for_function("(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime>=6600",timeout=8000);h2=await q.evaluate(HOLD)
-        fo=await q.evaluate("()=>{const s=document.getElementById('splash'),a=document.getAnimations().find(a=>a.animationName==='splOut'),t=a.effect.getTiming();return{d:t.duration,dl:t.delay,ease:getComputedStyle(s).animationTimingFunction}}")
-        await q.wait_for_function("(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime>=7500",timeout=8000);h3=await q.evaluate(HOLD)
+        # 3.30: die Seite nimmt die drei Zeitpunkte selbst auf (erstes Bild ab 4,9 / 6,6 / 7,5 s der Animation) – der Testrechner darf dabei langsam sein
+        SAMP="""(()=>{const H="""+HOLD+""",W=[4900,6600,7500];window.__h=[];const f=()=>{const s=document.getElementById('splash');if(!s&&window.__h.length)return;const a=document.getAnimations().find(a=>a.animationName==='splOut');
+          if(a){if(!window.__fo){const t=a.effect.getTiming();window.__fo={d:t.duration,dl:t.delay,ease:getComputedStyle(s).animationTimingFunction}}if(window.__h.length<3&&a.currentTime>=W[window.__h.length])window.__h.push(H())}requestAnimationFrame(f)};requestAnimationFrame(f)})()"""
+        for _ in range(5):# 3.30: fällt unter Last im letzten Fenster (7,5–7,8 s) kein einziges Bild, fehlt die Aufnahme – dann neu laden, geprüft wird unverändert
+            c,q,e=await fresh();await c.add_init_script(SAMP);await q.goto(UR);await q.wait_for_function("window.__h&&(window.__h.length===3||(window.__h.length&&!document.getElementById('splash')))",timeout=30000)
+            if await q.evaluate('window.__h.length')==3:break
+            await c.close()
+        h1,h2,h3=await q.evaluate('window.__h');fo=await q.evaluate('window.__fo')
         for hh in(h1,h2):chk(hh['sp']==1 and all(hh[k]['o']==1 and hh[k]['w']>40 and hh[k]['h']>6 for k in('txt','by')) and not hh['moving'] and hh['inf']==['splSec'],f'Haltephase bei {hh["t"]/1000:.2f} s: Schriftzug + by Joschy voll sichtbar, Szene ruhig (nur der Sekundenzeiger läuft) {hh["moving"]} {hh["inf"]}')
         chk(fo['d']==600 and fo['dl']==7200 and fo['ease'] not in('linear','ease-in','ease') and 0.02<h3['sp']<0.98 and h3['txt']['o']==1,f'weiche Ausblendung über 0,6 s ab 7,2 s ({fo["ease"]}), bei {h3["t"]/1000:.2f} s halb ausgeblendet (Deckkraft {h3["sp"]:.2f})')
-        await q.wait_for_selector('#splash',state='detached',timeout=3000);chk(not e,'Ende ohne Fehler');await c.close()
-        c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.wait_for_function("(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime>=5500",timeout=8000);t0=time.time();await q.mouse.click(180,400)
-        await q.wait_for_selector('#splash',state='detached',timeout=1000);chk(time.time()-t0<.5 and not e,f'Tippen in der Haltephase (5,5 s) überspringt ({time.time()-t0:.2f} s)');await c.close()
+        await q.wait_for_selector('#splash',state='detached',timeout=20000);chk(not e,'Ende ohne Fehler');await c.close()
+        c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.wait_for_function("(document.getAnimations().find(a=>a.animationName==='splOut')||{currentTime:0}).currentTime>=5500",timeout=20000);await q.mouse.click(180,400)
+        await q.wait_for_selector('#splash',state='detached',timeout=20000);dt=await q.evaluate('(window.__g-window.__p)/1000');chk(0<dt<.5 and not e,f'Tippen in der Haltephase (5,5 s) überspringt ({dt:.2f} s)');await c.close()
         # Tippen überspringt (früh und mitten in den Wiederholungen)
         for wait in(200,2600,6000):
-            c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.wait_for_timeout(wait);t0=time.time();await q.mouse.click(180,400)
-            await q.wait_for_selector('#splash',state='detached',timeout=1000);chk(time.time()-t0<.5 and not e,f'Tippen nach {wait} ms überspringt ({time.time()-t0:.2f} s)');await c.close()
+            c,q,e=await fresh();await q.goto(UR);await q.wait_for_selector('#splash.run');await q.wait_for_timeout(wait);await q.mouse.click(180,400)
+            await q.wait_for_selector('#splash',state='detached',timeout=20000);dt=await q.evaluate('(window.__g-window.__p)/1000');chk(0<dt<.5 and not e,f'Tippen nach {wait} ms überspringt ({dt:.2f} s)');await c.close()
         # reduced motion
-        c,q,e=await fresh(reduced_motion='reduce');await q.goto(UR);await q.wait_for_selector('#splash.still',timeout=2000)
-        r=await q.evaluate("()=>{const s=document.getElementById('splash'),g=q=>getComputedStyle(s.querySelector(q));return{dust:s.querySelectorAll('.splDust').length,flick:g('.splDark').animationName,lamp:g('.splLampOn').animationName,neon:+g('.splNeon').opacity,neonA:g('.splNeon').animationName,dip:g('#hgUpper').animationName,txt:+g('.splTxt').opacity,by:+g('.splBy').opacity,dark:+g('.splDark').opacity,spread:+g('.splSpread').opacity}}")
-        await q.wait_for_selector('#splash',state='detached',timeout=2000);dt=await q.evaluate("(window.__g-window.__r)/1000")
+        # 3.30: Zustand im ersten Bild mit Klasse „still“ in der Seite festhalten (das Standbild ist nur 0,6 s da)
+        STILL="(()=>{const F=()=>{const s=document.getElementById('splash'),g=q=>getComputedStyle(s.querySelector(q));return{dust:s.querySelectorAll('.splDust').length,flick:g('.splDark').animationName,lamp:g('.splLampOn').animationName,neon:+g('.splNeon').opacity,neonA:g('.splNeon').animationName,dip:g('#hgUpper').animationName,txt:+g('.splTxt').opacity,by:+g('.splBy').opacity,dark:+g('.splDark').opacity,spread:+g('.splSpread').opacity}};const f=()=>{if(document.querySelector('#splash.still')){window.__st=F();return}requestAnimationFrame(f)};requestAnimationFrame(f)})()"
+        c,q,e=await fresh(reduced_motion='reduce');await c.add_init_script(STILL);await q.goto(UR);await q.wait_for_function('window.__g>0&&window.__st',timeout=20000);r=await q.evaluate('window.__st');dt=await q.evaluate("(window.__g-window.__r)/1000")
         chk(r['dust']==0 and r['flick']=='none' and r['lamp']=='none' and r['neonA']=='none' and r['neon']==1 and r['dip']=='none' and r['txt']==1 and r['by']==1 and r['dark']==0 and r['spread']==0 and dt<.8 and not e,f'reduced motion: kurz ({dt:.2f} s), kein Flackern, keine Partikel, alles hell {r}')
         await c.close()
         c2,q2,e2=await fresh();await q2.goto(UR+'?nosplash=1');await q2.wait_for_timeout(200);chk(await q2.evaluate("!document.getElementById('splash')"),'Flag ?nosplash: keine Start-Animation')

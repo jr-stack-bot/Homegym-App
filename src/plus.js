@@ -40,7 +40,7 @@ function wgApply(res){const P=plus();const e=String(res&&res.e||"");if(!/^[0-9a-
   for(const x of ev){if(x.s<=top)continue;top=x.s;const cur=(dlyDay(x.d)||{}).wa||0;const nv=Math.min(30,cur+x.n);if(nv>cur){dlyPut(x.d,{wa:nv});n+=nv-cur;touched.add(x.d);
       for(const d of DLY_DRAFTS)if(d&&d.dk===x.d)d.wa=Math.min(30,(d.wa||0)+(nv-cur))}}
   P.wg={e,s:top};return n}
-function wgSync(){const A=wgNat();if(!A)return 0;let res=null;try{res=JSON.parse(A.widgetPull())}catch(e){return 0}
+function wgSync(){const A=wgNat();if(!A)return 0;let res=null;try{res=JSON.parse(A.widgetPull())}catch(e){hgErr("Widget lesen",e);return 0}
   const before=JSON.stringify(plus().wg||null);const n=wgApply(res);
   if(JSON.stringify(plus().wg)!==before){save();
     if(n>0){const f=DLY_FORM;if(f&&f.root&&document.contains(f.root)&&f.d&&f.root.id==="dlySheet"){f.root.innerHTML=dlyFormHtml(f.d,f.sheet);for(const b of f.root.querySelectorAll("[data-close]"))b.onclick=closeSheet;dlyFormBind(f.root,f.d,f.sheet,f.after)}
@@ -57,10 +57,10 @@ function wgNext(){const p=prog();const ss=S.session;const cw=ss?(ss.week||1):p.b
   return WG.nv}
 function wgState(){const dk=todayKey();const e=dlyDay(dk)||{};const a=ampel(e,dk);const w=plus().wg;const n=S.profile&&S.profile.name?wgNext():{next:"Homegym einrichten",sub:""};
   return{d:dk,wa:e.wa||0,goal:glassGoal(dk),goal0:dlyCfg().glass,amp:a?a.l:"n",next:n.next,sub:n.sub,e:w?w.e:"",ack:w?w.s:0}}
-function wgPush(force){const A=wgNat();if(!A)return null;let st;try{st=JSON.stringify(wgState())}catch(e){return null}if(!force&&st===WG.last)return null;WG.last=st;try{A.widgetPush(st)}catch(e){}return st}
+function wgPush(force){const A=wgNat();if(!A)return null;let st;try{st=JSON.stringify(wgState())}catch(e){hgErr("Widget-Stand",e);return null}if(!force&&st===WG.last)return null;WG.last=st;try{A.widgetPush(st)}catch(e){hgErr("Widget aktualisieren",e)}return st}
 window.hgWidgetSync=function(){try{return wgSync()}catch(e){return 0}};
 {const _sv=save;save=function(){_sv();if(wgNat()){clearTimeout(WG.t);WG.t=setTimeout(()=>{try{wgPush(false)}catch(e){}},400)}}}
-{const _r=window.appResume;window.appResume=function(){if(_r)_r();try{wgSync()}catch(e){}}}
+{const _r=window.appResume;window.appResume=function(){if(_r)_r();try{wgSync()}catch(e){hgErr("Widget-Abgleich",e)}}}
 
 /* ================= D2 · Leichte Woche bei Bedarf ================= */
 /* Vorschlag, wenn in den letzten 7 Tagen (heute eingeschlossen) 3 rote Ampel-Tage oder 2 Einheiten „hart & Ziel verfehlt“ waren.
@@ -86,7 +86,7 @@ function d2Card(){const I=d2Info();if(!I.show)return"";
 function d2Bind(){const y=$("#d2Yes"),n=$("#d2No");const dk=todayKey();
   if(y)y.onclick=()=>{setDeload(true);plus().d2={yes:dk};save();renderHome();toast("Leichte Woche: die nächsten 3 Einheiten mit ca. 60 %")};
   if(n)n.onclick=()=>{plus().d2={no:dk};save();renderHome();toast("Normal weiter – der Vorschlag ruht 7 Tage")}}
-{const _rh=renderHome;renderHome=function(){_rh();try{const nc=$("#nextCard");const h=d2Card();if(nc&&h){nc.insertAdjacentHTML("beforebegin",h);d2Bind()}}catch(e){}if(wgNat())try{wgPush(false)}catch(e){}};RENDER.home=renderHome}
+{const _rh=renderHome;renderHome=function(){_rh();try{const nc=$("#nextCard");const h=d2Card();if(nc&&h){nc.insertAdjacentHTML("beforebegin",h);d2Bind()}}catch(e){hgErr("Karte „Leichte Woche“",e)}if(wgNat())try{wgPush(false)}catch(e){}};RENDER.home=renderHome}
 
 /* ================= D3 · Kraftziele je Hauptübung (geschätztes 1RM nach Epley) ================= */
 /* Verlauf: bester geschätzter 1RM-Wert je Woche (ohne leichte Woche/Entlastung/Ampel-leichter, die liegen bewusst bei 60–80 %).
@@ -191,7 +191,7 @@ function repShare(mk){const r=repPng(mk);const A=window.Android;const b64=r.url.
    <img id="repImg" src="${r.url}" alt="Monatsbericht als Bild" style="width:100%;border-radius:12px;border:1px solid var(--line)">
    <div class="muted fine">Datei: <b>${esc(r.name)}</b> · ohne Namen, mit „@ Joschy“. Fotos sind nie enthalten.</div>
    ${A&&typeof A.shareFileB64==="function"?`<button class="btn primary block" id="repDoShare">Teilen</button>`:""}<button class="btn${A&&typeof A.shareFileB64==="function"?"":" primary"} block" id="repDoSave">Herunterladen</button>`);
-  const sh=$("#repDoShare");if(sh)sh.onclick=()=>{let ok=false;try{ok=!!A.shareFileB64(b64,r.name,"image/png")}catch(e){}if(ok)closeSheet();else toast("Teilen nicht möglich – bitte herunterladen")};
+  const sh=$("#repDoShare");if(sh)sh.onclick=()=>{let ok=false;try{ok=!!A.shareFileB64(b64,r.name,"image/png")}catch(e){hgErr("Bericht teilen",e)}if(ok)closeSheet();else toast("Teilen nicht möglich – bitte herunterladen")};
   $("#repDoSave").onclick=()=>{try{const a=document.createElement("a");a.href=r.url;a.download=r.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1500);toast("Gespeichert: "+r.name)}catch(e){toast("Speichern fehlgeschlagen")}};return r}
 {const _rv=repView;repView=function(){const h=_rv();if(!h.includes('id="repCard"')||h.includes('id="repEmpty"'))return h;const i=h.lastIndexOf("</div>");
     return h.slice(0,i)+goalCard("rep")+`<button class="btn small block" id="repShareBtn">Als Bild teilen</button>`+h.slice(i)}}
@@ -247,7 +247,7 @@ async function phCompare(a,b){const L=PH.list||[];const A=L.find(p=>p.id===a),B=
    Folgetags) mit dem nach früheren Trainings. Ab 2 späten und 3 früheren Trainings mit Schlaf-Eintrag; „noch unsicher“ unter 5 bzw. 8. Nur Statistik. */
 const LATE={min:20*60+30,night:4*60,nL:2,nE:3,sL:5,sE:8};
 /* 4-Uhr-Regel: bis 03:59 gehört die Zeit noch zum Vortag */
-function nightDay(t){const d=new Date(t);const k=dkey(d.getTime());return d.getHours()*60+d.getMinutes()<LATE.night?dkShift(k,-1):k}
+function nightDay(t){const d=new Date(typeof t==="string"?tOf(t):t);const k=dkey(d.getTime());return d.getHours()*60+d.getMinutes()<LATE.night?dkShift(k,-1):k}
 function doneUnits(){const k=nightDay(Date.now());return S.history.filter(h=>hOk(h)&&nightDay(h.date)===k)}
 function lateInfo(now,days){now=now||Date.now();days=days||90;const D=dly().days;const from=dkey(now-days*DAYMS),to=dkey(now);const by={};
   for(const h of S.history){if(!hOk(h))continue;const t=new Date(h.date),k=nightDay(h.date);let m=t.getHours()*60+t.getMinutes();if(m<LATE.night)m+=1440;/* 3.29: Ende nach Mitternacht zählt zum Vortag */if(k<from||k>to)continue;if(!by[k]||m>by[k].m)by[k]={k,m,end:hhmm(t.getTime())}}
@@ -277,28 +277,29 @@ function calUnits(n){const p=prog();const ss=S.session;const rem=DAYS.filter(k=>
   let block=ss?(ss.week||p.block):p.block,cyc=p.cycle;const left=[first,...rem.filter(k=>k!==first)];const o=[];
   while(o.length<n){for(const d of left){if(o.length>=n)break;o.push({d,w:block,c:cyc})}block++;if(block>4){block=1;cyc++}left.splice(0,left.length,...DAYS)}return o}
 function icsEsc(s){return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
-function icsFold(line){const enc=new TextEncoder();if(enc.encode(line).length<=75)return line;const out=[];let cur="",lim=75;
-  for(const ch of line){if(enc.encode(cur+ch).length>lim){out.push(cur);cur=ch;lim=74}else cur+=ch}out.push(cur);return out.join("\r\n ")}
-function icsBuild(now){now=now||Date.now();const c=calCfg();const[hh,mi]=c.t.split(":").map(Number);const t0=new Date(now);
+function icsFold(line){const out=[];let cur="",lim=75,n=0;
+  for(const ch of line){const c=ch.codePointAt(0),b=c<128?1:c<2048?2:c<65536?3:4;if(n+b>lim){out.push(cur);cur=ch;n=b;lim=74}else{cur+=ch;n+=b}}out.push(cur);return out.join("\r\n ")}/* UTF-8-Oktette je Zeichen gezählt */
+function icsBuild(now,evOnly){now=now||Date.now();const c=calCfg();const[hh,mi]=c.t.split(":").map(Number);const t0=new Date(now);
   const start=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());const tk=todayKey();const pastToday=(t0.getHours()*60+t0.getMinutes()>=hh*60+mi)||trainedOn(tk);
   const dates=[];for(let i=0;i<c.wk*7;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);const wd=(d.getDay()+6)%7+1;if(!c.days.includes(wd))continue;if(i===0&&pastToday)continue;dates.push(d)}
   const U=calUnits(dates.length);const p2=n=>String(n).padStart(2,"0");const loc=(d,h,m)=>`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}T${p2(h)}${p2(m)}00`;
   const st=new Date(now);const stamp=`${st.getUTCFullYear()}${p2(st.getUTCMonth()+1)}${p2(st.getUTCDate())}T${p2(st.getUTCHours())}${p2(st.getUTCMinutes())}${p2(st.getUTCSeconds())}Z`;
   const man=!S.settings.deload?0:(prog().dlLeft>0?prog().dlLeft:Infinity);
-  const ev=dates.map((d,i)=>{const u=U[i];const dd=dayDef(u.w,u.d);let main="";try{main=mainName(u.d,u.w,planItems(u.d,false,u.w)[0])}catch(e){}if(!main)main=dd.name.split(" · ").pop();
+  const ev=dates.map((d,i)=>{const u=U[i];const dd=dayDef(u.w,u.d);let main="";try{main=mainName(u.d,u.w,planItems(u.d,false,u.w)[0])}catch(e){hgErr("Kalender: Titel",e)}if(!main)main=dd.name.split(" · ").pop();
     const light=(S.settings.autoDeload!==false&&u.w===4)||i<man;/* 3.29: auch angenommene leichte Woche (D2) bzw. Entlastung von Hand */const dur=calDur(u);const e=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mi+dur);
     return{d,day:u.d,w:u.w,title:`Homegym – ${u.d}: ${main}${light?" (leicht)":""}`,start:loc(d,hh,mi),end:loc(e,e.getHours(),e.getMinutes()),dur,
       desc:`${dd.name} · Block ${u.w} von 4${light?" · Leichte Woche (ca. 60 %)":""} · ca. ${dur} Min.${paceInfo()?" (dein Tempo)":""} inkl. Aufwärmen · Homegym @ Joschy`,uid:`homegym-${loc(d,0,0).slice(0,8)}@joschy.homegym`}});
+  if(evOnly)return{ev};/* 3.30: Karte in den Einstellungen braucht nur die Termine */
   const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Joschy//Homegym "+APP_VER+"//DE","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Homegym","X-WR-TIMEZONE:Europe/Berlin",
     "BEGIN:VTIMEZONE","TZID:Europe/Berlin","X-LIC-LOCATION:Europe/Berlin","BEGIN:DAYLIGHT","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","TZNAME:CEST","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","END:DAYLIGHT",
     "BEGIN:STANDARD","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","TZNAME:CET","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","END:STANDARD","END:VTIMEZONE"];
   for(const e of ev)L.push("BEGIN:VEVENT","UID:"+e.uid,"DTSTAMP:"+stamp,"DTSTART;TZID=Europe/Berlin:"+e.start,"DTEND;TZID=Europe/Berlin:"+e.end,"SUMMARY:"+icsEsc(e.title),"DESCRIPTION:"+icsEsc(e.desc),"CATEGORIES:Training","TRANSP:OPAQUE","END:VEVENT");
   L.push("END:VCALENDAR");return{text:L.map(icsFold).join("\r\n")+"\r\n",ev,name:`homegym-training-${dkey(now)}.ics`}}
 function calShare(){const r=icsBuild();if(!r.ev.length){toast("Keine Termine – bitte Wochentage wählen");return}const A=expNat();
-  if(A){let ok=false;try{ok=!!A.shareFile(r.text,r.name,"text/calendar")}catch(e){}if(ok)return;toast("Teilen nicht möglich – Datei wird gespeichert")}
+  if(A){let ok=false;try{ok=!!A.shareFile(r.text,r.name,"text/calendar")}catch(e){hgErr("Kalender teilen",e)}if(ok)return;toast("Teilen nicht möglich – Datei wird gespeichert")}
   expDownload({text:r.text,name:r.name,mime:"text/calendar"})}
 const WD2=["Mo","Di","Mi","Do","Fr","Sa","So"];
-function calCardHtml(){const c=calCfg();const r=icsBuild();const f=r.ev[0],l=r.ev[r.ev.length-1];const fd=d=>WD2[(d.getDay()+6)%7]+" "+d.getDate()+"."+(d.getMonth()+1)+".";
+function calCardHtml(){const c=calCfg();const r=icsBuild(Date.now(),true);const f=r.ev[0],l=r.ev[r.ev.length-1];const fd=d=>WD2[(d.getDay()+6)%7]+" "+d.getDate()+"."+(d.getMonth()+1)+".";
   return`<div class="card" id="calCard"><div class="label">Kalender-Export (Familienkalender)</div>
    <div class="field"><span class="label" style="font-size:12px">Trainingstage</span><div class="seg wd7">${WD2.map((d,i)=>`<button data-cald="${i+1}" aria-pressed="${c.days.includes(i+1)}">${d}</button>`).join("")}</div></div>
    <div class="row" style="align-items:flex-end"><label class="field" for="calT" style="flex:1;min-width:0"><span class="muted fine">Uhrzeit</span><input type="time" id="calT" value="${c.t}" step="300"></label><span style="flex:1"></span></div>
@@ -314,14 +315,14 @@ function calBind(){const P=plus();const re=()=>{save();const el=$("#calCard");if
 function goalSetHtml(){const G=plus().goals;const ks=PLUS_LIFTS.filter(k=>G[k]);
   return`<div class="card" id="goalSetCard"><div class="row between"><div class="label">Kraftziele</div><button class="btn small ghost" id="goalSetBtn">${ks.length?"Ändern":"Setzen"}</button></div>
    <span class="muted fine" id="goalSetTxt">${ks.length?ks.map(k=>`${esc(EX[k].n)} ${f1(G[k])} kg`).join(" · "):"Noch keine Ziele. Beispiel: Bankdrücken 1RM 90 kg."} Verlauf und Prognose unter Verlauf → Kraft und im Bericht.</span></div>`}
-{const _rs=renderSet;renderSet=function(){_rs();try{const a=$("#bkCard")||$("#dlySetCard");if(a){a.insertAdjacentHTML("afterend",goalSetHtml()+calCardHtml());calBind();const g=$("#goalSetBtn");if(g)g.onclick=()=>openGoals(renderSet)}}catch(e){}};RENDER.set=renderSet}
+{const _rs=renderSet;renderSet=function(){_rs();try{const a=$("#bkCard")||$("#dlySetCard");if(a){a.insertAdjacentHTML("afterend",goalSetHtml()+calCardHtml());calBind();const g=$("#goalSetBtn");if(g)g.onclick=()=>openGoals(renderSet)}}catch(e){hgErr("Einstellungen: Kraftziele/Kalender",e)}};RENDER.set=renderSet}
 
 /* ================= Export: Ziele, Abend-Statistik und Bedarf an leichter Woche zusätzlich (Format bleibt 2, nur neue Felder) ================= */
 {const _ed=expData;expData=function(range,now){const d=_ed(range,now);try{const G=plus().goals;d.ziele.kraft1RMkg=Object.fromEntries(PLUS_LIFTS.filter(k=>G[k]).map(k=>[k,G[k]]));
     const I=lateInfo(now);d.auswertung.spaeteTrainings={grenze:"Ende ab 20:30",spaet:I.late.length,frueher:I.early.length,schlafNachSpaetH:I.ok?Math.round(I.aL*100)/100:null,schlafNachFrueherH:I.ok?Math.round(I.aE*100)/100:null,unsicher:!I.ok||I.shaky};
     const D2=d2Info(now);d.auswertung.leichteWocheBeiBedarf={roteTage7:D2.red.length,hartZielVerfehlt7:D2.hard.length,vorschlag:D2.show,entscheidung:plus().d2};
     d.regeln.leichteWocheBeiBedarf="Vorschlag (Joschy entscheidet), wenn in 7 Tagen 3 rote Ampel-Tage oder 2 Einheiten mit hart bewerteter Hauptübung und verfehltem Ziel; nicht in Block 3/4 und nicht innerhalb von 7 Tagen nach einer leichten Einheit. Annehmen = 3 Einheiten mit ca. 60 %.";
-    d.regeln.fotos="Fortschrittsfotos bleiben nur auf dem Gerät und sind nie im Export.";}catch(e){}return d}}
+    d.regeln.fotos="Fortschrittsfotos bleiben nur auf dem Gerät und sind nie im Export.";}catch(e){hgErr("Export: Zusatzwerte",e)}return d}}
 
 /* ================= 3.29 · DEIN TEMPO · STARTSEITE AUFGERÄUMT · AUFWÄRMSATZ IM DOCK (@ Joschy) ================= */
 /* Dein Tempo: Median aus echt/geschätzt der letzten 6 vollständigen normalen Einheiten (mind. 3). Geschätzt wird aus den wirklich gemachten Sätzen,
@@ -378,4 +379,4 @@ function wuDockTxt(ss){const r=wuRows(ss).find(x=>!x.done);if(!r)return"";const 
 function wuDock(ss){const R=wuRows(ss);const i=R.findIndex(x=>!x.done);const r=R[i];
   return`<button class="btn primary block wunext" id="wuNext"><span>Aufwärmen ${i+1}/${R.length}: ${fmtKg(r.w)} kg × ${r.r}</span><small id="wuNextS">${esc(wuDockTxt(ss))}</small></button><button class="btn small ghost block" id="doneSet">Arbeitssatz 1 erledigt</button>`}
 
-function plusBoot(){const before=JSON.stringify(S.plus===undefined?null:S.plus);const p=plusNorm(S.plus);if(JSON.stringify(p)!==before){S.plus=p;save()}try{wgSync()}catch(e){}}
+function plusBoot(){const before=JSON.stringify(S.plus===undefined?null:S.plus);const p=plusNorm(S.plus);if(JSON.stringify(p)!==before){S.plus=p;save()}try{wgSync()}catch(e){hgErr("Widget-Abgleich",e)}}
