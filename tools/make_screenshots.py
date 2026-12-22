@@ -15,7 +15,7 @@ anderer Ordner per FONTS_DIR). Die App wird wo möglich über ihre eigenen Funkt
 damit kleine Änderungen an der Oberfläche nichts kaputt machen. Scheitert ein Motiv, laufen die
 anderen weiter; dann bleibt docs/ unverändert und das Skript endet mit Fehler.
 """
-import asyncio, base64, glob, io, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
+import asyncio, base64, glob, io, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 
 from PIL import Image, ImageDraw
 from playwright.async_api import async_playwright
@@ -32,6 +32,7 @@ DAY = '2026-12-22'                       # Dienstag
 MORNING, EVENING = DAY + 'T06:10:00+01:00', DAY + 'T17:30:00+01:00'
 W, H = 412, 915
 PHASE_YOGA = 6500                        # Yoga läuft als Weg Stehen -> Haltung -> Stehen: mitten in der Haltung
+PHASE_KAMPF = 200                        # Schlag ausgestreckt
 PHASE = 900                              # ms in der Bewegung, bei denen alle Figuren stehen bleiben
 THEMES = ['arc', 'ironman', 'toxic', 'cyber', 'sunset', 'ice', 'stealth', 'day']
 CHECK = {'sl': 6, 'en': 3, 'mk': 3, 'wa': 5}       # ergibt eine gelbe Ampel
@@ -147,7 +148,8 @@ async def to_work(s, plan, item=0, data=None):
     """Krafttraining starten und direkt zur Übung `item` (Nummer oder ID) springen."""
     await s.open(data=data)
     await s.js("""([plan,item])=>{startSession(plan);openTrain();const ss=S.session;const i=typeof item==='number'?item:ss.items.findIndex(x=>x.ex===item);
-      if(i<0)throw new Error('Übung nicht im Plan: '+item);ss.phase='work';ss.ei=i;ss.si=0;renderTrain()}""", [plan, item])
+      if(i<0)throw new Error('Übung nicht im Plan: '+item);ss.phase='work';ss.ei=i;ss.si=0;
+      const hi=ss.items[i].hi;for(const x of ss.log[i].sets)if(+x.r>hi)x.r=hi;renderTrain()}""", [plan, item])
 
 
 SKIP_WU = "()=>{const w=document.querySelector('#wuSkip');if(w)w.click()}"      # Aufwärmsätze ausblenden
@@ -197,7 +199,9 @@ async def monatsbericht(s):
     await s.open()
     url = await s.js("()=>repPng(todayKey().slice(0,7)).url")
     img = Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB')
-    s.save(img, 'monatsbericht', 'Monatsbericht')
+    full = Image.new('RGB', (img.width, max(img.height, round(img.width * H / W))), art.BG)      # gleiche Höhe wie die anderen Karten
+    full.paste(img, (0, (full.height - img.height) // 2))
+    s.save(full, 'monatsbericht', 'Monatsbericht')
 
 
 async def export(s):
@@ -207,11 +211,11 @@ async def export(s):
 
 
 async def widget(s):
-    # Vorschaubild, das auch Android in der Widget-Auswahl zeigt, auf dunklem Hintergrund
+    # Vorschaubild, das auch Android in der Widget-Auswahl zeigt
     w = Image.open(os.path.join(REPO, 'android', 'res', 'drawable-nodpi', 'wg_preview.png')).convert('RGBA')
-    bg = Image.new('RGBA', (w.width + 96, w.height + 96), (29, 39, 51, 255))
-    bg.alpha_composite(w, (48, 48))
-    s.save(bg.convert('RGB'), 'widget')
+    bg = Image.new('RGBA', (w.width + 60, w.height + 60), art.PANEL)
+    bg.alpha_composite(w, (30, 40))
+    s.save(bg.convert('RGB'), 'widget', 'Widget')
 
 
 N_EX = {}
@@ -243,7 +247,7 @@ async def kaempfen(s):
     await s.js("()=>{LIBMODE='fight';go('lib')}")
     await s.shot('kaempfen', 'Kampf-Übungen')
     await s.js("()=>{kfStart({});kfOpen();const r=S.frun;const i=r.steps.findIndex(x=>['jabcross','cross','hook','jab'].includes(x.k));if(i<0)throw new Error('kein Boxschritt');while(r.i<i)kfSkip();if(r.ph==='prep')kfSkip();kfRender()}", None, 9000)
-    await s.shot('kampf', 'Kampf-Einheit')
+    await s.shot('kampf', 'Kampf-Einheit', phase=PHASE_KAMPF)
 
 
 async def auswertung(s):
@@ -284,9 +288,11 @@ async def designs(s):
     for t in THEMES:
         await s.open(data={'theme': t, 'today': CHECK})
         frames.append((await s.png()).resize((W // 2, H // 2), Image.LANCZOS))
-    row = Image.new('RGB', (4 * (W // 2 + 12) + 12, 2 * (H // 2 + 12) + 12), (90, 96, 104))
+    row = Image.new('RGBA', (4 * (W // 2 + 12) + 12, 2 * (H // 2 + 12) + 12), art.PANEL)
+    mask = art.round_mask((W // 2, H // 2), 14)
     for i, f in enumerate(frames):
-        row.paste(f, (12 + i % 4 * (W // 2 + 12), 12 + i // 4 * (H // 2 + 12)))
+        row.paste(f, (12 + i % 4 * (W // 2 + 12), 12 + i // 4 * (H // 2 + 12)), mask)
+    row.putalpha(art.round_mask(row.size, 24))
     s.save(row, 'designs_vergleich')
 
 
@@ -354,7 +360,7 @@ async def titelbild(s):
     for kind, name in (('breit', 'titel.webp'), ('hoch', 'titel-handy.webp')):
         (await render(s, art.hero_html(kind, mark, fig, shots))).save(os.path.join(s.art, name), quality=90, method=6)
     img = await render(s, art.hero_html('social', mark, fig, shots))
-    img.convert('RGB').quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(os.path.join(s.art, 'social-preview.png'), optimize=True)
+    img.convert('RGB').save(os.path.join(s.art, 'social-preview.png'), optimize=True)
 
 
 FPS = 12
@@ -460,6 +466,9 @@ def main():
     if only == {'--grafik'}:
         grafiken()
         return
+    with socket.socket() as k:           # sonst antwortet womöglich ein fremder Server mit altem Stand
+        if k.connect_ex(('127.0.0.1', PORT)) == 0:
+            sys.exit(f'Port {PORT} ist belegt – bitte den anderen Server zuerst beenden.')
     build, tmp = tempfile.mkdtemp(prefix='hg-build-'), tempfile.mkdtemp(prefix='hg-shots-')
     subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'build_html.py'), os.path.join(build, 'index.html')], check=True)
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1', '-d', build],

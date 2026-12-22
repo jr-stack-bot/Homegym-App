@@ -183,13 +183,13 @@ def hero_html(kind, mark, fig, shots):
     """kind: breit (1600×800), hoch (900×1080, fürs Handy), social (1280×640)"""
     b = {'breit': (1600, 800, 40), 'hoch': (900, 1080, 40), 'social': (1280, 640, 0)}[kind]
     L = {
-        'breit': dict(m='left:72px;top:70px;width:120px', h1='left:67px;top:148px;font-size:140px', t='left:72px;top:284px;width:560px;font-size:42px;line-height:1.24', by='left:72px;top:714px;font-size:32px',
+        'breit': dict(m='left:72px;top:70px;width:120px', h1='left:67px;top:148px;font-size:134px', t='left:72px;top:284px;width:560px;font-size:42px;line-height:1.24', by='left:72px;top:714px;font-size:32px',
                       g='left:150px;top:330px;width:640px;height:520px', f='left:180px;top:352px;width:500px',
                       ph=['left:668px;top:128px;width:284px', 'left:1262px;top:128px;width:284px', 'left:944px;top:54px;width:326px']),
         'hoch': dict(m='left:56px;top:54px;width:130px', h1='left:50px;top:134px;font-size:196px', t='left:56px;top:316px;width:780px;font-size:50px;line-height:1.22', by='left:56px;top:1002px;font-size:38px',
                      g='left:-90px;top:470px;width:640px;height:560px', f='left:-62px;top:488px;width:500px',
                      ph=['left:352px;top:520px;width:250px', 'left:592px;top:476px;width:270px']),
-        'social': dict(m='left:64px;top:60px;width:110px', h1='left:59px;top:132px;font-size:136px', t='left:64px;top:268px;width:500px;font-size:36px;line-height:1.25', by='left:64px;top:556px;font-size:30px',
+        'social': dict(m='left:64px;top:60px;width:110px', h1='left:59px;top:134px;font-size:126px', t='left:64px;top:268px;width:500px;font-size:36px;line-height:1.25', by='left:64px;top:556px;font-size:30px',
                        g='left:130px;top:260px;width:560px;height:430px', f='left:200px;top:290px;width:380px',
                        ph=['left:640px;top:100px;width:258px', 'left:914px;top:52px;width:300px']),
     }[kind]
