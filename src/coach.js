@@ -155,7 +155,7 @@ function coApplyNow(ss,i,p){const it=ss.items[i];const a=coAct(p.g);if(!a)return
    Zeit pro Block höchstens wie bisher (3 × 45 s mit Fußstütze); ab 35 s nur noch 2 Sätze. */
 const HGO=[["hangsupp",3,15],["hangsupp",3,20],["hangsupp",3,25],["hangsupp",3,30],["scaphang",4,6],["scaphang",5,8],["scaphang",5,10],["deadhang",3,12],["deadhang",3,15],["deadhang",3,18],["deadhang",3,21],["deadhang",3,25],["deadhang",3,30],
   ["deadhang",2,35],["deadhang",2,40],["deadhang",2,45],["deadhang",2,50],["deadhang",2,55],["deadhang",2,60],["deadhang",2,65],["deadhang",2,70],["deadhang",2,75],["deadhang",2,80],["deadhang",2,85]];
-const HGO_STAGE={hangsupp:1,scaphang:2,deadhang:3};const HGO_R={share:.6,days:5,jump:2,back:2,pace:10,need:.7};
+const HGO_STAGE={hangsupp:1,scaphang:2,deadhang:3};const HGO_R={share:.6,days:6.5,jump:2,back:2,pace:10,need:.7};
 /* Einstieg: längste Stufe mit höchstens 60 % des Bestwerts; unter 10 s mit den Füßen auf dem Stuhl */
 function hgoEntry(b){if(!(b>=10))return 0;let i=4;HGO.forEach((s,j)=>{if(j>=4&&s[2]<=b*HGO_R.share)i=j});return i}
 /* Stufe, ab der das Ziel realistisch ist: Arbeitssätze bei rund 70 % der Zielzeit */
@@ -383,8 +383,8 @@ const CO_RM={k:"",m:{}};
 function coWeek(ws,now){now=now||Date.now();const st=co().w[ws];const open=coOpenWeek(ws,now);if(st&&st.L&&!open)return st;const F=coFirst();if(!F||ws<F||ws>coWs(now))return null;
   const key=[coKey(),Object.keys(dly().days).length,dkey(now),JSON.stringify(co().w[ws]&&co().w[ws].o||"")].join("|");if(CO_RM.k!==key){CO_RM.k=key;CO_RM.m={}}if(!open&&CO_RM.m[ws])return CO_RM.m[ws];
   const pastOf=x=>{const past=[];for(let i=1;i<=26;i++){const k=dkShift(x,-7*i);if(k<F)break;const w=co().w[k];past.push(w&&w.L?w:CO_RM.m[k]||null)}return past};
-  /* fehlende Vorwochen der Reihe nach nachrechnen (älteste zuerst), damit derselbe Stand immer denselben Tipp ergibt */
-  for(let i=26;i>=1;i--){const k=dkShift(ws,-7*i);if(k<F||(co().w[k]&&co().w[k].L)||CO_RM.m[k])continue;CO_RM.m[k]=coBuild(k,now,pastOf(k))}
+  /* fehlende Vorwochen der Reihe nach nachrechnen (höchstens 8, älteste zuerst), damit derselbe Stand immer denselben Tipp ergibt */
+  for(let i=8;i>=1;i--){const k=dkShift(ws,-7*i);if(k<F||(co().w[k]&&co().w[k].L)||CO_RM.m[k])continue;CO_RM.m[k]=coBuild(k,now,pastOf(k))}
   const e=coBuild(ws,now,pastOf(ws),open?st:null);if(!open)CO_RM.m[ws]=e;return e}
 function coStore(now){now=now||Date.now();if(!coOn()||S.session)return null;const ws=coDue(now);const F=coFirst();if(!ws||!F||ws<F)return null;const C=co();const o=C.w[ws]||{};const e=coWeek(ws,now);if(!e)return null;
   const n={...o,...e,t:o.t||now};for(const f of["tip","top","m","lk","sk","gd","oa"])if(e[f]==null)delete n[f];if(JSON.stringify(n)!==JSON.stringify(o)){C.w[ws]=n;const ks=Object.keys(C.w).sort();while(ks.length>CO.keep)delete C.w[ks.shift()];save()}return ws}
@@ -401,13 +401,13 @@ function coSheet(ws){const last=coDue()||dkShift(coWs(Date.now()),-7);CO_VIEW=ws
     for(const b of document.querySelectorAll("[data-coo]"))b.onclick=()=>{const C=co();const w=C.w[k]=C.w[k]||{};const v=b.dataset.coo;if(w.o===v)delete w.o;else w.o=v;const tmp=w.L;delete w.L;delete w.tip;const n=coWeek(k);if(n){w.L=n.L;for(const f of["tip","top","m","lk","sk","gd","oa"])if(n[f]!=null)w[f]=n[f];else delete w[f];if(!w.t)w.t=Date.now()}else if(tmp)w.L=tmp;save();draw()}};
   draw();const w=co().w[CO_VIEW];if(w&&w.L&&!w.r){w.r=true;save()}}
 /* ---- Startseite: höchstens eine Hinweis-Karte ---- */
-/* Reihenfolge: leichte Woche (D2) / Entlastung → Rückblick (So 17 Uhr–Di, bis gelesen) → Ergebnis einer Maßnahme → Plateau-Vorschlag (nur Hauptübungen) → Backup */
+/* Reihenfolge: leichte Woche (D2) / Entlastung → Rückblick (So 17 Uhr–Di, bis gelesen) → Ergebnis einer Maßnahme → Backup → Plateau-Vorschlag (nur Hauptübungen) */
 function coHome(now){if(!coOn()||S.session||!(S.profile&&S.profile.name))return null;if(d2Info().show||(!S.settings.deload&&S.settings.autoDeload===false&&prog().units-(prog().dlAt||0)>=21))return null;
   const ws=coDue(now);if(ws){const w=co().w[ws];if(w&&w.L&&!w.r)return{k:"week",ws,w}}
-  const r=coResult();if(r)return{k:"res",r};if(gapDays()>=14)return null;
+  const r=coResult();if(r)return{k:"res",r};if(gapDays()>=14||bkDue())return null;
   if(!doneUnits().length)for(const g in CO_G){const p=coPropose(g,now);if(p)return{k:"plat",p}}return null}
 function coHomeHtml(X){if(!X)return"";
-  if(X.k==="week"){const t=X.w.L.find(l=>l[0]==="tip");const g=X.w.L.find(l=>l[0]==="good")||X.w.L[0];return`<div class="card" id="coCard" data-co="week"><div class="row between"><div class="label">Coach-Rückblick</div><span class="muted fine">${coRange(X.ws)}</span></div><div style="font-size:14.5px">${esc(g[1])}</div>${t?`<div style="font-size:14.5px"><b>Tipp:</b> ${esc(t[1])}</div>`:""}<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" id="coOpen" style="flex:1 1 170px">Ganzer Rückblick</button><button class="btn small ghost" id="coRead" style="flex:1 1 100px">Gelesen</button></div></div>`}
+  if(X.k==="week"){const t=X.w.L.find(l=>l[0]==="tip");const g=X.w.L.find(l=>l[0]==="good")||X.w.L[0];return`<div class="card" id="coCard" data-co="week"><div class="row between"><div class="label">Coach-Rückblick</div><span class="muted fine">${coRange(X.ws)}</span></div><div style="font-size:14.5px">${t?`<b>Tipp:</b> ${esc(t[1])}`:esc(g[1])}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" id="coOpen" style="flex:1 1 170px">Ganzer Rückblick</button><button class="btn small ghost" id="coRead" style="flex:1 1 100px">Gelesen</button></div></div>`}
   if(X.k==="res")return`<div class="card" id="coCard" data-co="res"><div class="label">Maßnahme ausgewertet</div><div style="font-size:14.5px">${esc(coResText(X.r))}</div><div class="row" style="gap:8px;flex-wrap:wrap">${coCanMore(X.r)?`<button class="btn small" id="coMore" style="flex:1 1 170px">Noch 3 Einheiten</button>`:""}<button class="btn small ghost" id="coOk" style="flex:1 1 100px">OK</button></div></div>`;
   return`<div class="card" id="coCard" data-co="plat">${coPlatHtml(X.p)}</div>`}
 function coCanMore(r){return r.res==="ja"&&["range","step","setp","setm"].includes(r.m)&&!co().act[r.g]&&coSince(r.g,r.end).length===0}

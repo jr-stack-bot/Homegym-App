@@ -141,6 +141,7 @@ async def main():
             # Plateau: Startseite, annehmen, laufend, zurücknehmen
             await q.evaluate("(a)=>{const D=S.daily;("+PL+")(a);S.daily=D;coStore();for(const k in co().w)co().w[k].r=true;save();go('home')}",{'v':fl,'ago':3});await q.wait_for_timeout(150)
             chk(await q.is_visible('[data-co=plat]') and await q.evaluate("document.querySelectorAll('#coCard').length===1"),f'{T}: Plateau-Vorschlag als einzige Karte');await aud('#coCard','Karte Plateau');await q.evaluate("$('#coCard').scrollIntoView({block:'center'})");await shot(q,f'{w}x{hh}_5_plateau')
+            chk(await q.evaluate("()=>{const l=S.bkLast;delete S.bkLast;renderHome();const r=!$('#coCard')&&!!$('#bkHint');S.bkLast=l;renderHome();return r&&!!$('[data-co=plat]')&&!$('#bkHint')}"),f'{T}: fälliges Backup geht vor, nie zwei Karten')
             await q.click('[data-coyes]');await q.wait_for_timeout(200);chk(await q.evaluate("!!co().act.bench&&!$('#coCard')"),f'{T}: angenommen, Karte weg')
             await q.evaluate("()=>{go('hist')}");await q.click('.subtabs button:has-text("Bericht")');await q.wait_for_timeout(200);await aud('#coActs','laufende Maßnahme');await q.evaluate("$('#coActs').scrollIntoView({block:'center'})");await shot(q,f'{w}x{hh}_6_massnahme');await q.click('[data-coundo]');chk(await q.evaluate("!co().act.bench"),f'{T}: zurückgenommen')
             # Training: Vorschlag vor dem ersten Satz
