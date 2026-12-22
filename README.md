@@ -170,7 +170,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 - **Morgen-Check & Alltag** (3.24): Schlaf, Energie, Muskelkater und Wasser-Gläser in ca. 20 Sekunden, Gewicht 1× pro Woche; Ampel vor dem Training mit Vorschlag für eine leichtere Einheit (du entscheidest, Gelb-Schwelle seit 3.25 nach deinem Schlaf-Schnitt); Block 4 automatisch als leichte Woche (60 %); tägliche Erinnerung „Handy weg“ als Android-Benachrichtigung; Gewichtsziel mit Zielkorridor und Trend-Hinweis; Übersicht „Alltag“ mit 4-Wochen-Raster, Wochenwerten und einfachen Zusammenhängen; **Verlauf-Export** als JSON, CSV pro Tag oder CSV pro Satz über das Teilen-Menü. Seit 3.26: Aktivitäten außerhalb der App (Kampfsport im Verein, Yoga-Kurs, Laufen) mit Dauer und Härte, Notizen je Tag und Training, Morgen-Erinnerung „Morgen-Check (20 s)“ um 6:00, Zielband 8–12 Sätze pro Muskel und Woche, „Satz erledigt“ per Lauter-Taste.
 - **Seit 3.28**: Startbildschirm-Widget (Wasser-Gläser per Tipp, Ampel von heute, nächste Einheit), Vorschlag „leichte Woche“ bei vielen roten Tagen oder harten Einheiten (du entscheidest), Kraftziele je Hauptübung mit Verlauf (1RM geschätzt) und Prognose, Monatsbericht als teilbares Bild, private Fortschrittsfotos mit Vergleich (bleiben nur auf dem Handy), Statistik „späte Trainings ↔ Schlaf“, Trainingstage als Kalender-Datei (.ics) für den Familienkalender.
 - **Seit 3.29**: aufgeräumte Startseite (Start-Knopf nach dem Check bei jeder Ampelfarbe ohne Scrollen, ab 360×780 und ohne offenen Vorschlag „leichte Woche“; Zusatz-Bereiche in je einer Zeile, nur ein Vorschlag auf einmal), Dauer nach deinem eigenen Tempo („ca. 70 Min. (dein Tempo)“), Aufwärmsätze mit einem großen Knopf oder der Lauter-Taste, Gewicht × Ziel groß in der Pause.
-- **Seit 3.30**: Übungsliste öffnet sofort, Figuren werden nur gezeichnet, wenn man sie sieht (weniger Akku), Bank-Übungen mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch nach langer Pause ohne Scrollen.
+- **Seit 3.30**: Intro mit zwei richtigen Langhantel-Kniebeugen, Übungsliste öffnet sofort, Figuren werden nur gezeichnet, wenn man sie sieht (weniger Akku), Bank-Übungen mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch nach langer Pause ohne Scrollen.
 
 </details>
 
@@ -299,7 +299,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t36`: JAI: Namen der Übungen/Haltungen: Pause einmal „Als Nächstes“ + Name, Start mit Name, nie „Nächste Übung“
 - `t37`: Kurzhantel-Set: Migration, Rundung auf vorhandene Paare, max. 25 kg, Plan wie 3.6; Start-Animation, Gold-Glanz
 - `t38`: Hanteln in den Animationen: Kurzhantel je Gewicht, Rand/Boden bei 25 kg, Scheiben + Farben, Stange Silber/Gold, Backup, Icon-Safe-Zone
-- `t39`: Start-Animation im Gym-Raum: Raum, Ablage mit 10 Paaren, Wand (Neon, Uhr, Tafel, Urkunde), Dauer 7,8 s, Haltephase, weiches Ausblenden, Tippen, reduzierte Bewegung, Ladezeit
+- `t39`: Start-Animation im Gym-Raum: Raum, Ablage mit 10 Paaren, Wand (Neon, Uhr, Tafel, Urkunde), Dauer 9,3 s, Haltephase, weiches Ausblenden, Tippen, reduzierte Bewegung, Ladezeit
 - `t40`: Aufwärmen 10 min: Crosstrainer zuerst, wechselnde Übungen je Tag, Neuladen, Geräte, Animationen, Hauptübungen wie 3.12, max. 59 min (B-Tag komplett 62 min); Kategorie „Aufwärmen“ (Bibliothek, Dehnen, Pool, Ruck/Boden/Wand)
 - `t41`: Kämpfen: Kategorie/Übungsdaten, Animationen (Ruck/Boden/Sack), Kampf-Einheit 1×/Woche, <= 59 min, Kurz ~30, Schwerpunkt, Runden-Timer, Partner, Geräte, Migration/Backup, Kreidetafel, Kraftplan exakt wie 3.14
 - `t42`: Freier Timer: 0:30–5:00, Start/Pause/Abbruch/Neustart, alle Trainings-Ansichten, nichts verdeckt (360 px), Ende mit Ton/Vibration, Hintergrund, Backup
@@ -313,7 +313,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t50`: Trainingsplan ab 3.27, Technikbruch-Hinweis, Zeitgrenze je Tag
 - `t51`: Widget, leichte Woche bei Bedarf, Kraftziele, Monatsbericht, Fotos, Kalender-Export
 - `t52`: Dein Tempo, Startseite, Trainingsablauf, Tippflächen
-- `t53`: Leistung (Zeichenschleife, Timer, Zwischenspeicher), Intro ohne Lücke, Bank-Übungen, Fehleraufzeichnung
+- `t53`: Leistung (Zeichenschleife, Timer, Zwischenspeicher), Intro mit Kniebeugen, Bank-Übungen, Fehleraufzeichnung
 - `t56`: Diese Seite: Bilder vorhanden, Version, Download-Link und Zahlen stimmen mit dem Code überein
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
@@ -335,7 +335,7 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 Aktuell: **3.30**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
-- **3.30**: Leistung und Sauberkeit: Übungsliste öffnet sofort, Figuren zeichnen schneller und nur, wenn man sie sieht (weniger Akku), Lücke zwischen Hose und Beinen im Intro behoben, Bankdrücken & Co. mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch bei langer Pause ohne Scrollen
+- **3.30**: Leistung und Sauberkeit: Übungsliste öffnet sofort, Figuren zeichnen schneller und nur, wenn man sie sieht (weniger Akku), Intro mit richtigen Langhantel-Kniebeugen statt Hüpfern, Bankdrücken & Co. mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch bei langer Pause ohne Scrollen
 - **3.29**: Qualitätsrunde: aufgeräumte Startseite, Aufwärmsätze mit einem großen Knopf, große Zahlen in der Pause, kurzer Morgen-Check, „Heute geschafft“, Dauer nach deinem Tempo (auch im Kalender), Tippflächen ab 44 px
 - **3.28**: Startbildschirm-Widget (Wasser +1 Glas, Ampel, nächste Einheit), leichte Woche bei Bedarf, Kraftziele mit Prognose, Monatsbericht als Bild, Fortschrittsfotos privat, Abend-Hinweis späte Trainings ↔ Schlaf, Kalender-Export (ICS); schärfere Plan-Tests
 
