@@ -1,4 +1,4 @@
-# Homegym 3.30 @ Joschy – t56: Doku passt zum Code
+# Homegym 3.31 @ Joschy – t56: Doku passt zum Code
 # 1) README: alle eingebundenen Dateien existieren, keine leeren alt-Texte außer bei Schmuck-Icons, nur Mittel, die GitHub darstellt
 # 2) Version im README, in den Badges und im Download-Knopf = APP_VER = versionName, APK-Link zeigt auf eine vorhandene Datei, Größe stimmt
 # 3) Zahlen im README stimmen mit der laufenden App bzw. den Dateien überein

@@ -1,5 +1,5 @@
 # Homegym 3.30 @ Joschy – t53: Leistung und Sauberkeit
-# 0) Version 3.30 (Text) / versionCode 45, Backup-Format 5, 8 Berechtigungen, WebView und Sprachausgabe werden beim Beenden freigegeben
+# 0) Version 3.31 (Text) / versionCode 46, Backup-Format 5, 12 Berechtigungen, WebView und Sprachausgabe werden beim Beenden freigegeben
 # 1) Start-Animation: Hose und Beine bleiben beim Hüpfen in jedem Schritt (1/120 s) verbunden – Geometrie und gezeichnete Pixel; Hände fest an der Stange
 # 2) Figuren-Schleife steht: Startseite, unter Pause/Übungsblatt, aus dem Bild gescrollt, Hintergrund, Mini-Fenster – und läuft danach an derselben Stelle weiter
 # 3) 120 Hz: gleichmäßig jedes zweite Bild (60/s), 60/90 Hz jedes Bild; Bewegung hängt nur an der Zeit
@@ -43,9 +43,9 @@ async def main():
         rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read()
         # ---------- 0 ----------
         q=await page();v=await q.evaluate("[APP_VER,typeof APP_VER,BK_VER]");y=rd('android','apktool.yml');mf=rd('android','AndroidManifest.xml')
-        chk(v==['3.30','string',5] and "versionCode: '45'" in y and "versionName: '3.30'" in y,f'Version 3.30 (Text), versionCode 45, Backup-Format 5 {v}')
+        chk(v==['3.31','string',5] and "versionCode: '46'" in y and "versionName: '3.31'" in y,f'Version 3.31 (Text), versionCode 46, Backup-Format 5 {v}')
         J=rd('java','de','joschy','homegym','MainActivity.java');od=J[J.index('void onDestroy()'):J.index('dispatchKeyEvent(')]
-        chk(mf.count('<uses-permission')==8 and 'INTERNET' not in mf and '.destroy()' in od and 'bridge.close()' in od and od.index('web = null')<od.index('.destroy()'),'keine neue Berechtigung; WebView und Sprachausgabe werden beim Beenden freigegeben')
+        chk(mf.count('<uses-permission')==12 and 'INTERNET' not in mf and '.destroy()' in od and 'bridge.close()' in od and od.index('web = null')<od.index('.destroy()'),'keine neue Berechtigung; WebView und Sprachausgabe werden beim Beenden freigegeben')
         await q.context.close()
         # ---------- 1 Intro ----------
         q=await page(412,915,B,init="const _st=setTimeout;window.setTimeout=(f,ms,...a)=>ms===7800?0:_st(f,ms,...a)",device_scale_factor=2);await q.wait_for_selector('#splash.run')

@@ -86,7 +86,7 @@ function d2Card(){const I=d2Info();if(!I.show)return"";
 function d2Bind(){const y=$("#d2Yes"),n=$("#d2No");const dk=todayKey();
   if(y)y.onclick=()=>{setDeload(true);plus().d2={yes:dk};save();renderHome();toast("Leichte Woche: die nächsten 3 Einheiten mit ca. 60 %")};
   if(n)n.onclick=()=>{plus().d2={no:dk};save();renderHome();toast("Normal weiter – der Vorschlag ruht 7 Tage")}}
-{const _rh=renderHome;renderHome=function(){_rh();try{const nc=$("#nextCard");const h=d2Card();if(nc&&h){nc.insertAdjacentHTML("beforebegin",h);d2Bind()}}catch(e){hgErr("Karte „Leichte Woche“",e)}if(wgNat())try{wgPush(false)}catch(e){}};RENDER.home=renderHome}
+{const _rh=renderHome;renderHome=function(){_rh();try{const nc=$("#nextCard");const h=d2Card();if(nc&&h){nc.insertAdjacentHTML("afterend",h)/* 3.31: unter der nächsten Einheit wie jeder Hinweis, Start-Knopf bleibt frei */;d2Bind()}}catch(e){hgErr("Karte „Leichte Woche“",e)}if(wgNat())try{wgPush(false)}catch(e){}};RENDER.home=renderHome}
 
 /* ================= D3 · Kraftziele je Hauptübung (geschätztes 1RM nach Epley) ================= */
 /* Verlauf: bester geschätzter 1RM-Wert je Woche (ohne leichte Woche/Entlastung/Ampel-leichter, die liegen bewusst bei 60–80 %).

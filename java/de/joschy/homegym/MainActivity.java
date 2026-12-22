@@ -1,4 +1,4 @@
-/* Homegym 2.3 · 3.24 · 3.25 · 3.26 · 3.28 · 3.29 · 3.30 · @ Joschy */
+/* Homegym 2.3 · 3.24 · 3.25 · 3.26 · 3.28 · 3.29 · 3.30 · 3.31 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;

@@ -11,7 +11,7 @@
 function lkNat(){try{const A=window.AndroidLink;return A&&typeof A.bkStatus==="function"?A:null}catch(e){return null}}
 function lkCall(fn,...a){const A=lkNat();if(!A||typeof A[fn]!=="function")return null;try{const r=A[fn](...a);return typeof r==="string"?(r?JSON.parse(r):null):r}catch(e){return null}}
 const LK_ON={};/* Antworten der Android-Seite: Art → Funktion */
-window.hgLink=function(type,o){try{if(LK_ON[type])LK_ON[type](o||{})}catch(e){try{console.warn("[Homegym] Verbindung "+type,e)}catch(x){}}};
+window.hgLink=function(type,o){try{if(LK_ON[type])LK_ON[type](o||{})}catch(e){hgErr("Verbindung "+type,e)}};
 const lkInt=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 function linkNorm(l){const o={v:1};if(!l||typeof l!=="object"||Array.isArray(l))return o;if(l.hc===true)o.hc=true;if(lkInt(l.mx,100,230))o.mx=l.mx;if(lkInt(l.age,10,99))o.age=l.age;return o}
 function link(){return linkNorm(S.link)}/* nur lesen; geschrieben wird mit linkSet, unbenutzt entsteht kein Feld */
@@ -205,12 +205,12 @@ function hrFind(){clearInterval(HR.scan);lkCall("hrScan",true);
     const by=(L,a)=>{const M=new Map();for(const h of L)if(h&&h.hr)M.set(isoLocal(new Date(h.date).getTime()),h.hr);for(const t of a){const r=M.get(t.zeit);if(r)t.puls=px(r)}return M.size};
     const n=by(S.history,d.trainings)+by(kfS().log,d.kampf);let b=0;for(const t of d.tage){const x=D[t.datum]&&D[t.datum].slb;if(x&&x.m){b++;t.schlafBandMin=x.m;if(x.s){t.schlafBandVon=hhmm(x.s);t.schlafBandBis=hhmm(x.e)}if(x.np)t.nickerchenMin=x.np}}
     if(n)d.regeln.puls="Puls je Einheit: Ø zeitgewichtet, Zonen ab 50/60/70/80/90 % vom eingestellten Maximalpuls, Verlauf auf höchstens 120 Punkte gemittelt. Keine medizinische Aussage.";
-    if(b)d.regeln.schlafBand="schlafBandMin = genauer Schlaf vom Band ohne Wachphasen; schlafH = gerundeter oder von Hand geänderter Wert aus dem Morgen-Check."}catch(e){}return d}}
+    if(b)d.regeln.schlafBand="schlafBandMin = genauer Schlaf vom Band ohne Wachphasen; schlafH = gerundeter oder von Hand geänderter Wert aus dem Morgen-Check."}catch(e){hgErr("Export: Band-Werte",e)}return d}}
 {const _c=expCsv;expCsv=function(d){const t=_c(d);const P={};for(const x of d.trainings)if(x.puls)(P[x.datum]=P[x.datum]||[]).push(x.puls);const hp=Object.keys(P).length>0,hs=d.tage.some(x=>x.schlafBandMin!=null);if(!hp&&!hs)return t;
   const L=t.split("\r\n");if(L.length!==d.tage.length+2)return t;L[0]+=(hs?",Schlaf Band (min),Nickerchen (min)":"")+(hp?",Puls Ø,Puls max":"");
   d.tage.forEach((x,i)=>{const p=P[x.datum];L[i+1]+=(hs?","+csvCell(x.schlafBandMin)+","+csvCell(x.nickerchenMin):"")+(hp?","+csvCell(p?p.map(q=>q.durchschnitt).join(" + "):"")+","+csvCell(p?Math.max(...p.map(q=>q.maximum)):""):"")});return L.join("\r\n")}}
 function lkSync(){if(!lkNat())return;abRead();hcSync();hrSync()}
-{const _r=window.appResume;window.appResume=function(){if(_r)_r();try{const e0=AB.st&&AB.st.err;lkSync();if(TAB==="set"){abDraw();lkCard("hcCard",hcCard);hcBind();if(!HR.test&&!HR.scan){lkCard("hrCard",hrCard);hrBind()}}else if((AB.st&&AB.st.err)!==e0)abDraw()}catch(e){}}}
+{const _r=window.appResume;window.appResume=function(){if(_r)_r();try{const e0=AB.st&&AB.st.err;lkSync();if(TAB==="set"){abDraw();lkCard("hcCard",hcCard);hcBind();if(!HR.test&&!HR.scan){lkCard("hrCard",hrCard);hrBind()}}else if((AB.st&&AB.st.err)!==e0)abDraw()}catch(e){hgErr("Verbindungen abgleichen",e)}}}
 {const _s=sanitize3;sanitize3=function(st){_s(st);if(st.link!=null){st.link=linkNorm(st.link);if(Object.keys(st.link).length<2)delete st.link}for(const h of st.history)if(h.hr!=null){const r=hrNorm(h.hr);if(r)h.hr=r;else delete h.hr}return st}}
 function linkBoot(){if(S.link!=null){const n=linkNorm(S.link);if(JSON.stringify(n)!==JSON.stringify(S.link)||Object.keys(n).length<2){S.link=n;if(Object.keys(n).length<2)delete S.link;save()}}try{lkSync();/* Seite neu geladen, ohne dass ein Training offen ist: alte Verbindung lösen */
-  if(HR.st&&HR.st.st&&HR.st.st!=="off"&&!S.frun&&!(S.session&&S.session.restEnd>Date.now()))lkCall("hrStop")}catch(e){}}
+  if(HR.st&&HR.st.st&&HR.st.st!=="off"&&!S.frun&&!(S.session&&S.session.restEnd>Date.now()))lkCall("hrStop")}catch(e){hgErr("Verbindungen starten",e)}}

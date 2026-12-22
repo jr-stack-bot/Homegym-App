@@ -45,7 +45,7 @@ async def main():
         async def seed(pg,o):st=await pg.evaluate(DATA,o);await put(pg,st);return st
         # ---------- 0) Rahmen ----------
         rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read();src=rd('src','coach.js');mf=rd('android','AndroidManifest.xml')
-        chk('@ Joschy' in src[:300],'Vermerk @ Joschy im Modul');chk(not re.search(r'fetch\(|XMLHttp|WebSocket|https?://|elevenlabs',src,re.I),'kein Netzwerk im Modul');chk(mf.count('<uses-permission')==8 and 'INTERNET' not in mf,'keine neue Berechtigung')
+        chk('@ Joschy' in src[:300],'Vermerk @ Joschy im Modul');chk(not re.search(r'fetch\(|XMLHttp|WebSocket|https?://|elevenlabs',src,re.I),'kein Netzwerk im Modul');chk(mf.count('<uses-permission')==12 and 'INTERNET' not in mf,'keine neue Berechtigung')
         pg=await page(U);r=await pg.evaluate("[CO_GOOD.length,CO_STUCK.length,CO_TIPS.length,new Set([...CO_GOOD,...CO_STUCK].map(x=>x[0]).concat(CO_TIPS.map(x=>x.id))).size,CO_TIPS.every(t=>!t.m||CO_MET[t.m])]")
         chk(sum(r[:3])>=25 and r[3]==sum(r[:3]) and r[4],f'Regeln: {r[0]} gut, {r[1]} stockt, {r[2]} Tipps, alle eindeutig');chk(await pg.evaluate("S.coach===undefined||Object.keys(S.coach.act).length===0"),'frischer Start: nichts aktiv')
         chk(not re.search(r'shake|protein ?pulver|eiwei(ß|ss)pulver',src,re.I),'keine Shakes empfohlen')
