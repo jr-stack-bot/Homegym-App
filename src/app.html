@@ -1238,7 +1238,7 @@ const LOOK={
   f:{skin:["#6a4130","#a4704e","#d49d78"],top:["#123036","#25525b","#3f7d88"],bot:["#0b0e12","#181e25","#2b333d"],hair:["#0d0907","#24180f","#4a3220"],
      shoe:["#1b2026","#2c343c","#4a5560"],sole:"#e9eef1",accent:"#3ee6ff",sleeve:0,botLen:.9,beard:0}
 };
-function figFor(key){const f=S.settings.fig||"mix";if(f==="m"||f==="f")return f;if(!FIG_I||FIG_I.n!==FIG_I.m.size||!FIG_I.m.has(key)){const ks=Object.keys(AN);FIG_I={n:ks.length,m:new Map(ks.map((k,i)=>[k,i]))}}const i=FIG_I.m.has(key)?FIG_I.m.get(key):-1;return i%2?"f":"m"}
+function figFor(key){const f=S.settings.fig||"mix";if(f==="m"||f==="f")return f;if(!FIG_I||!FIG_I.has(key))FIG_I=new Map(Object.keys(AN).map((k,i)=>[k,i]));const i=FIG_I.get(key);return i===undefined||i%2?"f":"m"}
 let FIG_I=null;/* 3.30: Platz je Animation einmal nachschlagen */
 function solveFront(p,g){if(p.yf&&typeof solveFrontY==="function")return solveFrontY(p,g);const G=BODY[g||"m"].fr;const o={front:1};const hipY=92,shY=150+(p.br||0);
   const dx=p._fsw||0;/* 2.2: weight shifts slowly from one leg to the other */const el=2.4*smoother((Math.sin(rad(p.ua))+.4)/1.3);/* shoulder blades rise with the arms */

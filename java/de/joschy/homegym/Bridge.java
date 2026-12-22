@@ -1,4 +1,4 @@
-/* Homegym 2.3 · 3.24 · 3.26 · 3.28 · @ Joschy */
+/* Homegym 2.3 · 3.24 · 3.26 · 3.28 · 3.30 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -19,6 +19,13 @@ public class Bridge {
         try { tts = new TextToSpeech(a, null); } catch (Throwable t) { tts = null; }
     }
 
+    /** 3.30: Verbindung zur Sprachausgabe freigeben (MainActivity.onDestroy). Nicht aus der Web-App aufrufbar. */
+    void close() {
+        TextToSpeech t = tts;
+        tts = null;
+        if (t != null) try { t.shutdown(); } catch (Throwable e) { }
+    }
+
     @JavascriptInterface
     public void exit() { a.finish(); }
 
@@ -32,6 +39,7 @@ public class Bridge {
 
     @JavascriptInterface
     public void speak(String s) {
+        TextToSpeech tts = this.tts; // Bridge-Thread: close() kann gleichzeitig laufen
         if (tts == null) return;
         try {
             tts.setLanguage(Locale.GERMAN);

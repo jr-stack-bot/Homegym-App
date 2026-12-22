@@ -1,4 +1,4 @@
-/* Homegym 2.3 · 3.24 · 3.25 · 3.26 · 3.28 · 3.29 · @ Joschy */
+/* Homegym 2.3 · 3.24 · 3.25 · 3.26 · 3.28 · 3.29 · 3.30 · @ Joschy */
 package de.joschy.homegym;
 
 import android.app.Activity;
@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     static volatile boolean volKey;
 
     WebView web;
+    private Bridge bridge;
     static final String PREFS = "homegym";
     static final int DEF_BAR = 0xFF03060B;
     static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_CAM = 43, REQ_GAL = 44;
@@ -74,7 +75,8 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient());
-        web.addJavascriptInterface(new Bridge(this), "Android");
+        bridge = new Bridge(this);
+        web.addJavascriptInterface(bridge, "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -99,6 +101,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (inst == this) inst = null;
+        // 3.30: WebView und Sprachausgabe wirklich beenden – sonst laufen die Timer der alten Seite nach "Beenden" weiter,
+        // solange der Prozess lebt (Dienst), und beim nächsten Start gäbe es zwei Web-Apps auf demselben Speicher.
+        final WebView old = web;
+        web = null;
+        if (old != null) {
+            try { setContentView(new View(this)); old.removeJavascriptInterface("Android"); old.destroy(); } catch (Throwable t) { }
+        }
+        if (bridge != null) { bridge.close(); bridge = null; }
         super.onDestroy();
     }
 
