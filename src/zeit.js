@@ -41,7 +41,7 @@ function ztCutTxt(z,max){const off=ztNames(z,max),less=z.cut.filter(c=>c[2]);if(
 function ztLine(z){const N=ztNames(z);const b=N[0]==="Bonus",off=N.length-(b?1:0),less=z.cut.filter(c=>c[2]).length;const o=[];if(b)o.push("ohne Bonus");if(off)o.push(off===1?"1 Übung weniger":off+" Übungen weniger");if(less)o.push(less+" kürzer");
   return`ca. ${z.min} Min.${z.over?" · kürzer geht es heute nicht":o.length?" · "+o.join(", "):" · alles passt rein"}`}
 function ztSegHtml(z){const m=ztSel();return`<div class="ztbox"><span class="label" id="ztLbl">Wie viel Zeit hast du heute?</span><div class="seg" id="ztSeg" role="group" aria-labelledby="ztLbl">${[...ZT_M,0].map(v=>`<button type="button" data-zt="${v}" aria-pressed="${m===v}"${v?` aria-label="${v} Minuten"`:""}>${v?v+" Min.":"Alles"}</button>`).join("")}</div>
-  ${z?`<div class="muted fine" id="ztNote">${z.over?`<b>${z.m} Minuten reichen heute nicht ganz.</b> `:""}${esc(ztCutTxt(z))}${z.cut.length?" Hauptübung und Aufwärmen bleiben. Die Einheit zählt normal.":""}</div>`:""}</div>`}
+  ${z?`<div class="muted fine" id="ztNote">${z.over?`<b>${z.m} Minuten reichen heute nicht ganz.</b> `:""}${esc(ztCutTxt(z))}${z.cut.length?" Zählt als ganze Einheit.":""}</div>`:""}</div>`}
 function ztBind(){for(const b of document.querySelectorAll("[data-zt]"))b.onclick=()=>{ztSet(+b.dataset.zt);renderHome()}}
 /* beim Start: genau einmal anwenden, danach steht die Auswahl wieder auf „Alles“ */
 function ztTake(items){const m=ztSel();ZT.m=0;return m?ztCut(items,m):null}

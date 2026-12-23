@@ -1,4 +1,5 @@
 # Homegym @ Joschy – t55: Coach (Sonntags-Rückblick, Plateau-Hilfe, Hänge-Ziel)
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 # 0) Rahmen: @ Joschy, kein Netzwerk, keine neue Berechtigung, mindestens 25 Regeln
 # 1) Ohne Annahme: Plan, Sätze, Dauer und Gewichtsvorschlag in 240 Einheiten exakt wie 3.29
 # 2) Rückblick: Zeitfenster So 17 Uhr – Di, höchstens 6 Zeilen, genau 1 Tipp, keine Wiederholung in Folge, Nachkontrolle, speichern, frühere Wochen
@@ -159,7 +160,7 @@ async def main():
             await put(q,big);await q.evaluate("()=>{S.session=null;S.history=[];S.coach=undefined;S.hang={v:1,tests:[{d:dkShift(todayKey(),-10),s:8}],pauses:[]};save();go('home');hgPlanSheet()}");await q.wait_for_timeout(300);chk(await q.is_visible('#hgoBox'),f'{T}: Hänge-Ziel im Plan');await aud('#hgoBox','Hänge-Ziel Start');await q.click('[data-hgo="60"]');await q.wait_for_timeout(300);await aud('#hgoBox','Hänge-Ziel läuft');await shot(q,f'{w}x{hh}_8_haengen')
             chk(await q.evaluate("hgo().goal===60&&hgoState().ex==='hangsupp'"),f'{T}: Ziel 60 s, Start mit Fußstütze');await q.click('[data-hgo="pause"]');await q.wait_for_timeout(250);await aud('#hgoBox','pausiert');await shot(q,f'{w}x{hh}_9_pause');chk(await q.evaluate("!!hgoState().paused"),f'{T}: pausiert per Tipp');await q.evaluate("closeSheet()")
             await q.evaluate("()=>{hgoEv('go');go('hist')}");await q.click('.subtabs button:has-text("Kraft")');await q.wait_for_timeout(200);chk(await q.is_visible('#hgoRow'),f'{T}: Fortschritt bei den Kraftzielen');await q.evaluate("$('#hgoRow').scrollIntoView({block:'center'})");await shot(q,f'{w}x{hh}_10_kraftziele')
-            await q.evaluate("go('set')");await q.wait_for_timeout(150);await aud('#coSetCard','Einstellung');await q.context.close()
+            await q.evaluate("go('set');setOpenAll()");await q.wait_for_timeout(150);await aud('#coSetCard','Einstellung');await q.context.close()
         # ---------- 7) Daten ----------
         r=await pg.evaluate("""()=>{const bad=[null,1,'x',[],{w:[]},{w:{'2026-12-14':5,'2026-12-15':{L:[['tip','x']]},kaputt:{}},act:{bench:{m:'nix'},nope:{m:'back',at:'2026-01-01'},squat:{m:'range',at:'2026-01-01'}},log:[1,{g:'bench'}],no:{bench:3},hang:{on:'nie',i0:3}},{hang:{on:'2026-01-01',i0:999}}];return bad.every(x=>{const a=coNorm(x),b=coNorm(JSON.parse(JSON.stringify(a)));return JSON.stringify(a)===JSON.stringify(b)&&!Object.keys(a.act).length&&!a.hang&&!a.log.length&&!Object.keys(a.w).length})}""");chk(r,'kaputte Daten werden verworfen, Norm idempotent')
         await put(pg,big);await pg.evaluate("()=>{coAccept({g:'bench',m:'back',ref:90});hgoStart(120);save();go('home')}")

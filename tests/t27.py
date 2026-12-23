@@ -1,4 +1,5 @@
 # Homegym 3.0 @ Joschy – Plan nach Einheiten, Migration, Wiedereinstieg, Anstrengung, Plateau, Aufwärmsätze, Zeit, Backup
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
@@ -34,7 +35,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},accept_downloads=True);pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await boot(pg)
-        r=await pg.evaluate("[APP_VER,BK_VER]");chk(r==['3.33',5],'version 3.33, backup format stays 5 '+str(r))
+        r=await pg.evaluate("[APP_VER,BK_VER]");chk(r==['3.34',5],'version 3.34, backup format stays 5 '+str(r))
 
         # ===== 1) MIGRATION from realistic 2.3 states =====
         # 1a fresh 2.3 state in the middle of week 2: last week A,B,C (week 1), this week A (week 2)
@@ -248,7 +249,7 @@ async def main():
         chk(r['b'][3]=='bw' and r['b'][1] is False and r['b'][2]==600,'5 bodyweight main lift: no warm-up sets '+str(r['b']))
         chk(r['c']==[False,6,600],'5 setting off: no warm-up sets, general warm-up 10 min '+str(r['c']))
         await pg.evaluate("closeTrain()")
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);chk(await pg.is_visible('[data-wsets="0"]'),'5 setting "Aufwärmsätze" in settings')
+        await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(150);chk(await pg.is_visible('[data-wsets="0"]'),'5 setting "Aufwärmsätze" in settings')
         await pg.click('[data-wsets="0"]');r=await pg.evaluate("S.settings.warmSets");await pg.click('[data-wsets="1"]');chk(r is False and await pg.evaluate("S.settings.warmSets") is True,'5 setting toggles')
         await pg.click('[data-tab=home]')
 
@@ -281,7 +282,7 @@ async def main():
         print('7 tolerant',r)
         chk(r['prog'] and not r['eff'] and not r['wu'] and r['rr']=={'bench':[6,8]} and r['plat']=={'lateral':{}} and not r['ws'] and r['ss'] and not r['swu'] and not r['seff'],'7 parseBackup validates new fields tolerantly, history kept')
 
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);v=await pg.text_content('#verLine');chk('Version 3.33 · @ Joschy' in v,v)
+        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);v=await pg.text_content('#verLine');chk('Version 3.34 · @ Joschy' in v,v)
         # ===== 8) Abnahme-Fixes 3.0 =====
         # 8a warm-up sets follow a swapped first main lift (swap sheet, plateau "Variante", gear change); bodyweight -> no card
         await put(pg,"()=>T.base()")

@@ -690,9 +690,9 @@ function kxMix(day,items,week){const r=kxRound();if(!r||!week)return items;const
 
 /* ---------- Animationen (Motion-Engine wie die bestehenden Übungen; Mann und Frau) ---------- */
 /* eigene Geräte: kband = Band zu einem Gelenk (auch Vorderansicht), lmbar = Landmine-Stange mit Drehpunkt am Boden,
-   fplate = Hantelscheibe in der Vorderansicht (hochkant), kneeband = Miniband um die Knie, towelpad = Handtuch unter der Ferse,
+   fplate = Hantelscheibe in der Vorderansicht (hochkant), kneeband = Miniband um die Knie, towelpad = Handtuch unter der Ferse, towelpull = gespanntes Handtuch vom Fuß zur Hand,
    rackpin = Rack-Pfosten mit Ablage, fdb = Kurzhantel in der Vorderansicht an einem beliebigen Gelenk */
-if(typeof EXTRA_EQ_LAYER!=="undefined")Object.assign(EXTRA_EQ_LAYER,{kband:"front",lmbar:"front",fplate:"front",kneeband:"front",towelpad:"back",rackpin:"back"});
+if(typeof EXTRA_EQ_LAYER!=="undefined")Object.assign(EXTRA_EQ_LAYER,{kband:"front",lmbar:"front",fplate:"front",kneeband:"front",towelpad:"back",towelpull:"front",rackpin:"back"});
 {const _d=drawExtraEq;drawExtraEq=function(ctx,e,o,P,R,fl,front){const mini=ctx.canvas.clientWidth<110;const f0=fl!=null?fl:0;
   const steel=(a,b,w)=>{const A=P(a),B=P(b);ctx.strokeStyle="#7d8a93";ctx.lineWidth=Math.max(1,R(w));ctx.lineCap="round";ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();
     if(!mini){ctx.strokeStyle="rgba(240,246,250,.55)";ctx.lineWidth=Math.max(.6,R(w*.3));ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke()}};
@@ -703,11 +703,13 @@ if(typeof EXTRA_EQ_LAYER!=="undefined")Object.assign(EXTRA_EQ_LAYER,{kband:"fron
   if(e.t==="fplate"){const h=o[e.at];if(!h)return;const c=add(h,[0,e.dy||0]);const A=P([c[0]-(e.w||2.6),c[1]+(e.h||15)]);const w=R(2*(e.w||2.6)),hh=R(2*(e.h||15));ctx.save();
     const g=ctx.createLinearGradient(A[0],0,A[0]+w,0);g.addColorStop(0,"#1b2025");g.addColorStop(.5,CSS[e.c||"--p10"]||"#888");g.addColorStop(1,"#0d1013");ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(A[0],A[1],w,hh,R(1.2)):ctx.rect(A[0],A[1],w,hh);ctx.fill();ctx.restore();return}
   if(e.t==="towelpad"){const a=o[e.at||"ankle"];if(!a)return;const A=P([a[0]-8,f0+2.6]),B=P([a[0]+9,f0]);ctx.save();ctx.fillStyle="#d9cdb3";ctx.fillRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);ctx.restore();return}
+  if(e.t==="towelpull"){const a=o[e.at];if(!a)return;const A=P(e.from),B=P(a);ctx.save();ctx.lineCap="round";const ln=(c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke()};
+    ln("#8f8676",Math.max(2,R(5.4)));ln("#e6dcc6",Math.max(1.4,R(4)));if(!mini)ln("rgba(143,134,118,.55)",Math.max(.6,R(.7)));ctx.restore();return}
   if(e.t==="kpad")return;
   if(e.t==="rackpin"){ctx.save();steel([e.x,f0],[e.x,e.h||190],3.4);steel([e.x-9,e.y],[e.x+9,e.y],2.4);ctx.restore();return}
   return _d(ctx,e,o,P,R,fl,front)}}
 {const _b=extraBounds;extraBounds=function(e,o,inc){if(e.t==="kband"){inc(e.from,3);if(e.from2)inc(e.from2,3);return}if(e.t==="lmbar"){inc([e.px,0],3);const h=o[e.at||"hand"];if(h)inc(h,(e.r||15)+14);return}
-  if(e.t==="fplate"){const h=o[e.at];if(h)inc(add(h,[0,e.dy||0]),(e.h||15)+1);return}if(e.t==="rackpin"){inc([e.x,e.h||190],4);inc([e.x,0]);return}if(e.t==="kpad"){for(const p of e.pts)inc(p,2);return}if(e.t==="kneeband"||e.t==="towelpad")return;return _b(e,o,inc)}}
+  if(e.t==="fplate"){const h=o[e.at];if(h)inc(add(h,[0,e.dy||0]),(e.h||15)+1);return}if(e.t==="rackpin"){inc([e.x,e.h||190],4);inc([e.x,0]);return}if(e.t==="kpad"){for(const p of e.pts)inc(p,2);return}if(e.t==="towelpull"){inc(e.from,3);return}if(e.t==="kneeband"||e.t==="towelpad")return;return _b(e,o,inc)}}
 /* Ableitung von einer bestehenden Animation (wie holdAnim): eigene Kopie, Zwischenspeicher der Engine entfernt */
 function kxA(base,o){const b=AN[base];const d={...b,...o,A:{...b.A,...(o.A||{})},B:{...b.B,...(o.B||{})},tempo:(o.tempo||b.tempo).slice(),ph:(o.ph||b.ph).slice()};
   for(const k of["_pl","_f2","_ff","_pt","_pu","_lt","_tn","_sw","_gm","_bb","_lag","_hum"])delete d[k];for(const k in o)if(o[k]===undefined)delete d[k];return d}
@@ -806,7 +808,7 @@ Object.assign(AN,{
   kneeplank:kxA("plank",{A:{thigh:-24,shin:-2,foot:-10},B:{thigh:-24.6,shin:-2.6,foot:-10}}),
   plankleg:kxA("plank",{A:{thigh2:-8.8,shin2:-8.8,foot2:-98.8},B:{thigh:-9.4,shin:-9.4,thigh2:6,shin2:6,foot2:-84},tempo:[1,.8,1.2,.4],ph:["Bein heben","Absetzen"]}),
   pallof:{view:"front",A:{ua:-100,us:1,fa:135,fs:.42,s:12},B:{ua:-120,us:.3,fa:-110,fs:.3,s:12},eq:[{t:"kband",from:[112,136],at:"handR",at2:"handL"}],floor:0,tempo:[1,1,1.4,.4],ph:["Drücken & halten","Zurück"]},
-  woodchop:{view:"front",A:{yf:1,lean:-6,hx:3,ua:52,fa:58,uaL:22,faL:40,s:14},B:{yf:1,lean:10,hx:-4,ua:-150,fa:-142,uaL:-118,faL:-126,s:14},eq:[{t:"kband",from:[118,205],at:"handR"}],floor:0,tempo:[1.2,.4,1.8,.4],ph:["Diagonal ziehen","Zurück"]},
+  woodchop:{view:"front",A:{yf:1,lean:-6,hx:3,ua:-37,fa:84,uaL:-1,faL:19,s:14},B:{yf:1,lean:10,hx:-4,ua:-103,fa:-160,uaL:-150,faL:-65,s:14},K:[{t:.5,ua:-148,fa:-60,uaL:-92,faL:-31}],eq:[{t:"kband",from:[118,205],at:"handR"}],floor:0,tempo:[1.2,.4,1.8,.4],ph:["Diagonal ziehen","Zurück"]},
   suitcase:kxA("farmer",{eq:[DB()]}),
   sidebend:{view:"front",A:{yf:1,lean:0,ua:-86,fa:-86,s:10},B:{yf:1,lean:-16,ua:-90,fa:-90,s:10},eq:[{t:"db",at:"handR"}],floor:0,tempo:[1.4,.3,1.4,.4],ph:["Neigen","Aufrichten"]},
   toesbar:kxA("legraise",{tempo:[2.4,.4,2.4,.4],B:{upper:108,fore:110,torso:116,thigh:84,shin:84,foot:70}}),
@@ -826,6 +828,14 @@ Object.assign(AN,{
   platepinch:{view:"front",A:{ua:-86,fa:-86,s:10},B:{ua:-85.4,fa:-85.4,s:10,br:1},eq:[{t:"fplate",at:"handR",c:"--p10"},{t:"fplate",at:"handL",c:"--p10"}],floor:0,tempo:[2,1,2,1],ph:["Halten","Atmen"]}
 });
 Object.assign(ANIM_OF,{bandpullapart:"pullapart",walklunge:"lunge"});
+/* 3.34 (@ Joschy): diese fünf zeigten das Gerät der Übung, deren Bewegung sie mitbenutzten (Hantel statt Band/Handtuch, Rack statt Tisch/Türrahmen). */
+for(const k of["bandcurl","bandpress","towelcurl","towelrow","doorrow"])delete ANIM_OF[k];
+{const one=o=>{const{upper2,fore2,...r}=o;return r};const D=AN.doorrowuni;const T2={...STAND,thigh2:-50,shin2:-96,foot2:-6,upper2:-100,fore2:-92};Object.assign(AN,{
+  bandcurl:kxA("curl",{eq:[{t:"band",from:[3,3]}],floor:0}),
+  bandpress:kxA("ohp",{eq:[{t:"band",from:[3,3]}],floor:0}),
+  towelrow:kxA("tablerowkn",{}),
+  doorrow:{...D,A:one(D.A),B:one(D.B),tempo:D.tempo.slice(),ph:D.ph.slice()},
+  towelcurl:{anchor:"foot",noBal:1,A:{...T2,upper:-84,fore:-50},B:{...T2,upper:-78,fore:66},eq:[{t:"towelpull",from:[31,5],at:"hand"}],floor:0,tempo:[1.4,.4,2,.4],ph:["Beugen","Strecken"]}})}
 /* ---------- 3.21 (@ Joschy): Animationen der neuen Kraft-Übungen (Mann und Frau, gleiche Motion-Engine) ---------- */
 Object.assign(AN,{
   /* ---- Brust ---- */

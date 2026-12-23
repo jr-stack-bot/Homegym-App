@@ -70,3 +70,12 @@ v332/index.html eingefrorener Stand nach Version 3.32: berichtigte Bewegungen (R
 
 Neu erzeugen:   unzip -p releases/Homegym-3.32.apk assets/index.html > tests/fixtures/v332/index.html
 Anderer Ordner: Umgebungsvariable HOMEGYM_V332=<ordner mit index.html>
+
+Testdaten für tests/t29.py (3.34)
+
+v334/index.html eingefrorener Stand zu Version 3.34, nach Sichtprüfung bei Mann und Frau: Bodendrücken (kbfloor, dbfloor, bbfloor) liegt
+                auf der Matte, Holzhacker (woodchop) mit beiden Händen am Band; neu mit eigener Bewegung: bandcurl, bandpress, towelcurl,
+                towelrow, doorrow. t29 prüft, dass gegen v332 nur diese vier abweichen (Liste NEU334).
+
+Neu erzeugen:   python3 tools/build_html.py tests/fixtures/v334/index.html   (nur nach gewollten Änderungen und Sichtprüfung)
+Anderer Ordner: Umgebungsvariable HOMEGYM_V334=<ordner mit index.html>

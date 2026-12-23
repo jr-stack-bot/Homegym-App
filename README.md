@@ -8,14 +8,14 @@
 <p align="center">Android-App für das Training zu Hause: animierte Übungen, passende Gewichte, Pausen-Timer und Sprachansagen. Läuft komplett ohne Internet.</p>
 
 <p align="center">
-  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.33.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.33 für Android herunterladen (APK, 11 MB)"></a>
+  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.34.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.34 für Android herunterladen (APK, 11 MB)"></a>
 </p>
 
 <p align="center">
-  <img src="docs/grafik/badge-version.svg" alt="Version 3.33">
+  <img src="docs/grafik/badge-version.svg" alt="Version 3.34">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
-  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="42 Testdateien"></a>
+  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="44 Testdateien"></a>
 </p>
 
 ## Schnellstart am Handy
@@ -188,7 +188,9 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 - **Auswertung** mit fünf Bereichen: Kraft (geschätzte Maximalkraft mit Kurve), Muskeln (Sätze pro Muskelgruppe mit Plan-Soll), Kalender mit Serien, Körpermaße und Monatsbericht.
 - **Fortschritt**: Scheiben-Rechner, Verlauf mit Bestleistungen, Körpergewicht, Eiweiß-Zähler, Entlastungswoche.
 - **Backup / Wiederherstellen** (seit 3.25 mit Erinnerung nach 28 Tagen und Warnung, falls das Speichern scheitert): alle Daten (inkl. Plan-Stand, Anstrengung, Aufwärmsätze, Körpermaße) als Datei sichern und zurückspielen, ältere Backups bleiben lesbar, auch direkt beim ersten Start (z. B. auf einem neuen Handy).
-- **Automatisches Backup** (seit 3.31): einmal einen Ordner wählen, dann sichert die App nach jedem Training und einmal täglich nach dem Morgen-Check, die letzten 10 Stände bleiben. Fotos sind nie dabei.
+- **Automatisches Backup** (seit 3.31): einmal einen Ordner wählen, dann sichert die App nach jedem Training und einmal täglich nach dem Morgen-Check, die letzten 10 Stände bleiben, dazu seit 3.34 der erste aus jedem der letzten 12 Monate. Fotos sind nie dabei.
+- **Schutz vor Datenverlust** (seit 3.34): Jeder Stand liegt zusätzlich als eigene Datei auf dem Handy, beim Start gewinnt nie ein leerer oder deutlich kleinerer Stand. Startet die App einmal nicht, kannst du deine Rohdaten sichern oder ein Backup einspielen.
+- **Einstellungen in Gruppen** (seit 3.34): zum Aufklappen, unter jedem Namen steht kurz, was eingestellt ist.
 - **Offline, keine Anmeldung**: alle Daten bleiben auf dem Handy. Beim ersten Start fragt ein kurzes Onboarding Name, Gewicht, Trainingstage und Geräte ab.
 
 </details>
@@ -242,8 +244,8 @@ Du willst die App weiterentwickeln, selbst oder mit einer KI? Alles dafür steht
 <details>
 <summary><b>Projektstruktur</b></summary>
 
-- `src/`: `app.html` (Oberfläche, Logik, Zeichen-Engine), `program.js` (Trainingsplan), `kraft.js`, `yoga.js`, `warm.js`, `fight.js` und `hang.js` (Übungen), `daily.js` (Morgen-Check, Ampel, Alltag, Export), `plus.js` (Widget, Kraftziele, Bericht, Fotos, Kalender), `link.js` (automatisches Backup, Schlaf und Puls), `coach.js` (Rückblick, Hilfe bei Stillstand, Hänge-Ziel), `mini.js` (Training minimieren), `zeit.js` (Zeitwahl), `haken.js` (tägliche Häkchen), `costume.js` (Extras) und `icon.svg` (App-Icon). Der Build setzt alles zu einer Datei zusammen.
-- `java/`: Android-Hülle mit `MainActivity` (WebView, Bild-in-Bild), `Bridge` (Verbindung zu JavaScript), `TimerService` (Pausen-Timer), `WidgetProvider` und `WidgetAction` (Widget), `Reminder` und `BootReceiver` (Erinnerungen), `ExportProvider` (Teilen), `Photos` (Fortschrittsfotos), `LinkBridge` mit `AutoBackup`, `Health` und `HeartRate` (Backup-Ordner, Health Connect, Pulsmesser) und `HealthInfoActivity` (Datenschutz-Erklärung für Health Connect)
+- `src/`: `app.html` (Oberfläche, Logik, Zeichen-Engine), `program.js` (Trainingsplan), `kraft.js`, `yoga.js`, `warm.js`, `fight.js` und `hang.js` (Übungen), `daily.js` (Morgen-Check, Ampel, Alltag, Export), `plus.js` (Widget, Kraftziele, Bericht, Fotos, Kalender), `link.js` (automatisches Backup, Schlaf und Puls), `coach.js` (Rückblick, Hilfe bei Stillstand, Hänge-Ziel), `mini.js` (Training minimieren), `zeit.js` (Zeitwahl), `haken.js` (tägliche Häkchen), `gruppen.js` (Einstellungen in Gruppen), `costume.js` (Extras) und `icon.svg` (App-Icon). Der Build setzt alles zu einer Datei zusammen.
+- `java/`: Android-Hülle mit `MainActivity` (WebView, Bild-in-Bild), `Bridge` (Verbindung zu JavaScript), `TimerService` (Pausen-Timer), `WidgetProvider` und `WidgetAction` (Widget), `Reminder` und `BootReceiver` (Erinnerungen), `ExportProvider` (Teilen), `Photos` (Fortschrittsfotos), `LinkBridge` mit `AutoBackup`, `Health` und `HeartRate` (Backup-Ordner, Health Connect, Pulsmesser), `KeepFile` (Datenstand als Datei) und `HealthInfoActivity` (Datenschutz-Erklärung für Health Connect)
 - `android/`: apktool-Projekt: Manifest, Ressourcen, `assets/index.html`, `assets/jai/*.mp3`, kompilierte `classes.dex`
 - `tools/`: `build_html.py`, `build.sh` (kompletter Build), `make_icons.py` (App-Icons), `make_screenshots.py` und `docs_art.py` (alle Bilder dieser Seite), `run_tests.sh`, `setup.sh` (holt die Bau-Werkzeuge)
 - `jai/`: Ansage-Liste (`manifest.json`), Schnitt-Skripte, Effekt-Kette, Prüftabelle der Clips
@@ -287,7 +289,7 @@ Nur Knopf, Badges, Icons und Schaubild: `python3 tools/make_screenshots.py --gra
 Die Tests brauchen Python-Playwright mit Chromium und einen fertigen Build in `out/`.
 
 ```bash
-tools/run_tests.sh             # t17g bis t61
+tools/run_tests.sh             # t17g bis t63
 python3 -I tests/t53.py        # ein einzelner Test
 ```
 
@@ -303,7 +305,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t26`: Designs: 8 Themes, Live-Vorschau, Speichern, Backup, Kontrast, Effekte
 - `t27`: Plan nach Einheiten, Migration, Wiedereinstieg, Anstrengung, Plateau, Aufwärmsätze, Backup
 - `t28`: Auswertung: Kraft/1RM, Muskeln, Kalender/Serien, Körpermaße, Monatsbericht
-- `t29`: Figuren: Vergleich mit 3.0 und dem eingefrorenen Stand 3.32 (Gelenke/Griffpunkte gleich, Kinn, Proportionen, Tempo)
+- `t29`: Figuren: Vergleich mit 3.0 und dem eingefrorenen Ständen 3.32 und 3.34 (Gelenke/Griffpunkte gleich, Kinn, Proportionen, Tempo)
 - `t30`: Yoga in 3 Stufen, 24-Wochen-Plan, Startstufe, Übernahme aus 3.1, Profi-Sicherheit, Übungen ohne Geräte, Hauptübungen wie in 3.1
 - `t32`: Griffkraft & Hängen: Stufen, Hang-Test, Hang-Pause, Farmer's Hold, 60-Minuten-Grenze, Migration, Backup
 - `t35`: Extras: Freischaltung, Speicherung, Backup inkl. 3.2-Backup, Zufällig pro Training, Vorschau (Kennwort per Umgebungsvariable)
@@ -333,6 +335,8 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t59`: Fehlerbehebungen 3.32: Figuren, ganze Langhantel, Texte und Lesbarkeit, vorhandene Scheiben, Steigerung nach geplanten Sätzen (mit Vergleich zu 3.32 über viele Verläufe)
 - `t60`: Zeitwahl vor dem Training: alle Einheiten mit 30/45/60 Minuten, Hauptübung bleibt, „Alles“ wie vorher, Steigerung danach, Neustart, Backup
 - `t61`: Tägliche Häkchen: Einrichten, Abhaken, wöchentlich, Erinnerung, Wochenübersicht, Export, Backup
+- `t62`: Daten sicher: plötzliches Beenden, kaputte und widersprüchliche Stände, voller Speicher, Notbildschirm, spät gespeichertes Training, Aufbewahrung der Backups
+- `t63`: Feinschliff 3.34: Einstellungen in Gruppen, Dauer im laufenden Training, Meldungen, Häkchen-Namen, richtige Geräte an den Figuren, Rekorde im Monatsbericht
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
 
@@ -351,8 +355,9 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 ## Versionen
 
-Aktuell: **3.33**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
+Aktuell: **3.34**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
+- **3.34**: Daten besser geschützt (Stand zusätzlich als Datei, Notbildschirm, mehr aufbewahrte Backups), Einstellungen in Gruppen, richtige Geräte bei fünf Figuren, viel Feinschliff
 - **3.33**: Zeitwahl vor dem Training (30, 45, 60 Minuten oder alles), eigene Liste mit täglichen Häkchen im Morgen-Check
 - **3.32**: Fehlerbehebungen: Steigerung vergleicht mit den damals geplanten Sätzen, ganze Langhantel bei Kniebeuge, Kreuzheben und 25 weiteren Übungen, Rudern im Rack und weitere Figuren berichtigt, Texte besser lesbar
 - **3.31**: Automatisches Backup in einen eigenen Ordner, Schlaf und Puls vom Band, Live-Puls im Training, Coach-Rückblick am Sonntag, Hilfe bei Stillstand, Ziel fürs Hängen, Training minimieren und kurz ins Menü, helle Bank bei allen Übungen

@@ -1,4 +1,5 @@
 # Homegym @ Joschy – t54: Verbindungen (src/link.js, LinkBridge/AutoBackup/Health/HeartRate.java) mit Attrappe der Brücke „AndroidLink“
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 # 0) reine Java-Logik (tests/java/LinkLogicTest.java) mit java: Pulspaket 8/16 Bit + Kontaktbit, Zusammenfassung, Schlaf, Rotation, Fehlerarten
 # 1) Manifest/Quelltext: nur die vier neuen Rechte, kein INTERNET, Datenschutz-Aktivität, Haken in MainActivity, „@ Joschy“
 # 2) ohne Brücke (Browser/ältere APK) und ohne Pulsmesser: nichts Neues zu sehen, nichts gefragt, keine neuen Felder
@@ -74,7 +75,7 @@ async def main():
             await g.goto(U);await g.wait_for_timeout(500);return c,g
         # ---------- 2) ohne Brücke ----------
         c0,pg=await ctx(mock=False);st=await pg.evaluate(DATA,{});await put(pg,st)
-        r=await pg.evaluate("()=>{go('set');const a=['abBox','hcCard','hrCard'].filter(i=>document.getElementById(i));startSession('A');renderTrain();const n=document.querySelectorAll('.hrmini,.hrbig').length;S.session=null;closeTrain();const s=JSON.parse(localStorage.getItem(KEY));return[a,n,'link' in s,JSON.stringify(s).includes('slb')]}")
+        r=await pg.evaluate("()=>{go('set');setOpenAll();const a=['abBox','hcCard','hrCard'].filter(i=>document.getElementById(i));startSession('A');renderTrain();const n=document.querySelectorAll('.hrmini,.hrbig').length;S.session=null;closeTrain();const s=JSON.parse(localStorage.getItem(KEY));return[a,n,'link' in s,JSON.stringify(s).includes('slb')]}")
         chk(r==[[],0,False,False],f'ohne Android-Brücke: keine neuen Karten, keine Anzeige, keine Felder {r}')
         await c0.close()
         cx,pg=await ctx();L=lambda e:pg.evaluate("()=>{const L=window.__L;return "+e+"}")
@@ -84,7 +85,7 @@ async def main():
         chk(r==[0,[],False,True],f'mit Brücke, aber nichts eingerichtet: nichts gefragt, nichts verbunden, nichts geschrieben {r}')
         await pg.evaluate("()=>{S.session=null;save();closeTrain()}")
         # ---------- 3) Auto-Backup ----------
-        await pg.evaluate("go('set')");chk(await pg.is_visible('#bkCard #abPick') and await pg.is_visible('#hcCard') and await pg.is_visible('#hrCard'),'Einstellungen: Auto-Backup in der Datensicherung, Karten Band und Pulsmesser')
+        await pg.evaluate("go('set');setOpenAll()");chk(await pg.is_visible('#bkCard #abPick') and await pg.is_visible('#hcCard') and await pg.is_visible('#hrCard'),'Einstellungen: Auto-Backup in der Datensicherung, Karten Band und Pulsmesser')
         await pg.click('#abPick');await pg.wait_for_timeout(150)
         r=await pg.evaluate("()=>[__L.log.filter(x=>x[0].startsWith('bk')).map(x=>x.join()),$('#abTxt').textContent,$('#bkLastTag').textContent,Date.now()-new Date(S.bkLast)<5e3]")
         chk(r[0]==['bkChoose','bkWrite,hand'] and 'Zuletzt gesichert: heute' in r[1] and 'Homegym-Sicherung' in r[1] and r[3],f'Ordner gewählt: sichert sofort einmal, Status und Datum {r}')
@@ -101,10 +102,10 @@ async def main():
         for code,txt in(('perm','entzogen'),('dir','nicht mehr da'),('full','voll'),('io','nicht schreiben')):
             await pg.evaluate("(c)=>{__L.bkFail=c;abSave('train')}",code);await pg.wait_for_timeout(120)
         # 3.31: Von Sonntag 17 Uhr bis Dienstag geht der Coach-Rückblick vor (höchstens eine Karte), deshalb hier als gelesen markiert
-            r=await pg.evaluate("()=>{coStore();for(const k in co().w)co().w[k].r=true;go('home');const h=$('#abHint');const t=h?h.textContent:'';go('set');return[t,$('#abErr')&&$('#abErr').textContent,$('#abPick').textContent]}")
+            r=await pg.evaluate("()=>{coStore();for(const k in co().w)co().w[k].r=true;go('home');const h=$('#abHint');const t=h?h.textContent:'';go('set');setOpenAll();return[t,$('#abErr')&&$('#abErr').textContent,$('#abPick').textContent]}")
             chk(txt in r[0] and txt in(r[1] or '') and 'neu' in r[2],f'Fehler „{code}“: dezente Karte auf der Startseite und in den Einstellungen')
         # 3.31: leere App – weder „Jetzt sichern“ noch das automatische Backup schreiben, kurze Erklärung; mit einem Eintrag wieder normal
-        r=await pg.evaluate("()=>{const s=JSON.stringify(S),n=()=>__L.log.filter(x=>x[0]==='bkWrite').length,a=n(),f=__L.bkFail,bk=JSON.stringify(__L.bk);__L.bkFail=null;S.history=[];S.fight.log=[];S.yoga.log=[];S.daily.days={};S.hang={v:1,tests:[],pauses:[],base:null};S.meas=[];S.body=[{d:todayKey(),kg:70}];go('set');$('#abNow').click();const o=[n()-a,!!$('#abNone')&&!$('#sheetBg').hidden,abSave('train'),abSave('check'),n()-a];closeSheet();S.daily.days[todayKey()]={sl:7,en:3,mk:2};$('#abNow').click();o.push(n()-a);S=JSON.parse(s);__L.bkFail=f;__L.bk=JSON.parse(bk);return o}")
+        r=await pg.evaluate("()=>{const s=JSON.stringify(S),n=()=>__L.log.filter(x=>x[0]==='bkWrite').length,a=n(),f=__L.bkFail,bk=JSON.stringify(__L.bk);__L.bkFail=null;S.history=[];S.fight.log=[];S.yoga.log=[];S.daily.days={};S.hang={v:1,tests:[],pauses:[],base:null};S.meas=[];S.body=[{d:todayKey(),kg:70}];go('set');setOpenAll();$('#abNow').click();const o=[n()-a,!!$('#abNone')&&!$('#sheetBg').hidden,abSave('train'),abSave('check'),n()-a];closeSheet();S.daily.days[todayKey()]={sl:7,en:3,mk:2};$('#abNow').click();o.push(n()-a);S=JSON.parse(s);__L.bkFail=f;__L.bk=JSON.parse(bk);return o}")
         chk(r==[0,True,False,False,0,1],f'leere App wird nicht gesichert, sondern erklärt; mit Eintrag schon {r}');await pg.wait_for_timeout(80)
         r=await pg.evaluate("()=>{S.bkLast=new Date(Date.now()-40*864e5).toISOString();__L.bk.last=Date.now()-40*864e5;coStore();for(const k in co().w)co().w[k].r=true;go('home');const a=[!!$('#abHint'),!!$('#abHint #bkNow'),!!$('#bkHint')];$('#abGo').click();return[...a,TAB]}")
         chk(r==[True,True,False,'set'],f'Fehler und letztes Backup > 28 Tage: Backup von Hand direkt anbieten {r}')
@@ -114,9 +115,9 @@ async def main():
         chk(await pg.evaluate("!bkDue()&&Date.now()-new Date(S.bkLast)<36e5"),'Antwort verpasst (App neu gestartet): Datum wird beim Start nachgeholt')
         # 3.31: Yoga, Hänge-Tests, Gewicht usw. sind eigene Einträge – damit wird gesichert, erst ganz ohne nicht
         r=await pg.evaluate("()=>{const s=JSON.stringify(S),b=JSON.stringify(__L.bk),n=()=>__L.log.filter(x=>x[0]==='bkWrite').length,a=n();S.history=[];S.daily.days={};S.fight.log=[];const y=abSave('train'),c=n()-a;S.yoga.log=[];S.hang={v:1,tests:[],pauses:[],base:null};S.meas=[];S.body=[];const x=abSave('train'),d=n()-a;S=JSON.parse(s);__L.bk=JSON.parse(b);return[y,c,x,d]}");chk(r==[True,1,False,1],f'leere App verdrängt keine alten Stände, nur Yoga/Hängen/Gewicht wird gesichert {r}')
-        await pg.evaluate("()=>{go('set');$('#abOff').click();$('#cOk').click();__L.log=[];abSave('train')}");chk(await L("L.log.length")==0 and await pg.is_visible('#abPick'),'ausgeschaltet: keine Sicherung mehr')
+        await pg.evaluate("()=>{go('set');setOpenAll();$('#abOff').click();$('#cOk').click();__L.log=[];abSave('train')}");chk(await L("L.log.length")==0 and await pg.is_visible('#abPick'),'ausgeschaltet: keine Sicherung mehr')
         # ---------- 4) Schlaf ----------
-        await pg.evaluate("()=>{__L.grant={sleep:false,hr:false};__L.log=[];go('set');$('#hcAsk').click()}");await pg.wait_for_timeout(120)
+        await pg.evaluate("()=>{__L.grant={sleep:false,hr:false};__L.log=[];go('set');setOpenAll();$('#hcAsk').click()}");await pg.wait_for_timeout(120)
         r=await pg.evaluate("()=>[link().hc,$('#toast').textContent,!!$('#hcAsk')]");chk(r[0] is None and 'Nichts' in r[1] and r[2],f'Freigabe abgelehnt: bleibt aus {r}')
         await pg.evaluate("(f)=>{const mk=eval(f);__L.grant={sleep:true,hr:true};delete S.daily.days[todayKey()];DLY_DRAFT=null;save();__L.sl={};$('#hcAsk').click()}",SLEEP);await pg.wait_for_timeout(150)
         r=await pg.evaluate("()=>{go('home');return[link().hc,$('#dSl').textContent,$('#dSlHint').textContent]}")
@@ -154,7 +155,7 @@ async def main():
         r=await pg.evaluate("()=>{const h=S.history[S.history.length-1].hr;__L.log=[];HC.pq={};appResume();return[h.n,__L.log.filter(x=>x[0]==='hcPulse'&&x[1]===S.history[S.history.length-1].date).length]}");chk(r==[60,0],f'unvollständig → vollständiger ersetzt, danach Ruhe {r}')
         r=await pg.evaluate("()=>{const h=S.history[S.history.length-1];const a=JSON.stringify(h.hr);window.hgLink('pulse',{id:h.date,err:'io'});window.hgLink('pulse',{id:'x',a:1,n:9});window.hgLink('pulse',{id:h.date,n:99,a:'x',m:3});return a===JSON.stringify(h.hr)}");chk(r,'kaputte Antworten ändern nichts')
         # ---------- 6) Live-Puls ----------
-        await pg.evaluate("()=>{__L.ble=false;__L.log=[];go('set');$('#hrNew').click()}");await pg.wait_for_selector('#sheet h2')
+        await pg.evaluate("()=>{__L.ble=false;__L.log=[];go('set');setOpenAll();$('#hrNew').click()}");await pg.wait_for_selector('#sheet h2')
         chk('nicht erlaubt' in await pg.text_content('#sheet') and not await L("L.log.some(x=>x[0]==='hrScan')"),'Bluetooth abgelehnt: Erklärung, keine Suche')
         await pg.evaluate("()=>{closeSheet();__L.ble=true;__L.hr.bt=false;$('#hrNew').click()}");await pg.wait_for_timeout(120);chk(await pg.is_visible('#hrBt'),'Bluetooth aus: Knopf zum Einschalten')
         await pg.click('#hrBt');await pg.wait_for_timeout(150);r=await pg.evaluate("()=>[...document.querySelectorAll('[data-hrp]')].map(b=>b.textContent)");chk(r==['Xiaomi Smart Band 10 Pro','<b>H10</b>'],f'eingeschaltet: Suche läuft, Namen als Text {r}')
@@ -213,7 +214,7 @@ async def main():
         for w,h in((360,640),(360,780),(412,915)):
             c,pg=await ctx(w,h);await pg.evaluate("()=>{Object.assign(__L.hr,{paired:true,perm:true,name:'Xiaomi Smart Band 10 Pro'});Object.assign(__L.hc,{sleep:true,hr:true});__L.bk={set:true,name:'Homegym-Sicherung',last:Date.now(),check:'',err:'dir'}}");await put(pg,json.loads(full));T=f'{w}×{h}: '
             await pg.evaluate("()=>{delete S.daily.days[todayKey()];DLY_DRAFT=null;coStore();for(const k in co().w)co().w[k].r=true;go('home');window.hgLink('sleep',{m:403,s:Date.now()-3e7,e:Date.now()-5e6,np:25,d:todayKey()})}");r=await pg.evaluate(MEAS,'#dlyCard,#abHint');chk(r==[],T+f'Morgen-Check und Hinweis {r}')
-            await pg.evaluate("go('set')");r=await pg.evaluate(MEAS,'#abBox,#hcCard,#hrCard');chk(r==[],T+f'Einstellungen {r}')
+            await pg.evaluate("go('set');setOpenAll()");r=await pg.evaluate(MEAS,'#abBox,#hcCard,#hrCard');chk(r==[],T+f'Einstellungen {r}')
             await pg.evaluate("startSession('A')");await pg.wait_for_timeout(200);r=await pg.evaluate(MEAS,'#trainInner .hrbig,#trainInner .tbar');v=await pg.evaluate("()=>{const a=$('#trainInner .hrbig').getBoundingClientRect(),n=$('#wNext');n.scrollIntoView({block:'end'});const x=n.getBoundingClientRect();return[Math.round(a.height),x.bottom<=innerHeight+1]}");chk(r==[] and v[0]<=70 and v[1],T+f'Aufwärmen {r} {v}');await pg.screenshot(path=_SHOTS+f'warm_{w}x{h}.png')
             a=await pg.evaluate("()=>{const ss=S.session;ss.phase='work';save();renderTrain();const y=$('#doneSet').getBoundingClientRect(),t=$('#trainInner .tbar').getBoundingClientRect();return[Math.round(y.top),Math.round(t.height)]}");r=await pg.evaluate(MEAS,'#trainInner .tbar');await pg.wait_for_timeout(150);await pg.screenshot(path=_SHOTS+f'satz_{w}x{h}.png')
             o=await pg.evaluate("()=>{const m=$('.hrmini');m.remove();$('#clock').classList.remove('hron');return[Math.round($('#doneSet').getBoundingClientRect().top),Math.round($('#trainInner .tbar').getBoundingClientRect().height)]}");chk(r==[] and a==o,T+f'Satz-Bildschirm verschiebt sich durch den Puls nicht {a} {o} {r}')

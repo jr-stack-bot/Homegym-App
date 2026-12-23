@@ -193,7 +193,7 @@ function dlyFormBind(root,d,sheet,after){const q=s=>root.querySelector(s);const 
   const same=q("#dKgSame");if(same)same.onclick=()=>{d.kg=d.last.kg;d.kgSet=true;redraw()};
   const non=q("#dNoteOn");if(non)non.onclick=()=>{d.noteOn=true;redraw();const i=q("#dNote");if(i)i.focus()};const ni=q("#dNote");if(ni)ni.oninput=()=>{d.note=ni.value};/* 3.26 B4 */
   const sk=q("#dSkip");if(sk)sk.onclick=()=>{dlyPut(d.dk,{skip:true,wa:d.wa||undefined,td:d.td||undefined,note:noteNorm(d.note)||undefined});DLY_OPEN=false;DLY_DRAFT=null;save();after&&after("skip")};
-  q("#dSave").onclick=()=>{dlySave(d);DLY_OPEN=false;DLY_DRAFT=null;after&&after("save")}}
+  q("#dSave").onclick=()=>{dlySave(d);DLY_OPEN=false;DLY_DRAFT=null;after&&after("save");if(!sheet&&TAB==="home")window.scrollTo(0,0)/* 3.34: Ampel und Start-Knopf sind gleich zu sehen */}}
 function dlySave(d){const old=dlyDay(d.dk);const a0=ampel(old,d.dk);
   const e=dlyPut(d.dk,{sl:d.sl,en:d.en||undefined,mk:d.mk||undefined,wa:d.wa,td:d.td||undefined,bt:typeof d.bt==="boolean"?d.bt:undefined,note:noteNorm(d.note)||undefined,skip:undefined,t:Date.now()});
   const a1=ampel(e,d.dk);if(e.amp&&(!a1||!a0||a1.l!==e.amp.l))delete e.amp;/* andere Ampel nach dem Bearbeiten: neu entscheiden */
@@ -255,7 +255,7 @@ function wGoalCard(){const h=wHint();const c=dlyCfg();
   return`<div class="card" id="wGoalCard"><div class="row between"><div class="label">Gewichtsziel</div><span class="tag">${f1(c.gLo)}–${f1(c.gHi)} kg</span></div>
    <canvas id="wChart" class="tchart sm" aria-label="Gewichtsverlauf mit Zielkorridor"></canvas>
    <div class="hint${h.k==="fast"?" soft":""}" id="wHint">${esc(h.t)}</div>
-   <div class="muted fine">Grünes Band = Zielbereich, gestrichelt = Plan mit ca. +${fmtKg(c.rate)} kg pro Monat. Ziel und Tempo änderst du in den Einstellungen.</div></div>`}
+   <div class="muted fine">Grünes Band = Zielbereich, gestrichelt = Plan mit ca. +${fmtKg(c.rate)} kg pro Monat. Ziel und Tempo änderst du in den <button type="button" class="linkbtn setgo" data-setgo="#dlySetCard">Einstellungen</button>.</div></div>`}
 /* ---- Übersicht „Alltag“: 4 Wochen, Wochenwerte, Zusammenhänge ---- */
 /* 3.25 C8 (@ Joschy): Körpergewicht zählt im Volumen (Alltag, Zusammenhänge, Export) mit seinem Anteil je Übung plus Zusatzgewicht.
    Anteile grob nach Biomechanik (Klimmzug ≈ 100 %, Liegestütz ≈ 65 %); Übungen ohne Eintrag zählen wie bisher nur das Zusatzgewicht.
@@ -387,7 +387,7 @@ function dlySetHtml(){const c=dlyCfg();const st=S.settings;const A=remNat();cons
    <div class="field"><span class="label">Wiegetag</span><div class="seg wd7">${["Mo","Di","Mi","Do","Fr","Sa","So"].map((d,i)=>`<button data-wday="${i+1}" aria-pressed="${c.wDay===i+1}">${d}</button>`).join("")}</div><span class="muted fine">An diesem Tag fragt der Morgen-Check nach dem Gewicht. Nachtragen geht immer.</span></div>
    <div class="field"><span class="label">Gewichtsziel</span><div class="row">${stp("sGLo",f1(c.gLo),"von · kg","")}${stp("sGHi",f1(c.gHi),"bis · kg","")}</div>${stp("sRate",fmtKg(c.rate),"Tempo pro Monat","kg")}<span class="muted fine">Hinweis, wenn dein Gewicht über 4 Wochen schneller als ${fmtKg(c.rate*1.5)} kg pro Monat steigt.</span></div>
    <div class="field"><span class="label">Ampel · Schlaf-Bezug</span><div class="seg"><button data-aref="own" aria-pressed="${c.ampRef!=="fix"}">Persönlich</button><button data-aref="fix" aria-pressed="${c.ampRef==="fix"}">Fest 6,5 h</button></div><span class="muted fine" id="ampRefTxt">${(()=>{const th=slThrY(todayKey());return c.ampRef==="fix"?"Gelb ab weniger als 6,5 h Schlaf.":th.b!=null?`Gelb ab weniger als ${fH(th.t)} Schlaf (dein Schnitt der letzten 14 Nächte ${fH(Math.round(th.b*10)/10)} − 0,5 h, höchstens 6,5 h) oder 3 Nächte im Schnitt darunter.`:"Gelb ab weniger als 6,5 h, bis 5 Nächte eingetragen sind; danach nach deinem Schnitt."})()} Rot bleibt fest: Schlaf unter 6 h und Energie unter 3, oder Muskelkater 5.</span></div>
-   <div class="field"><span class="label">Woche 4 leicht</span><div class="seg"><button data-adl="1" aria-pressed="${st.autoDeload!==false}">Auto · 60 %</button><button data-adl="0" aria-pressed="${st.autoDeload===false}">Aus</button></div><span class="muted fine">Block 4 im Zyklus ist eine leichte Woche: die Einheiten von Block 3 mit Gewichten von etwa 60 %. Zählt nicht als Rückschritt. Übungen ohne normale Einheit im Verlauf (nach dem Planwechsel 3.27) laufen dort normal mit Steigerung.</span></div></div>`}
+   <div class="field"><span class="label">Block 4 leicht</span><div class="seg"><button data-adl="1" aria-pressed="${st.autoDeload!==false}">Auto · 60 %</button><button data-adl="0" aria-pressed="${st.autoDeload===false}">Aus</button></div><span class="muted fine">Block 4 im Zyklus ist eine leichte Woche: die Einheiten von Block 3 mit Gewichten von etwa 60 %. Zählt nicht als Rückschritt. Übungen ohne normale Einheit im Verlauf laufen dort normal mit Steigerung.</span></div></div>`}
 function dlySetBind(){const c=dlyCfg();const re=()=>{save();renderSet()};
   for(const[id,k]of[["sBed","bed"],["sWake","wake"],["sRem","remT"],["sMrem","mremT"]]){const i=$("#"+id);if(i)i.onchange=()=>{if(TIMERE.test(i.value)){c[k]=i.value;remSync();re()}else i.value=c[k]}}
   for(const b of document.querySelectorAll("[data-rem]"))b.onclick=()=>{c.rem=b.dataset.rem==="1";remSync(c.rem);re()};

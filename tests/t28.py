@@ -186,7 +186,7 @@ def oracle(now,hist,yoga,body,meas):
             bef=[x for x in lst if x['d'][:7]<key and val(x) is not None];base=bef[-1] if bef else inm[0];last=inm[-1]
             return (val(last),None if base is last else val(last)-val(base))
         return dict(n=len(ms),q=sum(s['quick'] for s in ms),dur=sum(s['dur'] for s in ms),vol=sum(s['vol'] for s in ms),yoga=len(ys),ydur=sum(x['dur'] for x in ys),
-                    prs=sum(len(s['prs']) for s in ms),g=g,rm=rm,body=md(body,lambda x:x['kg']),meas={k:md(meas,lambda x,k=k:x.get(k)) for k in['brust','arm','taille','bein']})
+                    prs=len({p[0] for s in ms for p in s['prs']}),g=g,rm=rm,body=md(body,lambda x:x['kg']),meas={k:md(meas,lambda x,k=k:x.get(k)) for k in['brust','arm','taille','bein']})
     O['month']=month
     cal={}
     for s in ses:cal.setdefault(s['t'].date().isoformat(),[]).append('K' if s['quick'] else s['plan'])
@@ -221,7 +221,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},timezone_id='Europe/Berlin',locale='de-DE');pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await boot(pg)
-        r=await pg.evaluate("[APP_VER,BK_VER,document.querySelector('#verLine')?1:0]");chk(r[:2]==['3.33',5],'version 3.33 / backup format 5 '+str(r))
+        r=await pg.evaluate("[APP_VER,BK_VER,document.querySelector('#verLine')?1:0]");chk(r[:2]==['3.34',5],'version 3.34 / backup format 5 '+str(r))
 
         # ===== 0) empty state =====
         await put(pg,await pg.evaluate("T.base()"))

@@ -1,6 +1,7 @@
 # Homegym 3.28 @ Joschy – t51: Widget-Datenaustausch (Bridge-Mock), leichte Woche bei Bedarf, Kraftziele, Monatsbericht als Bild,
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 # Fortschrittsfotos privat, Abend-Hinweis (späte Trainings ↔ Schlaf), Kalender-Export (ICS), Technikbruch-Zeile, Migration/Backup.
-# 0) Version 3.33 / versionCode 48, Backup-Format 5
+# 0) Version 3.34 / versionCode 49, Backup-Format 5
 # 1) D1 Widget: Stand an Android (Datum, Gläser, Ziel, Ampel, nächste Einheit, ack), Tipps aus dem Widget genau einmal übernommen
 #    (zweimal holen, Neustart, Kennung neu, anderer Tag, Obergrenze 30), offene Entwürfe (Startseite, Blatt) zählen nicht doppelt,
 #    wg gehört zum Gerät (nicht in der Backup-Datei, bleibt beim Einspielen), Push nach Änderungen; nativ: Whitelist, nicht exportierter Tipp-Empfänger
@@ -48,7 +49,7 @@ async def main():
         await pg.goto(U);await pg.wait_for_timeout(500)
         # ---------- 0) Version ----------
         v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");yml=open(_os.path.join(_REPO,'android','apktool.yml'),encoding='utf-8').read()
-        chk(v==['3.33','string',5] and "versionCode: '48'" in yml and "versionName: '3.33'" in yml,f'Version 3.33 (Text), versionCode 48, Backup-Format 5 {v}')
+        chk(v==['3.34','string',5] and "versionCode: '49'" in yml and "versionName: '3.34'" in yml,f'Version 3.34 (Text), versionCode 49, Backup-Format 5 {v}')
         # ---------- 9a) Migration ----------
         st=await pg.evaluate(DATA,{})
         await put(pg,st)
@@ -153,7 +154,7 @@ async def main():
         await pg.evaluate("()=>{HSUB='bericht';renderHist()}");await pg.wait_for_timeout(300)
         r=await pg.evaluate("()=>[!!$('#repGoals'),$('#repGoals')?$('#repGoals').innerText:'',!!$('#repShareBtn')]")
         chk(r[0] and 'Bankdrücken' in r[1] and r[2],f'Bericht: Abschnitt Kraftziele und „Als Bild teilen“ {r[1][:80]}')
-        await pg.evaluate("go('set')");await pg.wait_for_timeout(300)
+        await pg.evaluate("go('set');setOpenAll()");await pg.wait_for_timeout(300)
         chk('Bankdrücken' in await pg.evaluate("$('#goalSetTxt').textContent"),'Einstellungen: Karte Kraftziele')
         # ---------- 4) D4 ----------
         await pg.evaluate("()=>{window.__ft=[];const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){window.__ft.push(String(t));return f.call(this,t,...a)}}")
@@ -213,7 +214,7 @@ async def main():
         chk(lines[0]=='BEGIN:VCALENDAR' and lines[-2]=='END:VCALENDAR' and lines[-1]=='' and 'VERSION:2.0' in lines and okLen and not bareLF and 'TZID:Europe/Berlin' in lines and 'BEGIN:VTIMEZONE' in lines and t.count('BEGIN:VEVENT')==len(r['ev'])==t.count('END:VEVENT'),f'ICS gültig: CRLF, Zeilen ≤ 75 Oktette, VTIMEZONE Europe/Berlin, {len(r["ev"])} Termine')
         chk(len(set(uids))==len(uids) and all(re.match(r'homegym-\d{8}@joschy\.homegym$',u) for u in uids) and all(e['start'].endswith('T173000') for e in r['ev']) and all(f"DTSTART;TZID=Europe/Berlin:{e['start']}" in t for e in r['ev']),f'eindeutige UIDs, Start 17:30 mit TZID {uids[:2]}')
         chk(days[:6]==['A','B','C','A','B','C'] and r['ev'][0]['title']=='Homegym – A: Pause-Bankdrücken' and all((e['dur']==62)==(e['day']=='B') for e in r['ev']) and any(e['end'].endswith('T183200') for e in r['ev'] if e['day']=='B') and len(r['ev']) in (11,12,13),f'Rotation ab nächster Einheit, Titel, B-Tag 62 min, 4 Wochen × 3 Tage {[e["title"] for e in r["ev"][:3]]}')
-        await pg.evaluate("go('set')");await pg.wait_for_timeout(300)
+        await pg.evaluate("go('set');setOpenAll()");await pg.wait_for_timeout(300)
         await pg.click('[data-cald="1"]');await pg.click('[data-cald="2"]');await pg.click('[data-calw="12"]');await pg.wait_for_timeout(100)
         await pg.fill('#calT','18:15');await pg.dispatch_event('#calT','change');await pg.wait_for_timeout(150)
         r=await pg.evaluate("()=>({c:S.plus.cal,n:icsBuild().ev.length,s:icsBuild().ev[0].start,info:$('#calInfo').textContent,block4:icsBuild().ev.filter(e=>e.w===4).every(e=>e.title.endsWith('(leicht)'))})")
@@ -249,7 +250,7 @@ async def main():
             for h,sel in [('kraft','#goalCard'),('bericht','#repGoals'),('alltag','#lateCard'),('koerper','#photoCard')]:
                 await pg.evaluate(f"()=>{{go('hist');HSUB='{h}';renderHist()}}");await pg.wait_for_timeout(300);small+=[(W,h,x) for x in await pg.evaluate(SMALL,sel)]
                 await pg.screenshot(path=_SHOTS+f't51_{W}x{H}_{h}.png',full_page=True)
-            await pg.evaluate("go('set')");await pg.wait_for_timeout(250);small+=[(W,'set',x) for x in await pg.evaluate(SMALL,'#calCard,#goalSetCard')]
+            await pg.evaluate("go('set');setOpenAll()");await pg.wait_for_timeout(250);small+=[(W,'set',x) for x in await pg.evaluate(SMALL,'#calCard,#goalSetCard')]
             await pg.screenshot(path=_SHOTS+f't51_{W}x{H}_set.png',full_page=True)
             await pg.evaluate("go('home')");await pg.wait_for_timeout(250);await pg.screenshot(path=_SHOTS+f't51_{W}x{H}_home.png',full_page=True)
         chk(not small,f'neue Karten ohne Schrift unter 12 px (360×640, 360×780, 412×800) {small[:4]}')

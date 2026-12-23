@@ -36,7 +36,7 @@ function abRow(){const s=AB.st;if(!s)return"";
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" id="abNow">Jetzt sichern</button><button class="btn small ghost" id="abPick">Ordner ${s.err?"neu wählen":"ändern"}</button><button class="btn small ghost" id="abOff">Aus</button></div>`
    :`<span class="muted fine">Einmal einen Ordner wählen, dann sichert die App nach jedem Training und einmal täglich nach dem Morgen-Check von selbst. Tipp: ein Ordner, den dein NAS oder deine Cloud mitsichert.</span><button class="btn small" id="abPick" style="align-self:flex-start">Ordner wählen</button>`}</div>`}
 function abBind(){const b=(id,f)=>{const e=$(id);if(e)e.onclick=f};b("#abPick",()=>lkCall("bkChoose"));
-  b("#abNow",()=>{if(abEmpty()){openSheet(`<h2 style="font-size:24px">Noch nichts zu sichern</h2><p class="muted" style="margin:0" id="abNone">Die App hat noch keine Trainings und keine Einträge. Damit ein leerer Stand keine guten Sicherungen verdrängt, wird jetzt nichts geschrieben. Willst du alte Daten zurückholen: Backup erstellen / wiederherstellen.</p><button class="btn block" data-close>OK</button>`);return}lkCall("bkWrite",backupText(),"hand");AB.say=true;toast("Sichere …")});
+  b("#abNow",()=>{if(abEmpty()){openSheet(`<h2 style="font-size:24px">Noch nichts zu sichern</h2><p class="muted" style="margin:0" id="abNone">Die App hat noch keine Trainings und keine Einträge. Damit ein leerer Stand keine guten Backups verdrängt, wird jetzt nichts geschrieben. Willst du alte Daten zurückholen: Backup erstellen / wiederherstellen.</p><button class="btn block" data-close>OK</button>`);return}lkCall("bkWrite",backupText(),"hand");AB.say=true;toast("Sichere …")});
   b("#abOff",()=>confirmSheet("Automatisches Backup aus?","Die vorhandenen Dateien im Ordner bleiben.","Ausschalten",()=>{lkCall("bkForget");abRead();abDraw()}))}
 function abDraw(){if(lkCard("abBox",abRow))abBind();const t=$("#bkLastTag");if(t&&bkT(S.bkLast))t.textContent="zuletzt "+fDs(bkT(S.bkLast));if(TAB==="home"&&!S.session&&($("#bkHint")||$("#abHint")||(AB.st&&AB.st.err)))lkHome()}
 /* Startseite nur neu zeichnen, wenn gerade nichts eingegeben wird */
@@ -45,7 +45,7 @@ LK_ON.bk=()=>{const s=abRead();if(AB.say){AB.say=false;toast(s&&s.err?"Backup ha
 LK_ON.bkFolder=()=>{const s=abRead();if(s&&s.set&&!s.err){AB.say=true;if(!abSave("hand")){AB.say=false;toast("Ordner gemerkt ✓")}}abDraw()};
 {const _h=bkHomeHtml;bkHomeHtml=function(){const s=AB.st;if(!(s&&s.set&&s.err)||S.session)return _h();
   return`<div class="card" id="abHint"><div class="row between"><span class="fine"><b>Automatisches Backup pausiert.</b> ${esc(AB_ERR[s.err]||AB_ERR.io)}</span><button class="btn small ghost" id="abGo">Ansehen</button></div>${bkDue()?`<button class="btn small" id="bkNow">Backup von Hand machen</button>`:""}</div>`}}
-{const _b=bkHomeBind;bkHomeBind=function(){_b();const g=$("#abGo");if(g)g.onclick=()=>{go("set");const e=$("#abBox");if(e)e.scrollIntoView({block:"center"})}}}
+{const _b=bkHomeBind;bkHomeBind=function(){_b();const g=$("#abGo");if(g)g.onclick=()=>{setGo("#abBox")}}}
 {const _s=dlySave;dlySave=function(d){const e=_s(d);if(d.dk===todayKey())abSave("check");return e}}
 {const _f=yFinish;yFinish=function(...a){const r=_f(...a);abSave("train");return r}}
 {const _rs=renderSet;renderSet=function(){_rs();const c=$("#bkCard");if(c&&lkNat()){lkSync();c.insertAdjacentHTML("beforeend",abRow());abBind();($("#v-set #calCard")||c).insertAdjacentHTML("afterend",hcCard()+hrCard());hcBind();hrBind()}};RENDER.set=renderSet}
@@ -175,7 +175,7 @@ function hrHtml(h){const Z=hrZones(h);const tot=Z?Math.max(1,...Z.z):1;const mm=
   return`<div class="card" id="hHr"><div class="row between"><div class="label">Puls</div><span class="tag">${h.q==="ble"?"live gemessen":"vom Band"}</span></div>
    <div class="row" style="gap:18px"><span><b class="num" style="font-size:24px">${h.a}</b> Ø</span><span><b class="num" style="font-size:24px">${h.m}</b> max</span></div>${hrSvg(h.p)}
    ${Z?`<div class="hrbars">${Z.z.map((s,i)=>`<span>Zone ${i+1}</span><span class="b"><i style="width:${Math.round(100*s/tot)}%;background:${HRC[i]}"></i></span><span class="num">${mm(s)}</span>`).join("")}</div><span class="muted fine">Zonen ab 50, 60, 70, 80 und 90 % von ${Z.mx} (Maximalpuls). Zur Orientierung, keine medizinische Aussage.</span>`
-     :`<span class="muted fine">Mit einem Maximalpuls in den Einstellungen siehst du hier auch die Zonen.</span>`}</div>`}
+     :`<span class="muted fine">Mit einem Maximalpuls in den <button type="button" class="linkbtn setgo" data-setgo="#hrCard">Einstellungen</button> siehst du hier auch die Zonen.</span>`}</div>`}
 {const _o=openHist;openHist=function(i){_o(i);const h=S.history[i];if(!h||!h.hr)return;const n=$("#hNoteBox");if(n)n.insertAdjacentHTML("beforebegin",hrHtml(h.hr))}}
 {const _k=kfHistView;kfHistView=function(){const h=_k();const L=kfS().log.filter(l=>l.hr).slice(-12).reverse();if(!L.length)return h;
   return h+`<div class="card" id="kfHr"><div class="label">Puls beim Kämpfen</div>${L.map(l=>`<div class="row between fine"><span>${new Date(l.date).toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short"})}</span><span class="num">Ø ${l.hr.a} · max ${l.hr.m}</span></div>`).join("")}</div>`}}

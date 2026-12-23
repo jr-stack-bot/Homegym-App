@@ -67,7 +67,7 @@ async def main():
         assert not any(k in r['A:bench'] for k in ['highplank','plank']),'no pure hold for main lift'
         # 4) gear editor changes plan + kettlebell weights flow into suggestions
         await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(300)
-        assert 'joschys geräte' in (await pg.inner_text('#gearCard')).lower() and 'Version 3.33' in await pg.inner_text('#verLine') and '@ Joschy' in await pg.inner_text('#verLine')
+        assert 'joschys geräte' in (await pg.inner_text('#gearCard')).lower() and 'Version 3.34' in await pg.inner_text('#verLine') and '@ Joschy' in await pg.inner_text('#verLine')
         await pg.click('[data-sgear=kb]');await pg.wait_for_timeout(100)
         chips=await pg.eval_on_selector_all('[data-wdel=kb]','e=>e.map(x=>+x.dataset.v)');assert chips==[8,12,16],chips
         await pg.fill('#wIn-kb','20');await pg.click('[data-wadd=kb]');await pg.click('[data-wdel=kb][data-v="8"]')
@@ -93,7 +93,7 @@ async def main():
         await pg.evaluate("()=>{S.history=[];S.body=[];S.profile.name='Kaputt';S.profile.weights={};save()}")
         # invalid file first
         await pg.evaluate('closeSheet()');open(D+'/bad.json','w').write('{"foo":1}');await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.click('#bkBtn')
-        await pg.set_input_files('#bkFile',D+'/bad.json');await pg.wait_for_timeout(300);assert 'keine Homegym' in await pg.inner_text('#sheet');await pg.click('#sheet [data-close]')
+        await pg.set_input_files('#bkFile',D+'/bad.json');await pg.wait_for_timeout(300);assert 'kein Homegym-Backup' in await pg.inner_text('#sheet');await pg.click('#sheet [data-close]')
         open(D+'/newer.json','w').write(json.dumps({**bk,'v':99}));await pg.click('#bkBtn');await pg.set_input_files('#bkFile',D+'/newer.json');await pg.wait_for_timeout(300)
         assert 'neueren' in await pg.inner_text('#sheet');await pg.click('#sheet [data-close]')
         await pg.click('#bkBtn');await pg.set_input_files('#bkFile',path);await pg.wait_for_timeout(300)

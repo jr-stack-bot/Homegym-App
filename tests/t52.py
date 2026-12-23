@@ -1,5 +1,6 @@
 # Homegym 3.29 @ Joschy – t52: Qualitätsrunde (dein Tempo, Startseite aufgeräumt, Trainingsablauf) und Reste aus der Abnahme 3.28
-# 0) Version 3.33 / versionCode 48, Backup-Format 5
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
+# 0) Version 3.34 / versionCode 49, Backup-Format 5
 # 1) Nativ: Kamera-Abbruch und App-Start löschen cache/capture/capture.jpg; keine neue Berechtigung
 # 2) Kalender: angenommene leichte Woche (D2) als „(leicht)“ – genau die nächsten 3 bzw. übrigen Einheiten
 # 3) Spät-Statistik: Ende nach Mitternacht zählt zum Vortag (Schlaf aus dem Check am Morgen danach)
@@ -50,7 +51,7 @@ async def main():
         async def seed(pg,o):st=await pg.evaluate(DATA,o);await put(pg,st);return st
         # ---------- 0/1) Version, nativ ----------
         pg=await page(U);v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read()
-        yml=rd('android','apktool.yml');chk(v==['3.33','string',5] and "versionCode: '48'" in yml and "versionName: '3.33'" in yml,f'Version 3.33 (Text), versionCode 48, Backup-Format 5 {v}')
+        yml=rd('android','apktool.yml');chk(v==['3.34','string',5] and "versionCode: '49'" in yml and "versionName: '3.34'" in yml,f'Version 3.34 (Text), versionCode 49, Backup-Format 5 {v}')
         J=rd('java','de','joschy','homegym','MainActivity.java');pr=J[J.index('private void photoResult('):];canc=pr[pr.index('res != RESULT_OK'):pr.index('new Thread')]
         chk('clearCapture()' in canc and 'REQ_CAM' in canc and canc.index('clearCapture()')<canc.index('return'),'Kamera-Abbruch löscht capture.jpg vor dem Rücksprung')
         oc=J[J.index('void onCreate('):J.index('loadUrl(')];chk('if (b == null) clearCapture();' in oc,'App-Start räumt auf – nicht bei Wiederherstellung, solange das Kamera-Ergebnis noch aussteht')
@@ -170,7 +171,7 @@ async def main():
             await seed(q,{'block':1,'done':['A'],'today':COL['y']});a1=await q.is_visible('[data-hwa="1"]');await q.click('#hBottle');n1=await q.evaluate("dlyDay(todayKey()).wa");await q.click('#hWaFold');await q.click('[data-hwa="7"]');n2=await q.evaluate("dlyDay(todayKey()).wa");chk(not a1 and n1==6 and n2==7,f'{w}×{h}: bei Gelb Gläser zu, „+ Flasche“ da, ein Tipp klappt sie auf')
             a=await q.evaluate(AUD,'#v-home');chk(a=={'small':[],'tap':[],'over':[]},f'{w}×{h}: Startseite bei Gelb {a}')
             # 10e) Wochentage und Aufwärm-Zeilen
-            await q.evaluate("go('set')");r=await q.evaluate("[...document.querySelectorAll('[data-wday],[data-cald]')].map(e=>{const r=e.getBoundingClientRect();return[r.width,r.height]})");chk(len(r)==14 and all(x>=43.5 and y>=43.5 for x,y in r),f'{w}×{h}: 14 Wochentag-Knöpfe ≥ 44 × 44 ({min(x for x,_ in r):.0f} × {min(y for _,y in r):.0f})');await q.context.close()
+            await q.evaluate("go('set');setOpenAll()");r=await q.evaluate("[...document.querySelectorAll('[data-wday],[data-cald]')].map(e=>{const r=e.getBoundingClientRect();return[r.width,r.height]})");chk(len(r)==14 and all(x>=43.5 and y>=43.5 for x,y in r),f'{w}×{h}: 14 Wochentag-Knöpfe ≥ 44 × 44 ({min(x for x,_ in r):.0f} × {min(y for _,y in r):.0f})');await q.context.close()
         # 10b) Doppeldruck beim Aufwärmen: Lauter-Taste, Dock-Knopf, gemischt – nie Arbeitssatz 1
         ST="()=>[S.session.wu.sets.filter(x=>x.done).length,S.session.log[0].sets.filter(x=>x.done).length]"
         for how in ['taste','knopf','gemischt']:

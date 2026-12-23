@@ -2,11 +2,37 @@
 
 Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 
-**3.x** &nbsp; [3.33](#version-333) · [3.32](#version-332) · [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
+**3.x** &nbsp; [3.34](#version-334) · [3.33](#version-333) · [3.32](#version-332) · [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
 
 **2.x** &nbsp; [2.3](#version-23) · [2.2](#version-22) · [2.1](#version-21) · [2.0](#version-20)
 
 **1.x** &nbsp; [1.9](#version-19) · [1.8](#version-18) · [1.7](#version-17) · [1.6](#version-16) · [1.5](#version-15) · [1.4](#version-14) · [1.3](#version-13) · [1.2](#version-12) · [1.1](#version-11) · [1.0](#version-10)
+
+---
+
+## Version 3.34
+Deine Daten sind besser geschützt, die Einstellungen übersichtlicher, dazu viel Feinschliff. Plan, Gewichte und Steigerung sind unverändert.
+- **Deine Daten sind besser geschützt**:<br>Jeder Stand liegt jetzt zusätzlich als Datei auf dem Handy. Beendet Android die App plötzlich, gehen höchstens etwa die letzten ein bis zwei Sekunden verloren. Vorher konnten es bei vielen Daten mehrere Minuten sein. Fotos sind nicht dabei, und die Datei verlässt das Handy nicht.
+  - Beim Start prüft die App beide Stände. Ein leerer oder deutlich kleinerer Stand ersetzt nie mehr deine Daten, außer du hast selbst gelöscht oder ein Backup eingespielt.
+  - Kann die App ihre Daten einmal nicht lesen, sagt sie es dir, hebt eine Kopie auf und bietet dein Backup an.
+  - Ein kaputter Eintrag legt die Startseite nicht mehr lahm. Startet die App gar nicht, siehst du „Neu versuchen“, „Rohdaten sichern“ und „Backup wiederherstellen“.
+  - Morgen-Checks, Häkchen und Yoga-Einheiten bleiben rund 11 Jahre. Vorher verschwanden Checks und Häkchen nach gut 2 Jahren.
+- **Backup**:
+  - Automatisch: Neben den letzten 10 Ständen bleibt der erste Stand aus jedem der letzten 12 Monate.
+  - Von Hand: Der Dateiname enthält Tag und Uhrzeit. Ein neues Backup ersetzt kein altes mehr.
+  - Du kannst auch die Dateien „homegym-auto-…“ wiederherstellen, das steht jetzt im Blatt „Backup“.
+  - Passt ein Backup nicht in den Speicher, bleiben deine bisherigen Daten stehen.
+- **Einstellungen kurz und übersichtlich**:<br>Alles ist in Gruppen zum Aufklappen sortiert. Zugeklappt sind es knapp zwei Bildschirme statt rund acht. Unter jedem Namen steht, was eingestellt ist, zum Beispiel „Schlaf vom Band: an“. Die Datensicherung bleibt oben offen. Tippst du in einem Hinweis auf „Einstellungen“, springt die App an die richtige Stelle.
+- **Training**:
+  - „Speichern & beenden“ vergessen? Tippst du erst nach mehr als 3 Stunden, zählt der Tag deines letzten Satzes. Dauer und Puls enden kurz danach.
+  - Hast du 45 Minuten gewählt, zeigt die Karte „Training läuft“ auch diese Dauer.
+  - Wird die Handy-Uhr zurückgestellt, läuft die Pause nicht mehr stundenlang, und die Dauer wird nicht negativ.
+  - Zweimal schnell „Stopp“ beim Halten löst keinen Fehler mehr aus. Der Pfeil zum Minimieren sitzt überall an derselben Stelle.
+- **Morgen-Check**: „Speichern“ bleibt immer sichtbar, danach bist du gleich oben bei Ampel und Start-Knopf. Auch bei fünf oder mehr Häkchen ist der ganze Name zu lesen.
+- **Figuren**: Band-Curls, Band-Schulterdrücken, Handtuch-Curls, Rudern am Tisch und Rudern am Türrahmen zeigen das richtige Gerät. Beim Holzhacker mit Band bleiben beide Hände zusammen, beim Bodendrücken liegt die Figur auf der Matte.
+- **Verlauf**: Im Monatsbericht steht jede Übung nur noch einmal bei den Rekorden, geschätzte Werte sind gekennzeichnet. Einträge aus einem anderen Jahr zeigen die Jahreszahl. Im Kraftziel-Diagramm läuft die Kurve nicht mehr durch die Schrift.
+- **Kleinigkeiten**: Lange Meldungen brechen um statt abgeschnitten zu werden. Ein Design heißt jetzt „Rot-Gold“ und sieht aus wie vorher. Aus „Woche 4 leicht“ wird „Block 4 leicht“, und es heißt überall „Backup“.
+- Für Neugierige: Backup-Format bleibt 5, keine neue Berechtigung. Stürzt nur der Anzeige-Teil von Android ab, lädt die App sich neu. Ein halb gespeichertes Foto gilt nicht mehr als gespeichert. Neue Tests t62 und t63.
 
 ---
 
@@ -423,7 +449,7 @@ Verbesserungen aus der Vorschlagsliste nach 3.24 (Joschy: „Alles umsetzen“, 
 ---
 
 ## Version 2.3
-- **Acht Designs zur Auswahl**:<br>Arc Blau, Iron Man, Toxic, Cyber, Sunset, Eis, Stealth und Tag – jedes mit eigener Farbwelt, eigenem Hintergrund-Effekt, eigener Rahmenform und Schrift. Die Figuren in den Animationen übernehmen die Akzentfarbe des Designs.
+- **Acht Designs zur Auswahl**:<br>Arc Blau, Rot-Gold, Toxic, Cyber, Sunset, Eis, Stealth und Tag – jedes mit eigener Farbwelt, eigenem Hintergrund-Effekt, eigener Rahmenform und Schrift. Die Figuren in den Animationen übernehmen die Akzentfarbe des Designs.
 - Auswahl in den **Einstellungen** als Kachelauswahl mit Live-Vorschau; das gewählte Design wird gespeichert und ist im **Backup** enthalten.
 - **Status- und Navigationsleiste** passen sich dem Design an (beim hellen Design „Tag“ mit dunklen Symbolen).
 - Hintergrund-Effekte **pausieren im Training** und bei der System-Einstellung **„Bewegung reduzieren“**.

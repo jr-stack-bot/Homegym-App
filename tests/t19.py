@@ -1,4 +1,5 @@
 import os as _os
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
 _SHOTS=_os.environ.get('HOMEGYM_SHOTS','/tmp/homegym-shots/');_os.makedirs(_SHOTS,exist_ok=True)
@@ -55,7 +56,7 @@ async def main():
         await pg.evaluate("(()=>{S.profile.name='Lena';save()})()")
         r2=await pg.evaluate("[jaiNamed('session_done'),jaiGreet()]");print('lena',r2);assert r2[0]=='session_done_neutral' and r2[1].endswith('_neutral')
         # settings
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(300)
+        await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(300)
         await pg.click('[data-vm=phone]');m=await pg.evaluate("voiceMode()");assert m=='phone'
         await pg.click('[data-vm=off]');assert await pg.evaluate("voiceMode()")=='off'
         await pg.click('[data-vm=jai]');await pg.click('#jaiTest');await pg.wait_for_timeout(1500)

@@ -1,4 +1,5 @@
 # Homegym 2.2 @ Joschy – natürliche Bewegungen: Tempo, Atmung, Gelenke, Hände/Füße, Animationstempo-Einstellung, Backup
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
@@ -68,8 +69,8 @@ async def main():
             air:!g('airsquat').hand,lunge:!g('lungebw').hand,plankFlat:!g('plank').hand&&fl('plank')<5.5,run:g('run').hand}}""")
         print('hands',hd);assert all(hd.values()),hd
         # 7) animation speed setting: settings UI, persisted, real effect on the animation, in the backup
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(250)
-        v=await pg.text_content('#verLine');assert 'Version 3.33 · @ Joschy' in v,v
+        await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(250)
+        v=await pg.text_content('#verLine');assert 'Version 3.34 · @ Joschy' in v,v
         assert await pg.locator('[data-aspd]').count()==2
         await pg.click('[data-aspd="0.75"]');await pg.wait_for_timeout(150)
         st=await pg.evaluate("()=>({s:S.settings.animSpd,f:animSpd(),ls:JSON.parse(localStorage.getItem(KEY)).settings.animSpd,p:document.querySelector('[data-aspd=\"0.75\"]').getAttribute('aria-pressed')})")
@@ -81,12 +82,12 @@ async def main():
           let dAB=0,dAC=0;for(let i=0;i<A.length;i++){dAB+=Math.abs(A[i]-B[i]);dAC+=Math.abs(A[i]-C[i])}a.remove();b.remove();c2.remove();return{dAB,dAC}}""")
         print('speed check',eq);assert eq['dAB']==0 and eq['dAC']>1000,eq
         bk=await pg.evaluate("()=>{const t=backupText();const d=JSON.parse(t);const r=parseBackup(t);return{v:d.appVer,s:d.state.settings.animSpd,rt:r.st.settings.animSpd}}")
-        print('backup',bk);assert bk=={'v':'3.33','s':.75,'rt':.75},bk
+        print('backup',bk);assert bk=={'v':'3.34','s':.75,'rt':.75},bk
         # restore a backup with normal speed -> setting comes back
         await pg.evaluate("()=>{const d=JSON.parse(backupText());d.state.settings.animSpd=1;window.__bk=JSON.stringify(d)}")
         await pg.evaluate("()=>applyBackup(parseBackup(window.__bk).st)");await pg.wait_for_timeout(1200)
         assert await pg.evaluate("animSpd()")==1
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(200);assert await pg.get_attribute('[data-aspd="1"]','aria-pressed')=='true'
+        await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(200);assert await pg.get_attribute('[data-aspd="1"]','aria-pressed')=='true'
         # 8) library minis stay still and cheap (no follower tables), training view animates
         await pg.click('[data-tab=lib]');await pg.wait_for_timeout(500)
         lb=await pg.evaluate("()=>{const m=[...document.querySelectorAll('[data-mini]')];return{n:m.length,still:m.every(c=>c._still),tabs:m.filter(c=>c._def&&c._def._lt).length}}")

@@ -1,5 +1,6 @@
 # Homegym 3.32 @ Joschy – t59: Fehlerbehebungen 3.32
-# 1) Version 3.33 / versionCode 48
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
+# 1) Version 3.34 / versionCode 49
 # 2) Figuren: Rudern im Rack & Co. (Arme unten gestreckt, Zug zur Brust, Ellbogen hinter dem Griff), Drag Curls, Hände auf der Matte, Ball über dem Boden
 # 3) Ganze Langhantel bei 27 Übungen, keine Scheibe im Boden
 # 4) Texte und Lesbarkeit: Technikbruch im Design Tag, Tempo-Beschriftung, Körpergewicht, Achse der Kraftziele, Sätze, Pulsmesser-Hinweis
@@ -44,7 +45,7 @@ async def main():
             except Exception as e:chk(False,f'{name}: Abbruch {str(e)[:200]}')
         q0=await page();ST=await q0.evaluate(DATA,{'days':56,'today':{'sl':7.5,'en':4,'mk':1,'wa':4}});q=await page(st=ST)
         async def s1():
-            v=await q.evaluate("[APP_VER,BK_VER]");y=rd('android','apktool.yml');chk(v==['3.33',5] and "versionCode: '48'" in y and "versionName: '3.33'" in y,f'Version 3.33, versionCode 48, Backup-Format 5 {v}')
+            v=await q.evaluate("[APP_VER,BK_VER]");y=rd('android','apktool.yml');chk(v==['3.34',5] and "versionCode: '49'" in y and "versionName: '3.34'" in y,f'Version 3.34, versionCode 49, Backup-Format 5 {v}')
         async def s2():
             r=await q.evaluate(GEO,['invrow','invrowhold','ringrow','invrowfeet']);chk(all(x['unten']>=160 and x['brust']<=24 and x['ell']<-8 and x['kopf']>=20 for x in r),f'Rudern im Rack, mit Halt, Ringe, Füße erhöht: unten gestreckt, Griff an der Brust, Ellbogen darunter {r}')
             r=await q.evaluate("()=>['dragcurl','towelpost','doorrowuni','rowint'].map(k=>{const d=AN[k];const o=animPose(d,d.tempo[0]+d.tempo[1]*.5,'m').o;return[k,Math.round(o.elbow[0]-o.sh[0]),Math.round(o.hand[0]-o.sh[0])]})")
@@ -64,7 +65,7 @@ async def main():
             t=await q.evaluate("()=>{plus().goals={bench:100,ohp:30};go('set');setOpenAll&&setOpenAll();return $('#goalSetTxt').textContent}");chk('kg. Verlauf' in t,f'Kraftziele: zwei getrennte Sätze „{t[:90]}“')
             t=await q.evaluate("()=>{go('tips');return $('#v-tips')?$('#v-tips').textContent:document.body.textContent}");chk('Meine Ausstattung' not in t,'Tipps nennen den richtigen Menüpunkt')
             t=await q.evaluate("EX.dbrow.cues.join(' ')");chk('Knie auf der Bank' not in t and 'Freie Hand' in t,'Einarmiges Rudern: Text passt zur Figur')
-            x=await page(st=ST,mock=True);await x.evaluate("go('set')");await x.wait_for_timeout(200);t=await x.evaluate("()=>{const c=$('#hrCard');return c?c.textContent:''}");chk('Manche Bänder senden ihren Puls nicht' in t and 'Schlaf & Puls vom Band' in t,'Pulsmesser: Hinweis für Bänder ohne Bluetooth-Puls');await x.close()
+            x=await page(st=ST,mock=True);await x.evaluate("go('set');setOpenAll()");await x.wait_for_timeout(200);t=await x.evaluate("()=>{const c=$('#hrCard');return c?c.textContent:''}");chk('Manche Bänder senden ihren Puls nicht' in t and 'Schlaf & Puls vom Band' in t,'Pulsmesser: Hinweis für Bänder ohne Bluetooth-Puls');await x.close()
             s2=dict(ST);s2['settings']={**ST['settings'],'theme':'day'};x=await page(st=s2)
             c=await x.evaluate("""()=>{S.session=null;startSession('C');const s=S.session;s.phase='work';if(s.wu)s.wu.skip=true;s.ei=0;s.si=0;renderTrain();const e=$('#techHint');if(!e)return null;const P=c=>c.match(/[\\d.]+/g).map(Number);const L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};const bg=P(getComputedStyle(e).backgroundColor),a=bg[3]==null?1:bg[3],B=[0,1,2].map(i=>bg[i]*a+240*(1-a));const k=f=>{const x=L(P(f)),y=L(B);return+((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)};return[k(getComputedStyle(e).color),k(getComputedStyle(e.querySelector('b')).color)]}""")
             chk(c and min(c)>=4.5,f'Design Tag: Technikbruch-Hinweis lesbar, Kontrast {c}');await x.close()

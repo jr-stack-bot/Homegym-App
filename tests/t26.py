@@ -1,4 +1,5 @@
 # Homegym 2.3 @ Joschy – Designs: 8 Themes, Live-Vorschau, Persistenz, Backup, Kontrast, Canvas-Akzent, Effekt-Layer, Frame-Zeit
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
@@ -39,12 +40,12 @@ async def main():
         await pg.goto(U);await pg.wait_for_function("typeof S!=='undefined'&&typeof THEME_KEYS!=='undefined'",timeout=20000);await pg.wait_for_timeout(400)  # 3.14: Seite größer, erst warten bis die App geladen ist
         # 0) defaults: fresh state -> arc, aktuelle Version
         r=await pg.evaluate("[S.settings.theme,document.documentElement.dataset.theme,APP_VER,THEME_KEYS.join()]");print('default',r)
-        chk(r[0]=='arc' and r[1]=='arc' and r[2]=='3.33' and r[3]=='arc,ironman,toxic,cyber,sunset,ice,stealth,day','default theme/version '+str(r))
+        chk(r[0]=='arc' and r[1]=='arc' and r[2]=='3.34' and r[3]=='arc,ironman,toxic,cyber,sunset,ice,stealth,day','default theme/version '+str(r))
         await pg.evaluate(SEED);await pg.wait_for_timeout(700)
         # 1) every design over all main screens: no JS errors, no horizontal overflow, tiles + live preview
         acc={};contrast={};
         for th in THEMES:
-            await pg.evaluate("go('set')");await pg.wait_for_timeout(120)
+            await pg.evaluate("go('set');setOpenAll()");await pg.wait_for_timeout(120)
             await pg.click(f'[data-th="{th}"]');await pg.wait_for_timeout(150)
             r=await pg.evaluate("""(th)=>({dt:document.documentElement.dataset.theme,st:S.settings.theme,sel:[...document.querySelectorAll('[data-th]')].filter(t=>t.getAttribute('aria-checked')==='true').map(t=>t.dataset.th),
                n:document.querySelectorAll('.thtile').length,saved:JSON.parse(localStorage.getItem(KEY)).settings.theme,ac:CSS.ac,col:ACol(.5),meta:document.querySelector('meta[name=theme-color]').content,bg:getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
@@ -90,7 +91,7 @@ async def main():
         chk(cv['toxic'][1]>cv['toxic'][0]+30 and cv['ironman'][0]>cv['ironman'][2]+30 and cv['arc'][2]>cv['arc'][0]+30,f'canvas accent colours {cv}')
         chk(len({tuple(v) for v in cv.values()})==4,'canvas differs per design')
         # 4) persistence: restart keeps the design, applied before the app script runs (no blue flash)
-        await pg.evaluate("go('set')");await pg.click('[data-th="ice"]');await pg.reload();await pg.wait_for_timeout(600)
+        await pg.evaluate("go('set');setOpenAll()");await pg.click('[data-th="ice"]');await pg.reload();await pg.wait_for_timeout(600)
         r=await pg.evaluate("[document.documentElement.dataset.theme,S.settings.theme,getComputedStyle(document.body).backgroundColor]");print('restart',r)
         chk(r[:2]==['ice','ice'],'theme after restart '+str(r))
         html=open(_os.path.join(_OUTDIR,'index.html')).read();i_s=html.index('<script>');i_st=html.index('<style>');i_app=html.index('"use strict"')
@@ -104,13 +105,13 @@ async def main():
         await pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem(KEY));s.settings.theme='neon';localStorage.setItem(KEY,JSON.stringify(s))}");await pg.reload();await pg.wait_for_timeout(500)
         r=await pg.evaluate("[document.documentElement.dataset.theme,S.settings.theme]");chk(r==['arc','arc'],'unknown stored theme -> arc '+str(r))
         # 5) backup roundtrip + validation
-        await pg.evaluate("go('set')");await pg.click('[data-th="cyber"]')
+        await pg.evaluate("go('set');setOpenAll()");await pg.click('[data-th="cyber"]')
         r=await pg.evaluate("""()=>{const t=backupText();const d=JSON.parse(t);const p=parseBackup(t);const bad=JSON.parse(t);bad.state.settings.theme='<script>';const q=parseBackup(JSON.stringify(bad));
            const nos=JSON.parse(t);delete nos.state.settings.theme;const q2=parseBackup(JSON.stringify(nos));const arr=JSON.parse(t);arr.state.settings=[1];const q3=parseBackup(JSON.stringify(arr));
            return{appVer:d.appVer,inBk:d.state.settings.theme,rt:p.st.settings.theme,bad:q.st.settings.theme,missing:q2.st.settings.theme,arr:q3.st.settings.theme}}""");print('backup',r)
-        chk(r=={'appVer':'3.33','inBk':'cyber','rt':'cyber','bad':'arc','missing':'arc','arr':'arc'},'backup theme '+str(r))
+        chk(r=={'appVer':'3.34','inBk':'cyber','rt':'cyber','bad':'arc','missing':'arc','arr':'arc'},'backup theme '+str(r))
         bk=await pg.evaluate("backupText()")
-        await pg.evaluate("go('set')");await pg.click('[data-th="day"]');await pg.wait_for_timeout(100)
+        await pg.evaluate("go('set');setOpenAll()");await pg.click('[data-th="day"]');await pg.wait_for_timeout(100)
         await pg.evaluate("(t)=>importBackupText(t)",bk);await pg.wait_for_timeout(200);await pg.click('#cOk');await pg.wait_for_timeout(1200)
         r=await pg.evaluate("[document.documentElement.dataset.theme,S.settings.theme,S.history.length]");print('restored',r);chk(r[:2]==['cyber','cyber'] and r[2]==4,'backup restore keeps theme '+str(r))
         bad=json.loads(bk);bad['state']['settings']['theme']='plasma'
@@ -129,7 +130,7 @@ async def main():
         for th,r in perf['figMsPerFrame'].items():chk(max(r.values())<perf['figMsPerFrame']['arc'][max(r,key=r.get)]*1.5+1.5,f'figure frame time {th} {r}')
         chk(max(perf['fxMsPerFrame'].values())<1.5,'effect frame too expensive '+str(perf['fxMsPerFrame']))
         # 8) footer
-        await pg.evaluate("go('set')");v=await pg.text_content('#verLine');chk('Version 3.33 · @ Joschy' in v,v)
+        await pg.evaluate("go('set')");v=await pg.text_content('#verLine');chk('Version 3.34 · @ Joschy' in v,v)
         await pg.screenshot(path=D+'/settings.png')
         chk(not errs,'JS errors '+str(errs[:5]))
         await b.close()
