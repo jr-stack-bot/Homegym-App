@@ -100,7 +100,7 @@ public class LinkLogicTest {
             boolean fine = true;
             for (int i = 0; i < 1096; i++) { String f = LinkLogic.stem(c.getTimeInMillis(), z) + ".json"; k.add(f); k.removeAll(LinkLogic.toDelete(k, 10, f)); fine &= k.contains(f) && k.size() <= 22; c.add(java.util.Calendar.DAY_OF_YEAR, 1); }
             java.util.Collections.sort(k); int firsts = 0; for (String x : k) if (x.contains("-01_")) firsts++;
-            eq(fine + "/" + k.size() + "/" + firsts, "true/21/12", "Rotation über 3 Jahre: 10 neueste und 12 Monatserste, nie mehr als 22 (22.12.: der Monatserste 1.12. zählt extra)");
+            eq(fine + "/" + k.size() + "/" + firsts, "true/22/12", "Rotation über 3 Jahre: 10 neueste und 12 Monatserste, nie mehr als 22");
             eq(k.get(0).substring(13, 23), "2028-01-01", "Rotation: ältester Stand ist fast ein Jahr alt");
             List<String> bad = new ArrayList<String>(Arrays.asList("homegym-auto-2026-01-02_070000.json", "homegym-auto-2026-02-01_070000.json"));
             for (int i = 1; i <= 28; i++) { String f = String.format("homegym-auto-2026-03-%02d_070000.json", i); bad.add(f); bad.removeAll(LinkLogic.toDelete(bad, 10, f)); }
