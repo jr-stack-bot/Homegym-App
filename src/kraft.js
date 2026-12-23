@@ -910,4 +910,5 @@ for(const D of DAYS)DAYFIN[D]=DAYFIN[D].filter(k=>!KX321.has(k));
   const add_=[...KX321].filter(k=>EX[k]&&!base.includes(k)&&!used.has(k)&&k!==it.ex&&(DAYEX[day]||[]).includes(k)&&(rear?["rear","rowp"].includes(SUB[k]):SUB[k]===sub)&&isT(k)===isT(it.ex)&&!isHoldEx(k)&&canDo(k)&&AN[animOf(k)])
     .sort((a,b)=>(!!EX[a].jr)-(!!EX[b].jr)||(lv(a)>l0+1)-(lv(b)>l0+1)||hs(a)-hs(b));
   return[...base,...add_.slice(0,2-have)]}}
-
+/* 3.32 (@ Joschy): ganze Langhantel (Stange, nahe und ferne Scheibe) wie beim Bankdrücken. Nicht bei Hip Thrust und Glute Bridge: dort stünde die nahe Scheibe im Boden. */
+for(const k of"squat,pausesquat,boxsquat,goodmorning,bbcalf,deadlift,sumodl,deficitdl,rackpull,rdlbb,row,pendlay,yatesrow,ohp,bbpushpress,bbseatpress,bbcurl,revcurl,dragcurl,bbshrug,bbhighpull,hangclean,frontsquat,ohsquat,hackensq,bbfloor,zercher".split(","))AN[k].eq=AN[k].eq.map(e=>e.t==="plate"?{...e,ax:17,...(/^(deadlift|deficitdl|pendlay)$/.test(k)?{fl:1,r:k==="pendlay"?21:23}:{})}:e);

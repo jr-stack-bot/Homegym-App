@@ -946,7 +946,7 @@ function solve(p){
   if(!o.hand){
     o.back=add(sh,V(p.torso+150,7));
     if(p.handAt){[o.elbow,o.hand]=ik(sh,p.handAt,p.bend||1)}
-    else if(p.handTo==="back"){o.hand=add(sh,V(p.torso+158,8));o.elbow=add(sh,V(p.torso+168,21))}
+    else if(p.handTo==="back"){o.hand=add(sh,V(p.torso+158,8));o.elbow=add(sh,V(p.torso+200,26))/* 3.32: Ellbogen unter der Stange, seit die Scheibe den Arm nicht mehr verdeckt */}
     else if(p.handTo==="hip"){[o.elbow,o.hand]=ik(sh,add(hip,[3,4]),p.bend||1)}
     else if(p.hand){[o.elbow,o.hand]=ik(sh,add(sh,p.hand),p.bend||-1,1)}
     else{const[u,f]=armAng(p.upper,p.fore);o.elbow=add(sh,V(u,L.ua));o.hand=add(o.elbow,V(f,L.fa))}
@@ -1194,7 +1194,7 @@ function boundsOf(def,g,still){const ck=(g||"_")+(still?"s":"");def._bb=def._bb|
   if(g&&typeof animPose==="function"&&typeof cycT==="function"){const st=phaseAt.still;if(still){phaseAt.still=true;try{poses.push(animPose(def,def.tempo[0]*.55,g).o)}catch(e){}}/* still preview: just the frame it shows (no lag tables for the library) */
     else{const T=cycT(def);phaseAt.still=false;for(let i=0;i<48;i++){try{poses.push(animPose(def,(i+.5)/48*T,g).o)}catch(e){}}}phaseAt.still=st}
   for(const o of poses){for(const k in o)if(Array.isArray(o[k])&&o[k].length===2&&typeof o[k][0]==="number")inc(o[k],bndR(k));
-    for(const e of def.eq){if(e.t==="plate"){const p=o[e.at];inc(p?add(p,[0,e.dy||0]):null,(e.r||21)+7)}if(e.t==="db"&&o[e.at]){const X=dbExtent(o,e.at,g,def.view==="front",DB_MAX,e.dir);inc([X[0],X[1]]);inc([X[2],X[3]])}if(axEq(e))for(const k of[-1,1]){const p=o[e.at];if(p)inc(add(p,barAx(k*(e.ax+5))),(e.r||21)*.86+1)}if(e.t==="bar"){inc([-44,-4]);inc([44,20])}if(e.t==="box"){inc([e.x,e.y]);inc([e.x+e.w,e.y])}if(e.t==="band")inc(e.from);if(e.t==="rackbar"){inc(e.at,6);inc([e.at[0],0]);inc([e.at[0]+10,e.at[1]+31])}if(e.t==="bag"){inc([e.x,40]);inc([e.x+34,178]);inc([e.x+17,215])}if(e.t==="tread"){inc([-62,0]);inc([66,0])}if(e.t==="wall"){inc([e.x-8,0]);inc([e.x,190])}if(typeof extraBounds==="function")extraBounds(e,o,inc)}}
+    for(const e of def.eq){if(e.t==="plate"){const p=o[e.at];inc(p?add(p,[0,e.dy||0]):null,(e.r||21)+7)}if(e.t==="db"&&o[e.at]){const X=dbExtent(o,e.at,g,def.view==="front",DB_MAX,e.dir);inc([X[0],X[1]]);inc([X[2],X[3]])}if(axEq(e))for(const k of[-1,1]){const p=o[e.at];if(p)inc(add(p,barAx(k*(e.ax+5),e)),(e.r||21)*.86+1)}if(e.t==="bar"){inc([-44,-4]);inc([44,20])}if(e.t==="box"){inc([e.x,e.y]);inc([e.x+e.w,e.y])}if(e.t==="band")inc(e.from);if(e.t==="rackbar"){inc(e.at,6);inc([e.at[0],0]);inc([e.at[0]+10,e.at[1]+31])}if(e.t==="bag"){inc([e.x,40]);inc([e.x+34,178]);inc([e.x+17,215])}if(e.t==="tread"){inc([-62,0]);inc([66,0])}if(e.t==="wall"){inc([e.x-8,0]);inc([e.x,190])}if(typeof extraBounds==="function")extraBounds(e,o,inc)}}
   const fl=floorOf(def);if(fl!=null)y0=Math.min(y0,fl);if(def.padT)y1+=def.padT;
   def._bb[ck]={x0,y0,x1,y1};return{x0,y0,x1,y1}}
 /* 3.8 (@ Joschy): Umriss einer Kurzhantel (beide Köpfe) in Figur-Einheiten: Griffmitte wie beim Zeichnen (Faustmitte), Achse wie beim Zeichnen.
@@ -1525,8 +1525,8 @@ function eqKit(ctx,s,mini){
 /* 3.30 (@ Joschy): Flach-/Schrägbank. Polster und Körper liegen in derselben Ebene: erst Liegefläche und Vorderkante, dann Rumpf und Kopf, dann noch einmal
    die Vorderkante (der Körper sinkt etwas ein), davor der nahe Arm und das nahe Bein. Farben mittelhell, damit sie sich in allen Designs vom Hintergrund abheben.
    c = Abstand der Vorderkante von der Körperachse, w = sichtbare Tiefe der Liegefläche, h = Dicke. */
-const BAR_AX=norm2([.88,.4]);const axEq=e=>!!e.ax&&e.at==="hand"&&(e.t==="plate"||e.t==="ezbar");/* 3.31: Stange längs mit naher und ferner Scheibe, auch SZ-Stange */
-const axPl=e=>e.t==="ezbar"?[10]:ANW.bb?ANW.plates:[20];const barAx=k=>[BAR_AX[0]*k,-BAR_AX[1]*k];
+const BAR_AX=norm2([.88,.4]);const BAR_FL=norm2([.97,.16]);const axEq=e=>!!e.ax&&(e.t==="plate"||e.t==="ezbar");/* 3.31: Stange längs mit naher und ferner Scheibe, auch SZ-Stange; 3.32: auch auf dem Rücken (Kniebeuge) und in der Ellenbeuge, fl:1 = flacher, wenn die Scheiben am Boden stehen */
+const axPl=e=>e.t==="ezbar"?[10]:ANW.bb?ANW.plates:[20];const axV=e=>e.fl?BAR_FL:BAR_AX;const barAx=(k,e)=>{const v=e&&e.fl?BAR_FL:BAR_AX;return[v[0]*k,-v[1]*k]};
 function benchGeo(e,o){const T=o._torso,F=e.t==="benchF",u=V(T,1),n=V(T+(F?-90:90),1),c=F?13:10.6;const at=(p,k,m)=>[p[0]+u[0]*k+n[0]*m,p[1]+u[1]*k+n[1]*m];const flat=!F&&Math.abs(T-180)<8;const S0=[o.hip[0]+u[0]*L.to,o.hip[1]+u[1]*L.to];/* Bank steht still: Schulterpunkt ohne die Bewegung der Schulterblätter */
   const segs=[{A:at(o.hip,flat?-12:F?-6:2,c),B:at(S0,F?9:31,c),n}];if(!F&&!flat)segs.unshift({A:[o.hip[0]+22,o.hip[1]-11],B:[o.hip[0]-7,o.hip[1]-11],n:[0,-1]});
   return{F,flat,segs,h:7,w:5.5}}
@@ -1605,10 +1605,10 @@ function drawFig0(ctx,def,o,tr,g,time,c){
   const bm=R(30)+2;bx0=Math.max(0,Math.floor((bx0-bm)*dpr));by0=Math.max(0,Math.floor((by0-bm)*dpr));const bw=Math.min(c.width,Math.ceil((bx1+bm)*dpr))-bx0,bh=Math.min(c.height,Math.ceil((by1+bm)*dpr))-by0;
   const lay=(x,cv,dx,dy)=>{if(bw>0&&bh>0)x.drawImage(cv,bx0,by0,bw,bh,bx0+dx,by0+dy,bw,bh)};
   /* SZ-Stange: gewellter Griff (Knick zwischen Hand und Scheibe) */
-  const axRod=(e,k,c1)=>{const h=GP(e.at),q=e.t==="ezbar"?[h,add(h,[barAx(k*5)[0],barAx(k*5)[1]+2.4]),add(h,[barAx(k*10)[0],barAx(k*10)[1]-1.2]),add(h,barAx(k*13)),add(h,barAx(k*e.ax))]:[h,add(h,barAx(k*e.ax))];
+  const axRod=(e,k,c1)=>{const h=GP(e.at),q=e.t==="ezbar"?[h,add(h,[barAx(k*5)[0],barAx(k*5)[1]+2.4]),add(h,[barAx(k*10)[0],barAx(k*10)[1]-1.2]),add(h,barAx(k*13)),add(h,barAx(k*e.ax,e))]:[h,add(h,barAx(k*e.ax,e))];
     for(let i=1;i<q.length;i++)EQ.rod(P(q[i-1]),P(q[i]),R(2.7),c1,ANW.bb&&ANW.gold)};
   if(front)drawFront(offB);else drawSide();
-  for(const e of def.eq)if(axEq(e))EQ.plateStack(P(add(GP(e.at),barAx(-e.ax))),e.r||21,axPl(e),BAR_AX,1,ANW.bb&&ANW.gold,1);
+  for(const e of def.eq)if(axEq(e))EQ.plateStack(P(add(GP(e.at),barAx(-e.ax,e))),e.r||21,axPl(e),axV(e),1,ANW.bb&&ANW.gold,1);
   /* composite far side, then rim + body */
   if(!front){ctx.save();ctx.setTransform(1,0,0,1,0,0);lay(ctx,c._offF,0,0);ctx.restore()}
   for(const e of def.eq){if(e.t==="band"&&!front)EQ.band(P(e.from),P(o.hand2),.5)}
@@ -1647,7 +1647,7 @@ function drawFig0(ctx,def,o,tr,g,time,c){
   if(!front&&def.eq.some(e=>(e.t==="plate"&&(e.at==="hand"||e.at==="back"))||axEq(e))){const kit=bodyKit(ctx,tr,g,light,mini,false);const E_=P(o.elbow),H_=P(o.hand);
     const u0=norm2(sub(o.sh,o.hip));let nF=[u0[1],-u0[0]];if(def.flip)nF=[-nF[0],-nF[1]];const n=sideDir(E_,H_,[nF[0],-nF[1]]);
     const t0=def.eq.some(e=>e.t==="plate"&&e.at==="back")?.0:.45;kit.limb(E_,H_,B.fa,n,K.skin,t0,1);if(COS)cosFore(ctx,kit,E_,H_,n,t0);if(!(COS&&cosHand(ctx,kit,H_,E_,{m:"grip"},"hand")))drawFist(ctx,kit,H_,E_,g,s,mini,K.skin)}
-  if(!front)for(const e of def.eq)if(axEq(e))EQ.plateStack(P(add(GP(e.at),barAx(e.ax))),e.r||21,axPl(e),BAR_AX,1,ANW.bb&&ANW.gold);
+  if(!front)for(const e of def.eq)if(axEq(e))EQ.plateStack(P(add(GP(e.at),barAx(e.ax,e))),e.r||21,axPl(e),axV(e),1,ANW.bb&&ANW.gold);
   /* 3.1 (@ Joschy): muscle definition for the man (side + front), shading only - the outline stays the build */
   function mLine(x,a,c_,b,al,w){x.strokeStyle=`rgba(0,0,0,${al})`;x.lineWidth=Math.max(.6,s*w);x.lineCap="round";x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(c_[0],c_[1],b[0],b[1]);x.stroke()}
   function mGlow(x,p,r,al){const rg=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r);rg.addColorStop(0,`rgba(255,236,214,${al})`);rg.addColorStop(1,"rgba(255,236,214,0)");x.fillStyle=rg;x.beginPath();circ(x,p,r);x.fill()}
