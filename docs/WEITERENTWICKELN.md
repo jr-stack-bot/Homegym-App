@@ -190,9 +190,9 @@ Java wird mit `--release 8` übersetzt und darf **keine Lambdas** enthalten, son
 
 ## Daten und Backup
 
-Alles liegt als ein JSON-Objekt `S` in `localStorage` unter **`homegym.v1`**. `load()` liest, `save()` schreibt. Ein unlesbarer Stand wird als `homegym.v1.defekt` aufgehoben, einzelne kaputte Einträge als `homegym.v1.teile`.
+Alles liegt als ein JSON-Objekt `S` in `localStorage` unter **`homegym.v1`**. `load()` liest, `save()` schreibt. Ein unlesbarer Stand wird als `homegym.v1.defekt` aufgehoben, der Stand vor dem Entfernen kaputter Einträge als `homegym.v1.teile`, ein beim Start unterlegener Stand als `homegym.v1.alt`. Kopien werden nie überschrieben (die nächste bekommt eine Nummer).
 
-**Spiegeldatei (ab 3.34):** Die WebView schreibt localStorage verzögert auf die Platte, bei großen Ständen um Minuten. Deshalb gibt `save()` jeden Stand zusätzlich an `KeepFile.java` (`noBackupFilesDir/stand.txt`). `S.sv` ist die laufende Nummer: Beim Start gilt die Datei nur, wenn ihre Nummer größer ist oder localStorage nichts Lesbares enthält. Alles, was den Stand ersetzt oder löscht, muss beide Orte bedienen (`kpTop`, `kpDrop`, `kpFlush`). Ohne die Brücke gibt es weder Datei noch `S.sv`; im Backup steht `sv` nie. Bricht der Start mit einem Fehler ab, erscheint der Notbildschirm (erstes Skript in `app.html`, unabhängig vom Rest).
+**Spiegeldatei (ab 3.34):** Die WebView schreibt localStorage verzögert auf die Platte, bei großen Ständen um Minuten. Deshalb gibt `save()` jeden Stand zusätzlich an `KeepFile.java` (`noBackupFilesDir/stand.txt`). `S.sv` ist die laufende Nummer: Beim Start entscheidet `kpPick`: Die höhere Nummer gewinnt, aber nie ein leerer oder deutlich ärmerer Stand, außer er ist Absicht (`S.svx`, gesetzt von „Alles löschen“ und beim Einspielen). Lässt sich localStorage nicht lesen, startet die App nicht, sondern zeigt den Notbildschirm. Alles, was den Stand ersetzt oder löscht, muss beide Orte bedienen (`kpTop`, `kpDrop`, `kpFlush`). Ohne die Brücke gibt es weder Datei noch `S.sv`; im Backup stehen `sv`, `svx`, `svd` nie. Bricht der Start mit einem Fehler ab, erscheint der Notbildschirm (erstes Skript in `app.html`, unabhängig vom Rest).
 
 | Feld | Inhalt |
 |---|---|

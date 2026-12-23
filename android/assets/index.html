@@ -5,7 +5,7 @@ document.documentElement.setAttribute("data-theme",t);var BG={arc:"#03060b",iron
 var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",BG[t])})();
 /* 3.34 (@ Joschy): Notbildschirm. Bricht der Start mit einem Fehler ab, bleibt sonst eine leere Seite ohne Weg zu den Daten. Steht bewusst für sich, ohne eine Funktion der App
    zu brauchen; window.__hgUp wird in der letzten Zeile der App gesetzt, danach passiert hier nichts mehr. */
-(function(){var K="homegym.v1",A=function(){return window.Android||{}},raw=function(){try{return localStorage.getItem(K)||localStorage.getItem(K+".defekt")||(A().keepText?A().keepText():"")||""}catch(e){return""}};
+(function(){var K="homegym.v1",A=function(){return window.Android||{}},get=function(k){try{return localStorage.getItem(k)||""}catch(e){return""}},raw=function(){var t=get(K)||get(K+".defekt");if(!t)try{t=A().keepText?A().keepText():""}catch(e){}return t||""};
 function dl(t,n){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download=n;document.body.appendChild(a);a.click()}
 function show(msg){if(window.__hgUp||document.getElementById("hgNot"))return;window.__hgLock=true;/* nichts mehr überschreiben */
   var d=document.createElement("div");d.id="hgNot";d.setAttribute("role","alert");d.style.cssText="position:fixed;inset:0;z-index:99999;overflow:auto;padding:48px 20px 24px;display:flex;flex-direction:column;gap:14px;background:#0b1016;color:#eef4f8;font:16px/1.45 system-ui,sans-serif";
@@ -20,7 +20,8 @@ function show(msg){if(window.__hgUp||document.getElementById("hgNot"))return;win
   var pend=null;function take(t){if(t==null){say.textContent="Keine Datei gewählt";return}var o=null;try{o=JSON.parse(String(t).replace(/^\uFEFF/,""))}catch(e){}
     if(!o||o.app!=="homegym"||!(o.v<=5)||!o.state||!Array.isArray(o.state.history)){say.textContent="Das ist kein lesbares Homegym-Backup.";return}
     pend=o.state;say.textContent=o.state.history.length+" Trainings gefunden, gesichert am "+String(o.created||"?").slice(0,10)+". Der jetzige Stand wird ersetzt.";
-    if(!document.getElementById("hgNotOk"))b("hgNotOk","Jetzt ersetzen",function(){var old=raw(),nr=0;try{(old.match(/"sv":\d+/g)||[]).forEach(function(x){nr=Math.max(nr,+x.slice(5))});nr=Math.max(nr,+A().keepNr()||0)}catch(e){}if(A().keep)pend.sv=nr+1;else delete pend.sv;var t=JSON.stringify(pend);try{localStorage.setItem(K,t)}catch(e){try{localStorage.removeItem(K+".defekt");localStorage.setItem(K,t)}catch(x){say.textContent="Passt nicht in den Speicher.";return}}
+    if(!document.getElementById("hgNotOk"))b("hgNotOk","Jetzt ersetzen",function(){var old=raw(),nr=0;try{(old.match(/"sv":\d+/g)||[]).forEach(function(x){nr=Math.max(nr,+x.slice(5))});nr=Math.max(nr,+A().keepNr()||0)}catch(e){}delete pend.sv;delete pend.svx;delete pend.svd;if(A().keep)pend.svx=pend.sv=nr+1;var t=JSON.stringify(pend);try{localStorage.setItem(K,t)}catch(e){var C=[];try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(K+".")===0){C.push([k,localStorage.getItem(k)]);localStorage.removeItem(k)}});localStorage.setItem(K,t)}
+        catch(x){C.forEach(function(c){try{localStorage.setItem(c[0],c[1])}catch(y){}});say.textContent="Speichern klappt gerade nicht oder der Platz reicht nicht. Es wurde nichts verändert.";return}}
       try{if(old&&!localStorage.getItem(K+".defekt"))localStorage.setItem(K+".defekt",old)}catch(e){}try{if(A().keep){A().keep(t,String(pend.sv));A().keepFlush()}}catch(e){}location.reload()})}
   window.hgBackupLoaded=function(t,err){if(err)say.textContent=String(err);else take(t)};window.hgBackupSaved=function(ok,w){say.textContent=ok?"Gespeichert: "+w:"Speichern hat nicht geklappt"};window.appBack=function(){if(A().exit)A().exit()};
   (document.body||document.documentElement).appendChild(d)}
@@ -896,34 +897,56 @@ function hgErr(w,e){const L=hgErr.l;L.push({t:Date.now(),w,e:String(e&&e.message
 let S;
 /* 3.34 (@ Joschy): Kopie unlesbarer Daten. Passt sie nicht neben das Original (großer Stand), wird der Platz des Originals benutzt: es ist dasselbe.
    Geht auch das nicht, bleibt das Original unangetastet und die App startet nicht darüber hinweg (Notbildschirm). Gezeigt wird die Kopie in der Einrichtung und im Blatt „Backup“. */
-const BADK=[KEY+".defekt",KEY+".teile"];
-function badKeep(raw){const K=BADK[0];try{localStorage.setItem(K,raw);return}catch(e){}
-  try{localStorage.removeItem(K);localStorage.removeItem(KEY);localStorage.setItem(K,raw)}catch(e){try{localStorage.setItem(KEY,raw)}catch(x){}window.__hgLock=true;throw new Error("Unlesbare Daten ließen sich nicht sichern")}}
-function badRaw(){try{return localStorage.getItem(BADK[0])||localStorage.getItem(BADK[1])||""}catch(e){return""}}
-function badDrop(){for(const k of BADK)try{localStorage.removeItem(k)}catch(e){}}
-/* Schreiben; ist kein Platz mehr, weicht zuerst die alte Kopie unlesbarer Daten. Wirft wie bisher, wenn es trotzdem nicht passt (der alte Stand bleibt dann stehen). */
-function putState(t){try{localStorage.setItem(KEY,t)}catch(e){if(!badRaw())throw e;badDrop();localStorage.setItem(KEY,t)}}
+/* Kopien heißen homegym.v1.defekt (unlesbarer Text), .teile (ganzer Stand vor dem Entfernen kaputter Einträge) und .alt (beim Start unterlegener Stand); eine vorhandene Kopie
+   wird nie überschrieben, die nächste bekommt eine Nummer. */
+function badKeys(){try{return Object.keys(localStorage).filter(k=>k.startsWith(KEY+".")).sort()}catch(e){return[]}}
+function badPut(k,t){for(let i=1;i<10;i++){const n=KEY+k+(i>1?i:""),o=localStorage.getItem(n);if(o===t)return true;if(o==null){localStorage.setItem(n,t);return true}}return false}/* wirft, wenn kein Platz ist */
+function badKeep(raw){try{if(badPut(".defekt",raw))return}catch(e){}
+  try{localStorage.removeItem(KEY);if(!badPut(".defekt",raw))throw new Error("zu viele Kopien")}catch(e){try{localStorage.setItem(KEY,raw)}catch(x){}window.__hgLock=true;throw new Error("Unlesbare Daten ließen sich nicht sichern")}}
+function badRaw(){try{const k=badKeys()[0];return k&&localStorage.getItem(k)||""}catch(e){return""}}
+function badDrop(){for(const k of badKeys())try{localStorage.removeItem(k)}catch(e){}}
+/* Schreiben; ist kein Platz mehr, weichen zuerst die Kopien. Passt es trotzdem nicht, kommen sie zurück, der alte Stand bleibt stehen und der Fehler geht weiter wie bisher. */
+function putState(t){try{localStorage.setItem(KEY,t)}catch(e){const C=badKeys().map(k=>[k,localStorage.getItem(k)]);if(!C.length)throw e;badDrop();
+  try{localStorage.setItem(KEY,t)}catch(x){for(const[k,v]of C)try{localStorage.setItem(k,v)}catch(y){hgErr("Kopie zurücklegen",y)}throw x}}}
+/* Nicht lesbar ist etwas anderes als leer: kurz noch einmal versuchen, sonst Notbildschirm. Nie einen leeren Stand über Daten schreiben, die nur gerade nicht zu sehen sind. */
+function lsRead(){let e;for(let i=0;i<4;i++){if(i){const t=Date.now()+150;for(let n=0;n<4e6&&Date.now()<t;n++);}try{return localStorage.getItem(KEY)}catch(x){e=x}}
+  window.__hgLock=true;throw new Error("Der Datenspeicher ist gerade nicht lesbar ("+(e&&e.name||"Fehler")+")")}
 /* 3.34 (@ Joschy) SPIEGELDATEI: Die WebView schreibt localStorage verzögert auf die Platte, bei großen Ständen um viele Minuten. Beendet Android die App hart, fehlte dieser Teil.
    Deshalb geht jeder Stand zusätzlich an KeepFile.java (nur auf diesem Handy, nie in Backup oder Cloud). S.sv = laufende Nummer, sie zählt bei jedem Speichern hoch.
-   Beim Start gilt die Datei nur, wenn ihre Nummer größer ist als die in localStorage oder dort nichts Lesbares steht. Ohne die Brücke (Browser, ältere APK) gibt es
+   Beim Start entscheidet kpPick, welcher Stand gilt. Ohne die Brücke (Browser, ältere APK) gibt es
    weder S.sv noch einen Unterschied zu vorher; jeder Fehler hier heißt: weiter wie ohne Datei. */
-const KP={t:null,nr:0,q:0};
+const KP={t:null,nr:0,q:0,jump:0,off:false};/* Datei klemmte beim Start, ihr Inhalt ist unbekannt: off = bis zum nächsten Start nicht überschreiben, jump = die nächste Nummer in localStorage liegt sicher über ihrer */
 function kpNat(){try{const A=window.Android;return A&&["keep","keepNr","keepText","keepFlush","keepDrop"].every(f=>typeof A[f]==="function")?A:null}catch(e){return null}}
 const kpSv=st=>st&&Number.isSafeInteger(st.sv)&&st.sv>0?st.sv:0;
-function kpNr(){const A=kpNat();if(!A)return-1;try{const n=+A.keepNr();return Number.isSafeInteger(n)?n:-1}catch(e){hgErr("Spiegeldatei",e);return-1}}
-function kpLoad(st){const nr=kpNr();if(nr<1||(st&&nr<=kpSv(st)))return null;
-  try{const o=JSON.parse(kpNat().keepText());if(o&&typeof o==="object"&&!Array.isArray(o)&&o.sv===nr)return o}catch(e){hgErr("Spiegeldatei lesen",e)}
-  if(st)st.sv=nr;return null}/* Datei kaputt: der Stand hier gilt, seine nächsten Nummern liegen darüber */
+function kpNr(){const A=kpNat();if(!A)return-1;try{const n=+A.keepNr();return Number.isSafeInteger(n)?n:-1}catch(e){hgErr("Spiegeldatei",e);return NaN}}/* NaN = klemmt, Inhalt unbekannt */
+/* Umfang eines Stands: Einheiten, Morgen-Checks, Körpergewicht, Yoga, Kampf, Häkchen, Hängen, Maße */
+function kpCnt(st){const n=v=>Array.isArray(v)?v.length:v&&typeof v==="object"?Object.keys(v).length:0,g=k=>st[k]||{};
+  return[n(st.history),n(g("daily").days),n(st.body),n(g("yoga").log),n(g("fight").log),n(g("hk").days),n(g("hang").tests),n(g("hang").pauses),n(st.meas)]}
+const kpSum=c=>c.reduce((a,b)=>a+b,0);
+/* w ist leer oder deutlich ärmer als x: insgesamt oder in einem Bereich fehlt mehr als die Hälfte. Einzelne gelöschte Einträge sind kein Widerspruch. */
+function kpPoor(w,x){const a=kpSum(w),b=kpSum(x);return b>a&&(!a||(b-a>=3&&a<b/2)||x.some((v,i)=>v>=4&&w[i]<v/2))}
+/* Welcher Stand gilt beim Start? L = localStorage (oder null), M = Datei. Die höhere Nummer gewinnt, aber nie ein leerer oder deutlich ärmerer Stand, außer er ist Absicht:
+   S.svx = Nummer, ab der „Alles löschen“ (dazu svd = 1) oder ein eingespieltes Backup gilt. Hat L noch keine Nummer (vor 3.34), gewinnt er schon, wenn er mehr enthält.
+   Der unterlegene Stand wird bei so einem Widerspruch als .alt aufgehoben, nach „Alles löschen“ nicht. Ergebnis M oder null = localStorage gilt. */
+function kpPick(L){const nr=kpNr(),n=kpSv(L);if(nr!==nr){KP.jump=1e6;KP.off=true;return null}if(nr<1||(L&&nr===n))return null;let M=null;
+  try{const o=JSON.parse(kpNat().keepText());if(o&&typeof o==="object"&&!Array.isArray(o)&&o.sv===nr)M=o}catch(e){hgErr("Spiegeldatei lesen",e)}
+  if(!M){if(L&&nr>n)L.sv=nr;return null}/* Datei kaputt: der Stand hier gilt, seine nächsten Nummern liegen darüber */
+  if(!L)return M;
+  let w=n>nr?L:M,x=w===L?M:L;const a=kpCnt(w),b=kpCnt(x),poor=n?kpPoor(a,b):kpSum(b)>kpSum(a),meant=Number.isSafeInteger(w.svx)&&w.svx>kpSv(x);
+  if(poor&&!meant){[w,x]=[x,w];hgErr("Zwei Stände beim Start",`${kpSum(b)} statt ${kpSum(a)} Einträge übernommen`)}
+  if(poor&&!(meant&&w.svd===1)&&kpSum(kpCnt(x)))try{badPut(".alt",JSON.stringify(x))}catch(e){hgErr("Unterlegenen Stand aufheben",e)}
+  if(w===L||nr<n)w.sv=Math.max(n,nr)+1;return w===M?M:null}
 /* übergeben erst nach dem Tipp (setTimeout 0): der Bildschirm wartet nicht, mehrere Speichervorgänge hintereinander gehen als einer */
 function kpPut(t,nr){KP.t=t;KP.nr=nr;if(!KP.q)KP.q=setTimeout(kpSend,0)}
-function kpSend(){clearTimeout(KP.q);KP.q=0;const t=KP.t,A=kpNat();KP.t=null;if(t==null||!A)return;try{A.keep(t,String(KP.nr))}catch(e){hgErr("Spiegeldatei schreiben",e)}}
+function kpSend(){clearTimeout(KP.q);KP.q=0;const t=KP.t,A=kpNat();KP.t=null;if(t==null||!A||KP.off)return;try{A.keep(t,String(KP.nr))}catch(e){hgErr("Spiegeldatei schreiben",e)}}
 function kpFlush(){kpSend();const A=kpNat();if(A)try{A.keepFlush()}catch(e){hgErr("Spiegeldatei schreiben",e)}}/* wartet, bis die Datei fertig ist (höchstens 2 s) */
-function kpDrop(){clearTimeout(KP.q);KP.q=0;KP.t=null;const A=kpNat();if(A)try{A.keepDrop()}catch(e){hgErr("Spiegeldatei löschen",e)}}
-function kpTop(st){if(kpNat())st.sv=Math.max(kpSv(S),kpNr(),0)+1;else delete st.sv}/* eingespieltes Backup liegt über allem Bisherigen */
+function kpDrop(){KP.off=false;clearTimeout(KP.q);KP.q=0;KP.t=null;const A=kpNat();if(A)try{A.keepDrop()}catch(e){hgErr("Spiegeldatei löschen",e)}}
+function kpClean(st){delete st.sv;delete st.svx;delete st.svd;return st}/* gehören zum Gerät, nie ins Backup */
+function kpTop(st){kpClean(st);KP.off=false;if(kpNat())st.svx=st.sv=Math.max(kpSv(S),kpNr()||0,0)+1+KP.jump}/* eingespieltes Backup liegt über allem Bisherigen */
 document.addEventListener("visibilitychange",()=>{if(document.hidden)kpSend()});window.addEventListener("pagehide",kpSend);
-function load(){let raw=null,bad=false;try{raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):null;if(S!==null&&(typeof S!=="object"||Array.isArray(S)))throw new Error("kein Homegym-Stand")}catch(e){S=null;hgErr("Gespeicherte Daten lesen",e);bad=!!raw}
-  const k=kpLoad(S);if(k){S=k;if(bad)try{localStorage.setItem(BADK[0],raw)}catch(e){}try{putState(JSON.stringify(S))}catch(e){}}
-  else if(bad)badKeep(raw);/* unlesbarer Stand bleibt als Kopie erhalten, statt überschrieben zu werden */
+function load(){const raw=lsRead();let bad=false;try{S=raw?JSON.parse(raw):null;if(S!==null&&(typeof S!=="object"||Array.isArray(S)))throw new Error("kein Homegym-Stand")}catch(e){S=null;hgErr("Gespeicherte Daten lesen",e);bad=true}
+  const k=kpPick(S);if(bad)try{badKeep(raw)}catch(e){if(!k)throw e;window.__hgLock=false}/* unlesbarer Stand bleibt als Kopie erhalten, statt überschrieben zu werden */
+  if(k){S=k;try{putState(JSON.stringify(S))}catch(e){}}
   if(!S)S=JSON.parse(JSON.stringify(DEF));
   S.settings=Object.assign({},DEF.settings,S.settings||{});normBarSet(S.settings);if(!THEME_KEYS.includes(S.settings.theme))S.settings.theme="arc";S.history=S.history||[];if(typeof S.next!=="number")S.next=0;
   S.protein=S.protein||{d:"",g:0,log:[]};S.body=S.body||[];
@@ -957,7 +980,7 @@ function dbMigrate318(st){const pr=st&&st.profile;if(!pr||typeof pr!=="object"||
   pr.db318=1;pr.weights={...W,db:JOSCHY_DB.slice()};return true}
 /* 3.25 C4 (@ Joschy): Speicherfehler (z. B. Speicher voll) nicht mehr verschlucken – Hinweis oben mit Backup aus dem Arbeitsspeicher */
 let SAVE_FAIL=0;
-function save(){if(window.__hgLock)return;try{const k=!!kpNat();if(k)S.sv=kpSv(S)+1;const t=JSON.stringify(S);if(k)kpPut(t,S.sv);putState(t);if(SAVE_FAIL)saveOk()}catch(e){saveFail(e)}}
+function save(){if(window.__hgLock)return;try{const k=!!kpNat();if(k){S.sv=kpSv(S)+1+KP.jump;KP.jump=0}const t=JSON.stringify(S);if(k)kpPut(t,S.sv);putState(t);if(SAVE_FAIL)saveOk()}catch(e){saveFail(e)}}
 function saveFail(e){SAVE_FAIL++;try{if(document.getElementById("saveErr")||!document.body)return;const full=/quota/i.test(String(e&&(e.name+" "+e.message)));const d=document.createElement("div");d.id="saveErr";d.className="saveerr";d.setAttribute("role","alert");
   d.innerHTML=`<div class="se-t"><b>Speichern fehlgeschlagen</b><span>Deine letzten Eingaben sind evtl. nicht gesichert${full?" (Speicher voll)":""}. Mach jetzt ein Backup.</span></div><button class="btn small primary" id="seBk">Backup</button><button class="iconbtn" id="seX" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   document.body.appendChild(d);d.querySelector("#seBk").onclick=()=>{try{exportBackup()}catch(x){}};d.querySelector("#seX").onclick=()=>d.remove()}catch(x){}}
@@ -3394,7 +3417,9 @@ function summary(ss){let sets=0,vol=0;const prs=[];
 const e1=s=>(+s.w)*(1+(+s.r)/30);
 /* 3.34: Ende des Trainings. Wurde „Speichern & beenden“ erst viel später getippt (letzter Satz über 3 h her), zählt der letzte Satz + 5 min, sonst jetzt. */
 function sesEnd(ss){const n=Date.now();let a=0;for(const l of(ss&&ss.log)||[])for(const s of(l&&l.sets)||[])if(s&&s.done&&typeof s.at==="number"&&s.at<=n&&s.at>a)a=s.at;return a&&n-a>108e5?a+3e5:n}
-function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()}}$("#saveS").onclick=()=>{const ss=S.session;const end=sesEnd(ss),late=end<Date.now()-6e4;const rec={date:new Date(end).toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.max(0,Math.round((end-ss.start)/1000)),
+/* Tag der Einheit = Tag des letzten Satzes (23:57 bleibt heute), der Zuschlag von 5 min zählt nur zur Dauer */
+function sesDay(ss){const e=sesEnd(ss);return e<Date.now()-6e4?e-3e5:e}
+function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()}}$("#saveS").onclick=()=>{const ss=S.session;const end=sesEnd(ss),day=sesDay(ss),late=day<Date.now()-6e4;const rec={date:new Date(day).toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.max(0,Math.round((end-ss.start)/1000)),
     unit:!ss.quick&&ss.unit!==false,cyc:ss.cyc||(S.prog&&S.prog.cycle)||1,
     log:ss.log.map((l,i)=>{const o={ex:l.ex,sets:l.sets.filter(s=>s.done).map(s=>{const x={w:+s.w,r:+s.r,done:true};if(typeof s.at==="number")x.at=s.at;if(typeof s.rp==="number")x.rp=s.rp;return x})};if(EFF[l.eff])o.eff=l.eff;if(l.own4===1)o.own4=1;
       const it=ss.items[i];if(it&&isFinite(+it.lo)&&isFinite(+it.hi))o.z=[+it.lo,+it.hi];/* 3.26 B2: Ziel dieser Einheit */if(it&&Number.isInteger(it.sets)&&it.sets>0)o.n=it.sets;/* 3.32: geplante Sätze */return o}).filter(l=>l.sets.length)};
@@ -3404,7 +3429,7 @@ function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{
   if(wu.length||wup.length)rec.warmup=[...wup,...(wu.length?[{ex:ss.wu.ex,sets:wu}]:[])];/* kept apart: no records, no volume */
   let msg=null;if(rec.log.length){S.history.push(rec);msg=rec.unit?progAdvance(ss):null}
   if(rec.log.length)window.__hgShine=Date.now();/* 3.7: Gold-Glanz im Kopf */
-  S.pick=null;S.session=null;save();closeTrain();toast(rec.log.length?(late?`Gespeichert für ${fDs(end)}`:msg?"Gespeichert":"Training gespeichert")+(msg?" · "+msg:""):"Nichts zu speichern")};
+  S.pick=null;S.session=null;save();closeTrain();toast(rec.log.length?(late?`Gespeichert für ${fDs(day)}`:msg?"Gespeichert":"Training gespeichert")+(msg?" · "+msg:""):"Nichts zu speichern")};
   $("#backS").onclick=()=>{const ss=S.session;ss.phase="work";ss.ei=ss.items.length-1;const lg=ss.log[ss.ei];const i=lg.sets.findIndex(s=>!s.done);ss.si=i<0?lg.sets.length-1:i;if(i<0)lg.sets[ss.si].done=false;save();renderTrain()}}
 function askPause(){confirmSheet("Training unterbrechen?","Dein Fortschritt bleibt erhalten. Du kannst später auf „Weiter trainieren“ tippen. Nur kurz ins Menü? Dann nimm den Pfeil nach unten.","Unterbrechen",()=>{closeTrain()},`<button class="btn ghost block" id="discard">Training verwerfen</button>`,()=>{$("#discard").onclick=()=>{closeSheet();confirmSheet("Wirklich verwerfen?","Alle Sätze dieser Einheit gehen verloren.","Verwerfen",()=>{S.session=null;save();closeTrain()})}})}
 
@@ -3858,7 +3883,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   $("#testSig").onclick=()=>{audio();beep(660,.1);setTimeout(()=>beep(660,.1),400);setTimeout(()=>{beep(990,.45);vib(500)},800)};
   for(const i of document.querySelectorAll("[data-pc]"))i.onchange=()=>{st.plates[i.dataset.pc]=Math.max(0,Math.min(10,parseInt(i.value)||0));save()};
   $("#profForm").onsubmit=e=>{e.preventDefault();const n=$("#profName").value.trim().slice(0,24);if(!n){toast("Bitte einen Namen eingeben");return}S.profile={...(S.profile||{}),name:n};save();toast("Name gespeichert")};
-  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen, laufendes Training und Fortschrittsfotos werden gelöscht.","Alles löschen",()=>{const sv=kpSv(S);try{localStorage.removeItem(KEY);badDrop()}catch(e){}kpDrop();try{phWipe()}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;delete S.coach;/* COACH-HAKEN */if(sv)S.sv=sv;save();kpFlush();go("home");openOnboarding()})}
+  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen, laufendes Training und Fortschrittsfotos werden gelöscht.","Alles löschen",()=>{const sv=kpSv(S)+KP.jump;try{localStorage.removeItem(KEY);badDrop()}catch(e){}kpDrop();try{phWipe()}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;delete S.coach;/* COACH-HAKEN */kpClean(S);if(kpNat()){S.sv=sv;S.svx=sv+1;S.svd=1}save();kpFlush();go("home");openOnboarding()})}
 
 function userName(){return(S.profile&&S.profile.name)||"Sportler"}
 function openOnboarding(){let kg=S.body&&S.body.length?S.body[S.body.length-1].kg:75;let goal=S.settings.goal||3;let fig=S.settings.fig||"mix";
@@ -4215,7 +4240,7 @@ function renderWEd(sel,wd){const el=$("#wEd");if(!el)return;const rows=WGEAR.fil
   for(const b of el.querySelectorAll("[data-wadd]"))b.onclick=()=>addW(b.dataset.wadd);
   for(const i of el.querySelectorAll("input[id^=wIn-]"))i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addW(i.id.slice(4))}}}
 /* ---- backup: whole localStorage state as homegym-backup.json ---- */
-function backupText(){save();let st=null;if(!SAVE_FAIL)try{const raw=localStorage.getItem(KEY);st=raw?JSON.parse(raw):null}catch(e){}if(!st)st=JSON.parse(JSON.stringify(S));delete st.sv;/* 3.34: gehört zum Gerät *//* 3.25 C4: nach Speicherfehler der aktuelle Stand aus dem Arbeitsspeicher */
+function backupText(){save();let st=null;if(!SAVE_FAIL)try{const raw=localStorage.getItem(KEY);st=raw?JSON.parse(raw):null}catch(e){}if(!st)st=JSON.parse(JSON.stringify(S));kpClean(st);/* 3.25 C4: nach Speicherfehler der aktuelle Stand aus dem Arbeitsspeicher */
   return JSON.stringify({app:"homegym",kind:"backup",v:BK_VER,appVer:APP_VER,key:KEY,created:new Date().toISOString(),by:"Homegym @ Joschy",state:st})}
 function validSession(ss){const int=(v,min)=>typeof v==="number"&&Number.isInteger(v)&&v>=min;const num=v=>typeof v==="number"&&isFinite(v);
   if(!ss||typeof ss!=="object"||Array.isArray(ss))return false;const it=ss.items,lg=ss.log;
@@ -4266,7 +4291,7 @@ function exportBackup(){const t=backupText();const A=natBk();
   if(A){try{A.saveBackup(t,bkName());toast("Backup wird gespeichert …");return}catch(e){hgErr("Backup speichern",e)}}
   try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="homegym-backup.json";document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Backup gespeichert: homegym-backup.json");bkMark()}catch(e){toast("Backup fehlgeschlagen")}}
-window.hgBackupSaved=function(ok,where){toast(window.__badSave?(ok?"Gespeichert: "+where:"Speichern fehlgeschlagen"):ok?"Backup gespeichert: "+where:"Backup fehlgeschlagen"+(where?": "+where:""));if(ok&&!window.__badSave)bkMark();window.__badSave=false};
+window.hgBackupSaved=function(ok,where){toast(window.__badSave?(ok?"Gespeichert: "+where:"Speichern fehlgeschlagen"):ok?"Backup gespeichert: "+where:"Backup fehlgeschlagen"+(where?": "+where:""));if(ok&&!window.__badSave)bkMark();if(window.__badSave)window.__badSave--};
 window.hgBackupLoaded=function(text,err){if(err){toast(String(err));return}if(text==null){toast("Keine Datei gewählt");return}importBackupText(String(text))};
 function importBackup(){const A=natBk();if(A){try{A.openBackup();return}catch(e){hgErr("Backup öffnen",e)}}const inp=$("#bkFile");if(inp){inp.value="";inp.click()}}
 function importBackupText(t){let r;try{r=parseBackup(t)}catch(e){openSheet(`<h2 style="font-size:26px">Backup ungültig</h2><p class="muted" style="margin:0" id="bkErr">${esc(typeof e==="string"?e:"Die Datei konnte nicht gelesen werden.")}</p><button class="btn block" data-close>OK</button>`);return}
@@ -4284,12 +4309,14 @@ function openBackup(){openSheet(`<div class="row between"><h2 style="font-size:2
   <p class="muted" style="font-size:12px;margin:0">Stand jetzt: ${S.history.length} Einheiten · ${S.body.length} Gewichtseinträge</p>${badRaw()?badCard(true):""}`);badBind();
   $("#bkExport").onclick=exportBackup;$("#bkImport").onclick=importBackup;bindBkFile()}
 /* 3.34: Kopie unlesbarer Daten anbieten (Rohtext als Datei, damit nichts verloren ist) */
-function badCard(del){return`<div class="card" id="badBox" role="alert" style="gap:8px"><div class="label">Daten waren nicht lesbar</div><span class="muted" style="font-size:13px">Die App konnte ${del?"einen gespeicherten Stand oder einzelne Einträge":"deine gespeicherten Daten"} nicht lesen. Eine Kopie ist noch da. Sichere sie als Datei und hol deine Daten dann aus dem letzten Backup zurück.</span>
+function badCard(del){return`<div class="card" id="badBox" role="alert" style="gap:8px"><div class="label">${del?"Kopie älterer Daten":"Daten waren nicht lesbar"}</div><span class="muted" style="font-size:13px">${del?"Die App hat Daten aufgehoben, die sie nicht lesen konnte oder beim Start nicht verwendet hat. Fehlt dir nichts, kannst du die Kopie löschen.":"Die App konnte deine gespeicherten Daten nicht lesen. Eine Kopie ist noch da. Sichere sie als Datei und hol deine Daten dann aus dem letzten Backup zurück."}</span>
    <button type="button" class="btn block" id="badSave">Rohdaten sichern</button>${del?`<button type="button" class="btn small ghost" id="badDel">Kopie löschen</button>`:`<button type="button" class="btn primary block" id="badBk">Backup wiederherstellen</button>`}</div>`}
-function badBind(){const s=$("#badSave"),d=$("#badDel"),k=$("#badBk");if(k)k.onclick=importBackup;if(s)s.onclick=()=>{const t=badRaw(),n="homegym-rohdaten-"+todayKey()+".txt";const A=window.Android;
-    if(A&&typeof A.saveFile==="function"){try{window.__badSave=true;A.saveFile(t,n,"text/plain");return}catch(e){window.__badSave=false;hgErr("Rohdaten sichern",e)}}
-    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Gespeichert: "+n)};
-  if(d)d.onclick=()=>confirmSheet("Kopie löschen?","Der unlesbare alte Stand wird entfernt. Deine jetzigen Daten bleiben.","Löschen",()=>{badDrop();toast("Kopie gelöscht")})}
+function badBind(){const s=$("#badSave"),d=$("#badDel"),k=$("#badBk");if(k)k.onclick=importBackup;if(s)s.onclick=()=>{const A=window.Android,nat=A&&typeof A.saveFile==="function";let last="";
+    for(const k of badKeys()){const t=localStorage.getItem(k),n="homegym-rohdaten-"+todayKey()+"-"+k.slice(KEY.length+1)+".txt";last=n;
+      if(nat)try{window.__badSave=(window.__badSave||0)+1;A.saveFile(t,n,"text/plain");continue}catch(e){window.__badSave--;hgErr("Rohdaten sichern",e)}
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+    if(!nat&&last)toast("Gespeichert: "+last)};
+  if(d)d.onclick=()=>confirmSheet("Kopie löschen?","Die aufgehobenen alten Daten werden entfernt. Deine jetzigen Daten bleiben.","Löschen",()=>{badDrop();toast("Kopie gelöscht")})}
 function bindBkFile(){$("#bkFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>30e6){toast("Die Datei ist zu groß");return}
     const rd=new FileReader();rd.onload=()=>importBackupText(String(rd.result||""));rd.onerror=()=>toast("Datei konnte nicht gelesen werden");rd.readAsText(f)}}
 /* ================= 3.2 · MEHR ÜBUNGEN OHNE GERÄTE (@ Joschy) =================
@@ -10704,7 +10731,7 @@ function hkBoot(){let ch=false;if(S.hk!=null){const n=hkNorm(S.hk);if(JSON.strin
 
 /* ================= BOOT ================= */
 /* 3.34 (@ Joschy): Ein einzelner kaputter Eintrag darf den Start nicht aufhalten. Gleiche Regel wie beim Einlesen eines Backups (parseBackup); ist alles heil, ändert sich nichts.
-   Die herausgenommenen Teile bleiben als homegym.v1.teile erhalten (Blatt „Backup“ → Rohdaten sichern). */
+   Der ganze Stand davor bleibt als homegym.v1.teile erhalten (Blatt „Backup“ → Rohdaten sichern). */
 function healState(st){const ob=v=>!!v&&typeof v==="object"&&!Array.isArray(v),out=[];
   const lOk=l=>ob(l)&&!!EX[l.ex]&&Array.isArray(l.sets),sOk=l=>l.sets.every(ob);
   if(!Array.isArray(st.history)){out.push(["history",st.history]);st.history=[]}
@@ -10714,7 +10741,8 @@ function healState(st){const ob=v=>!!v&&typeof v==="object"&&!Array.isArray(v),o
   const ss=st.session;if(ss!=null){const old=ob(ss)&&!Array.isArray(ss.items);/* sehr altes laufendes Training: wird gleich umgestellt */
     if(!ob(ss)||(!old&&!(Array.isArray(ss.log)&&ss.items.length&&ss.items.length===ss.log.length&&ss.items.every(x=>ob(x)&&EX[x.ex])&&ss.log.every(l=>lOk(l)&&sOk(l))&&ss.ei>=0&&ss.ei<ss.items.length))){out.push(["session",ss]);st.session=null}}
   return out}
-{const out=healState(S);if(out.length){hgErr("Kaputte Einträge entfernt",out.length);try{localStorage.setItem(BADK[1],JSON.stringify(out).slice(0,4e5))}catch(e){hgErr("Kaputte Einträge aufheben",e)}save()}}
+{const was=JSON.stringify(S),out=healState(S);if(out.length){/* zuerst den ganzen Stand aufheben, nur ohne Platz die entfernten Teile */hgErr("Kaputte Einträge entfernt",out.length);const put=t=>{try{return badPut(".teile",t)}catch(e){return false}};
+  if(!put(was)&&!put(JSON.stringify(out))&&!put(JSON.stringify(out).slice(0,4e5)))hgErr("Kaputte Einträge aufheben","kein Platz");save()}}
 motion319();bench330();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
 {const e=exNorm(S.extras);if(JSON.stringify(e)!==JSON.stringify(S.extras)){S.extras=e;save()}}/* 3.5 Extras (idempotent) */
@@ -10732,7 +10760,7 @@ plusBoot();/* 3.28: S.plus (Kraftziele, Kalender, leichte Woche bei Bedarf; idem
 linkBoot();/* LINK (src/link.js): Auto-Backup, Schlaf/Puls vom Band, Live-Puls */
 coachBoot();/* COACH-HAKEN: S.coach (Rückblick, Maßnahmen, Hänge-Ziel; idempotent, fehlt = nichts aktiv) */
 ztBoot();hkBoot();/* 3.33: Zeitwahl, tägliche Häkchen */
-if(kpNat()&&kpNr()<Math.max(1,kpSv(S)))save();/* 3.34: Spiegeldatei fehlt oder ist älter (erster Start nach dem Update) */
+if(kpNat()&&!(kpNr()>=Math.max(1,kpSv(S))))save();/* 3.34: Spiegeldatei fehlt oder ist älter (erster Start nach dem Update) */
 applyTheme(curTheme());
 go("home");
 if(!(S.profile&&S.profile.name))openOnboarding();

@@ -4,6 +4,7 @@
 # 2) unlesbarer Stand (klein und groß) bleibt als Kopie, Hinweis, Rohdaten sichern; Einspielen löscht nie zuerst
 # 3) kaputte Einträge halten den Start nicht auf, heile Stände bleiben unverändert; Notbildschirm
 # 4) 1000 Tage Checks/Häkchen bleiben  5) spät gespeichert, Uhr zurück, Stopp doppelt  6) Name des Backups
+# 7) zwei Stände, die sich widersprechen: nie gewinnt der leere oder deutlich ärmere, außer mit Absicht; Lesefehler, Kopien
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
@@ -20,7 +21,9 @@ def chk(c,msg):
 # Attrappe: die „Datei“ liegt in sessionStorage (überlebt Neuladen, unabhängig von localStorage). __keepBad = Prüfsumme falsch, __keepErr = jede Funktion wirft
 BASE="""window.__log=[];window.Android={trainingState:()=>{},isVisible:()=>true,restEnd:()=>'0',wasPlayed:()=>false,setVolKey:()=>{},setSystemBars:()=>{},exit:()=>{},
  saveBackup:(t,n)=>{__log.push(['bk',n,t])},saveFile:(t,n)=>{__log.push(['file',n,t]);setTimeout(()=>hgBackupSaved(true,'Downloads/'+n),5)},openBackup:()=>{__log.push(['open'])}};"""
-KEEP="""(()=>{const F='__keep',s=sessionStorage,e=()=>{if(s.getItem('__keepErr'))throw new Error('klemmt')};Object.assign(window.Android,{
+# __lsErr = so viele Lesefehler von localStorage beim Start (das kleine Skript für das Design liest zuerst)
+LSERR="""(()=>{const g=Storage.prototype.getItem,s=sessionStorage;let n=+(g.call(s,'__lsErr')||0);Storage.prototype.getItem=function(k){if(this===localStorage&&k==='homegym.v1'&&n>0){n--;throw new DOMException('weg','UnknownError')}return g.call(this,k)};window.__lsOk=()=>{n=0}})();"""
+KEEP="""(()=>{const F='__keep',s=sessionStorage,e=()=>{if(s.getItem('__keepErr'))throw new Error('klemmt');if(s.getItem('__keepErr1')){s.removeItem('__keepErr1');throw new Error('klemmt einmal')}};Object.assign(window.Android,{
  keep:(t,n)=>{e();__log.push(['keep',+n]);s.setItem(F,JSON.stringify({t,n:+n}))},keepNr:()=>{e();const f=JSON.parse(s.getItem(F)||'null');return String(f?f.n:-1)},
  keepText:()=>{e();const f=JSON.parse(s.getItem(F)||'null');return f&&!s.getItem('__keepBad')?f.t:''},keepFlush:()=>{e();__log.push(['flush']);return true},keepDrop:()=>{e();__log.push(['drop']);s.removeItem(F);return true}})})();"""
 def java():
@@ -51,7 +54,7 @@ async def main():
         await q.reload();await q.wait_for_timeout(300)
     async def put(q,ls,keep=None,nr=None,**f):
         """localStorage und „Datei“ setzen, neu starten"""
-        await q.evaluate("""([ls,k,n,f])=>{window.__hgLock=true;if(window.KP!==undefined||typeof kpDrop==='function')try{clearTimeout(KP.q);KP.t=null}catch(e){}localStorage.clear();sessionStorage.clear();if(ls!=null)localStorage.setItem('homegym.v1',ls);if(k!=null)sessionStorage.setItem('__keep',JSON.stringify({t:k,n}));for(const x in f)sessionStorage.setItem(x,'1')}""",[ls,keep,nr,f]);await re_(q)
+        await q.evaluate("""([ls,k,n,f])=>{window.__hgLock=true;if(window.KP!==undefined||typeof kpDrop==='function')try{clearTimeout(KP.q);KP.t=null}catch(e){}localStorage.clear();sessionStorage.clear();if(ls!=null)localStorage.setItem('homegym.v1',ls);if(k!=null)sessionStorage.setItem('__keep',JSON.stringify({t:k,n}));for(const x in f)sessionStorage.setItem(x,String(f[x]))}""",[ls,keep,nr,f]);await re_(q)
     N="()=>({n:S.history.length,sv:S.sv,ls:(JSON.parse(localStorage.getItem('homegym.v1')||'{}').history||[]).length,k:(()=>{try{const f=JSON.parse(sessionStorage.getItem('__keep')||'null');return f?[f.n,JSON.parse(f.t).history.length]:null}catch(e){return null}})(),onb:!$('#onb').hidden})"
     q=await page();st=await q.evaluate(DATA,{'days':40});J=lambda s:json.dumps(s,ensure_ascii=False,separators=(',',':'))
     def mk(n,sv=None):
@@ -145,7 +148,51 @@ async def main():
     async def teil6():
         q=await page(BASE)
         await q.evaluate("exportBackup()");r=await q.evaluate("__log.filter(x=>x[0]==='bk').at(-1)[1]");chk(re.fullmatch(r'homegym-backup-\d{4}-\d\d-\d\d_\d{4}\.json',r),f'Backup von Hand mit Tag und Uhrzeit: {r}')
-    for f in(teil1,teil2,teil3,teil4,teil5,teil6):
+    # ---------- 7) Zwei Stände, die sich widersprechen (Abnahme M1–M4) ----------
+    async def teil7():
+        q=await page(BASE+KEEP+LSERR);ALT="[1,2,3].map(i=>localStorage.getItem('homegym.v1.alt'+(i>1?i:''))).filter(Boolean).map(t=>JSON.parse(t).history.length)"
+        leer=lambda sv,**k:J({'settings':{},'history':[],'next':0,'session':None,'body':[],'sv':sv,**k})
+        await put(q,mk(5),None,None,__lsErr=99);r=await q.evaluate("()=>{const n=document.getElementById('hgNot'),t=n&&n.innerText;__lsOk();return[!!n,t,JSON.parse(localStorage.getItem('homegym.v1')).history.length,sessionStorage.getItem('__keep'),__log.filter(x=>x[0]==='keep').length]}")
+        chk(r[0] and 'Neu versuchen' in r[1] and 'nicht lesbar' in r[1] and r[2:]==[5,None,0],f'localStorage nicht lesbar: Notbildschirm, kein leerer Stand gespeichert oder gespiegelt {r[2:]}')
+        await q.evaluate("sessionStorage.removeItem('__lsErr')")
+        async with q.expect_navigation():await q.evaluate("document.getElementById('hgNotTry')?document.getElementById('hgNotTry').click():location.reload()")
+        await q.wait_for_timeout(300);r=await q.evaluate(N);chk(r['n']==5 and r['k'] and r['k'][1]==5,f'„Neu versuchen“: alle Daten da {r}')
+        await put(q,mk(5),None,None,__lsErr=3);await q.evaluate("__lsOk()");r=await q.evaluate(N);chk(r['n']==5 and r['ls']==5,f'kurzer Lesefehler: zweiter Versuch klappt {r}')
+        await put(q,mk(5),leer(7),7);r=await q.evaluate(N);chk(r['n']==5 and r['ls']==5 and r['k'][1]==5 and r['sv']>7,f'M1: leere Datei verdrängt keine Daten von 3.33 {r}')
+        await put(q,mk(10),mk(5,20),20);r=await q.evaluate(N);chk(r['n']==10 and await q.evaluate(ALT)==[5],f'Stand ohne Nummer mit mehr Einheiten gewinnt, der andere bleibt als Kopie {r}')
+        await put(q,mk(5),mk(8,20),20);r=await q.evaluate(N);chk(r['n']==8,'Stand ohne Nummer mit weniger Einheiten: Datei gilt')
+        await put(q,mk(9,30),leer(40),40);r=await q.evaluate(N);chk(r['n']==9 and r['k'][1]==9 and r['sv']>40,f'leere Datei mit höherer Nummer verliert {r}')
+        await put(q,leer(40),mk(9,30),30);r=await q.evaluate(N);chk(r['n']==9 and r['ls']==9 and r['sv']>40,f'leeres localStorage mit höherer Nummer verliert {r}')
+        await put(q,mk(9,30),mk(3,40),40);r=await q.evaluate(N);r2=await q.evaluate(ALT);await re_(q);chk(r['n']==9 and r2==[3] and await q.evaluate(ALT)==[3],f'deutlich ärmer (3 statt 9) verliert, bleibt genau einmal als Kopie {r} {r2}')
+        bad=[]
+        for nm,f in(('Morgen-Checks',lambda s:s['daily']['days'].clear()),('Körpergewicht',lambda s:s.update(body=[])),('Yoga',lambda s:s.update(yoga={'log':[]})),('Kampf',lambda s:s.update(fight={'v':1,'log':[]}))):
+            v=json.loads(mk(9,30));v['yoga']={'start':None,'done':{},'log':[{'date':f'2026-0{i}-01T10:00:00.000Z','kind':'quick','dur':300,'n':5} for i in range(1,7)]};v['fight']={'v':1,'high':False,'day':5,'log':[{'date':f'2026-0{i}-02T10:00:00.000Z','dur':900,'focus':'mix','stage':1,'quick':True,'partner':False,'rounds':3,'n':5,'of':5} for i in range(1,7)]}
+            a=J(v);f(v);v['sv']=40;c="[Object.keys(S.daily.days).length,S.body.length,S.yoga.log.length,S.fight.log.length]"
+            await put(q,a,J(v),40);x=await q.evaluate(c);
+            if min(x)<4:bad.append((nm,x))
+        chk(not bad,f'auch fehlende Morgen-Checks, Gewichte, Yoga oder Kampf-Einheiten zählen als ärmer {bad}')
+        await put(q,mk(9,10),mk(8,12),12);r=await q.evaluate(N);chk(r['n']==8 and await q.evaluate(ALT)==[],f'einzelne gelöschte Einheit: neuerer Stand gilt, keine Kopie {r}')
+        # Absicht: löschen und kleineres Backup, jeweils gleich danach abgeschossen, auch wenn localStorage noch von 3.33 ist
+        for alt in(mk(9,30),mk(9)):
+            await put(q,alt);await q.evaluate("()=>{go('set');$('#reset').click();$('#cOk').click()}");await q.wait_for_timeout(40);k=json.loads(await q.evaluate("sessionStorage.getItem('__keep')") or '{"t":null,"n":null}');await put(q,alt,k['t'],k['n']);r=await q.evaluate(N);chk(r['n']==0 and r['onb'] and await q.evaluate("badKeys().length")==0,f'„Alles löschen“ und Abschuss: bleibt gelöscht, auch keine Kopie {r}')
+            await put(q,alt)
+            async with q.expect_navigation():await q.evaluate("t=>applyBackup(parseBackup(t).st)",bk)
+            await q.wait_for_timeout(250);k=json.loads(await q.evaluate("sessionStorage.getItem('__keep')") or '{"t":null,"n":null}');await put(q,alt,k['t'],k['n']);r=await q.evaluate(N);chk(r['n']==3 and await q.evaluate(ALT)==[9],f'kleineres Backup eingespielt und Abschuss: Backup gilt, alter Stand als Kopie {r}')
+        await put(q,mk(9,30));r=await q.evaluate("()=>{const s=JSON.parse(backupText()).state;return Object.keys(s).filter(k=>/^sv/.test(k))}");chk(r==[],'Nummern stehen nie im Backup')
+        # Datei klemmt nur beim Start
+        await put(q,None,mk(9,30),30,__keepErr1=1);r=await q.evaluate(N);await q.evaluate("save()");await q.wait_for_timeout(30);r2=await q.evaluate(N);await re_(q);r3=await q.evaluate(N);chk(r2['k']==[30,9] and r3['n']==9,f'Datei klemmt beim Start, localStorage leer: Datei wird nicht überschrieben, nächster Start hat alles {r3}')
+        await put(q,mk(9,30),mk(8,25),25,__keepErr1=1);await q.evaluate("S.body.push({d:'2020-01-01',kg:70});save()");await re_(q);r=await q.evaluate(N);chk(r['n']==9 and await q.evaluate("S.body.some(x=>x.d==='2020-01-01')") and r['k'][1]==9,'Datei klemmt beim Start: Arbeit dieser Sitzung bleibt, danach wieder gespiegelt')
+        # M2
+        v=json.loads(mk(5));v['history']+=[{'date':'2026-01-01T10:00:00.000Z','x':'k'*600} for _ in range(1200)];await put(q,J(v))
+        r=await q.evaluate("()=>{const t=localStorage.getItem('homegym.v1.teile');let n=-1;try{n=JSON.parse(t).history.length}catch(e){}return[S.history.length,n]}");chk(r==[5,1205],f'M2: vor dem Entfernen bleibt der ganze Stand als Kopie {r}')
+        r=await q.evaluate("async()=>{const a=localStorage.getItem('homegym.v1.teile');S.history.push(null);localStorage.setItem(KEY,JSON.stringify(S));return a.length}");await q.evaluate("window.__hgLock=true;sessionStorage.removeItem('__keep')");await re_(q);r2=await q.evaluate("[localStorage.getItem('homegym.v1.teile').length,!!localStorage.getItem('homegym.v1.teile2')]");chk(r2==[r,True],f'M2: zweite Kopie überschreibt die erste nicht {r2}')
+        r=await q.evaluate("async()=>{openBackup();__log.length=0;const b=S.bkLast;$('#badSave').click();await new Promise(r=>setTimeout(r,60));return[__log.filter(x=>x[0]==='file').length,S.bkLast===b]}");chk(r==[2,True],f'Rohdaten sichern: jede Kopie eine Datei, zählt nicht als Backup {r}')
+        # M3
+        T=mk(5)[:-40];await put(q,T);v=json.loads(mk(7));v['pad']='x'*5300000;r=await q.evaluate("s=>{applyBackup(s);return[localStorage.getItem('homegym.v1.defekt'),$('#toast').innerText.length>0]}",v);chk(r[0]==T,'M3: Einspielen scheitert am Platz, die Kopie unlesbarer Daten ist noch da')
+        # M4
+        z=await page(BASE,'2026-12-22T23:20:00+01:00');await put(z,mk(9));await z.evaluate("startSession('A');S.session.phase='work';S.session.wu=null;save();renderTrain()");await z.clock.fast_forward(37*60000);await z.evaluate("$('#doneSet').click();$('#rs').click();S.session.phase='done';save();renderTrain()");await z.clock.fast_forward(8*3600000);await z.evaluate("$('#saveS').click()")
+        r=await z.evaluate("()=>{const h=S.history.at(-1);return[dkey(h.date),h.dur,$('#toast').innerText]}");chk(r[0]=='2026-12-22' and 2500<=r[1]<=2560 and '22' in r[2],f'M4: letzter Satz 23:57 zählt zu diesem Tag, Dauer mit 5 min Zuschlag {r}')
+    for f in(teil1,teil2,teil3,teil4,teil5,teil6,teil7):
         try:await f()
         except Exception as e:chk(False,f'{f.__name__} abgebrochen: {str(e)[:160]}')
     await b.close()
