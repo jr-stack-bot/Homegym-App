@@ -864,8 +864,8 @@ function lastFor(ex){for(let i=S.history.length-1;i>=0;i--){const h=S.history[i]
 function suggest(item){const r=suggestBase(item);const wk=curWeek();
   if(dlAuto(wk)&&!S.settings.deload&&!item.fin&&b4own(item.ex))return{...r,own4:true,why:`<b>Noch keine normale Einheit:</b> diese Übung kam bisher nur in leichten Wochen vor (Plan bis 3.26: nur in Block 4) – normales Gewicht mit Steigerung, damit sie vorankommt. Die übrigen Übungen sind diese Woche leicht.${r.why?" "+r.why:""}`};/* 3.25 C1 */
   if(dlOn(wk)&&(r.w>0||r.dr)){const e=EX[item.ex];const base=r.last&&r.w>0?Math.max(...r.last.map(s=>+s.w||0))||r.w:r.w;/* 3.24: 60 % vom letzten normalen Arbeitsgewicht, nicht vom gesteigerten */
-  const dw=r.w>0?Math.max(e.type==="bar"?(+S.settings.bar||20):0,wNear(item.ex,base*.6)):r.w;const p=S.prog&&S.prog.dlLeft;const man=!!S.settings.deload;
-  return{...r,w:dw,dr:0,up:false,mode:"deload",why:man?`<b>Entlastung:</b> etwa 60 % vom Gewicht, sauber und locker.${p>0?` Noch ${p} Einheit${p>1?"en":""}, dann geht's normal weiter.`:""}`:`<b>Leichte Woche (60 %):</b> etwa 60 % vom letzten Arbeitsgewicht, sauber und locker. Zählt nicht als Rückschritt, danach geht's mit Block 1 weiter.`}}return r}
+  const dw=r.w>0?Math.max(e.type==="bar"?(+S.settings.bar||20):0,wNear(item.ex,base*.6)):r.w;const p=S.prog&&S.prog.dlLeft;const man=!!S.settings.deload;const bar0=e.type==="bar"&&r.w>0&&base*.6<(+S.settings.bar||20)-1e-9&&dw<=(+S.settings.bar||20)+1e-9;/* 3.32: leichter als die Stange geht nicht */
+  return{...r,w:dw,dr:0,up:false,mode:"deload",why:man?`<b>Entlastung:</b> ${bar0?"so leicht wie möglich, nur die Stange":"etwa 60 % vom Gewicht"}, sauber und locker.${p>0?` Noch ${p} Einheit${p>1?"en":""}, dann geht's normal weiter.`:""}`:`<b>Leichte Woche${bar0?":</b> so leicht wie möglich, nur die Stange":" (60 %):</b> etwa 60 % vom letzten Arbeitsgewicht"}, sauber und locker. Zählt nicht als Rückschritt, danach geht's mit Block 1 weiter.`}}return r}
 function lastLine(it){const l=lastFor(it.ex);if(!l)return"";const e=EX[it.ex];const d=new Date(l.h.date);
   return`<div class="muted" style="font-size:13px">Letztes Mal (${d.toLocaleDateString("de-DE",{day:"numeric",month:"short"})}): <span class="num" style="font-size:12.5px;color:var(--fg)">${l.l.sets.filter(x=>x.done).map(x=>(+x.w?fmtKg(x.w)+"×":"")+x.r+(e.type==="time"?"s":"")).join(" · ")}</span></div>`}
 /* 3.0 · smarter double progression: last result + effort ("easy"/"ok"/"hard", asked after the last set of every exercise).
@@ -3333,6 +3333,8 @@ function mgBandCard(){const W=mgBandWeeks(null,null,2);const cur=W[1],prev=W[0];
 function rmSeries(k){const out=[];for(const s of stats().ses){const v=s.rm[k];if(v!=null)out.push({t:s.t,v,i:s.i})}return out}
 function rmCounts(){const n={};for(const s of stats().ses)for(const k in s.rm)n[k]=(n[k]||0)+1;return n}
 /* Veränderung 4 Wochen: bester Wert der letzten 28 Tage gegenüber dem besten Wert der 28 Tage davor (fehlt der, der letzte ältere Wert) */
+/* 3.32: nur die Kurve lässt leichte Einheiten weg (sonst stürzt sie in jeder leichten Woche ab); Bestwert, Zuletzt und 4 Wochen bleiben wie bisher */
+function rmCurve(I){const p=I.pts.filter(x=>{const h=S.history[x.i];return x===I.best||!(h&&(h.deload||h.lite))});return p.length>1?p:I.pts}
 function rmInfo(k){const pts=rmSeries(k);if(!pts.length)return null;let b=pts[0];for(const p of pts)if(p.v>b.v+1e-9)b=p;const now=Date.now(),a=now-28*DAYMS,a2=now-56*DAYMS;
   const mx=(lo,hi)=>{let m=null;for(const p of pts)if(p.t>=lo&&p.t<hi&&(m==null||p.v>m))m=p.v;return m};const cur=mx(a,Infinity);let prev=mx(a2,a);
   if(prev==null){const old=pts.filter(p=>p.t<a);if(old.length)prev=old[old.length-1].v}
@@ -3371,7 +3373,7 @@ function renderHist(){if(!HSUBS.some(s=>s[0]===HSUB))HSUB="kraft";
   renderHsub()}
 function renderHsub(){const el=$("#hsub");if(!el)return;const V={kraft:[kraftView,bindKraft],muskeln:[mgView,null],kalender:[calView,bindCal],koerper:[bodyView,bindBodyView],bericht:[repView,bindRep],alltag:[alltagView,bindAlltag]}[HSUB];
   el.innerHTML=V[0]();if(V[1])V[1]();histRedraw()}
-function histRedraw(){if(TAB!=="hist")return;if($("#chart"))drawChart();const rc=$("#rmChart");if(rc&&rmEx){const I=rmInfo(rmEx);if(I)tChart(rc,I.pts,{best:I.best,pad:1})}
+function histRedraw(){if(TAB!=="hist")return;if($("#chart"))drawChart();const rc=$("#rmChart");if(rc&&rmEx){const I=rmInfo(rmEx);if(I)tChart(rc,rmCurve(I),{best:I.best,pad:1})}
   const bc=$("#bodyChart");if(bc)tChart(bc,bodyList().map(b=>({t:dT(b.d),v:+b.kg})),{pad:.5});const wc=$("#wChart");if(wc)wChart(wc);
   const mc=$("#measChart");if(mc)tChart(mc,meas().filter(x=>x[measK]!=null).map(x=>({t:dT(x.d),v:x[measK]})),{pad:.5})}
 function emptyCard(t,id){return`<div class="empty"${id?` id="${id}"`:""}>${t}</div>`}
@@ -3393,7 +3395,7 @@ function kraftView(){const H=S.history;const n=rmCounts();const ks=Object.keys(n
     <select id="rmSel" aria-label="Übung wählen">${mains.length?`<optgroup label="Hauptübungen">${mains.map(opt).join("")}</optgroup>`:""}${others.length?`<optgroup label="Weitere Übungen">${others.map(opt).join("")}</optgroup>`:""}</select>
     <div class="kpis"><div><span class="num" id="rmBest">${f1(I.best.v)}<small> kg</small></span><span class="kl">Bestwert · ${fDs(I.best.t)}</span></div><div><span class="num" id="rmLast">${f1(I.last.v)}<small> kg</small></span><span class="kl">Zuletzt · ${fDs(I.last.t)}</span></div><div><span class="num" id="rmD4">${I.d4==null?"–":fSign(I.d4)}${I.d4==null?"":"<small> kg</small>"}</span><span class="kl">Letzte 4 Wochen</span></div></div>
     <canvas id="rmChart" class="tchart" aria-label="Geschätzte Maximalkraft über die Zeit"></canvas>
-    <div class="muted fine">Geschätztes 1RM nach Epley: Gewicht × (1 + Wdh. ÷ 30), nur Sätze mit 1–12 Wiederholungen. Ein Richtwert, kein Maximaltest. Der Ring markiert den Bestwert; „Letzte 4 Wochen“ vergleicht den besten Wert der letzten 4 Wochen mit den 4 Wochen davor.</div></div>`}
+    <div class="muted fine">Geschätztes 1RM nach Epley: Gewicht × (1 + Wdh. ÷ 30), nur Sätze mit 1–12 Wiederholungen. Ein Richtwert, kein Maximaltest. Leichte Einheiten fehlen in der Kurve, „Zuletzt“ zählt sie mit. Der Ring markiert den Bestwert; „Letzte 4 Wochen“ vergleicht den besten Wert der letzten 4 Wochen mit den 4 Wochen davor.</div></div>`}
   const used=new Set();for(const h of H)if(hOk(h))for(const l of h.log)if(l)used.add(l.ex);const exWith=Object.keys(EX).filter(k=>(EX[k].type==="bw"||EX[k].type==="band")&&used.has(k));
   if(!chartEx||!exWith.includes(chartEx))chartEx=exWith.includes("pullup")?"pullup":exWith[0]||null;
   const rev=H.map((h,i)=>[h,i]).filter(([h])=>hOk(h)).sort((a,b)=>new Date(b[0].date)-new Date(a[0].date)||b[1]-a[1]);/* neueste zuerst, auch bei unsortiert gespeicherten Alt-Einträgen */const shown=histAll?rev:rev.slice(0,20);
@@ -3858,7 +3860,20 @@ const WGEAR=[["db","Kurzhanteln","Gewicht je Hantel. Leer = verstellbar, jedes G
 function wDefaults(id){const g=WGEAR.find(x=>x[0]===id);return g?g[3].slice():[]}
 function gearW(id){const W=S.profile&&S.profile.weights;const l=W&&Array.isArray(W[id])?W[id]:wDefaults(id);return l.length?l:null}
 function wGearOf(k){const e=EX[k];if(!e)return null;const n=(NEEDS[k]||[]).flat();if(n.includes("kb"))return"kb";if(e.type==="band")return"band";if(e.type==="db"&&n.includes("db"))return"db";return null}
-function wList(k){const g=wGearOf(k);return g&&hasGear(g)?gearW(g):null}
+/* 3.32: Frontheben und Svend Press mit einer Hantelscheibe: nur Scheiben, die in den Einstellungen stehen */
+const PLATE_EX=new Set(["platefront","svend"]);
+function plateList(){const P=S.settings.plates||{};const L=Object.keys(P).filter(k=>+k>0&&+P[k]>0).map(Number).sort((a,b)=>a-b);return L.length?L:null}
+function plateAdvice(item,r,L){const w0=r.w;const w=snapW(L,w0);const top=L[L.length-1];const reps=r.last.map(s=>+s.r||0),mn=Math.min(...reps),hi=item.hi,lo=item.lo;const all=reps.length>=item.sets;const S_=x=>`<b>${fmtKg(x)}-kg-Scheibe</b>`;const mv=Math.abs(w-w0)>1e-9?` (${fmtKg(w0)} kg gibt es nicht als Scheibe)`:"";
+  if(r.mode==="down"){const nw=stepW(L,w,-1);if(nw<w-1e-9)return{...r,w:nw,up:false,why:`<b>Eine Scheibe leichter: ${fmtKg(nw)} kg</b>, ${r.why}`};
+    const rl=repsDown(item);return{...r,w,mode:"hold",up:false,rlo:rl.lo,rhi:rl.hi,rt:rl.lo,why:`Zweimal hart und Ziel verfehlt (${reps.join(" / ")}). Die ${S_(w)} ist deine leichteste und bleibt. Dafür heute <b>${rl.lo}–${rl.hi} Wiederholungen pro Satz</b>, sauber ausführen, dann wieder aufbauen.`}}
+  if(r.mode==="early")return{...r,w,mode:"hold",up:false,rt:hi,why:`Letzte Einheit leicht. Erst die Wiederholungen voll machen: heute <b>${hi} pro Satz</b> mit der ${S_(w)}${mv}, danach kommt die nächste Scheibe.`};
+  if(r.mode==="up"||r.mode==="up2"){
+    if(w>=top-1e-9)return{...r,w:top,mode:"top",up:false,rt:hi,why:`Alle Sätze geschafft. Die ${S_(top)} ist deine schwerste: mach jede Wiederholung langsamer oder halte oben 2 Sekunden.`};
+    const nw=w>w0+1e-9?w:stepW(L,w,1),xr=nw>w&&(nw-w)/w>.2+1e-9?2:0;
+    if(xr&&!(all&&mn>=hi+xr))return{...r,w,mode:"hold",up:false,rt:hi+xr,why:`Alle Sätze mit ${hi} geschafft. Die nächste Scheibe (${fmtKg(nw)} kg) ist ein großer Sprung, deshalb erst mehr Wiederholungen: heute <b>${hi+xr} pro Satz</b> mit der ${S_(w)}${mv}.`};
+    return{...r,w:nw,mode:"up",rt:lo,why:`Alle Sätze geschafft${xr?` (sogar ${hi+xr} Wdh.)`:""}. Heute die <b>nächste Scheibe: ${fmtKg(nw)} kg</b>. Starte mit ${lo} Wiederholungen und bau wieder bis ${hi} auf.`}}
+  return{...r,w,why:r.why+mv}}
+function wList(k){if(PLATE_EX.has(k)){const p=plateList();if(p)return p}const g=wGearOf(k);return g&&hasGear(g)?gearW(g):null}
 function snapW(L,w){let b=L[0];for(const x of L)if(Math.abs(x-w)<Math.abs(b-w)-1e-9)b=x;return b}
 function stepW(L,w,dir){if(dir>0){const n=L.find(x=>x>w+1e-9);return n!=null?n:L[L.length-1]}const p=[...L].reverse().find(x=>x<w-1e-9);return p!=null?p:L[0]}
 function startW(k,sg){const e=EX[k];if(sg&&sg.w!=null)return sg.w;const base=e.type==="bar"?20:e.type==="db"?8:0;const L=wList(k);return L?snapW(L,base||L[0]):base}
@@ -3877,7 +3892,7 @@ function wFloor(k,t){const e=EX[k];const L=wLadder(k);if(!L)return Math.max(0,Ma
 function wNear(k,t){const L=wLadder(k);if(!L)return Math.max(0,Math.round(t*2)/2);return snapW(L,t)}
 function suggestBase(item){const r=suggestRaw(item);if(r.w==null||!r.last)return r;if(r.mode==="rr"){const L=wLadder(item.ex);return{...r,w:L?snapW(L,r.w):r.w}}/* 3.27: schon gerundet, keine Steigerung obendrauf */const e=EX[item.ex];const L=wLadder(item.ex);
   if(e.type==="time")return r;if(!(r.w>0))return bwAdvice(item,r);
-  if(L&&wGearOf(item.ex)==="db")return dbPairAdvice(item,r,L);const w=r.w;
+  if(L&&PLATE_EX.has(item.ex))return plateAdvice(item,r,L);if(L&&wGearOf(item.ex)==="db")return dbPairAdvice(item,r,L);const w=r.w;
   const plus=nw=>`<b>+${fmtKg(nw-w)} kg</b> (${fmtKg(nw)} kg), `;
   if(r.mode==="up"||r.mode==="up2"||r.mode==="early"){const nw=wUp(item.ex,w,r.mode==="up2"?2:1);
     if(nw==null||nw<=w+1e-9){const top=L?snapW(L,w):w;return{...r,w:top,up:false,why:`Alle Sätze geschafft. <b>${fmtKg(top)} kg</b> ist dein schwerstes Gewicht: mach jede Wiederholung langsamer oder halte unten 2 Sekunden.`}}
