@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 D=_SHOTS.rstrip('/')
 srv=subprocess.Popen([sys.executable,'-m','http.server','8777','-d',_OUTDIR],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 U='http://127.0.0.1:8777/index.html?nosplash=1'
-BALLISTIC=['jumpsquat','bearcrawl','beinschere','swimmer',  # 3.2: new explosive/alternating bodyweight moves
+BALLISTIC=['starjump','jumpsquat','bearcrawl','beinschere','swimmer',  # 3.2: new explosive/alternating bodyweight moves  # 3.32: Sternsprünge – die Arme schwingen jetzt mit hoch, also schnell wie andere Sprünge
 'plyopush','highknees','shadowbox','skater','dbsnatch',  # Kraft-Bibliothek +100: explosive/cardio moves
 'mbslam','boxing','run','walk','jj','kbswing','boxjump','climber','jumprope','kbclean','kbpushpress','rowint','bikeint','cross','march','farmer','armcircle','russtwist',
 'dbswing','hangclean','burpee','squatthrust','jumplunge','tuckjump','fastfeet','crossint','inclwalk']  # 3.21: neue explosive Übungen und Ausdauer (wie kbswing/kbclean/jumpsquat/cross/walk)
