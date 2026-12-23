@@ -1,6 +1,6 @@
 /* Homegym 3.28 · @ Joschy – Startbildschirm-Widget: Wasser-Gläser (+1 Glas), Ampel von heute, nächste Einheit.
  *
- * Datenfluss (dokumentiert in /home/claude/v328/STAND.md):
+ * Datenfluss:
  *  - Die Web-App schickt nach jeder Änderung ihren Stand über Bridge.widgetPush(json): Datum, Gläser, Ziel, Ampel, nächste Einheit
  *    und ack = die letzte Widget-Tipp-Nummer, die sie schon in S.daily übernommen hat.
  *  - Ein Tipp auf „+1 Glas“ (WidgetAction, nicht exportiert) legt nur ein Ereignis {s: laufende Nummer, d: Tag, n: 1} in die
