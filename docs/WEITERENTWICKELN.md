@@ -48,7 +48,7 @@ Mein Wunsch: … hier hinschreiben, was anders werden soll …
 
 ## Neue Version installieren
 
-1. **Vorher sichern:** Homegym → Einstellungen → Datensicherung → Backup speichern. Am besten die Datei auch woanders ablegen.
+1. **Vorher sichern:** Homegym → Einstellungen → Datensicherung → Backup erstellen. Am besten die Datei auch woanders ablegen.
 2. Am Handy die [Startseite des Repos](https://github.com/jr-stack-bot/homegym-app) öffnen und **App herunterladen** antippen.
 3. Datei öffnen, falls gefragt „unbekannte Quelle“ erlauben, **Aktualisieren** antippen. Deine Daten bleiben erhalten.
 
@@ -60,7 +60,7 @@ Meldet Android „App nicht installiert“ oder „Paket steht in Konflikt“, w
 
 Alle Versionen liegen im Ordner [`releases/`](../releases/). Android erlaubt aber **keinen Schritt zurück über die installierte App**. Es geht nur so:
 
-1. **Backup speichern** und prüfen, dass die Datei wirklich da ist (Dateimanager), am besten zusätzlich auf einem anderen Gerät.
+1. **Backup erstellen** und prüfen, dass die Datei wirklich da ist (Dateimanager), am besten zusätzlich auf einem anderen Gerät.
 2. **Fortschrittsfotos extra sichern**, zum Beispiel als Bildschirmfoto. Sie sind absichtlich in keinem Backup und beim Deinstallieren **unwiderruflich weg**.
 3. Homegym deinstallieren.
 4. Die alte APK aus `releases/` laden (Datei antippen, dann „Download raw file“) und installieren.
