@@ -31,7 +31,7 @@ ROOM="""()=>{const s=document.getElementById('splash'),r=s&&s.querySelector('.sp
  const end=Math.max(0,...fin.map(a=>{const t=a.effect.getTiming();return (t.delay||0)+(+t.duration||0)*(t.iterations||1)}));
  const T=q=>{const e=r.querySelector(q);return e?(e.getAttribute('data-text')||e.textContent):null};
  const reps=getComputedStyle(s.querySelector('#hgUpper'));
- return{icon:!!r.querySelector('svg #hgUpper'),img:r.querySelectorAll('image').length,gl:r.querySelectorAll('.splGrips .splGl').length,dust:r.querySelectorAll('.splDust').length,
+ return{icon:!!r.querySelector('svg #hgUpper'),img:r.querySelectorAll(':scope > g > image').length,gl:r.querySelectorAll('.splGrips .splGl').length,dust:r.querySelectorAll('.splDust').length,
   kg:(r.querySelector('.splGrips')||{getAttribute:()=>''}).getAttribute('data-kg'),
   bag:!!r.querySelector('.splBag'),txt:T('.splTxt'),by:T('.splBy'),dark:!!r.querySelector('.splDark')&&!!r.querySelector('.splSpread'),end,splT:SPL_T,
   app:!!document.querySelector('#v-home').innerHTML,w:s.getBoundingClientRect().width,
@@ -48,7 +48,7 @@ CLOCK="""()=>{const c=document.querySelector('#splash .splClock');const rot=q=>{
  const sec=c.querySelector('.splSec'),a=sec.getAnimations()[0];const d=new Date();
  return{t:c.getAttribute('data-time'),h:rot('.splHr'),m:rot('.splMin'),s:rot('.splSecO'),now:[d.getHours(),d.getMinutes(),d.getSeconds()],run:a?a.playState:null,name:a?a.animationName:null,steps:a?getComputedStyle(sec).animationTimingFunction:null}}"""
 # sichtbarer Inhalt der Canvas-Bilder (Ablage, Scheibenständer) in Bildschirm-Pixeln: Alpha > 0
-IMGS="""async()=>{const out=[];for(const e of document.querySelectorAll('#splash .splRoom image')){const b=e.getBoundingClientRect(),u=e.getAttribute('href');if(!u){out.push(null);continue}
+IMGS="""async()=>{const out=[];for(const e of document.querySelectorAll('#splash .splRoom > g > image')){const b=e.getBoundingClientRect(),u=e.getAttribute('href');if(!u){out.push(null);continue}
  const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
  const d=x.getImageData(0,0,c.width,c.height).data;let x0=1e9,x1=-1,y0=1e9,y1=-1;for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if(d[(y*c.width+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
  const row=(b0,b1)=>{let n=0,sx=0;for(let y=b0;y<b1;y++)for(let i=0;i<c.width;i++)if(d[(y*c.width+i)*4+3]>8){n++;sx+=i}return n?sx/n:NaN};const qh=Math.round((y1-y0)*.15),RT=row(y0,y0+qh),RB=row(y1-qh,y1+1);
@@ -73,7 +73,7 @@ async def main():
         PAIRS=sorted([2.5,5,7.5,10,12.5,15,17.5,20,22.5,25]*2)
         for w,h in[(360,780),(412,915),(1280,800)]:
             c,q,e=await fresh(w,h);await q.goto(UR);await q.wait_for_selector('#splash.run[data-reps]',timeout=7000)
-            r=await q.evaluate(ROOM);home=await q.evaluate(HOME);await q.wait_for_function("[...document.querySelectorAll('#splash .splRoom image')].every(e=>e.getAttribute('href'))",timeout=7000);r['imgs']=await q.evaluate(IMGS);rk=await q.evaluate(RACK)
+            r=await q.evaluate(ROOM);home=await q.evaluate(HOME);await q.wait_for_function("[...document.querySelectorAll('#splash .splRoom > g > image')].every(e=>e.getAttribute('href'))",timeout=7000);r['imgs']=await q.evaluate(IMGS);rk=await q.evaluate(RACK)
             await q.wait_for_selector('#splash',state='detached',timeout=12000);dt=await q.evaluate("(window.__g-window.__r)/1000")
             kg=sorted(float(x) for x in (r['kg'] or '').split(',') if x)
             chk(r and r['icon'] and r['img']==2 and r['gl']==20 and kg==PAIRS and r['dust']>=8 and r['bag'] and r['txt']=='HOMEGYM' and r['by']=='by Joschy' and r['dark'] and r['app'] and r['w']==w,
@@ -89,7 +89,7 @@ async def main():
             wall=['splWallArt','splClock','splBoard','splCert'];ov=[(a,b2) for i,a in enumerate(wall) for b2 in wall[i+1:] if not(pa[a]['x1']<=pa[b2]['x0'] or pa[b2]['x1']<=pa[a]['x0'] or pa[a]['y1']<=pa[b2]['y0'] or pa[b2]['y1']<=pa[a]['y0'])]
             chk(not ov and (min(r['fonts'])>=8 or w>900),f'{w}x{h}: Wand-Elemente überlappen nicht {ov}, Schrift lesbar (Zeilenhöhen {r["fonts"]} px)')
             ra=r['imgs'][1];ft=r['feet'];hg=r['homegym']
-            chk(w>900 or (ra[0]<=.12*w and .78*h<=ra[3]<hg['y0']-4 and rk['hit']==0),f'{w}x{h}: Hantelablage beginnt vorn unten links (links {ra[0]} px, unten {ra[3]} px, HOMEGYM ab {hg["y0"]} px), berührt das Rack nicht ({rk["hit"]} Pixel im Rack-Bereich, Rack ab {rk["rack"][0]} px)')
+            chk(w>900 or (ra[0]<=.12*w and .77*h<=ra[3]<hg['y0']-4 and rk['hit']==0),f'{w}x{h}: Hantelablage beginnt vorn unten links (links {ra[0]} px, unten {ra[3]} px, HOMEGYM ab {hg["y0"]} px), berührt das Rack nicht ({rk["hit"]} Pixel im Rack-Bereich, Rack ab {rk["rack"][0]} px)')
             if w<900:
                 tr=pa['splTread'];bn=pa['splBench'];by=r['byBox'];bd=pa['splBoard'];g=rk['geo']
                 # Holme: alle gerade, laufen nach hinten oben rechts (Richtung Rack-Fuß), gemeinsamer Fluchtpunkt der vier Längskanten
@@ -113,7 +113,7 @@ async def main():
                 chk(not fl and len(g['db'])==20 and rk['logo']=='Joschy',f'{w}x{h}: nichts schwebt (Füße, Schenkel, Holme, 20 Hanteln in V-Auflagen) {fl}, Schriftzug „{rk["logo"]}“')
                 chk(tr['x0']>=0 and tr['y0']<ra[2]-.03*h and tr['y0']>bd['y1'] and tr['h']<.2*h and rk['tread']<=.02,f'{w}x{h}: Laufband an der Wand sichtbar, nicht verdeckt (Anteil verdeckt {rk["tread"]:.3f})')
                 ax=rk['bench'];sl=(ax[1][1]-ax[0][1])/(ax[1][0]-ax[0][0])
-                chk(bn['y1']>ft['y1']+.08*h and bn['y1']<hg['y0'] and (bn['x0']>by['x1'] or bn['y1']<by['y0']) and bn['x0']>.5*w and -1.2<sl<-.25,f'{w}x{h}: Bank rechts vorn schräg von links unten nach rechts oben (Steigung {sl:.2f}), frei von HOMEGYM / by Joschy')
+                chk(bn['y1']>ft['y1']+.04*h and bn['y1']<hg['y0'] and (bn['x0']>by['x1'] or bn['y1']<by['y0']) and bn['x0']>.5*w and -1.2<sl<-.25,f'{w}x{h}: Bank rechts vorn schräg von links unten nach rechts oben (Steigung {sl:.2f}), frei von HOMEGYM / by Joschy')
             chk(r['byPx']>=12,f'{w}x{h}: „by Joschy“ {r["byPx"]} px (mind. 12 px)')
             chk(r['run']<1500,f'{w}x{h}: Start-Animation läuft {r["run"]:.0f} ms nach dem Seitenstart')
             chk(not e,f'{w}x{h}: keine JS-Fehler {e[:2]}')

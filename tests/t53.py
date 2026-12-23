@@ -1,7 +1,7 @@
 # Homegym 3.30 @ Joschy – t53: Leistung und Sauberkeit
 # 0) Version 3.31 (Text) / versionCode 46, Backup-Format 5, 12 Berechtigungen, WebView und Sprachausgabe werden beim Beenden freigegeben
 # 1) Start-Animation: zwei richtige Langhantel-Kniebeugen (Füße fest, Hüfte bis unter Kniehöhe, kein Hüpfen, Stange senkrecht), keine Lücken am Körper, Hände fest an der Stange,
-#    Stange geht nur nach oben aus den Haken und nie hindurch, Haken stehen still
+#    Stange geht nur nach oben aus den Haken und nie hindurch, Haken stehen still; danach tritt die Figur sichtbar vor (größer, tiefer im Bild) und nichts verdeckt Hantel oder Figur
 # 2) Figuren-Schleife steht: Startseite, unter Pause/Übungsblatt, aus dem Bild gescrollt, Hintergrund, Mini-Fenster – und läuft danach an derselben Stelle weiter
 # 3) 120 Hz: gleichmäßig jedes zweite Bild (60/s), 60/90 Hz jedes Bild; Bewegung hängt nur an der Zeit
 # 4) keine liegenbleibenden Timer: nach Training, Yoga, Kampf und freiem Timer läuft auf der Startseite kein Intervall
@@ -79,7 +79,7 @@ async def main():
           for(let e=S.querySelector('#hgFig').parentElement;e;e=e.parentElement){e.style.setProperty('background','#00ff00','important');e.style.filter='none'}S.querySelectorAll('#hgFig [filter]').forEach(e=>e.style.display='none')}""");gaps=[]
         from collections import deque
         for i in range(100):
-            t=1500+i*50;await q.evaluate("t=>__at(t)",t);im=Image.open(io.BytesIO(await q.screenshot(clip={'x':130,'y':380,'width':160,'height':220}))).convert('RGB').resize((160,220),Image.NEAREST);W,H=im.size;px=im.load()
+            t=1500+i*50;await q.evaluate("t=>__at(t)",t);im=Image.open(io.BytesIO(await q.screenshot(clip={'x':96,'y':370,'width':220,'height':390}))).convert('RGB').resize((220,390),Image.NEAREST);W,H=im.size;px=im.load()
             on=[[not(px[x,y_][1]>200 and px[x,y_][0]<90 and px[x,y_][2]<90) for x in range(W)] for y_ in range(H)];parts=0
             for y_ in range(H):
                 for x in range(W):
@@ -92,6 +92,24 @@ async def main():
                         parts+=n>12
             if parts!=1:gaps.append((t,parts))
         chk(not gaps,f'Intro: Körper bleibt in allen 100 Bildern ein zusammenhängendes Teil {gaps[:6]}');await q.context.close()
+        # 3.31: ab dem Ausheben liegt nichts vor Figur und Hantel – Bild der Szene gegen Bild nur mit Figur und Hantel
+        for w_,h_ in((360,640),(360,780),(412,915)):
+            q=await page(w_,h_,B,init="const _st=setTimeout;window.setTimeout=(f,ms,...a)=>ms>7000&&ms<12000?0:_st(f,ms,...a)");await q.wait_for_selector('#splash.run');await q.wait_for_function("[...document.querySelectorAll('#splash image')].every(e=>e.getAttribute('href'))",timeout=20000);await q.wait_for_timeout(500)
+            await q.evaluate("""()=>{const st=document.createElement('style');st.textContent='#splash.nur{background:#00ff00!important}#splash.nur .splRoom>g>*:not(svg),#splash.nur #hgFore>*:not(#hgFig):not(#hgBarG):not(#hgBar){visibility:hidden!important}#splash.nur .splSweep,#splash.nur .splStar{display:none}';document.head.appendChild(st);window.__an=document.getAnimations();__an.forEach(a=>a.pause());window.__at=t=>__an.forEach(a=>{a.currentTime=t})}""")
+            bad=[];n=0;mx=0;R="(s=>{const q=s=>[...document.querySelectorAll('#splash '+s)].map(e=>e.getBoundingClientRect()),b=q(s==='bar'?'#hgPlates ellipse':s);return[Math.min(...b.map(x=>x.left)),Math.min(...b.map(x=>x.top)),Math.max(...b.map(x=>x.right)),Math.max(...b.map(x=>x.bottom))]})";m={}
+            for t in[1850+i*230 for i in range(20)]+[3960,5740]:
+                await q.evaluate("t=>__at(t)",t);A=Image.open(io.BytesIO(await q.screenshot())).convert('RGB');await q.evaluate("document.querySelector('#splash').classList.add('nur')");C=Image.open(io.BytesIO(await q.screenshot())).convert('RGB');await q.evaluate("document.querySelector('#splash').classList.remove('nur')");a_=A.load();c_=C.load();cov=0;tot=0
+                L=lambda p_:.3*p_[0]+.59*p_[1]+.11*p_[2];solid=lambda x,y_:not(c_[x,y_][1]>150 and c_[x,y_][0]<90 and c_[x,y_][2]<90)
+                for y_ in range(int(h_*.35),int(h_*.9)):
+                    for x in range(2,w_-2):
+                        if L(c_[x,y_])>85 and c_[x,y_][1]<c_[x,y_][0]+25 and all(solid(x+d_,y_+e_) for (d_,e_) in((-2,0),(2,0),(0,-2),(0,2))):tot+=1;cov+=L(a_[x,y_])<.6*L(c_[x,y_])
+                n+=tot;mx=max(mx,cov);(bad.append((t,cov)) if cov>8 or tot<3000 else None)
+            chk(not bad,f'{w_}×{h_} Intro: ab dem Ausheben verdeckt nichts Schwarzes Hantel oder Figur ({n} Punkte in 22 Bildern, höchstens {mx} dunkler) {bad[:5]}')
+            for k_,t in(('a',1400),('v',2940),('u',3960)):await q.evaluate("t=>__at(t)",t);m[k_]={s_:await q.evaluate(R+f"('{s_}')") for s_ in('bar','#hgFig','#hgHooks')}
+            await q.evaluate("__at(2940)");bw=await q.evaluate("(()=>{const f=t=>{__at(t);const b=document.querySelector('#splash #hgBar > rect').getBoundingClientRect();return[b.width,b.left,b.right,b.top,b.bottom]};return[f(1400),f(2940)]})()");gr=bw[1][0]/bw[0][0];dn=(m['v']['#hgFig'][3]-m['a']['#hgFig'][3])/h_
+            chk(1.25<=gr<=1.45 and dn>=.06,f'{w_}×{h_} Intro: Figur tritt deutlich vor ({gr:.2f}-fach größer, Füße {dn*100:.0f} % der Bildhöhe tiefer)')
+            chk(all(m[k_]['bar'][0]>=2 and w_-m[k_]['bar'][0]<=w_-2 for k_ in m),f'{w_}×{h_} Intro: Hantel ganz im Bild ({m["v"]["bar"][0]:.0f}–{w_-m["v"]["bar"][0]:.0f} von {w_} px)')
+            hk=m['v']['#hgHooks'];chk((bw[1][3]+bw[1][4])/2>=hk[3]-1,f'{w_}×{h_} Intro: vorn liegt die Stange unter der Höhe der Haken ({(bw[1][3]+bw[1][4])/2:.0f} / {hk[3]:.0f} px)');await q.context.close()
         # ---------- 2 Schleife ----------
         q=await page();await put(q,await q.evaluate(DATA,{'today':OK}));await q.evaluate(HOOK)
         CNT="async(ms)=>{const n=__c.length,r=__raf;await new Promise(x=>setTimeout(x,ms));const s=new Set(__c.slice(n));return{n:__c.length-n,raf:__raf-r,at:[...s].map(c=>(c.closest('#sheet,#rest,#train,#yoga,#fight,#v-lib')||{}).id||'?')}}"
