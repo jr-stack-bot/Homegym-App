@@ -305,7 +305,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t26`: Designs: 8 Themes, Live-Vorschau, Speichern, Backup, Kontrast, Effekte
 - `t27`: Plan nach Einheiten, Migration, Wiedereinstieg, Anstrengung, Plateau, Aufwärmsätze, Backup
 - `t28`: Auswertung: Kraft/1RM, Muskeln, Kalender/Serien, Körpermaße, Monatsbericht
-- `t29`: Figuren: Vergleich mit 3.0 und dem eingefrorenen Ständen 3.32 und 3.34 (Gelenke/Griffpunkte gleich, Kinn, Proportionen, Tempo)
+- `t29`: Figuren: Vergleich mit 3.0 und den eingefrorenen Ständen 3.32 und 3.34 (Gelenke/Griffpunkte gleich, Kinn, Proportionen, Tempo)
 - `t30`: Yoga in 3 Stufen, 24-Wochen-Plan, Startstufe, Übernahme aus 3.1, Profi-Sicherheit, Übungen ohne Geräte, Hauptübungen wie in 3.1
 - `t32`: Griffkraft & Hängen: Stufen, Hang-Test, Hang-Pause, Farmer's Hold, 60-Minuten-Grenze, Migration, Backup
 - `t35`: Extras: Freischaltung, Speicherung, Backup inkl. 3.2-Backup, Zufällig pro Training, Vorschau (Kennwort per Umgebungsvariable)
