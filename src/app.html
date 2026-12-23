@@ -4402,7 +4402,7 @@ function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.qu
   /* Mitte: das Icon-Motiv (Rack, Figur, Langhantel) unverändert; Boden des Icons auf dem Boden der Szene */
   const KI=2.9;for(const[k,v]of Object.entries({x:r1(-54*KI),y:r1(-81.5*KI),width:r1(108*KI),height:r1(108*KI)}))ic.setAttribute(k,v);
   /* 3.10 (@ Joschy): Hantelbank rechts vorn, schräg vor dem Scheibenständer (vor der Hantelablage steht nichts mehr) */
-  {const b0=[.8,2.5],b1=[1.1,2.98]/* 3.31: weiter rechts hinten, die Figur tritt bis Z = 2,14 vor *//* 3.12: länger und schräg entlang Joschys roter Linie (links unten -> rechts oben), Mitte wie bisher */,ax=[b1[0]-b0[0],b1[1]-b0[1]],al=Math.hypot(ax[0],ax[1]),n=[-ax[1]/al*.11,ax[0]/al*.11],bn=mk("g",{class:"splBench"},g0);
+  {const b0=[.77,2.5],b1=[1.07,2.98]/* 3.31: weiter rechts hinten, die Figur tritt bis Z = 2,14 vor *//* 3.12: länger und schräg entlang Joschys roter Linie (links unten -> rechts oben), Mitte wie bisher */,ax=[b1[0]-b0[0],b1[1]-b0[1]],al=Math.hypot(ax[0],ax[1]),n=[-ax[1]/al*.11,ax[0]/al*.11],bn=mk("g",{class:"splBench"},g0);
     const Q=(t,w,Y)=>P(b0[0]+ax[0]*t+n[0]*w,Y,b0[1]+ax[1]*t+n[1]*w),poly=(a,f,o)=>mk("polygon",Object.assign({points:pt(a),fill:f},o||{}),bn);
     bn.setAttribute("data-axis",pt([Q(0,0,.455),Q(1,0,.455)]));
     poly([Q(-.04,-1.1,0),Q(1.04,-1.1,0),Q(1.04,1.1,0),Q(-.04,1.1,0)],"#000",{opacity:".45",filter:"url(#splBlur)"});
