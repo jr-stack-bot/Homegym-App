@@ -271,7 +271,7 @@ Die Ansagen sind 871 fertige MP3-Dateien in `android/assets/jai/<id>.mp3`. Die A
 
 ```bash
 python3 -m venv ~/hg-venv && . ~/hg-venv/bin/activate
-pip install playwright pillow fonttools
+pip install playwright==1.63.0 pillow fonttools   # mit dieser Version getestet
 playwright install --with-deps chromium
 
 tools/build.sh                                  # Tests prüfen out/
