@@ -123,7 +123,11 @@ function goalChart(c,k){const I=goalInfo(k);const dpr=Math.min(devicePixelRatio|
   x.font="12px "+ff;const L0=Math.ceil(Math.max(...[0,1,2,3].map(g=>x.measureText(f1(lo+(hi-lo)*g/3)).width)))+10/* 3.32: breiteste der vier Beschriftungen */,R0=12,T0=12,B0=20;const X=t=>L0+(W-L0-R0)*(t-tA)/Math.max(1,tB-tA),Y=v=>T0+(Hh-T0-B0)*(1-(v-lo)/(hi-lo));
   x.strokeStyle=CSS["--line"];x.fillStyle=CSS["--faint"];x.textAlign="right";for(let g=0;g<=3;g++){const v=lo+(hi-lo)*g/3,y=Y(v);x.beginPath();x.moveTo(L0,y);x.lineTo(W-R0,y);x.stroke();x.fillText(f1(v),L0-6,y+4)}
   x.fillStyle=CSS["--muted"];x.textAlign="left";x.fillText(fDs(tA),L0,Hh-5);x.textAlign="right";x.fillText(fDs(tB),W-R0,Hh-5);
-  if(I.goal){const y=Y(I.goal);x.setLineDash([6,5]);x.strokeStyle=CSS["--warn"];x.lineWidth=1.6;x.beginPath();x.moveTo(L0,y);x.lineTo(W-R0,y);x.stroke();x.setLineDash([]);x.fillStyle=CSS["--warn"];x.textAlign="left";x.fillText("Ziel "+f1(I.goal)+" kg",L0+4,y-5)}
+  if(I.goal){const y=Y(I.goal);x.setLineDash([6,5]);x.strokeStyle=CSS["--warn"];x.lineWidth=1.6;x.beginPath();x.moveTo(L0,y);x.lineTo(W-R0,y);x.stroke();x.setLineDash([]);x.fillStyle=CSS["--warn"];
+    /* 3.34: Beschriftung dorthin, wo die Kurve nicht durch die Schrift läuft: links oder rechts, über oder unter der Linie */
+    const T="Ziel "+f1(I.goal)+" kg",tw=x.measureText(T).width+8,PX=pts.map(p=>[X(p.t),Y(p.v)]);const cy=q=>{for(let i=1;i<PX.length;i++)if(q>=PX[i-1][0]&&q<=PX[i][0])return PX[i-1][1]+(PX[i][1]-PX[i-1][1])*(q-PX[i-1][0])/Math.max(.01,PX[i][0]-PX[i-1][0]);return null};
+    const hit=(a,t,u)=>{for(let q=a;q<=a+tw;q+=3){const v=cy(q);if(v!=null&&v>t-3&&v<u+3)return true}return false};
+    const S4=[[L0,y-17,y-3],[W-R0-tw,y-17,y-3],[L0,y+4,y+17],[W-R0-tw,y+4,y+17]].filter(s=>s[1]>=0&&s[2]<=Hh-B0);const s=S4.find(s=>!hit(...s))||S4[0]||[L0,y-17,y-3];x.textAlign="left";x.fillText(T,s[0]+4,s[2]-2)}
   x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p.v)):x.moveTo(X(p.t),Y(p.v)));x.strokeStyle=CSS["--accent"];x.lineWidth=2.2;x.stroke();for(const p of pts){x.beginPath();x.arc(X(p.t),Y(p.v),2.6,0,7);x.fillStyle=CSS["--accent"];x.fill()}
   if(I.eta&&I.goal){const lp=pts[pts.length-1];x.setLineDash([3,4]);x.strokeStyle=CSS["--muted"];x.lineWidth=1.6;x.beginPath();x.moveTo(X(lp.t),Y(I.cur));x.lineTo(X(I.eta),Y(I.goal));x.stroke();x.setLineDash([])}}
 function openGoals(after){const G={...plus().goals};const draw=()=>{openSheet(`<div class="row between"><h2 style="font-size:24px">Kraftziele</h2><button class="iconbtn" data-close aria-label="Schließen">${xIco}</button></div>
@@ -173,7 +177,7 @@ function repPng(mk){const R=repData(mk);const Y=repDaily(mk);const[yN,mN]=mk.spl
   /* Rekorde */
   const prs=R.prs.slice(-6).reverse();card(90+Math.max(1,prs.length)*44);label(`Neue Rekorde · ${R.prs.length}`,y+50);x.font=F(400,27);
   if(!prs.length){x.fillStyle=C.mu;x.fillText("Kein neuer Rekord in diesem Monat",P,y+96)}
-  prs.forEach((p,i)=>{const e=EX[p.ex];x.fillStyle=C.fg;x.textAlign="left";x.fillText(e.n,P,y+96+i*44);x.textAlign="right";x.fillStyle=C.ac;x.fillText(rmAble(p.ex)?f1(p.v)+" kg":e.type==="time"?f1(p.v)+" s":f1(p.v)+" Wdh.",W-P,y+96+i*44);x.textAlign="left"});y+=120+Math.max(1,prs.length)*44;
+  prs.forEach((p,i)=>{const e=EX[p.ex];x.fillStyle=C.fg;x.textAlign="left";x.fillText(e.n,P,y+96+i*44);x.textAlign="right";x.fillStyle=C.ac;x.fillText(rmAble(p.ex)?"1RM ca. "+f1(p.v)+" kg":e.type==="time"?f1(p.v)+" s":f1(p.v)+" Wdh.",W-P,y+96+i*44);x.textAlign="left"});y+=120+Math.max(1,prs.length)*44;
   /* Sätze je Muskel */
   card(90+MG.length*44);label("Sätze je Muskelgruppe",y+50);const mx=Math.max(1,...MG.map(([k])=>R.g[k]||0));
   MG.forEach(([k,l],i)=>{const ry=y+92+i*44;x.font=F(400,25);x.fillStyle=C.fg;x.fillText(l,P,ry);const bx=P+330,bw=W-2*P-330-80;x.fillStyle="rgba(62,230,255,.12)";x.fillRect(bx,ry-20,bw,18);x.fillStyle=C.ac;x.fillRect(bx,ry-20,bw*(R.g[k]||0)/mx,18);x.textAlign="right";x.fillStyle=C.fg;x.fillText(String(R.g[k]||0),W-P,ry);x.textAlign="left"});
