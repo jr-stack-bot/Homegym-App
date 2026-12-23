@@ -754,7 +754,7 @@ function lsRead(){let e;for(let i=0;i<4;i++){if(i){const t=Date.now()+150;for(le
    Deshalb geht jeder Stand zusätzlich an KeepFile.java (nur auf diesem Handy, nie in Backup oder Cloud). S.sv = laufende Nummer, sie zählt bei jedem Speichern hoch.
    Beim Start entscheidet kpPick, welcher Stand gilt. Ohne die Brücke (Browser, ältere APK) gibt es
    weder S.sv noch einen Unterschied zu vorher; jeder Fehler hier heißt: weiter wie ohne Datei. */
-const KP={t:null,nr:0,q:0,jump:0,off:false};/* Datei klemmte beim Start, ihr Inhalt ist unbekannt: off = bis zum nächsten Start nicht überschreiben, jump = die nächste Nummer in localStorage liegt sicher über ihrer */
+const KP={t:null,nr:0,q:0,jump:0,off:false,c:null};/* Datei klemmte beim Start, ihr Inhalt ist unbekannt: off = bis zum nächsten Start nicht überschreiben, jump = die nächste Nummer in localStorage liegt sicher über ihrer */
 function kpNat(){try{const A=window.Android;return A&&["keep","keepNr","keepText","keepFlush","keepDrop"].every(f=>typeof A[f]==="function")?A:null}catch(e){return null}}
 const kpSv=st=>st&&Number.isSafeInteger(st.sv)&&st.sv>0?st.sv:0;
 function kpNr(){const A=kpNat();if(!A)return-1;try{const n=+A.keepNr();return Number.isSafeInteger(n)?n:-1}catch(e){hgErr("Spiegeldatei",e);return NaN}}/* NaN = klemmt, Inhalt unbekannt */
@@ -775,6 +775,9 @@ function kpPick(L){const nr=kpNr(),n=kpSv(L);if(nr!==nr){KP.jump=1e6;KP.off=true
   if(poor&&!meant){[w,x]=[x,w];hgErr("Zwei Stände beim Start",`${kpSum(b)} statt ${kpSum(a)} Einträge übernommen`)}
   if(poor&&!(meant&&w.svd===1)&&kpSum(kpCnt(x)))try{badPut(".alt",JSON.stringify(x))}catch(e){hgErr("Unterlegenen Stand aufheben",e)}
   if(w===L||nr<n)w.sv=Math.max(n,nr)+1;return w===M?M:null}
+/* Räumt der Nutzer in der laufenden App viel weg (Gewichte, Häkchen, Maße …), ist das Absicht: der Stand bekommt dieselbe Marke, sonst holte ein Abschuss kurz danach den alten zurück.
+   KP.c = größter Umfang seit dem Start oder der letzten Marke. */
+function kpWant(){const c=kpCnt(S),p=KP.c;if(p&&kpPoor(c,p)){S.svx=S.sv;delete S.svd;KP.c=c}else KP.c=p?c.map((v,i)=>Math.max(v,p[i])):c}
 /* übergeben erst nach dem Tipp (setTimeout 0): der Bildschirm wartet nicht, mehrere Speichervorgänge hintereinander gehen als einer */
 function kpPut(t,nr){KP.t=t;KP.nr=nr;if(!KP.q)KP.q=setTimeout(kpSend,0)}
 function kpSend(){clearTimeout(KP.q);KP.q=0;const t=KP.t,A=kpNat();KP.t=null;if(t==null||!A||KP.off)return;try{A.keep(t,String(KP.nr))}catch(e){hgErr("Spiegeldatei schreiben",e)}}
@@ -792,7 +795,7 @@ function load(){const raw=lsRead();let bad=false;try{S=raw?JSON.parse(raw):null;
   if(S.profile&&S.profile.name&&!Array.isArray(S.profile.gear))S.profile.gear=["barbell","rack","bench","db","pullbar","band","grips","bag","tread","cross"];
   if(S.profile&&Array.isArray(S.profile.gear)&&!S.profile.gearV){const old="bag,band,barbell,bench,cross,db,grips,pullbar,rack,tread";
     if([...S.profile.gear].sort().join(",")===old){S.profile.gear=[...S.profile.gear,"gymball","roller"];S.profile.preset="joschy"}S.profile.gearV=2}
-  if(S.session&&!S.session.week)S.session.week=1}
+  if(S.session&&!S.session.week)S.session.week=1;KP.c=kpCnt(S)}
 /* 3.7 (@ Joschy): einmalige, idempotente Umstellung von Joschys alten Kurzhanteln (verstellbar = leere Liste, oder die 5-/7,5-kg-Paare)
    auf das Set Gummi PRO. Gilt für Joschys eigenes Profil (Name Joschy/Yoshi) und für das Preset "Joschys Homegym" mit den alten
    Kurzhanteln; andere Presets und eigene Listen bleiben unverändert. Laufende, noch nicht erledigte Kurzhantel-Sätze springen auf das
@@ -819,7 +822,7 @@ function dbMigrate318(st){const pr=st&&st.profile;if(!pr||typeof pr!=="object"||
   pr.db318=1;pr.weights={...W,db:JOSCHY_DB.slice()};return true}
 /* 3.25 C4 (@ Joschy): Speicherfehler (z. B. Speicher voll) nicht mehr verschlucken – Hinweis oben mit Backup aus dem Arbeitsspeicher */
 let SAVE_FAIL=0;
-function save(){if(window.__hgLock)return;try{const k=!!kpNat();if(k){S.sv=kpSv(S)+1+KP.jump;KP.jump=0}const t=JSON.stringify(S);if(k)kpPut(t,S.sv);putState(t);if(SAVE_FAIL)saveOk()}catch(e){saveFail(e)}}
+function save(){if(window.__hgLock)return;try{const k=!!kpNat();if(k){S.sv=kpSv(S)+1+KP.jump;KP.jump=0;kpWant()}const t=JSON.stringify(S);if(k)kpPut(t,S.sv);putState(t);if(SAVE_FAIL)saveOk()}catch(e){saveFail(e)}}
 function saveFail(e){SAVE_FAIL++;try{if(document.getElementById("saveErr")||!document.body)return;const full=/quota/i.test(String(e&&(e.name+" "+e.message)));const d=document.createElement("div");d.id="saveErr";d.className="saveerr";d.setAttribute("role","alert");
   d.innerHTML=`<div class="se-t"><b>Speichern fehlgeschlagen</b><span>Deine letzten Eingaben sind evtl. nicht gesichert${full?" (Speicher voll)":""}. Mach jetzt ein Backup.</span></div><button class="btn small primary" id="seBk">Backup</button><button class="iconbtn" id="seX" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   document.body.appendChild(d);d.querySelector("#seBk").onclick=()=>{try{exportBackup()}catch(x){}};d.querySelector("#seX").onclick=()=>d.remove()}catch(x){}}
@@ -3701,7 +3704,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   $("#testSig").onclick=()=>{audio();beep(660,.1);setTimeout(()=>beep(660,.1),400);setTimeout(()=>{beep(990,.45);vib(500)},800)};
   for(const i of document.querySelectorAll("[data-pc]"))i.onchange=()=>{st.plates[i.dataset.pc]=Math.max(0,Math.min(10,parseInt(i.value)||0));save()};
   $("#profForm").onsubmit=e=>{e.preventDefault();const n=$("#profName").value.trim().slice(0,24);if(!n){toast("Bitte einen Namen eingeben");return}S.profile={...(S.profile||{}),name:n};save();toast("Name gespeichert")};
-  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen, laufendes Training und Fortschrittsfotos werden gelöscht.","Alles löschen",()=>{const sv=kpSv(S)+KP.jump;try{localStorage.removeItem(KEY);badDrop()}catch(e){}kpDrop();try{phWipe()}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;delete S.coach;/* COACH-HAKEN */kpClean(S);if(kpNat()){S.sv=sv;S.svx=sv+1;S.svd=1}save();kpFlush();go("home");openOnboarding()})}
+  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen, laufendes Training und Fortschrittsfotos werden gelöscht.","Alles löschen",()=>{const sv=kpSv(S)+KP.jump;try{localStorage.removeItem(KEY);badDrop()}catch(e){}kpDrop();try{phWipe()}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;delete S.coach;/* COACH-HAKEN */kpClean(S);KP.c=null;if(kpNat()){S.sv=sv;S.svx=sv+1;S.svd=1}save();kpFlush();go("home");openOnboarding()})}
 
 function userName(){return(S.profile&&S.profile.name)||"Sportler"}
 function openOnboarding(){let kg=S.body&&S.body.length?S.body[S.body.length-1].kg:75;let goal=S.settings.goal||3;let fig=S.settings.fig||"mix";

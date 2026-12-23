@@ -178,6 +178,10 @@ async def main():
             await put(q,alt)
             async with q.expect_navigation():await q.evaluate("t=>applyBackup(parseBackup(t).st)",bk)
             await q.wait_for_timeout(250);k=json.loads(await q.evaluate("sessionStorage.getItem('__keep')") or '{"t":null,"n":null}');await put(q,alt,k['t'],k['n']);r=await q.evaluate(N);chk(r['n']==3 and await q.evaluate(ALT)==[9],f'kleineres Backup eingespielt und Abschuss: Backup gilt, alter Stand als Kopie {r}')
+        # M6: in der laufenden App viel weggeräumt (auch in Schritten), danach weiter gearbeitet und abgeschossen, localStorage noch alt
+        for nm,js in(('Einheiten',"S.history=S.history.slice(0,2);save()"),('Einheiten einzeln',"while(S.history.length>2){S.history.pop();save()}"),('Morgen-Checks',"S.daily.days={};save()"),('Körpergewicht',"S.body=[];save()")):
+            alt=mk(9,30);await put(q,alt);c="[S.history.length,Object.keys(S.daily.days).length,S.body.length]";v0=await q.evaluate(c);await q.evaluate("()=>{"+js+";S.settings.goal=4;save()}");v1=await q.evaluate(c);await q.wait_for_timeout(40);k=json.loads(await q.evaluate("sessionStorage.getItem('__keep')"));await put(q,alt,k['t'],k['n'])
+            r=await q.evaluate(c);g=await q.evaluate("S.settings.goal");chk(v0!=v1 and r==v1 and g==4,f'M6: {nm} selbst weggeräumt und Abschuss: bleibt weg {v0} → {r}, erwartet {v1}');z=await q.evaluate("JSON.parse(JSON.stringify(S))");await put(q,leer(z['sv']+60),J(z),z['sv']);chk(await q.evaluate(c)==v1,f'M6: {nm}: ein leerer Stand gewinnt danach trotzdem nicht')
         await put(q,mk(9,30));r=await q.evaluate("()=>{const s=JSON.parse(backupText()).state;return Object.keys(s).filter(k=>/^sv/.test(k))}");chk(r==[],'Nummern stehen nie im Backup')
         # Datei klemmt nur beim Start
         await put(q,None,mk(9,30),30,__keepErr1=1);r=await q.evaluate(N);await q.evaluate("save()");await q.wait_for_timeout(30);r2=await q.evaluate(N);await re_(q);r3=await q.evaluate(N);chk(r2['k']==[30,9] and r3['n']==9,f'Datei klemmt beim Start, localStorage leer: Datei wird nicht überschrieben, nächster Start hat alles {r3}')
