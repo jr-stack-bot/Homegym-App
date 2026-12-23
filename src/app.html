@@ -704,7 +704,7 @@ const REST_TIPS = [
 /* ================= STATE ================= */
 const KEY = "homegym.v1";
 /* 2.3 designs: key, name, background effect */
-const THEMES=[["arc","Arc Blau","Raster"],["ironman","Iron Man","Funken"],["toxic","Toxic","Matrix"],["cyber","Cyber","Neon-Linien"],["sunset","Sunset","Glut"],["ice","Eis","Schnee"],["stealth","Stealth","ruhig"],["day","Tag","hell · ruhig"]];
+const THEMES=[["arc","Arc Blau","Raster"],["ironman","Rot-Gold","Funken"],["toxic","Toxic","Matrix"],["cyber","Cyber","Neon-Linien"],["sunset","Sunset","Glut"],["ice","Eis","Schnee"],["stealth","Stealth","ruhig"],["day","Tag","hell · ruhig"]];
 const THEME_KEYS=THEMES.map(t=>t[0]);
 const DEF = {settings:{theme:"arc",fig:"mix",animSpd:1,voice:true,quick:false,deload:false,warmSets:true,goal:3,sound:true,vib:true,restF:1,bar:20,barCol:"alt",plates:{"25":1,"20":2,"15":1,"10":1,"5":1,"2.5":1,"1.25":1}},history:[],next:0,session:null};
 /* 3.30 (@ Joschy): Fehler, die früher still verschluckt wurden, landen hier (Konsole + die letzten 30 im Speicher, nie als Meldung mitten in der App);
@@ -864,7 +864,7 @@ function beep(f=880,d=.12,v=.25){if(!S.settings.sound)return;if(typeof nativeBg=
 
 function lastFor(ex){for(let i=S.history.length-1;i>=0;i--){const h=S.history[i];const l=h.log.find(x=>x.ex===ex&&x.sets.some(s=>s.done));if(l)return{h,l}}return null}
 function suggest(item){const r=suggestBase(item);const wk=curWeek();
-  if(dlAuto(wk)&&!S.settings.deload&&!item.fin&&b4own(item.ex))return{...r,own4:true,why:`<b>Noch keine normale Einheit:</b> diese Übung kam bisher nur in leichten Wochen vor (Plan bis 3.26: nur in Block 4) – normales Gewicht mit Steigerung, damit sie vorankommt. Die übrigen Übungen sind diese Woche leicht.${r.why?" "+r.why:""}`};/* 3.25 C1 */
+  if(dlAuto(wk)&&!S.settings.deload&&!item.fin&&b4own(item.ex))return{...r,own4:true,why:`<b>Noch keine normale Einheit:</b> diese Übung kam bisher nur in leichten Wochen vor – normales Gewicht mit Steigerung, damit sie vorankommt. Die übrigen Übungen sind diese Woche leicht.${r.why?" "+r.why:""}`};/* 3.25 C1 */
   if(dlOn(wk)&&(r.w>0||r.dr)){const e=EX[item.ex];const base=r.last&&r.w>0?Math.max(...r.last.map(s=>+s.w||0))||r.w:r.w;/* 3.24: 60 % vom letzten normalen Arbeitsgewicht, nicht vom gesteigerten */
   const dw=r.w>0?Math.max(e.type==="bar"?(+S.settings.bar||20):0,wNear(item.ex,base*.6)):r.w;const p=S.prog&&S.prog.dlLeft;const man=!!S.settings.deload;const bar0=e.type==="bar"&&r.w>0&&base*.6<(+S.settings.bar||20)-1e-9&&dw<=(+S.settings.bar||20)+1e-9;/* 3.32: leichter als die Stange geht nicht */
   return{...r,w:dw,dr:0,up:false,mode:"deload",why:man?`<b>Entlastung:</b> ${bar0?"so leicht wie möglich, nur die Stange":"etwa 60 % vom Gewicht"}, sauber und locker.${p>0?` Noch ${p} Einheit${p>1?"en":""}, dann geht's normal weiter.`:""}`:`<b>Leichte Woche${bar0?":</b> so leicht wie möglich, nur die Stange":" (60 %):</b> etwa 60 % vom letzten Arbeitsgewicht"}, sauber und locker. Zählt nicht als Rückschritt, danach geht's mit Block 1 weiter.`}}return r}
@@ -3566,7 +3566,7 @@ function setOpenAll(on){on=on!==false;for(const k of SET_SECS)on?SET_OPEN.add(k)
 function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft._picked=(S.profile&&S.profile.preset)||null;const sizes=["25","20","15","10","5","2.5","1.25"];
   $("#v-set").innerHTML=`<div class="row between"><h1 style="font-size:34px">Einstellungen</h1><button class="linkbtn" id="setAll">${SET_OPEN.size>=SET_SECS.length?"Alle zuklappen":"Alle aufklappen"}</button></div>
   ${dlySetHtml()}
-  <div class="card" id="bkCard"><div class="row between"><div class="label">Datensicherung</div><span class="tag" id="bkLastTag">${S.bkLast&&!isNaN(new Date(S.bkLast))?"zuletzt "+fDs(new Date(S.bkLast).getTime()):"noch kein Backup"}</span></div><p class="muted" style="margin:0;font-size:13.5px">Deine Daten liegen nur auf diesem Handy. Das Backup enthält alles: Geräte, Gewichte, Rekorde, Körpergewicht, Fortschritt und Name. Es wird als Datei <b>'homegym-backup…json'</b> im Ordner Downloads gespeichert.</p>
+  <div class="card" id="bkCard"><div class="row between"><div class="label">Datensicherung</div><span class="tag" id="bkLastTag">${S.bkLast&&!isNaN(new Date(S.bkLast))?"zuletzt "+fDs(new Date(S.bkLast).getTime()):"noch kein Backup"}</span></div><p class="muted" style="margin:0;font-size:13.5px">Deine Daten liegen nur auf diesem Handy. Das Backup enthält alles: Geräte, Gewichte, Rekorde, Körpergewicht, Fortschritt und Name. Es wird als Datei <b>„homegym-backup…json“</b> im Ordner Downloads gespeichert.</p>
    <button class="btn small" id="bkBtn">Backup erstellen / wiederherstellen</button></div>
   ${hkSetHtml()}
   <div class="card" id="themeCard"><div class="label">Design</div><div class="thgrid" role="radiogroup" aria-label="Design">${THEMES.map(([k,n,fx])=>`<button type="button" class="thtile" data-th="${k}" role="radio" aria-checked="${curTheme()===k}"><span class="thprev" data-theme="${k}"><i></i></span><b>${esc(n)}</b><small>${esc(fx)}</small></button>`).join("")}</div></div>
@@ -3581,7 +3581,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
    <div class="field"><span class="label">Timer-Benachrichtigung</span><div class="seg"><button data-ntf="1" aria-pressed="${st.notif!==false}">An</button><button data-ntf="0" aria-pressed="${st.notif===false}">Aus</button></div><span class="muted" style="font-size:12.5px">Zeigt Pause und Satz in der Benachrichtigungsleiste und meldet das Pausenende auch, wenn die App im Hintergrund ist.</span></div>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small ghost" id="jaiTest">JAI testen</button><button class="btn small ghost" id="testSig">Signaltöne testen</button></div>
    <div class="field"><span class="label">Block im Zyklus</span><div class="seg">${[1,2,3,4].map(n=>`<button data-cw="${n}" aria-pressed="${progBlock()===n}">Block ${n}</button>`).join("")}</div><span class="muted" style="font-size:12.5px">Der Plan rückt nach jeder kompletten Einheit weiter (A → B → C, dann nächster Block). Hier kannst du den Block von Hand setzen, er beginnt dann wieder bei A.</span></div>
-   <div class="field"><span class="label">Entlastung</span><div class="seg"><button data-deload="0" aria-pressed="${!st.deload}">Normal</button><button data-deload="1" aria-pressed="${st.deload}">Entlastung · 60 %</button></div><span class="muted" style="font-size:12.5px">Gilt für die nächsten 3 Einheiten (ein Block), danach automatisch wieder normal. Block 4 ist ohnehin leicht, solange „Woche 4 leicht“ an ist (Morgen-Check & Schlaf).</span></div>
+   <div class="field"><span class="label">Entlastung</span><div class="seg"><button data-deload="0" aria-pressed="${!st.deload}">Normal</button><button data-deload="1" aria-pressed="${st.deload}">Entlastung · 60 %</button></div><span class="muted" style="font-size:12.5px">Gilt für die nächsten 3 Einheiten (ein Block), danach automatisch wieder normal. Block 4 ist ohnehin leicht, solange „Block 4 leicht“ an ist (Morgen-Check & Schlaf).</span></div>
    <div class="field"><span class="label">Aufwärmsätze</span><div class="seg"><button data-wsets="1" aria-pressed="${st.warmSets!==false}">An</button><button data-wsets="0" aria-pressed="${st.warmSets===false}">Aus</button></div><span class="muted" style="font-size:12.5px">Vor der ersten Hauptübung mit Gewicht: 40 % × 8, 60 % × 5, 80 % × 3, passend zu deinen Scheiben und Hanteln. Sie kommen zum allgemeinen Aufwärmen (ca. 10 Minuten) dazu.</span></div>
    <div class="field"><span class="label">Animierte Figur</span><div class="seg">${[["mix","Beide"],["m","Mann"],["f","Frau"]].map(([v,l])=>`<button data-fig="${v}" aria-pressed="${(st.fig||"mix")===v}">${l}</button>`).join("")}</div></div>
    <div class="field"><span class="label">Animationstempo</span><div class="seg">${[[.75,"Langsam · 0,75×"],[1,"Normal · 1×"]].map(([v,l])=>`<button data-aspd="${v}" aria-pressed="${animSpd()===v}">${l}</button>`).join("")}</div><span class="muted" style="font-size:12.5px">Wie schnell die Figur die Übungen vormacht. Langsam hilft beim Lernen der Technik.</span></div></div>
@@ -3634,7 +3634,7 @@ function openOnboarding(){let kg=S.body&&S.body.length?S.body[S.body.length-1].k
    <div class="card"><div class="field"><span class="label">Trainings pro Woche</span><div class="seg">${[2,3].map(n=>`<button type="button" data-ogoal="${n}">${n}× pro Woche</button>`).join("")}</div></div>
     <div class="field"><span class="label">Animierte Figur</span><div class="seg">${[["mix","Beide"],["m","Mann"],["f","Frau"]].map(([v,l])=>`<button type="button" data-ofig="${v}">${l}</button>`).join("")}</div></div></div>
    <button class="btn primary block" type="submit" id="onbGo" disabled style="margin-top:auto">Weiter</button>
-   <div class="card" style="gap:8px"><span class="muted" style="font-size:13px">Neues Handy oder App neu installiert? Hol deine Daten aus einer Sicherung zurück.</span><button type="button" class="btn block" id="onbRestore">Backup wiederherstellen</button></div>
+   <div class="card" style="gap:8px"><span class="muted" style="font-size:13px">Neues Handy oder App neu installiert? Hol deine Daten aus einem Backup zurück.</span><button type="button" class="btn block" id="onbRestore">Backup wiederherstellen</button></div>
    <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></form>`;
   $("#onb").hidden=false;segs();
   const nm=$("#onbName"),go_=$("#onbGo");const upd=()=>{go_.disabled=!nm.value.trim()};nm.oninput=upd;upd();
@@ -3991,11 +3991,11 @@ function validSession(ss){const int=(v,min)=>typeof v==="number"&&Number.isInteg
     if(!l||typeof l!=="object"||l.ex!==x.ex||!Array.isArray(l.sets)||!l.sets.length||!l.sets.every(s=>s&&typeof s==="object"))return false}
   return true}
 function parseBackup(t){let d;try{d=JSON.parse(String(t).replace(/^﻿/,""))}catch(e){throw"Die Datei ist kein gültiges JSON."}
-  if(!d||typeof d!=="object"||Array.isArray(d))throw"Das ist keine Homegym-Sicherung.";let st;
-  if(d.app==="homegym"){if(typeof d.v!=="number"||d.v<1)throw"Die Sicherung hat keine gültige Version.";if(d.v>BK_VER)throw`Die Sicherung stammt aus einer neueren App-Version (${d.appVer||d.v}). Bitte erst die App aktualisieren.`;st=d.state}
+  if(!d||typeof d!=="object"||Array.isArray(d))throw"Das ist kein Homegym-Backup.";let st;
+  if(d.app==="homegym"){if(typeof d.v!=="number"||d.v<1)throw"Das Backup hat keine gültige Version.";if(d.v>BK_VER)throw`Das Backup stammt aus einer neueren App-Version (${d.appVer||d.v}). Bitte erst die App aktualisieren.`;st=d.state}
   else if(Array.isArray(d.history)&&(d.v==null||d.v<=4)){/* old text backup (v4) */st={history:d.history,settings:d.settings||{},next:d.next||0,body:Array.isArray(d.body)?d.body:[],session:null};if(d.cycleStart)st.cycleStart=d.cycleStart;if(d.profile)st.profile=d.profile}
-  else throw"Das ist keine Homegym-Sicherung.";
-  if(!st||typeof st!=="object"||!Array.isArray(st.history))throw"Die Sicherung ist beschädigt: der Verlauf fehlt.";
+  else throw"Das ist kein Homegym-Backup.";
+  if(!st||typeof st!=="object"||!Array.isArray(st.history))throw"Das Backup ist beschädigt: der Verlauf fehlt.";
   st=JSON.parse(JSON.stringify(st));
   st.history=st.history.filter(h=>h&&typeof h==="object"&&Array.isArray(h.log)).map(h=>({...h,log:h.log.filter(l=>l&&EX[l.ex]&&Array.isArray(l.sets))}));
   if(st.settings!=null&&(typeof st.settings!=="object"||Array.isArray(st.settings)))st.settings={};if(st.settings&&!THEME_KEYS.includes(st.settings.theme))st.settings.theme="arc";if(st.settings)normBarSet(st.settings);if(st.body!=null&&!Array.isArray(st.body))st.body=[];
@@ -4039,7 +4039,7 @@ function applyBackup(st){if(!$("#onb").hidden&&!(st.profile&&st.profile.name))st
   try{localStorage.removeItem(KEY);localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast("Speichern fehlgeschlagen");return}
   window.__hgLock=true;stopTimers();toast("Backup wiederhergestellt");setTimeout(()=>location.reload(),350)}
 function openBackup(){openSheet(`<div class="row between"><h2 style="font-size:24px">Backup</h2><button class="iconbtn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="muted" style="margin:0;font-size:13.5px">Sichert alle Daten als Datei <b>'homegym-backup…json'</b> im Ordner Downloads. Zum Wiederherstellen wählst du diese Datei aus, zum Beispiel nach einem Handywechsel.</p>
+  <p class="muted" style="margin:0;font-size:13.5px">Sichert alle Daten als Datei <b>„homegym-backup…json“</b> im Ordner Downloads. Zum Wiederherstellen wählst du diese Datei aus, zum Beispiel nach einem Handywechsel.</p>
   <button class="btn primary block" id="bkExport">Backup erstellen</button>
   <button class="btn block" id="bkImport">Backup wiederherstellen</button>
   <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>

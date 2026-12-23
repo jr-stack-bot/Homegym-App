@@ -423,7 +423,7 @@ Verbesserungen aus der Vorschlagsliste nach 3.24 (Joschy: „Alles umsetzen“, 
 ---
 
 ## Version 2.3
-- **Acht Designs zur Auswahl**:<br>Arc Blau, Iron Man, Toxic, Cyber, Sunset, Eis, Stealth und Tag – jedes mit eigener Farbwelt, eigenem Hintergrund-Effekt, eigener Rahmenform und Schrift. Die Figuren in den Animationen übernehmen die Akzentfarbe des Designs.
+- **Acht Designs zur Auswahl**:<br>Arc Blau, Rot-Gold, Toxic, Cyber, Sunset, Eis, Stealth und Tag – jedes mit eigener Farbwelt, eigenem Hintergrund-Effekt, eigener Rahmenform und Schrift. Die Figuren in den Animationen übernehmen die Akzentfarbe des Designs.
 - Auswahl in den **Einstellungen** als Kachelauswahl mit Live-Vorschau; das gewählte Design wird gespeichert und ist im **Backup** enthalten.
 - **Status- und Navigationsleiste** passen sich dem Design an (beim hellen Design „Tag“ mit dunklen Symbolen).
 - Hintergrund-Effekte **pausieren im Training** und bei der System-Einstellung **„Bewegung reduzieren“**.
