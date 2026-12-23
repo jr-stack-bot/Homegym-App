@@ -120,7 +120,7 @@ function goalCard(where){const any=PLUS_LIFTS.some(k=>plus().goals[k]);const L=P
 function goalChart(c,k){const I=goalInfo(k);const dpr=Math.min(devicePixelRatio||1,2),W=c.clientWidth,Hh=c.clientHeight;if(!W||!Hh)return;c.width=Math.round(W*dpr);c.height=Math.round(Hh*dpr);
   const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Hh);const ff=getComputedStyle(document.body).fontFamily;const pts=I.pts;if(!pts.length)return;
   const tA=pts[0].t,tB=Math.max(pts[pts.length-1].t,I.eta||0,tA+7*DAYMS);let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v),I.goal||0);const pad=Math.max(2,(hi-lo)*.12);lo-=pad;hi+=pad;
-  x.font="12px "+ff;const L0=Math.ceil(x.measureText(f1(hi)).width)+10,R0=12,T0=12,B0=20;const X=t=>L0+(W-L0-R0)*(t-tA)/Math.max(1,tB-tA),Y=v=>T0+(Hh-T0-B0)*(1-(v-lo)/(hi-lo));
+  x.font="12px "+ff;const L0=Math.ceil(Math.max(...[0,1,2,3].map(g=>x.measureText(f1(lo+(hi-lo)*g/3)).width)))+10/* 3.32: breiteste der vier Beschriftungen */,R0=12,T0=12,B0=20;const X=t=>L0+(W-L0-R0)*(t-tA)/Math.max(1,tB-tA),Y=v=>T0+(Hh-T0-B0)*(1-(v-lo)/(hi-lo));
   x.strokeStyle=CSS["--line"];x.fillStyle=CSS["--faint"];x.textAlign="right";for(let g=0;g<=3;g++){const v=lo+(hi-lo)*g/3,y=Y(v);x.beginPath();x.moveTo(L0,y);x.lineTo(W-R0,y);x.stroke();x.fillText(f1(v),L0-6,y+4)}
   x.fillStyle=CSS["--muted"];x.textAlign="left";x.fillText(fDs(tA),L0,Hh-5);x.textAlign="right";x.fillText(fDs(tB),W-R0,Hh-5);
   if(I.goal){const y=Y(I.goal);x.setLineDash([6,5]);x.strokeStyle=CSS["--warn"];x.lineWidth=1.6;x.beginPath();x.moveTo(L0,y);x.lineTo(W-R0,y);x.stroke();x.setLineDash([]);x.fillStyle=CSS["--warn"];x.textAlign="left";x.fillText("Ziel "+f1(I.goal)+" kg",L0+4,y-5)}
@@ -314,7 +314,7 @@ function calBind(){const P=plus();const re=()=>{save();const el=$("#calCard");if
   const s=$("#calShare");if(s)s.onclick=calShare}
 function goalSetHtml(){const G=plus().goals;const ks=PLUS_LIFTS.filter(k=>G[k]);
   return`<div class="card" id="goalSetCard"><div class="row between"><div class="label">Kraftziele</div><button class="btn small ghost" id="goalSetBtn">${ks.length?"Ändern":"Setzen"}</button></div>
-   <span class="muted fine" id="goalSetTxt">${ks.length?ks.map(k=>`${esc(EX[k].n)} ${f1(G[k])} kg`).join(" · "):"Noch keine Ziele. Beispiel: Bankdrücken 1RM 90 kg."} Verlauf und Prognose unter Verlauf → Kraft und im Bericht.</span></div>`}
+   <span class="muted fine" id="goalSetTxt">${ks.length?ks.map(k=>`${esc(EX[k].n)} ${f1(G[k])} kg`).join(" · ")+".":"Noch keine Ziele. Beispiel: Bankdrücken 1RM 90 kg."} Verlauf und Prognose unter Verlauf → Kraft und im Bericht.</span></div>`}
 {const _rs=renderSet;renderSet=function(){_rs();try{const a=$("#bkCard")||$("#dlySetCard");if(a){a.insertAdjacentHTML("afterend",goalSetHtml()+calCardHtml());calBind();const g=$("#goalSetBtn");if(g)g.onclick=()=>openGoals(renderSet)}}catch(e){hgErr("Einstellungen: Kraftziele/Kalender",e)}};RENDER.set=renderSet}
 
 /* ================= Export: Ziele, Abend-Statistik und Bedarf an leichter Woche zusätzlich (Format bleibt 2, nur neue Felder) ================= */
