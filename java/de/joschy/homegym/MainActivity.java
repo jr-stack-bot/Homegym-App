@@ -318,13 +318,28 @@ public class MainActivity extends Activity {
             uri = cr.insert(coll, v);
             if (uri == null) throw new Exception("insert failed");
         }
-        writeUri(uri, json);
-        if (fresh) {
-            ContentValues v = new ContentValues();
-            v.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            cr.update(uri, v, null, null);
+        try {
+            writeUri(uri, json);
+            if (fresh) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                cr.update(uri, v, null, null);
+            }
+        } catch (Exception e) {
+            if (fresh) try { cr.delete(uri, null, null); } catch (Throwable t) { } // 3.34: keine halbe Datei liegen lassen
+            throw e;
         }
-        return "Downloads/" + name;
+        return "Downloads/" + shownName(cr, uri, name);
+    }
+
+    /** 3.34: Android hängt „ (1)“ an, wenn es den Namen schon gibt (z. B. aus einer früheren Installation). Gemeldet wird der echte Name. */
+    private static String shownName(ContentResolver cr, Uri uri, String name) {
+        Cursor c = null;
+        try {
+            c = cr.query(uri, new String[]{MediaStore.MediaColumns.DISPLAY_NAME}, null, null, null);
+            if (c != null && c.moveToFirst() && c.getString(0) != null) return c.getString(0);
+        } catch (Throwable t) { } finally { if (c != null) c.close(); }
+        return name;
     }
 
     private void writeUri(Uri uri, String text) throws Exception {
