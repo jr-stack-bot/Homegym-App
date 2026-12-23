@@ -12,6 +12,12 @@ Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 
 ## Version 3.31
 Die App sichert von selbst, kennt deinen Schlaf und Puls vom Band und gibt dir sonntags einen kurzen Rückblick. Alles davon ist freiwillig: Ohne deine Zustimmung bleiben Plan, Gewichte und Zeiten genau wie bisher.
+- **Training minimieren**:<br>Mitten im Training kurz ins Menü, zum Beispiel um die Figur zu wechseln: Der Pfeil nach unten blendet das Training aus, unten liegt so lange der Balken „Training läuft“ mit Übung, Satz und Pausenzeit. Antippen, und du bist genau dort, wo du warst.
+  - Die Pause läuft weiter. Ist sie um, steht im Balken „Pause vorbei – weiter“.
+  - Übungen auf Zeit (Halten, Yoga, Kampf-Runden, Aufwärm-Timer) halten an und gehen erst auf Tippen weiter.
+  - Neue Einstellungen wie Figur, Design oder Stimme gelten sofort, geänderte Geräte ab dem nächsten Training.
+  - Ein zweites Training, Backup einspielen, alles löschen und die Entlastung sind so lange gesperrt.
+  - Die Zurück-Taste minimiert das Training jetzt, statt nach dem Beenden zu fragen.
 - **Automatisches Backup**:<br>Einmal einen Ordner wählen (Einstellungen → Datensicherung), dann sichert die App nach jedem Training und einmal täglich nach dem Morgen-Check. Die letzten 10 Stände bleiben. Klappt es einmal nicht, steht es auf der Startseite. Fotos sind nie dabei.
 - **Schlaf vom Band**:<br>Der Schlaf der letzten Nacht steht schon als Vorschlag im Morgen-Check. Du kannst ihn immer ändern. Die Daten kommen aus Health Connect (ab Android 14), dafür in Mi Fitness die Verbindung einschalten.
 - **Puls im Training**:<br>Ein Brustgurt oder ein Band, das den Puls per Bluetooth sendet, zeigt ihn live an, mit fünf Zonen (ab Android 12). Ohne Pulsmesser kommt der Puls nach dem Training vom Band dazu. Beides steht danach im Verlauf.
@@ -21,7 +27,7 @@ Die App sichert von selbst, kennt deinen Schlaf und Puls vom Band und gibt dir s
 - **Startseite**:<br>Nie mehr als ein Hinweis gleichzeitig, und immer unter dem Start-Knopf. Reihenfolge: leichte Woche, Rückblick, Ergebnis einer Änderung, Backup, Stillstand.
 - **Bank, Kiste und Stuhl**:<br>Bei Hip Thrust, einarmigem Rudern und 37 weiteren Bewegungen ist die Bank jetzt so hell und klar wie beim Bankdrücken, und man sieht, worauf der Körper liegt, sitzt oder sich stützt. Die SZ-Stange hat zwei Scheiben.
 - **Übungsliste**:<br>Nach dem Tipp auf eine Kategorie sind die kleinen Bilder am Ziel sofort da.
-- Für Neugierige: vier neue Berechtigungen (Schlaf und Puls lesen, Bluetooth suchen und verbinden), alle erst beim Einschalten abgefragt, weiter kein Internetzugriff. Backup-Format bleibt 5, Backups aus 3.29 und 3.30 passen in beide Richtungen. Neue Tests t54, t55 und t57. Version 3.31 (versionCode 46).
+- Für Neugierige: vier neue Berechtigungen (Schlaf und Puls lesen, Bluetooth suchen und verbinden), alle erst beim Einschalten abgefragt, weiter kein Internetzugriff. Backup-Format bleibt 5, Backups aus 3.29 und 3.30 passen in beide Richtungen. Neue Tests t54, t55, t57 und t58. Version 3.31 (versionCode 46).
 
 ---
 

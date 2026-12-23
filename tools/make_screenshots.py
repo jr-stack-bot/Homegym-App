@@ -174,6 +174,16 @@ async def pause(s):
     await s.shot('pause', 'Pausen-Timer')
 
 
+async def minimiert(s):
+    """Training läuft im Balken weiter, dahinter die Einstellungen mit der Figur-Wahl."""
+    await to_work(s, 'A', 'bench')
+    await s.js(SKIP_WU)
+    await s.js("()=>document.querySelector('#doneSet').click()", None, 33000)
+    await s.js("()=>{miniGo();go('set')}")
+    await s.js("()=>{const e=document.querySelector('[data-fig]').closest('.field');window.scrollBy(0,e.getBoundingClientRect().top-240)}", None, 1100)
+    await s.shot('minimiert', 'Kurz ins Menü')
+
+
 async def alltag(s):
     await s.open()
     await s.js("()=>{go('hist');HSUB='alltag';renderHist()}")
@@ -329,7 +339,7 @@ async def riege(s):
     await s.shot('riege', 'Die Riege')
 
 
-MOTIFS = [morgencheck, start, ampel, satz, steigerung, pause, alltag, zyklusplan, kraftziele, monatsbericht, export, widget,
+MOTIFS = [morgencheck, start, ampel, satz, steigerung, pause, minimiert, alltag, zyklusplan, kraftziele, monatsbericht, export, widget,
           uebungen, yoga, aufwaermen, kaempfen, auswertung, hang_test, griffkraft, ohne_geraete, geraete, designs, figuren, riege]
 
 

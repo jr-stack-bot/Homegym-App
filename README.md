@@ -15,7 +15,7 @@
   <img src="docs/grafik/badge-version.svg" alt="Version 3.31">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
-  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="38 Testdateien"></a>
+  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="39 Testdateien"></a>
 </p>
 
 ## Schnellstart am Handy
@@ -84,6 +84,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 <p align="center">
   <img src="docs/screenshots/satz.webp" width="172" alt="Satz-Bildschirm: Bankdrücken, Satz 1 von 4, Gewicht und Wiederholungen, großer Knopf „Satz erledigt“">
   <img src="docs/screenshots/pause.webp" width="172" alt="Pausen-Timer mit Ring und dem nächsten Satz">
+  <img src="docs/screenshots/minimiert.webp" width="172" alt="Einstellungen während des Trainings: Unten läuft der Balken „Training läuft“ mit Übung, Satz und Pausenzeit weiter">
   <img src="docs/screenshots/uebungen.webp" width="172" alt="Übungsbibliothek mit 319 Kraftübungen und Filtern nach Muskelgruppe">
   <img src="docs/screenshots/griffkraft.webp" width="172" alt="Griffkraft: Hängen mit Fußstütze, 20 Sekunden">
 </p>
@@ -171,7 +172,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 - **Seit 3.28**: Startbildschirm-Widget (Wasser-Gläser per Tipp, Ampel von heute, nächste Einheit), Vorschlag „leichte Woche“ bei vielen roten Tagen oder harten Einheiten (du entscheidest), Kraftziele je Hauptübung mit Verlauf (1RM geschätzt) und Prognose, Monatsbericht als teilbares Bild, private Fortschrittsfotos mit Vergleich (bleiben nur auf dem Handy), Statistik „späte Trainings ↔ Schlaf“, Trainingstage als Kalender-Datei (.ics) für den Familienkalender.
 - **Seit 3.29**: aufgeräumte Startseite (Start-Knopf nach dem Check bei jeder Ampelfarbe ohne Scrollen, ab 360×780 und ohne offenen Vorschlag „leichte Woche“; Zusatz-Bereiche in je einer Zeile, nur ein Vorschlag auf einmal), Dauer nach deinem eigenen Tempo („ca. 70 Min. (dein Tempo)“), Aufwärmsätze mit einem großen Knopf oder der Lauter-Taste, Gewicht × Ziel groß in der Pause.
 - **Seit 3.30**: Intro mit zwei richtigen Langhantel-Kniebeugen, Übungsliste öffnet sofort, Figuren werden nur gezeichnet, wenn man sie sieht (weniger Akku), Bank-Übungen mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch nach langer Pause ohne Scrollen.
-- **Seit 3.31**: Schlaf der letzten Nacht vom Band als Vorschlag im Morgen-Check (über Health Connect, ab Android 14), Puls live im Training mit Brustgurt oder Bluetooth-Band (ab Android 12) oder nachträglich vom Band, Coach-Rückblick am Sonntag mit genau einem Tipp, Hilfe bei Stillstand (nur wenn du sie annimmst), Ziel fürs Hängen in kleinen Stufen. Auf der Startseite steht höchstens ein Hinweis, immer unter dem Start-Knopf.
+- **Seit 3.31**: Schlaf der letzten Nacht vom Band als Vorschlag im Morgen-Check (über Health Connect, ab Android 14), Puls live im Training mit Brustgurt oder Bluetooth-Band (ab Android 12) oder nachträglich vom Band, Coach-Rückblick am Sonntag mit genau einem Tipp, Hilfe bei Stillstand (nur wenn du sie annimmst), Ziel fürs Hängen in kleinen Stufen. Mit dem Pfeil nach unten geht es mitten im Training kurz ins Menü und danach genau dort weiter. Auf der Startseite steht höchstens ein Hinweis, immer unter dem Start-Knopf.
 
 </details>
 
@@ -233,7 +234,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 <details>
 <summary><b>Projektstruktur</b></summary>
 
-- `src/`: `app.html` (Oberfläche, Logik, Zeichen-Engine), `program.js` (Trainingsplan), `kraft.js`, `yoga.js`, `warm.js`, `fight.js` und `hang.js` (Übungen), `daily.js` (Morgen-Check, Ampel, Alltag, Export), `plus.js` (Widget, Kraftziele, Bericht, Fotos, Kalender), `link.js` (automatisches Backup, Schlaf und Puls), `coach.js` (Rückblick, Hilfe bei Stillstand, Hänge-Ziel), `costume.js` (Extras) und `icon.svg` (App-Icon). Der Build setzt alles zu einer Datei zusammen.
+- `src/`: `app.html` (Oberfläche, Logik, Zeichen-Engine), `program.js` (Trainingsplan), `kraft.js`, `yoga.js`, `warm.js`, `fight.js` und `hang.js` (Übungen), `daily.js` (Morgen-Check, Ampel, Alltag, Export), `plus.js` (Widget, Kraftziele, Bericht, Fotos, Kalender), `link.js` (automatisches Backup, Schlaf und Puls), `coach.js` (Rückblick, Hilfe bei Stillstand, Hänge-Ziel), `mini.js` (Training minimieren), `costume.js` (Extras) und `icon.svg` (App-Icon). Der Build setzt alles zu einer Datei zusammen.
 - `java/`: Android-Hülle mit `MainActivity` (WebView, Bild-in-Bild), `Bridge` (Verbindung zu JavaScript), `TimerService` (Pausen-Timer), `WidgetProvider` und `WidgetAction` (Widget), `Reminder` und `BootReceiver` (Erinnerungen), `ExportProvider` (Teilen), `Photos` (Fortschrittsfotos), `LinkBridge` mit `AutoBackup`, `Health` und `HeartRate` (Backup-Ordner, Health Connect, Pulsmesser) und `HealthInfoActivity` (Datenschutz-Erklärung für Health Connect)
 - `android/`: apktool-Projekt: Manifest, Ressourcen, `assets/index.html`, `assets/jai/*.mp3`, kompilierte `classes.dex`
 - `tools/`: `build_html.py`, `build.sh` (kompletter Build), `make_icons.py` (App-Icons), `make_screenshots.py` und `docs_art.py` (alle Bilder dieser Seite), `run_tests.sh`
@@ -278,7 +279,7 @@ Nur Knopf, Badges, Icons und Schaubild: `python3 tools/make_screenshots.py --gra
 Die Tests brauchen Python-Playwright mit Chromium und einen fertigen Build in `out/`.
 
 ```bash
-tools/run_tests.sh             # t17g bis t57
+tools/run_tests.sh             # t17g bis t58
 python3 -I tests/t53.py        # ein einzelner Test
 ```
 
@@ -320,6 +321,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t55`: Coach: Sonntags-Rückblick, Hilfe bei Stillstand, Hänge-Ziel
 - `t56`: Diese Seite: Bilder vorhanden, Version, Download-Link und Zahlen stimmen mit dem Code überein
 - `t57`: Zusammenspiel: ein Hinweis auf der Startseite, Schlaf nur einmal gezählt, Update von 3.29 und 3.30, ganzes Training mit Puls
+- `t58`: Training minimieren: Knopf, Balken, Pause und Zeit-Übungen, Sperren, Zurück-Taste, Neustart, gleiches Ergebnis
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
 
@@ -340,7 +342,7 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 Aktuell: **3.31**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
-- **3.31**: Automatisches Backup in einen eigenen Ordner, Schlaf und Puls vom Band, Live-Puls im Training, Coach-Rückblick am Sonntag, Hilfe bei Stillstand, Ziel fürs Hängen, helle Bank bei allen Übungen
+- **3.31**: Automatisches Backup in einen eigenen Ordner, Schlaf und Puls vom Band, Live-Puls im Training, Coach-Rückblick am Sonntag, Hilfe bei Stillstand, Ziel fürs Hängen, Training minimieren und kurz ins Menü, helle Bank bei allen Übungen
 - **3.30**: Leistung und Sauberkeit: Übungsliste öffnet sofort, Figuren zeichnen schneller und nur, wenn man sie sieht (weniger Akku), Intro mit richtigen Langhantel-Kniebeugen statt Hüpfern, Bankdrücken & Co. mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch bei langer Pause ohne Scrollen
 - **3.29**: Qualitätsrunde: aufgeräumte Startseite, Aufwärmsätze mit einem großen Knopf, große Zahlen in der Pause, kurzer Morgen-Check, „Heute geschafft“, Dauer nach deinem Tempo (auch im Kalender), Tippflächen ab 44 px
 - **3.28**: Startbildschirm-Widget (Wasser +1 Glas, Ampel, nächste Einheit), leichte Woche bei Bedarf, Kraftziele mit Prognose, Monatsbericht als Bild, Fortschrittsfotos privat, Abend-Hinweis späte Trainings ↔ Schlaf, Kalender-Export (ICS); schärfere Plan-Tests

@@ -68,7 +68,7 @@ document.addEventListener("click",e=>{if(!miniOn()||!e.target.closest)return;con
 #miTime{display:flex;flex-direction:column;align-items:flex-end;flex:none;line-height:1.1}#miT{font-size:22px}#miL{font-size:12px;color:var(--muted)}#miniBar>svg{width:22px;height:22px;flex:none;stroke:var(--arc);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #miniBar.over{background:var(--arc);border-top-color:var(--arc);color:var(--accent-ink)}#miniBar.over #miA{color:var(--accent-ink);font-size:17px}#miniBar.over>svg{stroke:var(--accent-ink)}
 body.mini main{padding-bottom:172px}.miniBtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tbar>.miniBtn+.iconbtn{margin-left:-2px}
-@media(max-width:379px){.tbar .label{letter-spacing:.1em}}`;document.head.appendChild(st);
+@media(max-width:399px){.tbar{gap:7px}.tbar .label{letter-spacing:.03em;font-size:12px}}`;document.head.appendChild(st);
   const b=document.createElement("button");b.id="miniBar";b.type="button";b.hidden=true;b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><span class="mt"><span id="miA" role="status"></span><span id="miB"></span></span><span id="miTime"><span class="num" id="miT"></span><span id="miL"></span></span>`;
   b.onclick=()=>{audio();miniBack()};document.body.insertBefore(b,$("#train"));
   const f=()=>{const h=$(".tabs").offsetHeight;if(h)document.body.style.setProperty("--tabh",h+"px")};f();window.addEventListener("resize",f);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f)}
