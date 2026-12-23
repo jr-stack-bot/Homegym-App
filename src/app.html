@@ -4408,9 +4408,8 @@ function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.qu
         kit.plateStack([cx-3*s,y],22.5,L,[-1,0],0,false);kit.plateStack([cx+3*s,y],22.5,R,[1,0],0,false)}},.48,cx-42)}
   /* Mitte: das Icon-Motiv (Rack, Figur, Langhantel) unverändert; Boden des Icons auf dem Boden der Szene */
   const KI=2.9;for(const[k,v]of Object.entries({x:r1(-54*KI),y:r1(-81.5*KI),width:r1(108*KI),height:r1(108*KI)}))ic.setAttribute(k,v);
-  g0.appendChild(ic);
   /* 3.10 (@ Joschy): Hantelbank rechts vorn, schräg vor dem Scheibenständer (vor der Hantelablage steht nichts mehr) */
-  {const b0=[.39,2.0],b1=[.8,2.35]/* 3.12: länger und schräg entlang Joschys roter Linie (links unten -> rechts oben), Mitte wie bisher */,ax=[b1[0]-b0[0],b1[1]-b0[1]],al=Math.hypot(ax[0],ax[1]),n=[-ax[1]/al*.13,ax[0]/al*.13],bn=mk("g",{class:"splBench"},g0);
+  {const b0=[.77,2.5],b1=[1.07,2.98]/* 3.31: weiter rechts hinten, die Figur tritt bis Z = 2,14 vor *//* 3.12: länger und schräg entlang Joschys roter Linie (links unten -> rechts oben), Mitte wie bisher */,ax=[b1[0]-b0[0],b1[1]-b0[1]],al=Math.hypot(ax[0],ax[1]),n=[-ax[1]/al*.11,ax[0]/al*.11],bn=mk("g",{class:"splBench"},g0);
     const Q=(t,w,Y)=>P(b0[0]+ax[0]*t+n[0]*w,Y,b0[1]+ax[1]*t+n[1]*w),poly=(a,f,o)=>mk("polygon",Object.assign({points:pt(a),fill:f},o||{}),bn);
     bn.setAttribute("data-axis",pt([Q(0,0,.455),Q(1,0,.455)]));
     poly([Q(-.04,-1.1,0),Q(1.04,-1.1,0),Q(1.04,1.1,0),Q(-.04,1.1,0)],"#000",{opacity:".45",filter:"url(#splBlur)"});
@@ -4430,7 +4429,7 @@ function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.qu
      Plakette zum Raum). Lage nach Joschys rotem Pfeil: vorn unten links beginnend, schräg nach hinten oben rechts Richtung linker Rack-Fuß, ohne
      das Rack zu berühren. Vorn (zum Betrachter) die schweren Paare bis 25 kg, hinten die kleinen; seit 3.18 sind das genau Joschys 10 Paare (JOSCHY_DB). Auf der unteren Querstrebe des vorderen Seitenteils steht in Weiß „Joschy“.
      Maße in cm am Gestell (l = entlang der Ablage nach hinten, d = quer zum Raum hin, h = Höhe), SM = Meter je cm in der Szene. */
-  const RACK_KG=[],gl=[];{const SM=.0046,X0=-.69,Z0=1.93,PH=10*Math.PI/180,AL=[-Math.sin(PH),0,Math.cos(PH)],AD=[Math.cos(PH),0,Math.sin(PH)];
+  const RACK_KG=[],gl=[];{const SM=.0046,X0=-.92,Z0=2.4/* 3.31: weiter links hinten, hinter der vorgetretenen Figur */,PH=10*Math.PI/180,AL=[-Math.sin(PH),0,Math.cos(PH)],AD=[Math.cos(PH),0,Math.sin(PH)];
     const LEN=190,FA=8,FB=LEN-8,TW=5;
     const W=(l,d,h)=>[X0+(AL[0]*l+AD[0]*d)*SM,h*SM,Z0+(AL[2]*l+AD[2]*d)*SM],PW=w=>P(w[0],w[1],w[2]),O=(l,d,h)=>PW(W(l,d,h)),ks=(l,d)=>K(W(l,d,0)[2])*SM;
     const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
@@ -4490,6 +4489,7 @@ function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.qu
     const g=mk("g",{class:"splGl",style:`animation-delay:${(1.3+i*.03).toFixed(3)}s`},gG);
     mk("line",{x1:r1(a[0]),y1:r1(a[1]),x2:r1(b[0]),y2:r1(b[1]),"stroke-width":"2.4",opacity:".26"},g);
     mk("line",{x1:r1(a[0]),y1:r1(a[1]),x2:r1(b[0]),y2:r1(b[1]),"stroke-width":".8"},g)});
+  g0.appendChild(ic);/* 3.31: Figur und Rack nach Bank und Ablage – nichts Schwarzes liegt je vor der Hantel */
   /* Spot von oben mit sichtbarem Lichtkegel */
   const ly=P(0,3.05,3)[1],lamp=mk("g",{},g0);
   mk("path",{class:"splCone",d:`M-13 ${r1(ly+15)}L13 ${r1(ly+15)}L168 8Q0 44-168 8Z`,fill:"url(#splCone)",filter:"url(#splBlur)",opacity:".9"},lamp);
@@ -4525,22 +4525,38 @@ function splashRoom(sp,red){const NS="http://www.w3.org/2000/svg";const ic=sp.qu
    fester Länge, Hüfte geht nach hinten unten bis unter Kniehöhe, Oberkörper neigt sich (verkürzt sich also), Stange bleibt auf dem oberen Rücken über der Fußmitte.
    Ebenen von hinten: Rack und Haken, Stange, Hakennasen, Körper. Erst wenn die Stange über den Nasen ist, wechselt sie nach vorn (dort überlappt sie die Haken nicht).
    Gezeichnet mit fertigen Schritten (element.animate, alle 40 ms), damit nichts pro Bild gerechnet werden muss. */
-const SQ={t0:1500,lift:[1500,1900],walk:[1950,2850],reps:[2950,4730],down:980,hold:90,up:600,end:6420,q0:.207,hook:2.02,sc:.08,ty:4.5};
+const SQ={t0:1450,lift:[1450,1780],walk:[1780,2900],reps:[2950,4730],down:980,hold:90,up:600,end:6420,q0:.207,hook:2.02,sc:.4,ty:24};
 function sqPose(t){const cl=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)},seg=(a,b)=>(t-a)/(b-a),S=SQ;
   let q=S.q0*(1-sm(seg(...S.lift)));for(const r of S.reps){const u=t-r;if(u>0)q=Math.max(q,u<S.down?sm(u/S.down):u<S.down+S.hold?1:1-sm(Math.pow(cl((u-S.down-S.hold)/S.up),.9)))}
-  const[a,b]=S.walk,W=k=>a+(b-a)*k,st=(x,y)=>sm(seg(W(x),W(y))),arc=(x,y)=>{const u=cl(seg(W(x),W(y)));return Math.sin(Math.PI*u)**2*1.5};
-  const w=sm(seg(a,b)),L=.55*st(0,.36)+.45*st(.66,1),R=st(.3,.7);return{q,w,f:[[L,arc(0,.36)+arc(.66,1)],[R,arc(.3,.7)]],bx:.7*(arc(0,.36)-arc(.3,.7)+arc(.66,1))/1.5}}
+  const[a,b]=S.walk,W=k=>a+(b-a)*k,st=(x,y)=>sm(seg(W(x),W(y))),arc=(x,y)=>{const u=cl(seg(W(x),W(y)));return Math.sin(Math.PI*u)**2*2.2};
+  /* vier Schritte: links, rechts, links, rechts schließt auf */
+  const w=sm(seg(a,b))*.35+cl(seg(W(.06),W(.94)))**2*(3-2*cl(seg(W(.06),W(.94))))*.65,L=.32*st(0,.3)+.68*st(.44,.76),R=.66*st(.22,.54)+.34*st(.68,1);
+  return{q,w,f:[[L,arc(0,.3)+arc(.44,.76)],[R,arc(.22,.54)+arc(.68,1)]],bx:.35*(arc(0,.3)+arc(.44,.76)-arc(.22,.54)-arc(.68,1))}}
 function sqGeo(t){const p=sqPose(t),q=p.q,D2=Math.PI/180,s=1+SQ.sc*p.w,ty=SQ.ty*p.w,lean=36*q*D2,drop=10.4*q,H=[50.3,62.3+drop],Ls=9.2,Lt=8.8;
   const legs=p.f.map(([wf,lift],i)=>{const sg=i?-1:1,fy=(SQ.ty*(wf-p.w)-lift)/s,fx=-sg*p.bx/s,si=32*q*D2,K0=[48+fx-Math.sin(35*D2)*Math.sin(si)*Ls,80-Ls*Math.cos(si)+fy*.45];const l=Math.hypot(K0[0]-H[0],K0[1]-H[1]);
-    return{fx,fy,K:K0,A:[48+fx,80+fy],l,f:Math.min(1,l/Lt)}});
+    return{fx,fy,fs:(1+SQ.sc*wf)/s,K:K0,A:[48+fx,80+fy],l,f:Math.min(1,l/Lt)}});
   return{...p,s,ty,H,legs,c:Math.cos(lean),D:drop+16.6*(1-Math.cos(lean)),head:1.5*q}}
 function splSquat(sp){const ic=sp.querySelector(".spl-in svg")||sp.querySelector(".splRoom svg"),$i=id=>ic.querySelector("#"+id),fig=$i("hgFig"),up=$i("hgUpper"),fore=$i("hgFore");if(!fig||!up||!fig.animate||!("d"in document.documentElement.style))return;
   const NS="http://www.w3.org/2000/svg",mk=(tag,at,par,bef)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.insertBefore(e,bef||null);return e};
   /* Haken: etwas tiefer als im Icon und mit kürzerer Nase, damit wenige Zentimeter Anheben reichen. Sie bewegen sich nie. */
   const hooks=$i("hgHooks"),lipF=$i("hgHookFront");$i("hgLipL").innerHTML='<path d="M36.9 47.1h1.9v-1.4a.7 .7 0 0 1 1.4 0v2.7a2 2 0 0 1-2 2h-1.3z" fill="url(#hgHook)" stroke="#000" stroke-width=".3" stroke-linejoin="round"/><path d="M37.5 49.6h.9a1.3 1.3 0 0 0 1.3-1.3M39.15 45.9v1.5" stroke="#fff" stroke-width=".3" fill="none" opacity=".7" stroke-linecap="round"/>';
+  for(const[q,k,v]of[["rect","height",6.6],["rect:nth-of-type(2)","height",5.6],["circle","cy",49.2]]){const e=hooks.querySelector(q);if(e)e.setAttribute(k,v)}/* 3.31: Platte kürzer – vorn steht die Stange sichtbar unter den Haken */
   for(const h of[hooks,lipF])h.setAttribute("transform",`translate(0 ${SQ.hook})`);
   const lipB=lipF.cloneNode(true);lipB.id="hgHookBack";for(const e of lipB.querySelectorAll("[id]"))e.removeAttribute("id");fore.insertBefore(lipB,fig);
   const barG=mk("g",{id:"hgBarG"},fore,fig);barG.appendChild($i("hgBar"));fore.insertBefore(lipF,fig);/* Nase vor der Stange, hinter dem Körper */
+  /* 3.31 (@ Joschy): räumliche Tiefe. Tritt die Figur vor, treten Raum und Rack zurück: ein Schleier dunkelt alles hinter ihr ab, das Rack wird durch ein
+     einmal vorab weichgezeichnetes Bild ersetzt (kein Filter pro Bild), die Stange wirft einen Schatten auf die Holme und die Scheiben einen auf den Boden. */
+  const far=mk("g",{id:"sqFar"},fore,barG),veil=mk("rect",{x:-300,y:-300,width:700,height:700,fill:"#050608"},far),df=ic.querySelector("defs"),gr=(id,tag,at,st)=>{const g=mk(tag,{id,...at},df);for(const[o,a]of st)mk("stop",{offset:o,"stop-color":"#000","stop-opacity":a},g)};
+  gr("sqBarS","linearGradient",{x1:0,y1:0,x2:0,y2:1},[[0,0],[.5,.6],[1,0]]);gr("sqFloorS","radialGradient",{},[[0,.75],[.45,.42],[1,0]]);
+  {const g=mk("radialGradient",{id:"sqPoolF"},df);for(const[o,a]of[[0,.5],[.55,.2],[1,0]])mk("stop",{offset:o,"stop-color":"#ffd9a0","stop-opacity":a},g)}
+  const pool=mk("ellipse",{cx:54,cy:107,rx:66,ry:15,fill:"url(#sqPoolF)"},far);/* der Lichtfleck reicht bis zur vorgetretenen Figur */
+  const barS=mk("g",{},far);for(const x of[32.5,71.5])mk("rect",{x,y:43,width:4,height:9,fill:"url(#sqBarS)"},barS);
+  const shA=mk("g",{id:"sqShadow"},fore,barG);mk("ellipse",{cx:54,cy:82.4,rx:34,ry:3.6,fill:"url(#sqFloorS)",opacity:".7"},shA);mk("ellipse",{cx:54,cy:82.6,rx:17,ry:2.6,fill:"url(#sqFloorS)"},shA);
+  for(const x of[26,82])mk("ellipse",{cx:x,cy:82.2,rx:8,ry:2.4,fill:"url(#sqFloorS)",opacity:".8"},shA);
+  const rack=$i("hgRack"),vb=[28,20,52,64];let blurI=null,soft=()=>{};try{const px=Math.min(12,Math.max(4,ic.getScreenCTM().a*2.7*(window.devicePixelRatio||1)/2)),src='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb.join(" ")+'" width="'+vb[2]*px+'" height="'+vb[3]*px+'"><defs>'+df.innerHTML+"</defs>"+[rack,hooks,lipB].map(e=>new XMLSerializer().serializeToString(e)).join("")+"</svg>",im=new Image();
+    blurI=mk("image",{x:vb[0],y:vb[1],width:vb[2],height:vb[3],preserveAspectRatio:"none"},fore,far);
+    im.onload=()=>{const c=document.createElement("canvas");c.width=vb[2]*px;c.height=vb[3]*px;const x=c.getContext("2d");x.filter=`blur(${(.42*px).toFixed(1)}px)`;x.drawImage(im,0,0,c.width,c.height);x.filter="none";x.globalCompositeOperation="source-atop";x.fillStyle="rgba(12,11,12,.3)";x.fillRect(0,0,c.width,c.height);
+      try{blurI.setAttribute("href",c.toDataURL());sp.setAttribute("data-far","1");soft()}catch(e){}};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(src)}catch(e){hgErr("Start-Animation: Tiefe",e)}
   /* Körper zerlegen: Hose | Rumpf (neigt sich) | Arme+Hände | Hals+Kopf */
   const ch=[...up.children],ai=ch.findIndex(e=>e.id==="hgArmL"),tor=mk("g",{id:"hgTorso"},up,ch[ai]);for(const e of ch.slice(2,ai))tor.appendChild(e);
   const arms=mk("g",{id:"hgArms"},up,ch[ai]);arms.appendChild(ch[ai]);arms.appendChild(ch[ai+1]);const hd=mk("g",{id:"hgHeadG"},up,$i("hgHands"));for(const e of ch.slice(ai+2))if(e.isConnected&&e.parentNode===up&&e.id!=="hgHands"&&e!==hd)hd.appendChild(e);
@@ -4552,29 +4568,30 @@ function splSquat(sp){const ic=sp.querySelector(".spl-in svg")||sp.querySelector
     k0.forEach((e,n)=>(n<7?sk:sh).appendChild(e.cloneNode(true)));mk("path",{d:"M46 71c-.4 1.6-.4 3.2 0 4.6-.2 1.8.2 3.2.6 4.4h3.4c.2-1.4.6-3 .4-4.4.8-1.6 1.4-3.2 1.7-4.6z",fill:"url(#hgSkin)",stroke:"#2b1206","stroke-width":".3","stroke-linejoin":"round"},fs);for(const n of[4,5,6])fs.appendChild(k0[n].cloneNode(true));
     const cap=mk("path",{class:"sqCap",fill:"url(#hgFace)",stroke:"#2b1206","stroke-width":".3","stroke-linejoin":"round"},f),sh2=mk("path",{d:"M-2.2 1.7c1.2 1.2 3.2 1.2 4.4 0",stroke:"#2a1003","stroke-width":".5",fill:"none",opacity:".5","stroke-linecap":"round"},f),hl=mk("ellipse",{cx:-.5,cy:-1.2,rx:1.5,ry:1,fill:"#ffd2a8",opacity:".42"},f);
     LG.push({sk,sh,fs,cap,sh2,hl})}
-  l0.remove();const shd=fore.querySelector("ellipse");
+  l0.remove();fore.querySelector("ellipse").remove();const shd=shA;
   const r=v=>Math.round(v*100)/100,lin=(a,b,n)=>Array.from({length:n},(_,k)=>[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]),bz=(a,c,b,n)=>Array.from({length:n},(_,k)=>{const u=k/n,v=1-u;return[v*v*a[0]+2*u*v*c[0]+u*u*b[0],v*v*a[1]+2*u*v*c[1]+u*u*b[1]]}),mix=(A,B,k)=>A.map((p,i)=>[p[0]+(B[i][0]-p[0])*k,p[1]+(B[i][1]-p[1])*k]);
   const d=P=>'path("M'+P.map(p=>r(p[0])+" "+r(p[1])).join("L")+'Z")',sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-  const KF={bar:[],up:[],lg:[],tor:[],arm:[],hd:[],sho:[],shd:[],st:[[],[]],leg:LG.map(()=>({sk:[],sh:[],fs:[],cap:[],kn:[],op:[]}))};
+  const KF={gone:[],veil:[],far:[],near:[],bs:[],bar:[],up:[],lg:[],tor:[],arm:[],hd:[],sho:[],shd:[],st:[[],[]],leg:LG.map(()=>({sk:[],sh:[],fs:[],cap:[],kn:[],op:[]}))};
   const N=Math.round((SQ.end-SQ.t0)/40);for(let i=0;i<=N;i++){const G=sqGeo(SQ.t0+(SQ.end-SQ.t0)*i/N),q=G.q;
     const T=`translate(${r(54*(1-G.s)+G.bx)}px,${r(82.9*(1-G.s)+G.ty)}px) scale(${G.s.toFixed(4)})`;KF.up.push({transform:T});KF.lg.push({transform:T});KF.bar.push({transform:T+` translate(0px,${r(G.D)}px)`});KF.arm.push({transform:`translate(0px,${r(G.D)}px)`});KF.hd.push({transform:`translate(0px,${r(G.D+G.head)}px)`});
-    KF.tor.push({transform:`translate(0px,${r(G.D+45.7*(1-G.c))}px) scale(1,${G.c.toFixed(4)})`});KF.shd.push({transform:`translate(${r(54*(1-G.s))}px,${r(82.4*(1-G.s)+G.ty)}px) scale(${G.s.toFixed(4)})`});
+    KF.tor.push({transform:`translate(0px,${r(G.D+45.7*(1-G.c))}px) scale(1,${G.c.toFixed(4)})`});{const w=G.w,b=45.7+G.D,Y=(b*G.s+82.9*(1-G.s)+G.ty)*.35+b*.65;KF.veil.push({opacity:.2*w});KF.far.push({opacity:sm(w/.7)});KF.near.push({opacity:w});KF.gone.push({opacity:1-sm((w-.6)/.4)});KF.bs.push({transform:`translate(0px,${r(Math.min(26,Y+2.5-47.5))}px)`,opacity:.9*sm(w/.5)})}
+    KF.shd.push({transform:`translate(${r(54*(1-G.s)+G.bx)}px,${r(82.4*(1-G.s)+G.ty)}px) scale(${G.s.toFixed(4)})`});
     const wy=45.7+G.D+14.9*G.c,k=sm(q/.4),half=[];G.legs.forEach((g,j)=>{const H=G.H,K=g.K,dx=K[0]-H[0],dy=K[1]-H[1],l=g.l||1,dd=[dx/l,dy/l],n=[-dd[1],dd[0]],m=[n[0]<0||n[1]<0?n[0]:-n[0],n[0]<0||n[1]<0?n[1]:-n[1]],fr=k*sm((1-g.f)/.45),rr=(4.1+1.1*k)*(1-fr)+2.6*fr/* 3.31: zeigt der Oberschenkel zum Betrachter, liegt der Saum ganz hinter dem Knie (keine Zipfel daneben) */,h=[H[0]+dx*.76,H[1]+dy*.76],ho=[h[0]+m[0]*rr,h[1]+m[1]*rr],hi=[h[0]-m[0]*rr,h[1]-m[1]*rr],bu=[h[0]+dd[0]*rr*1.5*(1-g.f),h[1]+dd[1]*rr*1.5*(1-g.f)],wl=[46.8,wy],cr=[54,H[1]+3.9],o=[g.fx*.6,g.fy*.45];
       const A=[...lin([46.8,wy],[45.2+o[0],wy+8.8+o[1]],10),...lin([45.2+o[0],wy+8.8+o[1]],[52.8+o[0],wy+9+o[1]],10),...lin([52.8+o[0],wy+9+o[1]],[54,wy+5.6],8)];
       const B=[...bz(wl,[Math.min(wl[0],ho[0])-1.2,(wl[1]+ho[1])/2],ho,10),...bz(ho,[2*bu[0]-h[0],2*bu[1]-h[1]],hi,10),...bz(hi,[(hi[0]+cr[0])/2,Math.max(hi[1],cr[1])+1.4],cr,8)];
       const P=mix(A,B,k);half.push(P);const bd=P.slice(0,11),ins=bd.map((v,e)=>{const a=bd[Math.max(0,e-1)],b=bd[Math.min(10,e+1)],x=b[0]-a[0],y=b[1]-a[1],z=Math.hypot(x,y)||1;return[v[0]-y/z*-1.05*1,v[1]+x/z*-1.05]});
       let S=[...bd,...ins.reverse()];if(j)S=S.map(v=>[108-v[0],v[1]]);KF.st[j].push({d:d(S),opacity:1-sm((q-.32)/.2)});
-      const L=KF.leg[j],sy=(g.A[1]-K[1])/9.2,sx=(g.A[0]-K[0])/9.2;/* 80−y ↦ Unterschenkel */const M=`matrix(1,0,${r(sx*1e2)/1e2},${sy.toFixed(4)},${r(g.A[0]-48-80*sx)},${r(g.A[1]-80*sy)})`;L.sk.push({transform:M});L.fs.push({transform:M,visibility:q>.06?"visible":"hidden"})/* erst wenn das Knie ihre Oberkante verdeckt */;L.sh.push({transform:`translate(${r(g.fx)}px,${r(g.fy)}px)`});
+      const L=KF.leg[j],sy=(g.A[1]-K[1])/9.2,sx=(g.A[0]-K[0])/9.2;/* 80−y ↦ Unterschenkel */const M=`matrix(1,0,${r(sx*1e2)/1e2},${sy.toFixed(4)},${r(g.A[0]-48-80*sx)},${r(g.A[1]-80*sy)})`;L.sk.push({transform:M});L.fs.push({transform:M,visibility:q>.06?"visible":"hidden"})/* erst wenn das Knie ihre Oberkante verdeckt */;L.sh.push({transform:`translate(${r(g.fx+48*(1-g.fs))}px,${r(g.fy+82.9*(1-g.fs))}px) scale(${g.fs.toFixed(4)})`});
       const pf=.97-.17*k,p0=[H[0]+dx*pf,H[1]+dy*pf],ee=Math.sqrt(Math.max(0,1-g.f*g.f)),r0=3.6,r1=3.45,an=Math.atan2(dy,dx),C=[];for(let e=0;e<=12;e++){const a=an-Math.PI/2+Math.PI*e/12;C.push([K[0]+Math.cos(a)*r1,K[1]+Math.sin(a)*r1])}for(let e=0;e<=12;e++){const a=an+Math.PI/2+Math.PI*e/12;const u=Math.cos(a-an)*r0*ee,v=Math.sin(a-an)*r0;C.push([p0[0]+Math.cos(an)*u-Math.sin(an)*v,p0[1]+Math.sin(an)*u+Math.cos(an)*v])}/* Saum: je mehr der Oberschenkel zum Betrachter zeigt, desto runder */
       /* 3.31: Das Knie schiebt sich beim Beugen deckend aus dem Saum heraus (und beim Strecken wieder hinein), statt durchsichtig überzublenden */
       const e=sm((q-.012)/.085),cx=49+o[0],nx=.84+.16*e,hy=wy+8.9+o[1],vis=q>.012?"visible":"hidden",fy_=y=>hy+(y-hy)*e;L.cap.push({d:d(C.map(p=>[cx+(p[0]-cx)*nx,fy_(p[1])])),visibility:vis});L.kn.push({transform:`translate(${r(K[0])}px,${r(fy_(K[1]))}px) scale(1,${Math.max(.01,e).toFixed(3)})`,visibility:vis})});
     KF.sho.push({d:d([...half[0],[54,half[0][27][1]],...half[1].map(p=>[108-p[0],p[1]]).reverse()])})}
   const t0=((sp.getAnimations&&sp.getAnimations()[0])||{}).startTime,at=a=>{if(t0!=null)a.startTime=t0;return a};/* gleiche Uhr wie die übrige Start-Animation */
   const opt={duration:SQ.end-SQ.t0,delay:SQ.t0,fill:"both",easing:"linear"},go=(e,f)=>{if(e){e.style.transformBox="view-box";e.style.transformOrigin="0 0";at(e.animate(f,opt))}};
-  go(barG,KF.bar);go(up,KF.up);go(legs,KF.lg);go(tor,KF.tor);go(arms,KF.arm);go($i("hgHands"),KF.arm);go(hd,KF.hd);go(shorts,KF.sho);go(shd,KF.shd);strp.forEach((e,j)=>go(e,KF.st[j]));
+  go(barG,KF.bar);go(up,KF.up);go(legs,KF.lg);go(tor,KF.tor);go(arms,KF.arm);go($i("hgHands"),KF.arm);go(hd,KF.hd);go(shorts,KF.sho);go(shd,KF.shd);go(veil,KF.veil);go(pool,KF.near);soft=()=>{if(sp.isConnected)for(const e of[rack,hooks,lipB])go(e,KF.gone)};/* scharfes Rack aus, sobald das weiche Bild da ist */if(sp.getAttribute("data-far"))soft();go(barS,KF.bs);if(blurI)go(blurI,KF.far);strp.forEach((e,j)=>go(e,KF.st[j]));
   LG.forEach((g,j)=>{const L=KF.leg[j];go(g.sk,L.sk);go(g.sh,L.sh);go(g.fs,L.fs);go(g.cap,L.cap);go(g.sh2,L.kn);go(g.hl,L.kn)});
   /* Stange ist über den Nasen: ab jetzt liegt sie vor den Haken */
-  at(lipF.animate([{visibility:"visible"},{visibility:"hidden"}],{duration:1,delay:SQ.lift[1]+30,fill:"both",easing:"steps(1,end)"}));
+  at(lipF.animate([{visibility:"visible"},{visibility:"hidden"}],{duration:1,delay:SQ.lift[1]-20,fill:"both",easing:"steps(1,end)"}));
   sp.setAttribute("data-reps",SQ.reps.map(x=>x+"-"+(x+SQ.down+SQ.hold+SQ.up)).join(" "))}
 function splashRun(){const sp=document.getElementById("splash");if(!sp)return;let skip=!!window.__hgNoSplash;
   try{skip=skip||/(^|[?&#])nosplash\b/.test(location.search+"&"+location.hash)||sessionStorage.getItem("hgSplash")==="1"}catch(e){}

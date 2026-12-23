@@ -27,6 +27,7 @@ Die App sichert von selbst, kennt deinen Schlaf und Puls vom Band und gibt dir s
 - **Startseite**:<br>Nie mehr als ein Hinweis gleichzeitig, und immer unter dem Start-Knopf. Reihenfolge: leichte Woche, Rückblick, Ergebnis einer Änderung, Backup, Stillstand.
 - **Bank, Kiste und Stuhl**:<br>Bei Hip Thrust, einarmigem Rudern und 37 weiteren Bewegungen ist die Bank jetzt so hell und klar wie beim Bankdrücken, und man sieht, worauf der Körper liegt, sitzt oder sich stützt. Die SZ-Stange hat zwei Scheiben.
 - **Übungsliste**:<br>Nach dem Tipp auf eine Kategorie sind die kleinen Bilder am Ziel sofort da.
+- **Intro**:<br>Nach dem Ausheben tritt die Figur sichtbar nach vorn: Sie wird rund 1,4-mal so groß und steht tiefer im Bild, das Rack tritt weich und dunkler zurück. Hantelablage und Bank stehen jetzt weiter außen und hinten, nichts verdeckt mehr Stange, Scheiben oder Figur.
 - Für Neugierige: vier neue Berechtigungen (Schlaf und Puls lesen, Bluetooth suchen und verbinden), alle erst beim Einschalten abgefragt, weiter kein Internetzugriff. Backup-Format bleibt 5, Backups aus 3.29 und 3.30 passen in beide Richtungen. Neue Tests t54, t55, t57 und t58. Version 3.31 (versionCode 46).
 
 ---
