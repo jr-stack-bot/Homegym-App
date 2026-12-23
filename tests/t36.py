@@ -62,7 +62,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         pg,errs=await page(b)
-        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.32',5],'Version 3.32, Backup-Format bleibt 5 '+str(v))
+        v=await pg.evaluate("[APP_VER,BK_VER]");chk(v==['3.33',5],'Version 3.33, Backup-Format bleibt 5 '+str(v))
         # ---------- 1) coverage ----------
         r=await pg.evaluate("""async()=>{/* 3.21: streng, auch die 121 neuen Namen (neu321) brauchen ihren Clip */const exMiss=Object.keys(EX).filter(k=>!jaiEx(k).length),yMiss=Object.keys(YP).filter(k=>!jaiYoga(k).length);
           const prog=[...new Set(PROGRAM.flatMap(b=>b.days.flatMap(d=>[...d.items.map(x=>x[0]),d.fin[0]])))].filter(k=>!jaiEx(k).length);

@@ -33,7 +33,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':360,'height':640},locale='de-DE',timezone_id='Europe/Berlin');pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.32','string',5],f'Version 3.32 (Text), Backup-Format bleibt 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.33','string',5],f'Version 3.33 (Text), Backup-Format bleibt 5 {v}')
         await put(pg)
         # ---------- 1) Häufigkeit ----------
         r=await pg.evaluate("""()=>{const raw={},pl={};for(let w=1;w<=4;w++)for(const d of DAYS){raw[w+d]=dayDef(w,d).items[0][0];pl[w+d]=planItems(d,false,w)[0].ex}

@@ -1,6 +1,6 @@
 # Homegym 3.28 @ Joschy – t51: Widget-Datenaustausch (Bridge-Mock), leichte Woche bei Bedarf, Kraftziele, Monatsbericht als Bild,
 # Fortschrittsfotos privat, Abend-Hinweis (späte Trainings ↔ Schlaf), Kalender-Export (ICS), Technikbruch-Zeile, Migration/Backup.
-# 0) Version 3.32 / versionCode 47, Backup-Format 5
+# 0) Version 3.33 / versionCode 48, Backup-Format 5
 # 1) D1 Widget: Stand an Android (Datum, Gläser, Ziel, Ampel, nächste Einheit, ack), Tipps aus dem Widget genau einmal übernommen
 #    (zweimal holen, Neustart, Kennung neu, anderer Tag, Obergrenze 30), offene Entwürfe (Startseite, Blatt) zählen nicht doppelt,
 #    wg gehört zum Gerät (nicht in der Backup-Datei, bleibt beim Einspielen), Push nach Änderungen; nativ: Whitelist, nicht exportierter Tipp-Empfänger
@@ -48,7 +48,7 @@ async def main():
         await pg.goto(U);await pg.wait_for_timeout(500)
         # ---------- 0) Version ----------
         v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");yml=open(_os.path.join(_REPO,'android','apktool.yml'),encoding='utf-8').read()
-        chk(v==['3.32','string',5] and "versionCode: '47'" in yml and "versionName: '3.32'" in yml,f'Version 3.32 (Text), versionCode 47, Backup-Format 5 {v}')
+        chk(v==['3.33','string',5] and "versionCode: '48'" in yml and "versionName: '3.33'" in yml,f'Version 3.33 (Text), versionCode 48, Backup-Format 5 {v}')
         # ---------- 9a) Migration ----------
         st=await pg.evaluate(DATA,{})
         await put(pg,st)

@@ -1,5 +1,5 @@
 # Homegym 3.32 @ Joschy – t59: Fehlerbehebungen 3.32
-# 1) Version 3.32 / versionCode 47
+# 1) Version 3.33 / versionCode 48
 # 2) Figuren: Rudern im Rack & Co. (Arme unten gestreckt, Zug zur Brust, Ellbogen hinter dem Griff), Drag Curls, Hände auf der Matte, Ball über dem Boden
 # 3) Ganze Langhantel bei 27 Übungen, keine Scheibe im Boden
 # 4) Texte und Lesbarkeit: Technikbruch im Design Tag, Tempo-Beschriftung, Körpergewicht, Achse der Kraftziele, Sätze, Pulsmesser-Hinweis
@@ -41,7 +41,7 @@ async def main():
             except Exception as e:chk(False,f'{name}: Abbruch {str(e)[:200]}')
         q0=await page();ST=await q0.evaluate(DATA,{'days':56,'today':{'sl':7.5,'en':4,'mk':1,'wa':4}});q=await page(st=ST)
         async def s1():
-            v=await q.evaluate("[APP_VER,BK_VER]");y=rd('android','apktool.yml');chk(v==['3.32',5] and "versionCode: '47'" in y and "versionName: '3.32'" in y,f'Version 3.32, versionCode 47, Backup-Format 5 {v}')
+            v=await q.evaluate("[APP_VER,BK_VER]");y=rd('android','apktool.yml');chk(v==['3.33',5] and "versionCode: '48'" in y and "versionName: '3.33'" in y,f'Version 3.33, versionCode 48, Backup-Format 5 {v}')
         async def s2():
             r=await q.evaluate(GEO,['invrow','invrowhold','ringrow','invrowfeet']);chk(all(x['unten']>=160 and x['brust']<=24 and x['ell']<-8 and x['kopf']>=20 for x in r),f'Rudern im Rack, mit Halt, Ringe, Füße erhöht: unten gestreckt, Griff an der Brust, Ellbogen darunter {r}')
             r=await q.evaluate("()=>['dragcurl','towelpost','doorrowuni','rowint'].map(k=>{const d=AN[k];const o=animPose(d,d.tempo[0]+d.tempo[1]*.5,'m').o;return[k,Math.round(o.elbow[0]-o.sh[0]),Math.round(o.hand[0]-o.sh[0])]})")

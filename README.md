@@ -8,14 +8,14 @@
 <p align="center">Android-App für das Training zu Hause: animierte Übungen, passende Gewichte, Pausen-Timer und Sprachansagen. Läuft komplett ohne Internet.</p>
 
 <p align="center">
-  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.32.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.32 für Android herunterladen (APK, 11 MB)"></a>
+  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.33.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.33 für Android herunterladen (APK, 11 MB)"></a>
 </p>
 
 <p align="center">
-  <img src="docs/grafik/badge-version.svg" alt="Version 3.32">
+  <img src="docs/grafik/badge-version.svg" alt="Version 3.33">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
-  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="40 Testdateien"></a>
+  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="42 Testdateien"></a>
 </p>
 
 ## Schnellstart am Handy
@@ -98,6 +98,11 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
   <img src="docs/screenshots/zyklusplan.webp" width="172" alt="Zyklusplan mit den Einheiten A, B und C je Block">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/zeitwahl.webp" width="172" alt="Zeitwahl vor dem Start: 45 Minuten gewählt, darunter steht, was wegfällt">
+  <img src="docs/screenshots/haekchen.webp" width="172" alt="Morgen-Check mit eigener Liste zum Abhaken, erfundene Beispiele">
+</p>
+
 <p align="center"><img src="docs/screenshots/widget.webp" width="352" alt="Widget für den Startbildschirm: nächste Einheit, Ampel und Wasser-Gläser mit Knopf „+1 Glas“"></p>
 
 ### Auswerten
@@ -142,7 +147,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 <details>
 <summary><b>Training und Plan</b></summary>
 
-- **Trainingsplan mit 4 Blöcken** mit 12 Einheiten, der **nach erledigten Einheiten** weiterläuft (keine Einheit fällt aus, leichter Wiedereinstieg nach 14 Tagen Pause), als Push/Pull/Beine-Split (A Drücken · B Ziehen · C Beine), jede Muskelgruppe mit einer Woche Erholung. Komplett- oder Kurzversion, die komplette Einheit ist auf höchstens 59 Minuten inkl. Aufwärmen gerechnet, am B-Tag auf 62.
+- **Trainingsplan mit 4 Blöcken** mit 12 Einheiten, der **nach erledigten Einheiten** weiterläuft (keine Einheit fällt aus, leichter Wiedereinstieg nach 14 Tagen Pause), als Push/Pull/Beine-Split (A Drücken · B Ziehen · C Beine), jede Muskelgruppe mit einer Woche Erholung. Vor dem Start wählbar: 30, 45, 60 Minuten oder alles (seit 3.33); gekürzt wird bei Bonus und Nebenübungen, nie bei Hauptübung und Aufwärmen. Die komplette Einheit ist auf höchstens 59 Minuten inkl. Aufwärmen gerechnet, am B-Tag auf 62.
 - **319 animierte Kraft-Übungen** mit Technik-Hinweisen; Figuren abwechselnd Mann/Frau mit menschlichen Bewegungsabläufen: weiches Tempo (1 s hoch, 2 s runter), Atmung, Gewichtsverlagerung, Hände mit Fingern und abrollende Füße.
 - **Halte-Übungen und Bonus-Finisher**: jede Einheit endet mit einer Halte-Übung als Bonus.
 - **Klügere Steigerung** (Arbeitssätze bis zum Muskelversagen): beim letzten Satz direkt „leicht / passend / hart“ tippen (ein Tipp, „hart“ blockiert die Steigerung nicht, wenn alle Sätze oben sind), die nächsten Vorschläge kommen mit Begründung; nach 3 Einheiten ohne Fortschritt ein Plateau-Vorschlag (Gewicht −10 %, neues Ziel oder Variante).
@@ -173,6 +178,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 - **Seit 3.29**: aufgeräumte Startseite (Start-Knopf nach dem Check bei jeder Ampelfarbe ohne Scrollen, ab 360×780 und ohne offenen Vorschlag „leichte Woche“; Zusatz-Bereiche in je einer Zeile, nur ein Vorschlag auf einmal), Dauer nach deinem eigenen Tempo („ca. 70 Min. (dein Tempo)“), Aufwärmsätze mit einem großen Knopf oder der Lauter-Taste, Gewicht × Ziel groß in der Pause.
 - **Seit 3.30**: Intro mit zwei richtigen Langhantel-Kniebeugen, Übungsliste öffnet sofort, Figuren werden nur gezeichnet, wenn man sie sieht (weniger Akku), Bank-Übungen mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch nach langer Pause ohne Scrollen.
 - **Seit 3.31**: Schlaf der letzten Nacht vom Band als Vorschlag im Morgen-Check (über Health Connect, ab Android 14), Puls live im Training mit Brustgurt oder Bluetooth-Band (ab Android 12) oder nachträglich vom Band, Coach-Rückblick am Sonntag mit genau einem Tipp, Hilfe bei Stillstand (nur wenn du sie annimmst), Ziel fürs Hängen in kleinen Stufen. Mit dem Pfeil nach unten geht es mitten im Training kurz ins Menü und danach genau dort weiter. Auf der Startseite steht höchstens ein Hinweis, immer unter dem Start-Knopf.
+- **Seit 3.33**: Tägliche Häkchen: eigene Liste im Morgen-Check, täglich oder an einem Wochentag, mit Wochenübersicht und Erinnerung auf Wunsch. Am Anfang leer, ohne Empfehlungen.
 
 </details>
 
@@ -236,7 +242,7 @@ Du willst die App weiterentwickeln, selbst oder mit einer KI? Alles dafür steht
 <details>
 <summary><b>Projektstruktur</b></summary>
 
-- `src/`: `app.html` (Oberfläche, Logik, Zeichen-Engine), `program.js` (Trainingsplan), `kraft.js`, `yoga.js`, `warm.js`, `fight.js` und `hang.js` (Übungen), `daily.js` (Morgen-Check, Ampel, Alltag, Export), `plus.js` (Widget, Kraftziele, Bericht, Fotos, Kalender), `link.js` (automatisches Backup, Schlaf und Puls), `coach.js` (Rückblick, Hilfe bei Stillstand, Hänge-Ziel), `mini.js` (Training minimieren), `costume.js` (Extras) und `icon.svg` (App-Icon). Der Build setzt alles zu einer Datei zusammen.
+- `src/`: `app.html` (Oberfläche, Logik, Zeichen-Engine), `program.js` (Trainingsplan), `kraft.js`, `yoga.js`, `warm.js`, `fight.js` und `hang.js` (Übungen), `daily.js` (Morgen-Check, Ampel, Alltag, Export), `plus.js` (Widget, Kraftziele, Bericht, Fotos, Kalender), `link.js` (automatisches Backup, Schlaf und Puls), `coach.js` (Rückblick, Hilfe bei Stillstand, Hänge-Ziel), `mini.js` (Training minimieren), `zeit.js` (Zeitwahl), `haken.js` (tägliche Häkchen), `costume.js` (Extras) und `icon.svg` (App-Icon). Der Build setzt alles zu einer Datei zusammen.
 - `java/`: Android-Hülle mit `MainActivity` (WebView, Bild-in-Bild), `Bridge` (Verbindung zu JavaScript), `TimerService` (Pausen-Timer), `WidgetProvider` und `WidgetAction` (Widget), `Reminder` und `BootReceiver` (Erinnerungen), `ExportProvider` (Teilen), `Photos` (Fortschrittsfotos), `LinkBridge` mit `AutoBackup`, `Health` und `HeartRate` (Backup-Ordner, Health Connect, Pulsmesser) und `HealthInfoActivity` (Datenschutz-Erklärung für Health Connect)
 - `android/`: apktool-Projekt: Manifest, Ressourcen, `assets/index.html`, `assets/jai/*.mp3`, kompilierte `classes.dex`
 - `tools/`: `build_html.py`, `build.sh` (kompletter Build), `make_icons.py` (App-Icons), `make_screenshots.py` und `docs_art.py` (alle Bilder dieser Seite), `run_tests.sh`, `setup.sh` (holt die Bau-Werkzeuge)
@@ -281,7 +287,7 @@ Nur Knopf, Badges, Icons und Schaubild: `python3 tools/make_screenshots.py --gra
 Die Tests brauchen Python-Playwright mit Chromium und einen fertigen Build in `out/`.
 
 ```bash
-tools/run_tests.sh             # t17g bis t59
+tools/run_tests.sh             # t17g bis t61
 python3 -I tests/t53.py        # ein einzelner Test
 ```
 
@@ -325,6 +331,8 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t57`: Zusammenspiel: ein Hinweis auf der Startseite, Schlaf nur einmal gezählt, Update von 3.29 bis 3.31, ganzes Training mit Puls
 - `t58`: Training minimieren: Knopf, Balken, Pause und Zeit-Übungen, Sperren, Zurück-Taste, Neustart, gleiches Ergebnis
 - `t59`: Fehlerbehebungen 3.32: Figuren, ganze Langhantel, Texte und Lesbarkeit, vorhandene Scheiben, Steigerung nach geplanten Sätzen
+- `t60`: Zeitwahl vor dem Training: alle Einheiten mit 30/45/60 Minuten, Hauptübung bleibt, „Alles“ wie vorher, Steigerung danach, Neustart, Backup
+- `t61`: Tägliche Häkchen: Einrichten, Abhaken, wöchentlich, Erinnerung, Wochenübersicht, Export, Backup
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
 
@@ -343,8 +351,9 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 ## Versionen
 
-Aktuell: **3.32**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
+Aktuell: **3.33**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
+- **3.33**: Zeitwahl vor dem Training (30, 45, 60 Minuten oder alles), eigene Liste mit täglichen Häkchen im Morgen-Check
 - **3.32**: Fehlerbehebungen: Steigerung vergleicht mit den damals geplanten Sätzen, ganze Langhantel bei Kniebeuge, Kreuzheben und 25 weiteren Übungen, Rudern im Rack und weitere Figuren berichtigt, Texte besser lesbar
 - **3.31**: Automatisches Backup in einen eigenen Ordner, Schlaf und Puls vom Band, Live-Puls im Training, Coach-Rückblick am Sonntag, Hilfe bei Stillstand, Ziel fürs Hängen, Training minimieren und kurz ins Menü, helle Bank bei allen Übungen
 - **3.30**: Leistung und Sauberkeit: Übungsliste öffnet sofort, Figuren zeichnen schneller und nur, wenn man sie sieht (weniger Akku), Intro mit richtigen Langhantel-Kniebeugen statt Hüpfern, Bankdrücken & Co. mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch bei langer Pause ohne Scrollen

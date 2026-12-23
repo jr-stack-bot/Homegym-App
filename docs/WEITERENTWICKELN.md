@@ -1,7 +1,7 @@
 # Homegym weiterentwickeln
 
 Diese Anleitung ist für zwei Leser: **Teil 1** für Joschy, ohne Technik. **Teil 2** für die Person oder KI, die an der App weiterarbeitet.
-Stand: Version 3.32 (versionCode 47). @ Joschy
+Stand: Version 3.33 (versionCode 48). @ Joschy
 
 - [Teil 1: Für Joschy](#teil-1-für-joschy)
   - [Einer neuen KI den Auftrag geben](#einer-neuen-ki-den-auftrag-geben) · [Neue Version installieren](#neue-version-installieren) · [Zurück zu einer alten Version](#zurück-zu-einer-alten-version)
@@ -66,7 +66,7 @@ Alle Versionen liegen im Ordner [`releases/`](../releases/). Android erlaubt abe
 4. Die alte APK aus `releases/` laden (Datei antippen, dann „Download raw file“) und installieren.
 5. Beim ersten Start das Backup wiederherstellen. Erinnerungen, Widget, Backup-Ordner und Pulsmesser neu einrichten.
 
-Eine ältere Version kennt neuere Funktionen nicht und lässt deren Daten beim Einlesen weg. Hebe die Backup-Datei deshalb auf, bis du wieder auf der neuen Version bist. Geprüft ist der Weg zwischen 3.32, 3.31, 3.30 und 3.29.
+Eine ältere Version kennt neuere Funktionen nicht und lässt deren Daten beim Einlesen weg. Hebe die Backup-Datei deshalb auf, bis du wieder auf der neuen Version bist. Geprüft ist der Weg zwischen 3.33, 3.32, 3.31, 3.30 und 3.29.
 
 Leichter ist oft: der KI sagen „Mach die Änderung X rückgängig und gib mir eine neue Version“. Dann bleibt alles installiert.
 
@@ -174,9 +174,11 @@ Richtig ist „signature verified“ und Rückgabewert 0. Bei „hash check fail
 | `/*LINK*/` | `link.js` | automatisches Backup, Schlaf und Puls, Live-Puls |
 | `/*COACH*/` | `coach.js` | Sonntags-Rückblick, Hilfe bei Stillstand, Hänge-Ziel |
 | `/*MINI*/` | `mini.js` | Training minimieren |
+| `/*ZEIT*/` | `zeit.js` | Zeitwahl vor dem Start: 30/45/60 Minuten oder Alles |
+| `/*HAKEN*/` | `haken.js` | tägliche Häkchen: eigene Liste, Erinnerung, Wochenübersicht |
 | danach | `app.html`, Abschnitt BOOT | Migrationen und Start (`dlyBoot`, `plusBoot`, `linkBoot`, `coachBoot`, `miniBoot`) |
 
-Der Kopfkommentar jeder Datei beschreibt Daten und Regeln des Moduls, vor Änderungen lesen. Ein **neues Modul** kommt als eigene Datei mit eigenem Marker nach `/*MINI*/`, dazu drei Zeilen in `build_html.py` und ein `…Boot()` im Abschnitt BOOT.
+Der Kopfkommentar jeder Datei beschreibt Daten und Regeln des Moduls, vor Änderungen lesen. Ein **neues Modul** kommt als eigene Datei mit eigenem Marker nach `/*HAKEN*/`, dazu drei Zeilen in `build_html.py` und ein `…Boot()` im Abschnitt BOOT.
 
 Nützlich zum Suchen in `app.html`: Abschnitte beginnen mit `/* ================= NAME`.
 
@@ -193,13 +195,14 @@ Alles liegt als ein JSON-Objekt `S` in `localStorage` unter **`homegym.v1`**. `l
 | Feld | Inhalt |
 |---|---|
 | `settings`, `profile` | Einstellungen; Name, Geräte, vorhandene Gewichte |
-| `history[]` | Trainings: `date, plan, week, dur, log[]`; je Übung `ex, sets[{w,r,done}], eff` (Anstrengung), `z` (Ziel), `n` (geplante Sätze, ab 3.32) |
+| `history[]` | Trainings: `date, plan, week, dur, log[]`; je Übung `ex, sets[{w,r,done}], eff` (Anstrengung), `z` (Ziel), `n` (geplante Sätze, ab 3.32), `tn` (Sätze im vollen Plan, wenn wegen der Zeit gekürzt); `tb` gewählte Minuten, `tc` Weggelassenes (ab 3.33) |
 | `prog` | Planposition: Block, erledigte Tage, Zyklus |
 | `session` | laufendes Training (`min:1` = minimiert) |
 | `yoga`, `yrun` · `fight`, `frun` · `hang` | Yoga, Kampf, Hängen: Verlauf und laufende Einheit |
 | `daily` | Morgen-Checks je Tag, Einstellungen dazu |
 | `body`, `meas`, `protein` | Körpergewicht, Maße, Eiweiß |
 | `plus`, `link`, `coach` | Daten der gleichnamigen Module |
+| `hk` | tägliche Häkchen: Liste, Häkchen je Tag, Erinnerung. Fehlt, solange nichts eingerichtet ist |
 | `rr`, `plat` | eigene Wiederholungsbereiche, Stillstand |
 | `extras`, `riege` | Kostüme und Charaktere |
 | `bkLast`, `bkSnooze`, `plan327` | letztes Backup, Merker einer Umstellung |
@@ -303,7 +306,7 @@ Das Skript nutzt **nur erfundene Daten**, ein festes Datum und Port 9300. Gestal
 ## Neue Version herausgeben
 
 1. Eigener Branch, Änderung, passende Tests.
-2. **Versionsnummer** an allen Stellen: `APP_VER` in `src/app.html`; `versionName` und `versionCode` (**immer +1**) in `android/apktool.yml`; die Versionsprüfungen in den Tests (`grep -n "3\.31\|'46'" tests/*.py`; nur Prüfzeilen ändern, keine historischen Kommentare). Versionen sind **Text**: 3.10 kommt nach 3.9.
+2. **Versionsnummer** an allen Stellen: `APP_VER` in `src/app.html`; `versionName` und `versionCode` (**immer +1**) in `android/apktool.yml`; die Versionsprüfungen in den Tests (`grep -n "3\.33\|'48'" tests/*.py`; nur Prüfzeilen ändern, keine historischen Kommentare). Versionen sind **Text**: 3.10 kommt nach 3.9.
 3. `CHANGELOG.md`: oben neuer Abschnitt `## Version X.YZ` und Sprungmarke in der Liste. Einfach und ehrlich schreiben.
 4. `tools/build.sh`, dann `cp dist/Homegym.apk releases/Homegym-X.YZ.apk`.
 5. `README.md`: Versionsnummer, Download-Link, alt-Text des Knopfs, Versionsliste, Zahlen.

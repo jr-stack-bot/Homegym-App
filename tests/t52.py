@@ -1,5 +1,5 @@
 # Homegym 3.29 @ Joschy – t52: Qualitätsrunde (dein Tempo, Startseite aufgeräumt, Trainingsablauf) und Reste aus der Abnahme 3.28
-# 0) Version 3.32 / versionCode 47, Backup-Format 5
+# 0) Version 3.33 / versionCode 48, Backup-Format 5
 # 1) Nativ: Kamera-Abbruch und App-Start löschen cache/capture/capture.jpg; keine neue Berechtigung
 # 2) Kalender: angenommene leichte Woche (D2) als „(leicht)“ – genau die nächsten 3 bzw. übrigen Einheiten
 # 3) Spät-Statistik: Ende nach Mitternacht zählt zum Vortag (Schlaf aus dem Check am Morgen danach)
@@ -50,7 +50,7 @@ async def main():
         async def seed(pg,o):st=await pg.evaluate(DATA,o);await put(pg,st);return st
         # ---------- 0/1) Version, nativ ----------
         pg=await page(U);v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read()
-        yml=rd('android','apktool.yml');chk(v==['3.32','string',5] and "versionCode: '47'" in yml and "versionName: '3.32'" in yml,f'Version 3.32 (Text), versionCode 47, Backup-Format 5 {v}')
+        yml=rd('android','apktool.yml');chk(v==['3.33','string',5] and "versionCode: '48'" in yml and "versionName: '3.33'" in yml,f'Version 3.33 (Text), versionCode 48, Backup-Format 5 {v}')
         J=rd('java','de','joschy','homegym','MainActivity.java');pr=J[J.index('private void photoResult('):];canc=pr[pr.index('res != RESULT_OK'):pr.index('new Thread')]
         chk('clearCapture()' in canc and 'REQ_CAM' in canc and canc.index('clearCapture()')<canc.index('return'),'Kamera-Abbruch löscht capture.jpg vor dem Rücksprung')
         oc=J[J.index('void onCreate('):J.index('loadUrl(')];chk('if (b == null) clearCapture();' in oc,'App-Start räumt auf – nicht bei Wiederherstellung, solange das Kamera-Ergebnis noch aussteht')

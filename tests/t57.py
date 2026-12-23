@@ -1,5 +1,5 @@
 # Homegym 3.31 @ Joschy – t57: Zusammenspiel von Verbindungen (link.js) und Coach (coach.js) auf dem Stand 3.30
-# 1) Reihenfolge der Module, Version 3.32 / versionCode 47, 12 Berechtigungen, kein INTERNET
+# 1) Reihenfolge der Module, Version 3.33 / versionCode 48, 12 Berechtigungen, kein INTERNET
 # 2) Startseite: genau eine Hinweis-Karte nach Vorrang (leichte Woche → Rückblick → Maßnahme → Auto-Backup gestört → Backup fällig → Plateau),
 #    Start-Knopf ohne Scrollen frei (360×780, 412×915), nie zwei Backup-Hinweise, auch bei „Coach: Aus“
 # 3) Schlaf: übernommener Bandwert genau, sonst die Eingabe, nie beides (von Hand geändert: t55)
@@ -50,7 +50,7 @@ async def main():
         # ---------- 1) ----------
         a=rd('src','app.html');i=[a.index(m) for m in('/*PLUS*/','/*LINK*/','/*COACH*/','plusBoot();','linkBoot();','coachBoot();')];chk(i==sorted(i),'Module und Start in der Reihenfolge PLUS, LINK, COACH')
         q=await page();v=await q.evaluate("[APP_VER,typeof APP_VER,BK_VER]");y=rd('android','apktool.yml');mf=rd('android','AndroidManifest.xml')
-        chk(v==['3.32','string',5] and "versionCode: '47'" in y and "versionName: '3.32'" in y,f'Version 3.32 (Text), versionCode 47, Backup-Format 5 {v}');chk(mf.count('<uses-permission')==12 and 'INTERNET' not in mf,'12 Berechtigungen, kein INTERNET')
+        chk(v==['3.33','string',5] and "versionCode: '48'" in y and "versionName: '3.33'" in y,f'Version 3.33 (Text), versionCode 48, Backup-Format 5 {v}');chk(mf.count('<uses-permission')==12 and 'INTERNET' not in mf,'12 Berechtigungen, kein INTERNET')
         big=await q.evaluate(DATA,{'today':CHECK,'days':120,'block':1,'done':['A']});await q.context.close()
         # ---------- 2) ----------
         for w,h in((360,780),(412,915)):
@@ -108,9 +108,9 @@ async def main():
         for v in('3.29','3.30','3.31'):
             o=await page(v);st=await o.evaluate(DATA,{'today':CHECK,'days':90,'block':2,'done':['A']});await put(o,st);await o.evaluate("()=>{S.settings.theme='toxic';save();S.settings.quick=false;startSession('B');save()}");alt=json.loads(await o.evaluate("localStorage.getItem(KEY)"))
             q=await page();await put(q,alt);neu=json.loads(await q.evaluate("localStorage.getItem(KEY)"));dif=[k for k in{*alt,*neu} if alt.get(k)!=neu.get(k)]
-            chk(not dif and await q.evaluate("!!S.session&&S.session.plan==='B'"),f'Update {v} → 3.32 mit laufendem Training: Speicher unverändert {dif}')
+            chk(not dif and await q.evaluate("!!S.session&&S.session.plan==='B'"),f'Update {v} → 3.33 mit laufendem Training: Speicher unverändert {dif}')
             await q.evaluate("()=>{S.session=null;linkSet('mx',178);S.history[S.history.length-1].hr={q:'ble',a:120,m:150,n:100,s:900};coStore();save()}");t=await q.evaluate("backupText()");r=await o.evaluate(RB,t);n=await q.evaluate("[S.history.length,Object.keys(S.daily.days).length]");chk(r.get('ok') and [r['n'],r['d']]==n,f'{v} liest ein 3.32-Backup {r}')
-            t0=await o.evaluate("()=>{S.session=null;return backupText()}");r=await q.evaluate(RB,t0);chk(r.get('ok') and r['n']==len(alt['history']),f'3.32 liest ein {v}-Backup {r}');await o.context.close();await q.context.close()
+            t0=await o.evaluate("()=>{S.session=null;return backupText()}");r=await q.evaluate(RB,t0);chk(r.get('ok') and r['n']==len(alt['history']),f'3.33 liest ein {v}-Backup {r}');await o.context.close();await q.context.close()
         # ---------- 8) ----------
         for w,h in((360,780),(412,915)):
             q=await page(w=w,h=h,mock=True);await put(q,big)

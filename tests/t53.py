@@ -1,5 +1,5 @@
 # Homegym 3.30 @ Joschy – t53: Leistung und Sauberkeit
-# 0) Version 3.32 (Text) / versionCode 47, Backup-Format 5, 12 Berechtigungen, WebView und Sprachausgabe werden beim Beenden freigegeben
+# 0) Version 3.33 (Text) / versionCode 48, Backup-Format 5, 12 Berechtigungen, WebView und Sprachausgabe werden beim Beenden freigegeben
 # 1) Start-Animation: zwei richtige Langhantel-Kniebeugen (Füße fest, Hüfte bis unter Kniehöhe, kein Hüpfen, Stange senkrecht), keine Lücken am Körper, Hände fest an der Stange,
 #    Stange geht nur nach oben aus den Haken und nie hindurch, Haken stehen still; danach tritt die Figur sichtbar vor (größer, tiefer im Bild) und nichts verdeckt Hantel oder Figur
 # 2) Figuren-Schleife steht: Startseite, unter Pause/Übungsblatt, aus dem Bild gescrollt, Hintergrund, Mini-Fenster – und läuft danach an derselben Stelle weiter
@@ -44,7 +44,7 @@ async def main():
         rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read()
         # ---------- 0 ----------
         q=await page();v=await q.evaluate("[APP_VER,typeof APP_VER,BK_VER]");y=rd('android','apktool.yml');mf=rd('android','AndroidManifest.xml')
-        chk(v==['3.32','string',5] and "versionCode: '47'" in y and "versionName: '3.32'" in y,f'Version 3.32 (Text), versionCode 47, Backup-Format 5 {v}')
+        chk(v==['3.33','string',5] and "versionCode: '48'" in y and "versionName: '3.33'" in y,f'Version 3.33 (Text), versionCode 48, Backup-Format 5 {v}')
         J=rd('java','de','joschy','homegym','MainActivity.java');od=J[J.index('void onDestroy()'):J.index('dispatchKeyEvent(')]
         chk(mf.count('<uses-permission')==12 and 'INTERNET' not in mf and '.destroy()' in od and 'bridge.close()' in od and od.index('web = null')<od.index('.destroy()'),'keine neue Berechtigung; WebView und Sprachausgabe werden beim Beenden freigegeben')
         await q.context.close()

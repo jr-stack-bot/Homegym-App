@@ -45,7 +45,7 @@ SEED_JS = """(()=>{let s=4711;Math.random=()=>{s=(s*9301+49297)%233280;return s/
 DATA_JS = """(o)=>{let seed=23;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};const dk0=todayKey();
  const gear=o.gear||["barbell","rack","bench","db","pullbar","band","grips","bag","tread","cross"];
  const st={settings:{...DEF.settings,voiceMode:'off',goal:3,theme:o.theme||'arc',quick:false},history:[],next:0,session:null,protein:{d:dk0,g:o.today?55:0,log:o.today?[25,30]:[]},body:[],
-  profile:{name:'Sportler',gear,gearV:3,preset:'custom',db37:1,db318:1,weights:{db:[4,6,8,10,12,14,16,18,20,22,24],kb:[],band:[]}},daily:{v:1,cfg:{gLo:80,gHi:81},days:{}},plan327:1};
+  profile:{name:'Sportler',gear,gearV:3,preset:'custom',db37:1,db318:1,weights:{db:[4,6,8,10,12,14,16,18,20,22,24],kb:[],band:[]}},daily:{v:1,cfg:{gLo:80,gHi:81},days:{}},plan327:1,hk:{v:1,on:false,list:[],days:{},rem:false,remT:'20:00',tip:1}};
  const W0={bench:60,benchpause:52.5,ohpdb:14,lateral:6,ohext:12,chestrow:18,dbrow:22,curl:10,bbcurl:25,hammer:10,squat:70,pausesquat:60,deadlift:90,rdl:60,revlunge:12,calf:22,hipthrust:60,goblet:22,stepup:10,row:45,dbbench:20,incline:18};
  const days=st.daily.days,P='ABC',done=[];let u=0,block=2,cyc=1,short=false;const N=56;
  for(let i=N;i>=1;i--){const k=dkShift(dk0,-i),wd=wdOf(k);const sl=short?5.5:Math.round((6.4+rnd()*1.7)*2)/2;short=false;
@@ -182,6 +182,19 @@ async def minimiert(s):
     await s.js("()=>{miniGo();go('set')}")
     await s.js("()=>{const e=document.querySelector('[data-fig]').closest('.field');window.scrollBy(0,e.getBoundingClientRect().top-240)}", None, 1100)
     await s.shot('minimiert', 'Kurz ins Menü')
+
+
+async def zeitwahl(s):
+    await s.open(data={'today': CHECK})
+    await s.js("()=>{document.querySelector('[data-zt=\"45\"]').click()}")
+    await s.shot('zeitwahl', 'So viel Zeit hast du')
+
+
+async def haekchen(s):
+    await s.open(MORNING, {'today': None})
+    # erfundene Einträge
+    await s.js("()=>{S.hk=hkNorm({on:true,list:[['Dehnen','2 Minuten'],['Buch lesen','9 Seiten'],['Spaziergang','']].map(([n,a],i)=>({id:'h'+(i+1),n,a,p:'d',s:'2026-01-01'}))});S.hk.days[todayKey()]=['h1'];renderHome()}")
+    await s.shot('haekchen', 'Tägliche Häkchen')
 
 
 async def alltag(s):
@@ -339,7 +352,7 @@ async def riege(s):
     await s.shot('riege', 'Die Riege')
 
 
-MOTIFS = [morgencheck, start, ampel, satz, steigerung, pause, minimiert, alltag, zyklusplan, kraftziele, monatsbericht, export, widget,
+MOTIFS = [morgencheck, start, ampel, satz, steigerung, pause, minimiert, zeitwahl, haekchen, alltag, zyklusplan, kraftziele, monatsbericht, export, widget,
           uebungen, yoga, aufwaermen, kaempfen, auswertung, hang_test, griffkraft, ohne_geraete, geraete, designs, figuren, riege]
 
 

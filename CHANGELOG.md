@@ -2,11 +2,28 @@
 
 Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 
-**3.x** &nbsp; [3.32](#version-332) · [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
+**3.x** &nbsp; [3.33](#version-333) · [3.32](#version-332) · [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
 
 **2.x** &nbsp; [2.3](#version-23) · [2.2](#version-22) · [2.1](#version-21) · [2.0](#version-20)
 
 **1.x** &nbsp; [1.9](#version-19) · [1.8](#version-18) · [1.7](#version-17) · [1.6](#version-16) · [1.5](#version-15) · [1.4](#version-14) · [1.3](#version-13) · [1.2](#version-12) · [1.1](#version-11) · [1.0](#version-10)
+
+---
+
+## Version 3.33
+Zwei neue Helfer für den Alltag: Training passend zu deiner Zeit und eine eigene Liste zum Abhaken. Ohne deine Wahl bleiben Plan, Gewichte und Zeiten genau wie bisher.
+- **Wie viel Zeit hast du heute?**<br>Vor dem Start wählst du 30, 45 oder 60 Minuten oder „Alles“. Die App kürzt die Einheit passend dazu und rechnet mit deinem Tempo, samt Aufwärmen und Pausen. Vorher steht da, was wegfällt.
+  - Hauptübung, Aufwärmen und Pausen bleiben immer. Zuerst fallen Bonus und Griffkraft weg, dann kleine Übungen, dann einzelne Sätze der Nebenübungen (nie unter 2), zuletzt ganze Nebenübungen.
+  - Bei 30 Minuten bleibt oft nur die Hauptübung. Reicht die Zeit nicht ganz, steht die ehrliche Zahl da, zum Beispiel „ca. 33 Min.“.
+  - Die kürzere Einheit zählt normal im Zyklus. Was wegen der Zeit wegfällt, gilt nie als verfehlt, weder bei der Steigerung noch bei Stillstand oder im Coach.
+  - Die Auswahl ersetzt „Komplett“ und „Kurz“ und steht vor jedem Training wieder auf „Alles“. Alte Kurz-Trainings bleiben im Verlauf.
+- **Tägliche Häkchen**:<br>Deine eigene Liste im Morgen-Check, ein Tipp hakt ab, ein zweiter nimmt es zurück. Später am Tag geht es auf der Startseite weiter.
+  - Die Liste ist am Anfang leer. Ein Hinweis auf der Startseite führt einmal durchs Einrichten: antippen, auf Wunsch Menge und „täglich“ oder „wöchentlich“. Mit „Nein danke“ kommt er nicht wieder. Ändern geht in den Einstellungen.
+  - Wöchentliches erscheint am gewählten Wochentag und bleibt stehen, bis es abgehakt ist.
+  - Auf Wunsch erinnert dich die App abends, aber nur, wenn noch etwas offen ist. Am Anfang ist das aus.
+  - Verlauf → Alltag zeigt die Woche und lässt dich nachtragen. Häkchen sind im Backup und im Export.
+  - Die App merkt sich nur die Häkchen und gibt keine Empfehlungen dazu.
+- Für Neugierige: Backup-Format bleibt 5, keine neue Berechtigung. Neue Tests t60 und t61.
 
 ---
 
