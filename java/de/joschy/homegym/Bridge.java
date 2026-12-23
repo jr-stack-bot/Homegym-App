@@ -180,6 +180,18 @@ public class Bridge {
         } catch (Throwable t) { return false; }
     }
 
+    /* ---- 3.34: Spiegeldatei des Datenstands (KeepFile), Nummern als Text ---- */
+    @JavascriptInterface
+    public void keep(String json, String nr) { try { MainActivity.stand(a).put(json, Long.parseLong(nr)); } catch (Throwable t) { } }
+    @JavascriptInterface
+    public String keepNr() { try { return String.valueOf(MainActivity.stand(a).nr()); } catch (Throwable t) { return "-1"; } }
+    @JavascriptInterface
+    public String keepText() { try { return MainActivity.stand(a).text(); } catch (Throwable t) { return ""; } }
+    @JavascriptInterface
+    public boolean keepFlush() { try { return MainActivity.stand(a).flush(2000); } catch (Throwable t) { return false; } }
+    @JavascriptInterface
+    public boolean keepDrop() { try { return MainActivity.stand(a).drop(); } catch (Throwable t) { return false; } }
+
     /** 3.28 (D1): Widget – offene „+1 Glas“-Tipps lesen (löscht nichts). */
     @JavascriptInterface
     public String widgetPull() { return WidgetProvider.pull(a.getApplicationContext()); }

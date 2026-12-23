@@ -105,9 +105,23 @@ public class MainActivity extends Activity {
         js("window.appResume&&window.appResume()");
     }
 
+    private static KeepFile stand;
+    /** 3.34: Spiegeldatei im noBackup-Ordner: nicht in der Android-Datensicherung, nicht in der Cloud. */
+    static synchronized KeepFile stand(Context c) {
+        if (stand == null) stand = new KeepFile(c.getApplicationContext().getNoBackupFilesDir());
+        return stand;
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        try { stand(this).flush(0); } catch (Throwable t) { } // 3.34: App verlassen -> sofort schreiben (eigener Thread)
+    }
+
     @Override
     protected void onStop() {
         visible = false;
+        try { stand(this).flush(0); } catch (Throwable t) { }
         super.onStop();
     }
 
