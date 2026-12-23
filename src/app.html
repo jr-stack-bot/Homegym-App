@@ -2,7 +2,29 @@
 <script>/* Homegym 3.1 @ Joschy: apply the saved design before the first paint */
 (function(){var t="arc";try{var m=/"theme":"([a-z]+)"/.exec(localStorage.getItem("homegym.v1")||"");if(m&&"arc ironman toxic cyber sunset ice stealth day".split(" ").indexOf(m[1])>=0)t=m[1]}catch(e){}
 document.documentElement.setAttribute("data-theme",t);var BG={arc:"#03060b",ironman:"#0b0404",toxic:"#010702",cyber:"#08030f",sunset:"#150811",ice:"#0c0f13",stealth:"#000000",day:"#eef2f6"};
-var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",BG[t])})();</script>
+var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",BG[t])})();
+/* 3.34 (@ Joschy): Notbildschirm. Bricht der Start mit einem Fehler ab, bleibt sonst eine leere Seite ohne Weg zu den Daten. Steht bewusst für sich, ohne eine Funktion der App
+   zu brauchen; window.__hgUp wird in der letzten Zeile der App gesetzt, danach passiert hier nichts mehr. */
+(function(){var K="homegym.v1",A=function(){return window.Android||{}},raw=function(){try{return localStorage.getItem(K)||localStorage.getItem(K+".defekt")||""}catch(e){return""}};
+function dl(t,n){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download=n;document.body.appendChild(a);a.click()}
+function show(msg){if(window.__hgUp||document.getElementById("hgNot"))return;window.__hgLock=true;/* nichts mehr überschreiben */
+  var d=document.createElement("div");d.id="hgNot";d.setAttribute("role","alert");d.style.cssText="position:fixed;inset:0;z-index:99999;overflow:auto;padding:48px 20px 24px;display:flex;flex-direction:column;gap:14px;background:#0b1016;color:#eef4f8;font:16px/1.45 system-ui,sans-serif";
+  var add=function(tag,txt,css){var e=document.createElement(tag);e.textContent=txt;e.style.cssText=css||"margin:0";d.appendChild(e);return e},B="min-height:52px;padding:12px;border-radius:12px;border:1px solid #5d7485;background:#1a2732;color:#fff;font:600 17px system-ui,sans-serif";
+  add("h1","Homegym konnte nicht starten","margin:0;font:700 26px/1.2 system-ui,sans-serif");add("p","Deine Daten sind noch auf dem Handy. Versuch es zuerst noch einmal. Klappt es nicht, sichere die Rohdaten und spiel dein letztes Backup ein.");
+  var say=add("p","","margin:0;min-height:24px;color:#8fd3ff");say.id="hgNotSay";
+  var b=function(id,t,f){var e=add("button",t,B);e.type="button";e.id=id;e.onclick=function(){try{f()}catch(x){say.textContent="Das hat nicht geklappt: "+x}}};
+  b("hgNotTry","Neu versuchen",function(){location.reload()});
+  b("hgNotRaw","Rohdaten sichern",function(){var t=raw(),n="homegym-rohdaten.txt";if(!t){say.textContent="Es sind keine Rohdaten da.";return}if(A().saveFile){A().saveFile(t,n,"text/plain");say.textContent="Wird gespeichert …"}else{dl(t,n);say.textContent="Gespeichert: "+n}});
+  b("hgNotBk","Backup wiederherstellen",function(){if(A().openBackup){A().openBackup();return}var i=document.createElement("input");i.type="file";i.id="hgNotFile";i.style.display="none";i.onchange=function(){var r=new FileReader();r.onload=function(){take(String(r.result))};r.readAsText(i.files[0])};d.appendChild(i);i.click()});
+  add("p","Fehler: "+msg,"margin:0;color:#93a7b5;font-size:13px;overflow-wrap:anywhere");add("p","Homegym · @ Joschy","margin:auto 0 0;color:#93a7b5;font-size:13px");
+  var pend=null;function take(t){if(t==null){say.textContent="Keine Datei gewählt";return}var o=null;try{o=JSON.parse(String(t).replace(/^\uFEFF/,""))}catch(e){}
+    if(!o||o.app!=="homegym"||!(o.v<=5)||!o.state||!Array.isArray(o.state.history)){say.textContent="Das ist kein lesbares Homegym-Backup.";return}
+    pend=o.state;say.textContent=o.state.history.length+" Trainings gefunden, gesichert am "+String(o.created||"?").slice(0,10)+". Der jetzige Stand wird ersetzt.";
+    if(!document.getElementById("hgNotOk"))b("hgNotOk","Jetzt ersetzen",function(){var old=raw(),t=JSON.stringify(pend);try{localStorage.setItem(K,t)}catch(e){try{localStorage.removeItem(K+".defekt");localStorage.setItem(K,t)}catch(x){say.textContent="Passt nicht in den Speicher.";return}}
+      try{if(old&&!localStorage.getItem(K+".defekt"))localStorage.setItem(K+".defekt",old)}catch(e){}location.reload()})}
+  window.hgBackupLoaded=function(t,err){if(err)say.textContent=String(err);else take(t)};window.hgBackupSaved=function(ok,w){say.textContent=ok?"Gespeichert: "+w:"Speichern hat nicht geklappt"};window.appBack=function(){if(A().exit)A().exit()};
+  (document.body||document.documentElement).appendChild(d)}
+window.addEventListener("error",function(e){if(!window.__hgUp&&(e.error||e.message))show(String(e.message||e.error).slice(0,200))})})();</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /*FONTS*/
@@ -4033,7 +4055,7 @@ function exportBackup(){const t=backupText();const A=natBk();
   if(A){try{A.saveBackup(t,"homegym-backup.json");toast("Backup wird gespeichert …");return}catch(e){hgErr("Backup speichern",e)}}
   try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="homegym-backup.json";document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Backup gespeichert: homegym-backup.json");bkMark()}catch(e){toast("Backup fehlgeschlagen")}}
-window.hgBackupSaved=function(ok,where){toast(ok?"Backup gespeichert: "+where:"Backup fehlgeschlagen"+(where?": "+where:""));if(ok)bkMark()};
+window.hgBackupSaved=function(ok,where){toast(window.__badSave?(ok?"Gespeichert: "+where:"Speichern fehlgeschlagen"):ok?"Backup gespeichert: "+where:"Backup fehlgeschlagen"+(where?": "+where:""));if(ok&&!window.__badSave)bkMark();window.__badSave=false};
 window.hgBackupLoaded=function(text,err){if(err){toast(String(err));return}if(text==null){toast("Keine Datei gewählt");return}importBackupText(String(text))};
 function importBackup(){const A=natBk();if(A){try{A.openBackup();return}catch(e){hgErr("Backup öffnen",e)}}const inp=$("#bkFile");if(inp){inp.value="";inp.click()}}
 function importBackupText(t){let r;try{r=parseBackup(t)}catch(e){openSheet(`<h2 style="font-size:26px">Backup ungültig</h2><p class="muted" style="margin:0" id="bkErr">${esc(typeof e==="string"?e:"Die Datei konnte nicht gelesen werden.")}</p><button class="btn block" data-close>OK</button>`);return}
@@ -4679,6 +4701,18 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
 /*ZEIT*/
 /*HAKEN*/
 /* ================= BOOT ================= */
+/* 3.34 (@ Joschy): Ein einzelner kaputter Eintrag darf den Start nicht aufhalten. Gleiche Regel wie beim Einlesen eines Backups (parseBackup); ist alles heil, ändert sich nichts.
+   Die herausgenommenen Teile bleiben als homegym.v1.teile erhalten (Blatt „Backup“ → Rohdaten sichern). */
+function healState(st){const ob=v=>!!v&&typeof v==="object"&&!Array.isArray(v),out=[];
+  const lOk=l=>ob(l)&&!!EX[l.ex]&&Array.isArray(l.sets),sOk=l=>l.sets.every(ob);
+  if(!Array.isArray(st.history)){out.push(["history",st.history]);st.history=[]}
+  if(!st.history.every(h=>ob(h)&&Array.isArray(h.log)&&h.log.every(l=>lOk(l)&&sOk(l))))st.history=st.history.filter(h=>{if(ob(h)&&Array.isArray(h.log))return true;out.push(["history",h]);return false}).map(h=>{
+    if(h.log.every(l=>lOk(l)&&sOk(l)))return h;out.push(["history",h]);return{...h,log:h.log.filter(lOk).map(l=>sOk(l)?l:{...l,sets:l.sets.filter(ob)})}});
+  if(!Array.isArray(st.body)||!st.body.every(ob)){out.push(["body",st.body]);st.body=Array.isArray(st.body)?st.body.filter(ob):[]}
+  const ss=st.session;if(ss!=null){const old=ob(ss)&&!Array.isArray(ss.items);/* sehr altes laufendes Training: wird gleich umgestellt */
+    if(!ob(ss)||(!old&&!(Array.isArray(ss.log)&&ss.items.length&&ss.items.length===ss.log.length&&ss.items.every(x=>ob(x)&&EX[x.ex])&&ss.log.every(l=>lOk(l)&&sOk(l))&&ss.ei>=0&&ss.ei<ss.items.length))){out.push(["session",ss]);st.session=null}}
+  return out}
+{const out=healState(S);if(out.length){hgErr("Kaputte Einträge entfernt",out.length);try{localStorage.setItem(BADK[1],JSON.stringify(out).slice(0,4e5))}catch(e){hgErr("Kaputte Einträge aufheben",e)}save()}}
 motion319();bench330();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
 {const e=exNorm(S.extras);if(JSON.stringify(e)!==JSON.stringify(S.extras)){S.extras=e;save()}}/* 3.5 Extras (idempotent) */
@@ -4721,4 +4755,5 @@ function fitHeads(root){const groups=new Set();
 {let q=0;const run=()=>{q=0;fitHeads(document.body);fitHeads.reset=false};const kick=()=>{if(!q){q=1;requestAnimationFrame(run)}};
   new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(t.nodeType===1&&t.closest&&t.closest(".stage,.num,.ring,.yring,#clock"))continue;kick();return}}).observe(document.body,{childList:true,subtree:true});
   addEventListener("resize",()=>{fitHeads.reset=true;kick()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitHeads.reset=true;kick()});kick()}
+window.__hgUp=true;/* 3.34: Start geschafft, der Notbildschirm bleibt aus */
 </script>
