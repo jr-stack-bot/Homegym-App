@@ -19,7 +19,7 @@ function hkNorm(d){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);cons
   for(const x of Array.isArray(d.list)?d.list:[]){if(o.list.length>=HK_MAX)break;if(!obj(x)||!idOk(x.id)||!hkTxt(x.n,28))continue;ids.add(x.id);
     o.list.push({id:x.id,n:hkTxt(x.n,28),a:hkTxt(x.a,20),p:x.p==="w"?"w":"d",wd:Number.isInteger(x.wd)&&x.wd>=1&&x.wd<=7?x.wd:7,s:validDk(x.s)?x.s:"2000-01-01"})}
   const old=[];for(const x of Array.isArray(d.old)?d.old:[])if(obj(x)&&idOk(x.id)&&hkTxt(x.n,28)){ids.add(x.id);old.push({id:x.id,n:hkTxt(x.n,28),a:hkTxt(x.a,20)})}if(old.length)o.old=old.slice(-40);
-  if(obj(d.days))for(const k of Object.keys(d.days).filter(k=>validDk(k)&&Array.isArray(d.days[k])).sort().slice(-800)){const a=[...new Set(d.days[k].filter(i=>ids.has(i)))];if(a.length)o.days[k]=a}
+  if(obj(d.days))for(const k of Object.keys(d.days).filter(k=>validDk(k)&&Array.isArray(d.days[k])).sort().slice(-4000)){const a=[...new Set(d.days[k].filter(i=>ids.has(i)))];if(a.length)o.days[k]=a}
   return o}
 /* Hinweis auf der Startseite: einmalig, wegtippbar, mit der niedrigsten Dringlichkeit aller Hinweise (coHome, höchstens einer auf einmal) */
 function hkTipDue(){return!!(S.profile&&S.profile.name)&&S.history.length>0&&!hk().on&&!hk().list.length&&!hk().tip&&!(hk().old||[]).length}

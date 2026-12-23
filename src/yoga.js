@@ -1222,7 +1222,7 @@ function yTick(){const r=S.yrun;if(!r||$("#yoga").hidden)return;if(r.ph==="done"
   if(!r.paused&&r.ph==="hold"){const s=Math.ceil(left);if(s!==yTick._s){yTick._s=s;if(s<=3&&s>0&&!nativeBg()){if(jaiOn())jaiPlay(["cd_"+s]);else beep(660,.08)}}}}
 function yFinish(){const r=S.yrun;const y=yS();const now=Date.now();r.ph="done";r.end=null;
   const rec={date:new Date().toISOString(),kind:r.kind,week:r.week,dur:Math.round((now-r.start)/1000),n:new Set(r.steps.map(s=>s.k)).size};
-  y.log.push(rec);if(y.log.length>300)y.log.splice(0,y.log.length-300);
+  y.log.push(rec);if(y.log.length>3000)y.log.splice(0,y.log.length-3000);
   if(r.kind==="plan"&&r.week){y.done[r.week]=rec.date;if(!y.start)y.start=weekStart(new Date()).getTime()}
   r.rec=rec;save();if(!nativeBg()){beep(990,.3);vib(300);const yd=r.kind==="plan"||r.kind==="repeat";setTimeout(()=>announce(yd?"Yoga-Einheit abgeschlossen. Sehr gut!":"Einheit geschafft. Sehr gut!",yd?["y_done","done_hold","good"]:["done_hold","good"],{pling:true}),250)}}
 function yPauseToggle(){const r=S.yrun;if(!r||r.ph==="done")return;const now=Date.now();

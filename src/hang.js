@@ -84,8 +84,8 @@ if(typeof EXTRA_EQ_LAYER!=="undefined")EXTRA_EQ_LAYER.towel="back";
 /* ---------- state ---------- */
 function hgNorm(h){const o={v:1,tests:[],pauses:[],base:null};if(!h||typeof h!=="object"||Array.isArray(h))return o;
   const by=(a,f)=>{const m={};for(const x of Array.isArray(a)?a:[]){const y=f(x);if(y)m[y.d]=y}return Object.values(m).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0)};
-  o.tests=by(h.tests,x=>x&&typeof x==="object"&&validDk(x.d)&&isFinite(+x.s)&&+x.s>=0&&+x.s<=1800&&x.s!==""&&x.s!==null?{d:x.d,s:Math.round(+x.s)}:null).slice(-200);
-  o.pauses=by(h.pauses,x=>x&&typeof x==="object"&&validDk(x.d)&&Number.isInteger(+x.n)&&+x.n>=1&&+x.n<=20&&x.n!==""&&x.n!==null?{d:x.d,n:+x.n}:null).slice(-400);
+  o.tests=by(h.tests,x=>x&&typeof x==="object"&&validDk(x.d)&&isFinite(+x.s)&&+x.s>=0&&+x.s<=1800&&x.s!==""&&x.s!==null?{d:x.d,s:Math.round(+x.s)}:null).slice(-1000);
+  o.pauses=by(h.pauses,x=>x&&typeof x==="object"&&validDk(x.d)&&Number.isInteger(+x.n)&&+x.n>=1&&+x.n<=20&&x.n!==""&&x.n!==null?{d:x.d,n:+x.n}:null).slice(-4000);
   const b=h.base;if(b&&typeof b==="object"&&!Array.isArray(b)&&[1,2,3,4].includes(b.stage)&&Number.isInteger(b.sec)&&b.sec>=5&&b.sec<=120&&typeof b.at==="string"&&isFinite(new Date(b.at).getTime()))o.base={stage:b.stage,sec:b.sec,at:b.at};
   return o}
 function hgS(){if(!S.hang||S.hang.v!==1||!Array.isArray(S.hang.tests)||!Array.isArray(S.hang.pauses))S.hang=hgNorm(S.hang);return S.hang}

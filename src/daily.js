@@ -45,7 +45,7 @@ function dlyNorm(d){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);con
   for(const k of["bed","wake","remT","mremT"])o.cfg[k]=TIMERE.test(String(c[k]))?String(c[k]):DLY_DEF[k];o.cfg.rem=typeof c.rem==="boolean"?c.rem:DLY_DEF.rem;o.cfg.mrem=typeof c.mrem==="boolean"?c.mrem:DLY_DEF.mrem;
   o.cfg.gLo=Math.round(num(c.gLo,30,250,DLY_DEF.gLo)*10)/10;o.cfg.gHi=Math.round(num(c.gHi,30,250,DLY_DEF.gHi)*10)/10;if(o.cfg.gHi<o.cfg.gLo)o.cfg.gHi=o.cfg.gLo;
   o.cfg.rate=Math.round(num(c.rate,.1,2,DLY_DEF.rate)*100)/100;o.cfg.ampRef=c.ampRef==="fix"?"fix":"own";
-  const D=obj(d.days)?d.days:{};const keys=Object.keys(D).filter(k=>validDk(k)&&obj(D[k])).sort().slice(-800);
+  const D=obj(d.days)?d.days:{};const keys=Object.keys(D).filter(k=>validDk(k)&&obj(D[k])).sort().slice(-4000);/* 3.34: rund 11 Jahre, vorher verschwanden Checks nach 800 Tagen */
   for(const k of keys){const x=D[k],e={};
     if(typeof x.sl==="number"&&isFinite(x.sl)&&x.sl>=0&&x.sl<=14)e.sl=Math.round(x.sl*2)/2;
     for(const f of["en","mk"])if(Number.isInteger(x[f])&&x[f]>=1&&x[f]<=5)e[f]=x[f];
