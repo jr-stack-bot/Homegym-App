@@ -184,13 +184,15 @@ Nützlich zum Suchen in `app.html`: Abschnitte beginnen mit `/* ================
 
 ### Java
 
-`MainActivity` (WebView, Bild-in-Bild, Dateiauswahl, Lauter-Taste) · `Bridge` · `TimerService` (Pausen-Timer im Hintergrund) · `Reminder`, `BootReceiver` (Erinnerungen) · `WidgetProvider`, `WidgetAction` · `ExportProvider` (Teilen) · `Photos` · `LinkBridge` mit `AutoBackup`, `Health`, `HeartRate` · `LinkLogic` (reine Rechenlogik, ohne Android testbar) · `HealthInfoActivity`.
+`MainActivity` (WebView, Bild-in-Bild, Dateiauswahl, Lauter-Taste) · `Bridge` · `TimerService` (Pausen-Timer im Hintergrund) · `Reminder`, `BootReceiver` (Erinnerungen) · `WidgetProvider`, `WidgetAction` · `ExportProvider` (Teilen) · `Photos` · `LinkBridge` mit `AutoBackup`, `Health`, `HeartRate` · `LinkLogic` (reine Rechenlogik, ohne Android testbar) · `KeepFile` (Spiegeldatei des Datenstands, ohne Android testbar) · `HealthInfoActivity`.
 
 Java wird mit `--release 8` übersetzt und darf **keine Lambdas** enthalten, sonst scheitert `dx` für Android 7 (minSdk 24). Neuere Android-Funktionen immer mit Prüfung der Android-Version.
 
 ## Daten und Backup
 
-Alles liegt als ein JSON-Objekt `S` in `localStorage` unter **`homegym.v1`**. `load()` liest, `save()` schreibt. Ein unlesbarer Stand wird als `homegym.v1.defekt` aufgehoben.
+Alles liegt als ein JSON-Objekt `S` in `localStorage` unter **`homegym.v1`**. `load()` liest, `save()` schreibt. Ein unlesbarer Stand wird als `homegym.v1.defekt` aufgehoben, einzelne kaputte Einträge als `homegym.v1.teile`.
+
+**Spiegeldatei (ab 3.34):** Die WebView schreibt localStorage verzögert auf die Platte, bei großen Ständen um Minuten. Deshalb gibt `save()` jeden Stand zusätzlich an `KeepFile.java` (`noBackupFilesDir/stand.txt`). `S.sv` ist die laufende Nummer: Beim Start gilt die Datei nur, wenn ihre Nummer größer ist oder localStorage nichts Lesbares enthält. Alles, was den Stand ersetzt oder löscht, muss beide Orte bedienen (`kpTop`, `kpDrop`, `kpFlush`). Ohne die Brücke gibt es weder Datei noch `S.sv`; im Backup steht `sv` nie. Bricht der Start mit einem Fehler ab, erscheint der Notbildschirm (erstes Skript in `app.html`, unabhängig vom Rest).
 
 | Feld | Inhalt |
 |---|---|
@@ -207,7 +209,7 @@ Alles liegt als ein JSON-Objekt `S` in `localStorage` unter **`homegym.v1`**. `l
 | `extras`, `riege` | Kostüme und Charaktere |
 | `bkLast`, `bkSnooze`, `plan327` | letztes Backup, Merker einer Umstellung |
 
-**Nicht** in `S`, sondern nur nativ: Fotos (`noBackupFilesDir/fotos`), Backup-Ordner, Pulsmesser, Widget-Warteliste.
+**Nicht** in `S`, sondern nur nativ: Fotos (`noBackupFilesDir/fotos`), Spiegeldatei, Backup-Ordner, Pulsmesser, Widget-Warteliste.
 
 **Backup-Format 5** (`BK_VER`): `{app:"homegym", kind:"backup", v:5, appVer, key, created, by, state:S}`. Regeln:
 
