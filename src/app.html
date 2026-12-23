@@ -145,7 +145,7 @@ textarea{min-height:110px;font-size:12px;font-family:ui-monospace,monospace}
   background:radial-gradient(700px 420px at 50% -10%,rgba(var(--ac),.09),transparent 65%),var(--bg);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 16px)}
 .overlay>.inner{max-width:640px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px;flex:1}
-.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px}.tbar>div{flex:1;min-width:0}/* 3.34: Knöpfe stehen auf jedem Bildschirm gleich */
 .iconbtn{width:44px;height:44px;border-radius:var(--rb);border:1px solid var(--line2);background:rgba(var(--ac),.05);display:grid;place-items:center;color:var(--arc);flex:none}
 .iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .progress{height:3px;background:rgba(var(--ac),.12);overflow:hidden}
@@ -219,7 +219,7 @@ details.setsec[open]>summary .chev{transform:rotate(-135deg)}details.setsec>.car
 .histitem .badge{font-family:var(--hud);font-size:18px;font-weight:800;color:var(--fg);min-width:44px;text-align:center}
 .chartbox canvas{width:100%;height:180px;display:block}
 .empty{padding:28px 16px;text-align:center;color:var(--muted)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));/* 3.29: oben, verdeckt keinen Knopf */background:var(--arc);color:var(--accent-ink);padding:10px 18px;border-radius:var(--rs);font-family:var(--display);font-weight:700;letter-spacing:.1em;text-transform:uppercase;z-index:60;font-size:14px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 20px rgba(var(--ac),.5)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));/* 3.29: oben, verdeckt keinen Knopf */background:var(--arc);color:var(--accent-ink);padding:10px 18px;border-radius:var(--rs);font-family:var(--display);font-weight:700;letter-spacing:.1em;text-transform:uppercase;z-index:60;font-size:14px;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.3;text-wrap:balance;/* 3.34: lange Meldungen brechen um statt abzuschneiden */box-shadow:0 0 20px rgba(var(--ac),.5)}
 .pbar{height:8px;background:rgba(var(--ac),.1);border-radius:calc(var(--rs)*.7);overflow:hidden}.pbar span{display:block;height:100%;background:var(--arc);transition:width .35s}
 .food{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.food button{text-align:left;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--rb);font-size:14px}.food button b{display:block;font-family:var(--hud);font-size:13px;color:var(--arc);margin-top:2px}
 .rec{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.rec:first-of-type{border-top:0}
@@ -384,7 +384,8 @@ ul.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
 details.hfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:14px;color:var(--arc)}
 details.hfold>summary::-webkit-details-marker{display:none}.chev{flex:none;width:10px;height:10px;border-right:2px solid var(--arc);border-bottom:2px solid var(--arc);transform:rotate(45deg);transition:transform .2s;margin-right:6px}
 details.hfold[open]>summary .chev,.foldhead[aria-expanded="true"] .chev{transform:rotate(-135deg)}
-.dlyform details.hfold[open]{display:flex;flex-direction:column;gap:14px}
+.dlyform details.hfold>.field{margin-top:14px}/* 3.34: gap auf <details> wirkt in neuen WebViews nicht */
+#dlyHome .dlyform>.row:last-child{position:sticky;bottom:calc(var(--tabh,66px) - 1px);z-index:2;background:var(--sheet1);margin:0 -8px;padding:8px;border-radius:var(--rs)}/* 3.34: „Speichern“ bleibt über der Leiste sichtbar */
 .foldhead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;text-align:left}.foldhead>span:first-child{min-width:0;display:flex;flex-direction:column;gap:3px}.foldhead .label{letter-spacing:.1em}.foldsum{font-size:14px;color:var(--fg);line-height:1.3}
 .foldbody{display:flex;flex-direction:column;gap:12px}.foldbody[hidden]{display:none}
 .nowline{font-size:15px;color:var(--muted)}.nowline b{color:var(--fg)}
@@ -2379,7 +2380,7 @@ function renderHome(){const p=prog();const ss=S.session;const cw=ss?(ss.week||1)
   <div class="card" id="nextCard">
     <div class="row between"><div style="flex:1;min-width:0"><div class="label" id="nextLbl">${ss?"Training läuft":"Nächste Einheit"}</div><h2 style="font-size:22.5px;margin-top:4px">${esc(items[0]&&items[0].adapted?dd.name.split(" · ")[0]+" · "+EX[items[0].ex].n:dd.name)}</h2>
       <div class="muted" id="posLine" style="margin-top:2px;font-size:13.5px"><b style="color:var(--fg)">Block ${cw} von 4 · ${counts?`Einheit ${pos} von 3`:"Kurz-Training"}</b></div>
-      <div class="muted${zt?" zt":""}" id="estLine" style="margin-top:2px">${zt?ztLine(zt):estLine(nextKey,quick,cw)}</div>
+      <div class="muted${zt?" zt":""}" id="estLine" style="margin-top:2px">${ss&&ss.tb&&ss.te?`${ss.tb} Min. gewählt · ca. ${ss.te} Min.`/* 3.34: laufende Einheit mit gewählter Zeit */:zt?ztLine(zt):estLine(nextKey,quick,cw)}</div>
       ${man?`<div class="lwline" id="dlBanner"><b>Entlastung aktiv</b> · ${p.dlLeft>0?`noch ${p.dlLeft}× mit 60 %`:"ca. 60 % Gewicht"}</div>`:lw?`<div class="lwline" id="lwBanner"><b>Leichte Woche (60 %)</b></div>`:""}</div><div class="plan-letter">${nextKey}</div></div>
     ${ampBox(ss)}
     ${ss?`<div class="nowline" id="nowLine">${nowLine(ss)}</div>`:""}
@@ -2577,7 +2578,7 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   if(e.hold&&ss.si===0)hint+=`<div class="hint"><b>Halte-Variante:</b> in jeder Wiederholung ${e.hold} Sekunden halten (${esc(e.holdAt||"")}). Der Halte-Timer zählt mit.</div>`;
   if(it.hfin&&ss.si===0)hint+=`<div class="hint"><b>Bonus:</b> Halte-Finisher zum Schluss, freiwillig. Ruhig weiteratmen, Spannung halten. Starte den Halte-Timer.</div>`;
   const wLabel=bw?(e.type==="band"?"Band / kg":"Zusatz kg <small class=\"opt\">optional</small>"):"Gewicht kg";
-  return`<div class="stage${lastSetOf(ss,lg)?" lastset":""}${wuNow(ss)?" wuon":""}${e.n.length>18?" tight":""}"><canvas id="cv"></canvas><span class="phase" id="ph"></span><span class="tempo">${tempo[0]}s · ${tempo[2]}s</span>${techLine||`<span class="readout">BEWEGUNGS-SCAN · AKTIV</span>`}</div>
+  return`<div class="stage${lastSetOf(ss,lg)?" lastset":""}${wuNow(ss)?" wuon":""}${e.n.length>18?" tight":""}"><canvas id="cv"></canvas><span class="phase" id="ph"></span><span class="tempo">${fmtKg(tempo[0])} s · ${fmtKg(tempo[2])} s</span>${techLine||`<span class="readout">BEWEGUNGS-SCAN · AKTIV</span>`}</div>
   <div><div class="label">${it.blk?"Griffkraft & Hängen · ":it.hfin?"Bonus · Halte-Finisher · optional · ":it.fin?"Bonus-Finisher · optional · ":""}${it.adapted?"Angepasst · ":""}${esc(e.m)}</div><h1 class="exname${e.n.length>18?" long":""}">${esc(e.n)}</h1><div class="setline">Satz <b class="num">${Math.min(ss.si+1,it.sets)}</b> von ${it.sets} · Ziel <b class="num">${repLabel(it)}</b></div>${ss.si===0?`<div class="muted fine">${esc(e.eq)}</div>`:""}</div>
   ${wuActive(ss)?wuCard(ss):""}
   <div class="setchips">${lg.sets.map((s,i)=>`<button class="setchip ${s.done?"done":""} ${i===ss.si?"cur":""}" data-set="${i}"><small>Satz ${i+1}</small>${s.done?(bw&&!+s.w?"":fmtKg(s.w)+"×")+s.r+(isTime?"s":""):"–"}</button>`).join("")}</div>
@@ -3177,7 +3178,7 @@ function confirmSheet(title,text,ok,fn,extra="",after){openSheet(`<h2 style="fon
 function tempoLbl(k){const p=(AN[animOf(k)].ph||[]).slice(0,2).map(x=>String(x||"").trim());return p.length===2&&p[0]&&p[1]&&(p[0]+p[1]).length<=26?`TEMPO · ${esc(p[0].toUpperCase())} · ${esc(p[1].toUpperCase())}`:"TEMPO"}
 function openExSheet(key){const e=EX[key];const usedIn=usedInCodes(key);
   openSheet(`<div class="row between"><div><div class="label">${esc(e.m)}</div><h2 style="font-size:30px;margin-top:4px">${esc(e.n)}</h2></div><button class="iconbtn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-   <div class="stage"><canvas id="scv"></canvas><span class="phase" id="sph"></span><span class="tempo">${AN[animOf(key)].tempo[0]}s · ${AN[animOf(key)].tempo[2]}s</span><span class="readout">${tempoLbl(key)}</span></div>
+   <div class="stage"><canvas id="scv"></canvas><span class="phase" id="sph"></span><span class="tempo">${fmtKg(AN[animOf(key)].tempo[0])} s · ${fmtKg(AN[animOf(key)].tempo[2])} s</span><span class="readout">${tempoLbl(key)}</span></div>
    <div class="tagline"><span class="tag">${esc(e.eq)}</span>${e.lvl?`<span class="tag">Stufe: ${["","leicht","mittel","schwer"][e.lvl]}</span>`:""}${e.daily?`<span class="tag">Alltagsgegenstand: ${esc(e.daily)}</span>`:""}${e.harder&&EX[e.harder]&&canDo(e.harder)?`<span class="tag">Schwerer: ${esc(EX[e.harder].n)}</span>`:""}${usedIn.map(p=>`<span class="tag">Block ${p[0]} · ${p[1]}</span>`).join("")}</div>
    <div><div class="label" style="margin-bottom:8px">So geht's</div><ol class="cues">${e.cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ol></div>
    <div><div class="label" style="margin-bottom:8px">Typische Fehler</div><ul class="cues bad">${e.bad.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>

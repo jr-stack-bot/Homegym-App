@@ -350,7 +350,7 @@ function uiOpen(k){const o=plus().open;return!!(o&&o[k])}
 function uiSet(k,on){const P=plus();const o={...(P.open||{})};if(on)o[k]=true;else delete o[k];if(Object.keys(o).length)P.open=o;else delete P.open;save()}
 /* laufendes Training: wo geht es weiter */
 function nowLine(ss){if(ss.phase==="warm")return"Weiter beim <b>Aufwärmen</b>";if(ss.phase==="done")return"Alle Sätze erledigt – <b>nur noch speichern</b>";const it=ss.items[ss.ei];if(!it||!EX[it.ex])return"";
-  return`Weiter bei <b>${esc(EX[it.ex].n)}</b> · Satz ${Math.min(ss.si+1,it.sets)} von ${it.sets} · Übung ${ss.ei+1} von ${ss.items.length}`}
+  return`Weiter bei <b>${esc(EX[it.ex].n)}</b> · Satz ${Math.min(ss.si+1,it.sets)} von ${it.sets} · Übung&nbsp;${ss.ei+1}&nbsp;von&nbsp;${ss.items.length}`}
 /* nach dem Training: erst die Bestätigung, die nächste Einheit steht ruhiger darunter */
 function doneTodayHtml(){if(S.session)return"";const T=doneUnits();if(!T.length)return"";const h=T[T.length-1];const n=h.log.reduce((a,l)=>a+l.sets.filter(s=>s&&s.done!==false).length,0);
   return`<div class="card donetoday" id="doneToday"><div class="label">Heute geschafft ✓</div><div class="muted"><b>${h.quick?"Kurz-Training":"Training"} ${esc(h.plan||"")}</b> · ${Math.max(1,Math.round((+h.dur||0)/60))} Min. · ${n} Sätze. ${h.quick?"Die komplette Einheit steht weiter an.":"Jetzt erholen – am besten ein Tag Pause bis zur nächsten Einheit."}</div></div>`}

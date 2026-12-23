@@ -193,7 +193,7 @@ function dlyFormBind(root,d,sheet,after){const q=s=>root.querySelector(s);const 
   const same=q("#dKgSame");if(same)same.onclick=()=>{d.kg=d.last.kg;d.kgSet=true;redraw()};
   const non=q("#dNoteOn");if(non)non.onclick=()=>{d.noteOn=true;redraw();const i=q("#dNote");if(i)i.focus()};const ni=q("#dNote");if(ni)ni.oninput=()=>{d.note=ni.value};/* 3.26 B4 */
   const sk=q("#dSkip");if(sk)sk.onclick=()=>{dlyPut(d.dk,{skip:true,wa:d.wa||undefined,td:d.td||undefined,note:noteNorm(d.note)||undefined});DLY_OPEN=false;DLY_DRAFT=null;save();after&&after("skip")};
-  q("#dSave").onclick=()=>{dlySave(d);DLY_OPEN=false;DLY_DRAFT=null;after&&after("save")}}
+  q("#dSave").onclick=()=>{dlySave(d);DLY_OPEN=false;DLY_DRAFT=null;after&&after("save");if(!sheet&&TAB==="home")window.scrollTo(0,0)/* 3.34: Ampel und Start-Knopf sind gleich zu sehen */}}
 function dlySave(d){const old=dlyDay(d.dk);const a0=ampel(old,d.dk);
   const e=dlyPut(d.dk,{sl:d.sl,en:d.en||undefined,mk:d.mk||undefined,wa:d.wa,td:d.td||undefined,bt:typeof d.bt==="boolean"?d.bt:undefined,note:noteNorm(d.note)||undefined,skip:undefined,t:Date.now()});
   const a1=ampel(e,d.dk);if(e.amp&&(!a1||!a0||a1.l!==e.amp.l))delete e.amp;/* andere Ampel nach dem Bearbeiten: neu entscheiden */
