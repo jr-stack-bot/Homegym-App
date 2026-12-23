@@ -105,6 +105,9 @@ async def main():
         chk(85<=r['ps'][0]<=90 and 'Abgeleitet aus Kniebeuge' in r['ps'][2],f'Pausen-Kniebeuge ohne Verlauf: Start ca. 85–90 % von Kniebeuge 100 kg {r["ps"]}')
         chk(r['fs'] is None or (75<=r['fs'][0]<=80 and 'Kniebeuge' in r['fs'][2]),f'Frontkniebeuge ohne Verlauf: ca. 75–80 % der Kniebeuge {r["fs"]}')
         chk(r['b810'][1]=='rr' and 75<=r['b810'][0]<=80 and 'Neuer Wiederholungsbereich 8–10' in r['b810'][2] and 'verfehlt' not in r['b810'][2],f'Bankdrücken 85 kg × 7/6/6/5 (5–8) → Block 3 (8–10): Gewicht umgerechnet, keine „verfehlt“-Begründung {r["b810"]}')
+        # 3.31: Vorbelegung nach einem Bereichswechsel liegt im neuen Ziel, das vorgeschlagene Gewicht bleibt; ohne Wechsel wie das letzte Mal
+        x=await pg.evaluate("""()=>{const h=S.history;const f=(z,reps,lo,hi)=>{S.history=[{date:new Date(Date.now()-4*864e5).toISOString(),plan:'A',week:1,dur:4000,unit:true,log:[{ex:'bench',z,eff:'ok',sets:reps.map(r=>({w:80,r,done:true}))}]}];const it={ex:'bench',sets:4,lo,hi,slot:0};const s=suggest(it),L=initSets(it,s);return[s.mode,L.map(x=>x.r),L.every(x=>x.w===startW('bench',s))]};const o=[f([8,10],[9,8,8,7],5,8),f([5,8],[8,7,6,5],8,10),f([5,8],[9,8,7,4],5,8)];S.history=h;return o}""")
+        chk(x==[['rr',[8,8,8,7],True],['rr',[8,8,8,8],True],['hold',[9,8,7,4],True]],f'Vorbelegte Wiederholungen: nach Bereichswechsel im Ziel, sonst wie letztes Mal, Gewicht wie vorgeschlagen {x}')
         chk(r['b58'][1]=='hold' and r['b58'][0]==85,f'Gleicher Bereich (5–8): normale Progression, 85 kg halten {r["b58"]}')
         chk(r['cg'][0] is None and not r['cg'][3],f'Übung ohne Verlauf und ohne Grundübung: kein Vorschlag (normaler Erstes-Mal-Text) {r["cg"]}')
         r=await pg.evaluate("""()=>{S.history.push({date:new Date().toISOString(),plan:'B',day:'B',week:2,dur:3000,unit:true,log:[{ex:'deadlift',z:[6,8],sets:[{w:100,r:8,done:true},{w:100,r:7,done:true},{w:100,r:7,done:true}]}]});

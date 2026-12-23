@@ -2,7 +2,7 @@
 # 1) Reihenfolge der Module, Version 3.31 / versionCode 46, 12 Berechtigungen, kein INTERNET
 # 2) Startseite: genau eine Hinweis-Karte nach Vorrang (leichte Woche → Rückblick → Maßnahme → Auto-Backup gestört → Backup fällig → Plateau),
 #    Start-Knopf ohne Scrollen frei (360×780, 412×915), nie zwei Backup-Hinweise, auch bei „Coach: Aus“
-# 3) Schlaf: Band vor Eingabe, nie beides
+# 3) Schlaf: übernommener Bandwert genau, sonst die Eingabe, nie beides (von Hand geändert: t55)
 # 4) Rückblick nie beim Zeichnen der Startseite, höchstens eine Woche je Häppchen, nur nach Änderungen
 # 5) Übungsliste: nach dem Kategorie-Sprung unter Last keine leeren Vorschaubilder; danach Ruhe
 # 6) Bank/Kiste hell, SZ-Stange mit zwei Scheiben
@@ -76,7 +76,7 @@ async def main():
         r=await q.evaluate("[__f===DLY_FORM.root&&document.contains(__f)&&__f.dataset.probe==='1',!!$('#coCard')]");chk(r0 and r==[True,True],f'offener Morgen-Check bleibt unberührt, Rückblick-Karte kommt dazu {r}');await q.context.close()
         # ---------- 3) ----------
         q=await page();await put(q,big)
-        r=await q.evaluate("""()=>{const ws='2026-12-14',D=dly().days;for(let i=0;i<7;i++)D[dkShift(ws,i)]={sl:8,en:3,mk:2};const m=()=>+coCtx(ws,Date.now()).sl.toFixed(3);const o=[m()];D[ws].slb={m:366,np:40};o.push(m());for(let i=0;i<7;i++)D[dkShift(ws,i)].slb={m:366,p:1};const c=coCtx(ws,Date.now());o.push(+c.sl.toFixed(3),c.nSl,c.sLow);delete D[ws].sl;o.push(coCtx(ws,Date.now()).nSl);
+        r=await q.evaluate("""()=>{const ws='2026-12-14',D=dly().days;for(let i=0;i<7;i++)D[dkShift(ws,i)]={sl:8,en:3,mk:2};const m=()=>+coCtx(ws,Date.now()).sl.toFixed(3);const o=[m()];D[ws].slb={m:366,np:40,p:1};o.push(m());for(let i=0;i<7;i++)D[dkShift(ws,i)].slb={m:366,p:1};const c=coCtx(ws,Date.now());o.push(+c.sl.toFixed(3),c.nSl,c.sLow);delete D[ws].sl;o.push(coCtx(ws,Date.now()).nSl);
           for(let i=0;i<21;i++)D[dkShift(todayKey(),-i)]={sl:8,en:3,mk:2,slb:{m:330,p:1}};const F={L:[1,2,3].map(()=>({ex:'bench',l:{sets:[]},t:1})),P:[]};o.push(+coFacts('bench',F,Date.now()).sl.toFixed(2));return o}""")
         chk(r[0]==8 and abs(r[1]-(8*6+6.1)/7)<.01 and r[2]==6.1 and r[3:6]==[7,7,6] and r[6]==5.5,f'Schlaf je Nacht nur einmal: Band (ohne Nickerchen) vor Eingabe, sonst Eingabe {r}');await q.context.close()
         # ---------- 4) ----------

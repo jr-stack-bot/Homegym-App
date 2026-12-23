@@ -2409,8 +2409,8 @@ function streakWeeks(){if(!S.history.length)return 0;const set=new Set(S.history
 
 /* ================= TRAINING ================= */
 /* start values of the sets: suggested weight, last reps (+ seconds step for timed exercises) */
-function initSets(it,sg,n){const e=EX[it.ex];const w=startW(it.ex,sg);const dr=e.type==="time"&&sg&&sg.dr?sg.dr:0;
-  return Array.from({length:n||it.sets},(_,i)=>({w,r:sg&&sg.rt>0&&e.type!=="time"?sg.rt:sg&&sg.last&&sg.last[i]?Math.max(e.type==="time"?5:1,+sg.last[i].r+dr):it.lo,done:false}))}
+function initSets(it,sg,n){const e=EX[it.ex];const w=startW(it.ex,sg);const dr=e.type==="time"&&sg&&sg.dr?sg.dr:0;const cl=sg&&sg.rr&&e.type!=="time"?r=>Math.max(it.lo,Math.min(it.hi,r)):r=>r;/* 3.31: neuer Wiederholungsbereich – die Wiederholungen vom letzten Mal gelten für das alte Ziel, vorbelegt wird innerhalb des neuen */
+  return Array.from({length:n||it.sets},(_,i)=>({w,r:sg&&sg.rt>0&&e.type!=="time"?sg.rt:sg&&sg.last&&sg.last[i]?cl(Math.max(e.type==="time"?5:1,+sg.last[i].r+dr)):it.lo,done:false}))}
 /* ---- 3.0 · warm-up sets before the first main lift (barbell, dumbbell, kettlebell). Not part of history log, records or volume ---- */
 const WU=[[.4,8],[.6,5],[.8,3]];const WU_REST=45,WU_SECS=WU.length*(30+WU_REST);
 function wuEx(k){const e=EX[k];return!!e&&(e.type==="bar"||e.type==="db")}

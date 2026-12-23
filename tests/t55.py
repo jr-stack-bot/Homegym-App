@@ -74,6 +74,12 @@ async def main():
         n0=await q.evaluate("JSON.stringify(coDec(co().w['2026-12-14']).L)");await q.clock.set_system_time('2026-12-24T08:00:00+01:00');chk(await q.evaluate("(n)=>{S.daily.days['2026-12-16']={sl:9,en:5,mk:1};return JSON.stringify(coWeek('2026-12-14').L)===n}",n0),'nach Dienstag bleibt der gespeicherte Text fest');await q.context.close()
         # ---------- 3) krank, Urlaub, leicht, wenig Daten ----------
         q=await page(U,now=SO);await put(q,st)
+        # 3.31: Schlaf vom Band von Hand korrigiert (slb ohne p) → im Coach gewinnt überall die Eingabe; übernommen (p) → genauer Bandwert
+        SH="""(p)=>{const s=JSON.stringify(S);const D=dly().days,B=m=>({m,...(p?{p:1}:{})});for(let i=0;i<60;i++){const g=i%2;D[dkShift(todayKey(),-i)]={sl:g?8:5,en:g?4+i%4/2-.5|0:1+i%4/2|0,mk:2,wa:6,slb:B(g?300:480)}}
+          const l=coLinks({at:Date.now(),H:S.history}).find(x=>x[0]==='l_schlaf');const ws='2026-12-14';for(let i=0;i<7;i++)D[dkShift(ws,i)]={sl:8,en:3,mk:2,slb:B(300)};for(let i=7;i<21;i++)D[dkShift(todayKey(),-i)]={sl:8,en:3,mk:2,slb:B(300)};CO_MEMO.k='';
+          const c=coCtx(ws,Date.now()),e=coBuild(ws,Date.now(),[]),f=coFacts('bench',{L:[1,2,3].map(()=>({ex:'bench',l:{sets:[]},t:1})),P:[]},Date.now());const o=[c.sl,c.sLow,c.sMin,Math.round(f.sl),/8 h Schlaf/.test(e.L[0][1]),['t_schlafvor','t_handy'].includes(e.tip)||e.L.some(x=>x[0]==='stuck'&&/Schlaf/.test(x[1])),l?+/bei Ø ([\\d,]+), darunter bei ([\\d,]+)/.exec(l[1]).slice(1).map(x=>+x.replace(',','.')).reduce((a,b)=>a>b):null];S=JSON.parse(s);CO_MEMO.k='';return o}"""
+        r=await q.evaluate(SH,False);chk(r==[8,0,8,8,True,False,1],f'Schlaf von Hand korrigiert (8 h statt 5 h vom Band): Rückblick, Ursache, Tipp und Zusammenhang rechnen mit der Eingabe {r}')
+        r=await q.evaluate(SH,True);chk(r[:3]==[5,7,5] and r[4] is False and r[6]==0,f'Bandwert übernommen: der genaue Bandwert zählt {r}')
         CT="(f)=>{const s=JSON.stringify(S);const F=new Function(f);F();const e=coBuild('2026-12-14',Date.now(),[]);const o=[e.L,e.tip,e.oa||null];S=JSON.parse(s);CO_MEMO.k='';return o}"
         wk="const inW=h=>nightDay(h.date)>='2026-12-14';"
         r=await q.evaluate(CT,wk+"S.history=S.history.filter(h=>!inW(h));S.daily.days['2026-12-15']={...S.daily.days['2026-12-15'],note:'bin erkältet'}");chk(r[2]=='krank' and [l[0] for l in r[0]]==['info','tip'] and 'nicht bewertet' in r[0][0][1] and r[1]=='t_gesund',f'krank: keine Bewertung {r}')

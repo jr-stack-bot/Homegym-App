@@ -31,9 +31,9 @@ function coNorm(c){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);cons
 function co(){if(!S.coach||S.coach.v!==1||!S.coach.w||!S.coach.act||!S.coach.no||!Array.isArray(S.coach.log))S.coach=coNorm(S.coach);return S.coach}
 function coOn(){return co().off!==true}
 const coT=h=>tOf(h.date);
-/* 3.31: eine Schlafzahl je Nacht. Liegt der genaue Schlaf vom Band vor (link.js: slb.m, Minuten ohne Wachphasen und ohne Nickerchen), zählt nur er,
-   sonst der Wert aus dem Morgen-Check. Nie beides, nie die Summe. Ohne Morgen-Check (sl fehlt) zählt die Nacht wie bisher nicht. */
-const coSl=e=>!e||e.sl==null?null:e.slb&&e.slb.m>0?e.slb.m/60:e.sl;
+/* 3.31: eine Schlafzahl je Nacht. Hat Joschy den Bandwert übernommen (link.js: slb.p), zählt der genaue Schlaf vom Band (slb.m, Minuten ohne Wachphasen
+   und ohne Nickerchen). Hat er ihn von Hand geändert, gewinnt wie bei Ampel und Anzeige immer seine Eingabe. Nie beides, nie die Summe. Ohne Morgen-Check (sl fehlt) zählt die Nacht wie bisher nicht. */
+const coSl=e=>!e||e.sl==null?null:e.slb&&e.slb.p&&e.slb.m>0?e.slb.m/60:e.sl;
 const coR1=v=>Math.round(v*10)/10;
 const coKg=v=>f1(v)+" kg";
 
