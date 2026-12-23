@@ -22,6 +22,7 @@ function miniGo(){const k=miWhich();if(miniOn()||!k)return false;if(HOLD)holdPau
   MI.over=false;document.body.classList.add("mini");$("#miniBar").hidden=false;miDraw();RENDER[TAB]();window.scrollTo(0,0);nativeState(true);ftRender();return true}
 /* ---- zurück an dieselbe Stelle; neu gezeichnet, damit Figur, Kostüm, Design und Einstellungen sofort gelten ---- */
 function miniBack(){if(!miniOn())return false;const k=miWhich();miniOff();if(!k){RENDER[TAB]();return false}
+  if(HR.test)hrTestEnd();else hrResume();
   if(k==="train"){delete S.session.min;save();if(miVis("rest")){const p=$("#restInner p.muted"),t=p&&p.textContent;renderRest();const q=$("#restInner p.muted");if(q&&t)q.textContent=t}else renderTrain()}
   else if(k==="yoga"){yRender();clearInterval(yT);yT=setInterval(yTick,250)}else{kfRender();clearInterval(kfT);kfT=setInterval(kfTick,250)}
   for(const id of MI_L){const e=$("#"+id);if(e&&!e.hidden)e.scrollTop=MI.sc[id]||0}if(k==="train"&&HOLD)holdView();nativeState(true);ftRender();animKick();return true}

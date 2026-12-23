@@ -107,6 +107,19 @@ async def main():
         async with q.expect_navigation():await q.evaluate("location.reload()")
         await q.wait_for_timeout(500);i=await q.evaluate(BAR);r=await q.evaluate("[miniOn(),TAB,!!S.session.restEnd,S.session.log[0].sets[0].done]");chk(i[0] and i[4]=='Pause' and r==[True,'home',True,True],f'Neustart in der Pause: Balken und Pause sind wieder da {i} {r}')
         await pause(q);st=await q.evaluate("(()=>{S.session.restEnd=Date.parse('2026-12-23T17:34:55+01:00');return JSON.parse(JSON.stringify(S))})()");await q.context.close();q=await page(st=st);i=await q.evaluate(BAR);await q.click('#miniBar');r=await q.evaluate("[!!$('#doneSet'),S.session.si,S.session.min]");chk(i[1]=='Pause vorbei – weiter' and r==[True,1,None],f'Neustart nach dem Pausenende: Hinweis, dann nächster Satz {i} {r}');await q.context.close()
+        # ---------- Live-Puls: Test, „Anderer“, erstes Verbinden im Menü ----------
+        q=await page(link=True);LOG="__L.log.filter(x=>/^hr(Start|Stop|Scan|Clear|Pair)/.test(x[0])).map(x=>x.slice(0,2).join(':'))"
+        await q.evaluate(go_);await q.evaluate(work);K=await q.evaluate("'t'+S.session.start");HRV="()=>[HR.key,__L.hr.st,!!HR.t,/132/.test(($('#trainInner .hrmini')||{}).textContent||''),HR.test]"
+        async def suche():
+            await q.evaluate("go('set')");await q.evaluate("setOpenAll()");await q.click('#hrNew');await q.wait_for_selector('[data-hrp="0"]')
+        await q.click('#train .miniBtn');await suche();await q.click('[data-hrp="0"]');await q.wait_for_timeout(200);v0=await q.evaluate("[HR.key,__L.hr.st]");await q.click('#miniBar');await q.wait_for_timeout(100)
+        r=await q.evaluate(HRV);chk(v0==[K,'on'] and r==[K,'on',True,True,0],f'erstes Verbinden im minimierten Training: Puls läuft danach von selbst {v0} {r}')
+        await q.click('#train .miniBtn');await q.evaluate("go('set')");await q.evaluate("__L.log.length=0");await q.click('#hrTest');await q.wait_for_timeout(300);a=await q.evaluate(LOG);await q.click('#hrTest');await q.wait_for_timeout(100);b_=await q.evaluate(LOG);r=await q.evaluate("[HR.key,__L.hr.st,!!HR.t]")
+        chk(a==['hrStart:'+K] and 'hrStop' not in b_ and 'hrClear' not in b_ and r==[K,'on',True],f'„Jetzt testen“ im Training: dieselbe Aufzeichnung und Verbindung laufen durch {b_} {r}')
+        await q.click('#hrTest');await q.click('#miniBar');await q.wait_for_timeout(100);r=await q.evaluate(HRV);chk(r==[K,'on',True,True,0],f'Rückkehr mitten im Test: Puls läuft weiter {r}')
+        await q.click('#train .miniBtn');await suche();v=await q.evaluate("__L.hr.st");await q.evaluate("__L.log.length=0");await q.evaluate("closeSheet()");await q.wait_for_timeout(900);l=await q.evaluate(LOG);r=await q.evaluate("[HR.key,__L.hr.st]");chk(v=='off' and r==[K,'on'] and l.count('hrStart:'+K)==1 and 'hrClear' not in l,f'„Anderer“ abgebrochen: einmal neu verbunden, Kurve bleibt {l}')
+        await suche();await q.click('[data-hrp="0"]');await q.wait_for_timeout(200);await q.click('#miniBar');await q.wait_for_timeout(100);r=await q.evaluate(HRV);chk(r==[K,'on',True,True,0],f'„Anderer“ gewählt: Puls läuft weiter {r}')
+        await q.evaluate("()=>{S.session=null;save();closeTrain();go('set')}");await q.evaluate("__L.log.length=0");await q.click('#hrTest');await q.wait_for_timeout(100);await q.click('#hrTest');l=await q.evaluate(LOG);chk(l==['hrStart:','hrStop'],f'ohne Training: Test verbindet und trennt wie bisher {l}');await q.context.close()
         # ---------- gleiches Ergebnis, Notiz ----------
         RES=[]
         base=None

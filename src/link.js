@@ -25,8 +25,10 @@ const AB={st:null};
 const AB_ERR={perm:"Android hat den Zugriff auf den Ordner entzogen. Wähl ihn bitte neu.",dir:"Der Ordner ist nicht mehr da. Wähl bitte einen neuen.",full:"Der Speicher ist voll. Schaff etwas Platz, dann klappt es wieder.",io:"Die Datei ließ sich nicht schreiben. Beim nächsten Training versuche ich es wieder."};
 function abRead(){AB.st=lkCall("bkStatus");const s=AB.st;/* Erinnerung (28 Tage) und Anzeige richten sich nach dem neuesten Backup, egal ob automatisch oder von Hand */
   if(s&&s.last>bkT(S.bkLast)&&s.last<=Date.now()+DAYMS){S.bkLast=new Date(s.last).toISOString();delete S.bkSnooze;save()}return s}
+/* keine Trainings und keine eigenen Einträge (das Gewicht aus der Einrichtung zählt nicht) */
+function abEmpty(){return!S.history.length&&!kfS().log.length&&!yS().log.length&&!Object.keys(dly().days).length&&!hgS().tests.length&&!hgS().pauses.length&&!(S.meas||[]).length&&(S.body||[]).length<2}
 function abSave(reason){if(!lkNat()||window.__hgLock)return false;const s=lkCall("bkStatus");if(!s||!s.set)return false;
-  if(!S.history.length&&!kfS().log.length&&!Object.keys(dly().days).length)return false;/* leere App: gute alte Stände nicht verdrängen */
+  if(abEmpty())return false;/* leere App: gute alte Stände nicht verdrängen */
   if(reason==="check"&&s.check===todayKey())return false;lkCall("bkWrite",backupText(),reason);return true}
 function abRow(){const s=AB.st;if(!s)return"";
   return`<div class="field" id="abBox"><span class="label">Automatisch sichern</span>${s.set?`<span class="fine" id="abTxt">${s.last?`Zuletzt gesichert: <b>${esc(lkAgo(s.last))}</b>`:"Noch nichts gesichert"} · Ordner „${esc(s.name||"?")}“</span>
@@ -34,7 +36,7 @@ function abRow(){const s=AB.st;if(!s)return"";
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" id="abNow">Jetzt sichern</button><button class="btn small ghost" id="abPick">Ordner ${s.err?"neu wählen":"ändern"}</button><button class="btn small ghost" id="abOff">Aus</button></div>`
    :`<span class="muted fine">Einmal einen Ordner wählen, dann sichert die App nach jedem Training und einmal täglich nach dem Morgen-Check von selbst. Tipp: ein Ordner, den dein NAS oder deine Cloud mitsichert.</span><button class="btn small" id="abPick" style="align-self:flex-start">Ordner wählen</button>`}</div>`}
 function abBind(){const b=(id,f)=>{const e=$(id);if(e)e.onclick=f};b("#abPick",()=>lkCall("bkChoose"));
-  b("#abNow",()=>{lkCall("bkWrite",backupText(),"hand");AB.say=true;toast("Sichere …")});
+  b("#abNow",()=>{if(abEmpty()){openSheet(`<h2 style="font-size:24px">Noch nichts zu sichern</h2><p class="muted" style="margin:0" id="abNone">Die App hat noch keine Trainings und keine Einträge. Damit ein leerer Stand keine guten Sicherungen verdrängt, wird jetzt nichts geschrieben. Willst du alte Daten zurückholen: Backup erstellen / wiederherstellen.</p><button class="btn block" data-close>OK</button>`);return}lkCall("bkWrite",backupText(),"hand");AB.say=true;toast("Sichere …")});
   b("#abOff",()=>confirmSheet("Automatisches Backup aus?","Die vorhandenen Dateien im Ordner bleiben.","Ausschalten",()=>{lkCall("bkForget");abRead();abDraw()}))}
 function abDraw(){if(lkCard("abBox",abRow))abBind();const t=$("#bkLastTag");if(t&&bkT(S.bkLast))t.textContent="zuletzt "+fDs(bkT(S.bkLast));if(TAB==="home"&&!S.session&&($("#bkHint")||$("#abHint")||(AB.st&&AB.st.err)))lkHome()}
 /* Startseite nur neu zeichnen, wenn gerade nichts eingegeben wird */
@@ -137,6 +139,10 @@ function hrSync(){HR.st=lkCall("hrStatus")}
 function hrView(s){if(!s)return{b:0,t:""};if(s.st==="bt")return{b:0,t:"Bluetooth ist aus"};if(s.st==="perm")return{b:0,t:"Bluetooth nicht erlaubt"};
   if(s.st==="on"&&s.nc)return{b:0,t:"kein Hautkontakt"};if(s.st==="on"&&s.bpm>0&&s.age>=0&&s.age<=12e3)return{b:s.bpm,t:""};return{b:0,t:s.st==="on"?"warte auf Puls":s.st==="wait"?"verbinde neu …":"verbinde …"}}
 function hrStart(key){if(!lkNat())return;hrSync();if(!hrReady())return;HR.key=key;lkCall("hrStart",key);clearInterval(HR.t);HR.t=setInterval(hrTick,1000);hrTick()}
+/* Kennung der laufenden Einheit, auch wenn sie minimiert ist; "" = keine. Test, Suche und Rückkehr aus dem Menü setzen damit Verbindung und Aufzeichnung fort
+   (mehrfach aufrufen ist unschädlich: HeartRate.start verbindet nur einmal und lädt die bisherige Kurve dieses Trainings) */
+function hrRun(){const vis=id=>{const e=$(id);return!!e&&!e.hidden};return S.frun&&S.frun.ph!=="done"&&vis("#fight")?"k"+S.frun.start:S.session&&S.session.phase!=="done"&&vis("#train")?"t"+S.session.start:""}
+function hrResume(){const k=hrRun();if(k)hrStart(k)}
 function hrStop(clear){if(!HR.key)return;clearInterval(HR.t);HR.t=null;HR.key="";lkCall("hrStop");if(clear)lkCall("hrClear")}
 function hrTick(){if(document.hidden)return;hrSync();hrPaint()}
 function hrPaint(){const v=hrView(HR.st);const mx=link().mx||0;const z=v.b?hrZone(v.b,mx):0;
@@ -184,17 +190,17 @@ function hrCard(){const s=HR.st;if(!s)return"";const ble=s.av,hc=hcOn("hr");if(!
     ${est&&L.mx!==est?`<button type="button" class="linkbtn" id="hrEst">Schätzwert ${est} übernehmen</button>`:""}<span class="muted fine">Aus dem Alter geschätzt (208 − 0,7 × Alter). Der echte Wert kann gut 10 Schläge abweichen: Kennst du ihn, trag ihn ein.</span></div>`:""}</div>`}
 function hrBind(){const b=(id,f)=>{const e=$(id);if(e)e.onclick=f};const re=()=>{hrSync();lkCard("hrCard",hrCard);hrBind()};
   b("#hrNew",()=>{hrTestEnd();lkCall("hrAsk")});b("#hrDel",()=>confirmSheet("Pulsmesser entfernen?","Er verbindet sich dann nicht mehr von selbst. Gespeicherte Werte bleiben.","Entfernen",()=>{hrTestEnd();lkCall("hrForget");re()}));
-  b("#hrTest",()=>{if(HR.test){hrTestEnd();re();return}HR.test=Date.now();re();lkCall("hrStart","");clearInterval(HR.t);HR.t=setInterval(()=>{if(TAB!=="set"||document.hidden||!$("#hrCard .hrbig")||Date.now()-HR.test>12e4){hrTestEnd();re();return}hrTick()},1000);hrTick()});
+  b("#hrTest",()=>{if(HR.test){hrTestEnd();re();return}HR.test=Date.now();re();lkCall("hrStart",hrRun());clearInterval(HR.t);HR.t=setInterval(()=>{if(TAB!=="set"||document.hidden||!$("#hrCard .hrbig")||Date.now()-HR.test>12e4){hrTestEnd();re();return}hrTick()},1000);hrTick()});
   b("#hrEst",()=>{linkSet("mx",hrMaxEst(link().age));re()});
   for(const x of document.querySelectorAll("[data-hrs]"))x.onclick=()=>{const L=link(),k=x.dataset.hrs,d=+x.dataset.d;const v=k==="mx"?L.mx?Math.max(100,Math.min(230,L.mx+d)):L.age?hrMaxEst(L.age):180:L.age?Math.max(10,Math.min(99,L.age+d)):40;linkSet(k,v);
     if(HR.test){const e=$("#hr_"+k);if(e)e.textContent=v;hrPaint()}else re()}}
-function hrTestEnd(){if(!HR.test)return;HR.test=0;clearInterval(HR.t);HR.t=null;lkCall("hrStop")}
+function hrTestEnd(){if(!HR.test)return;HR.test=0;clearInterval(HR.t);HR.t=null;if(hrRun())hrResume();else lkCall("hrStop")}
 LK_ON.ble=s=>{HR.st=s;if(!s.perm){openSheet(`<h2 style="font-size:24px">Bluetooth nicht erlaubt</h2><p class="muted" style="margin:0">Ohne die Berechtigung „Geräte in der Nähe“ findet die App keinen Pulsmesser. Du kannst sie in den App-Einstellungen von Android erlauben.</p><button class="btn block" data-close>OK</button>`);return}hrFind()};
 LK_ON.bt=s=>{HR.st=s;if(HR.scan&&s.bt)hrFind()};
 /* Suche als Blatt; schließt es sich, endet auch die Suche */
 function hrFind(){clearInterval(HR.scan);lkCall("hrScan",true);
   openSheet(`<div class="row between"><h2 style="font-size:24px">Pulsmesser suchen</h2><button class="iconbtn" data-close aria-label="Schließen">${xIco}</button></div><p class="muted fine" style="margin:0">Band anlegen und die Herzfrequenz-Übertragung einschalten bzw. Brustgurt umlegen. Ein Brustgurt darf dabei mit keiner anderen App verbunden sein.</p><div id="hrList" style="display:flex;flex-direction:column;gap:8px"></div><div class="muted fine">Homegym @ Joschy</div>`);
-  let last="";const end=()=>{clearInterval(HR.scan);HR.scan=null;lkCall("hrScan",false)};const t0=Date.now();
+  let last="";const end=()=>{clearInterval(HR.scan);HR.scan=null;lkCall("hrScan",false);hrResume()};/* die Suche trennt den Pulsmesser: läuft ein Training, danach wieder verbinden */const t0=Date.now();
   const draw=()=>{const l=$("#hrList");if(!l||$("#sheetBg").hidden){end();return}const s=lkCall("hrStatus")||{};HR.st=s;const F=s.found||[];
     const h=s.err==="bt"?`<div class="hint">Bluetooth ist aus.</div><button class="btn primary block" id="hrBt">Bluetooth einschalten</button>`:F.map(f=>`<button class="btn block" data-hrp="${+f.i}">${esc(f.n)}</button>`).join("")+(s.scan||Date.now()-t0<1500?`<div class="muted fine">Suche läuft …</div>`:`<div class="hint">${s.err?"Die Suche ließ sich nicht starten. Warte kurz und versuch es noch einmal.":F.length?"Suche beendet.":"Nichts gefunden. Sendet das Band seinen Puls?"}</div><button class="btn small ghost" id="hrAgain">Noch einmal suchen</button>`);
     if(h===last)return;last=h;l.innerHTML=h;const a=$("#hrAgain");if(a)a.onclick=hrFind;const bt=$("#hrBt");if(bt)bt.onclick=()=>lkCall("hrEnable");
