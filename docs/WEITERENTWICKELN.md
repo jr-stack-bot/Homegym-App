@@ -1,7 +1,7 @@
 # Homegym weiterentwickeln
 
 Diese Anleitung ist für zwei Leser: **Teil 1** für Joschy, ohne Technik. **Teil 2** für die Person oder KI, die an der App weiterarbeitet.
-Stand: Version 3.31 (versionCode 46). @ Joschy
+Stand: Version 3.32 (versionCode 47). @ Joschy
 
 - [Teil 1: Für Joschy](#teil-1-für-joschy)
   - [Einer neuen KI den Auftrag geben](#einer-neuen-ki-den-auftrag-geben) · [Neue Version installieren](#neue-version-installieren) · [Zurück zu einer alten Version](#zurück-zu-einer-alten-version)
@@ -66,7 +66,7 @@ Alle Versionen liegen im Ordner [`releases/`](../releases/). Android erlaubt abe
 4. Die alte APK aus `releases/` laden (Datei antippen, dann „Download raw file“) und installieren.
 5. Beim ersten Start das Backup wiederherstellen. Erinnerungen, Widget, Backup-Ordner und Pulsmesser neu einrichten.
 
-Eine ältere Version kennt neuere Funktionen nicht und lässt deren Daten beim Einlesen weg. Hebe die Backup-Datei deshalb auf, bis du wieder auf der neuen Version bist. Geprüft ist der Weg zwischen 3.31, 3.30 und 3.29.
+Eine ältere Version kennt neuere Funktionen nicht und lässt deren Daten beim Einlesen weg. Hebe die Backup-Datei deshalb auf, bis du wieder auf der neuen Version bist. Geprüft ist der Weg zwischen 3.32, 3.31, 3.30 und 3.29.
 
 Leichter ist oft: der KI sagen „Mach die Änderung X rückgängig und gib mir eine neue Version“. Dann bleibt alles installiert.
 
@@ -193,7 +193,7 @@ Alles liegt als ein JSON-Objekt `S` in `localStorage` unter **`homegym.v1`**. `l
 | Feld | Inhalt |
 |---|---|
 | `settings`, `profile` | Einstellungen; Name, Geräte, vorhandene Gewichte |
-| `history[]` | Trainings: `date, plan, week, dur, log[]`; je Übung `ex, sets[{w,r,done}], eff` (Anstrengung), `z` (Ziel) |
+| `history[]` | Trainings: `date, plan, week, dur, log[]`; je Übung `ex, sets[{w,r,done}], eff` (Anstrengung), `z` (Ziel), `n` (geplante Sätze, ab 3.32) |
 | `prog` | Planposition: Block, erledigte Tage, Zyklus |
 | `session` | laufendes Training (`min:1` = minimiert) |
 | `yoga`, `yrun` · `fight`, `frun` · `hang` | Yoga, Kampf, Hängen: Verlauf und laufende Einheit |
@@ -229,7 +229,7 @@ Diese Regeln hat Joschy festgelegt. Nur auf seinen ausdrücklichen Wunsch änder
 - **Zeitgrenze** inklusive Aufwärmen, Komplett-Version: A und C höchstens **59 min**, B höchstens **62 min** (`fhLimit`, `FH_DAYLIM`). Ist es länger, kürzt `fitHour` Sätze von Nebenübungen. Am B-Tag bleiben 4 Sätze Curls und 2 Sätze Hip Thrust geschützt (`FH_KEEP`), zuerst gibt das Rudern nach.
 - **Bis zum Muskelversagen** ist die Regel. Ausnahme **Technikbruch**: Kreuzheben und schwere Kniebeuge ohne Sicherung enden, wenn die Technik nachlässt (`TECH_BREAK`), mit Hinweis im Training.
 - **Block 4** = Block 3 mit rund 60 % Gewicht (leichte Woche). Leichte Einheiten zählen bei der Steigerung nicht als Rückschritt.
-- **Steigerung** (`suggest`): erst Wiederholungen, dann Gewicht, gerundet auf Scheiben und Hanteln, die im Profil stehen. „Hart“ blockiert sie nicht, wenn alle Sätze oben im Ziel sind.
+- **Steigerung** (`suggest`): erst Wiederholungen, dann Gewicht, gerundet auf Scheiben und Hanteln, die im Profil stehen. „Hart“ blockiert sie nicht, wenn alle Sätze oben im Ziel sind. Verglichen wird mit den Sätzen, die letztes Mal geplant waren, höchstens mit denen von heute (`setsNeed`). Ausgelassene Sätze gelten als nicht geschafft.
 - **Ampel, Coach und leichte Woche schlagen nur vor.** Ohne Joschys Tipp ändert sich nichts. Auf der Startseite steht höchstens ein Vorschlag.
 - Yoga und Kampf-Einheit sind Zusatz und ändern den Kraftplan nicht.
 

@@ -2,11 +2,26 @@
 
 Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 
-**3.x** &nbsp; [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
+**3.x** &nbsp; [3.32](#version-332) · [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
 
 **2.x** &nbsp; [2.3](#version-23) · [2.2](#version-22) · [2.1](#version-21) · [2.0](#version-20)
 
 **1.x** &nbsp; [1.9](#version-19) · [1.8](#version-18) · [1.7](#version-17) · [1.6](#version-16) · [1.5](#version-15) · [1.4](#version-14) · [1.3](#version-13) · [1.2](#version-12) · [1.1](#version-11) · [1.0](#version-10)
+
+---
+
+## Version 3.32
+Nur Fehlerbehebungen, keine neuen Funktionen. Übungsplan und Intro sind unverändert.
+- **Steigerung gerechter**:<br>Die App vergleicht jetzt mit den Sätzen, die letztes Mal geplant waren. Bisher hieß es „Ziel letztes Mal verfehlt“, obwohl du alles geschafft hattest, nur weil heute mehr Sätze im Plan stehen. Ausgelassene Sätze zählen weiter als nicht geschafft. Bei älteren Einträgen gilt das, wenn die damalige Satzzahl eindeutig ist.
+- **Ganze Langhantel**:<br>Kniebeuge, Kreuzheben, Schulterdrücken, Rudern, Curls und 22 weitere Übungen zeigen jetzt Stange und beide Scheiben, wie beim Bankdrücken. Bei Hip Thrust und Glute Bridge bleibt es bei einer Scheibe.
+- **Rudern im Rack**, mit Halt, an Ringen und mit erhöhten Füßen: Die Arme sind unten gestreckt, der Zug geht zur Brust. Bei Drag Curls gehen die Ellbogen nach hinten.
+- **Weitere Figuren berichtigt**: Ball-Klappmesser, Toes to Bar, Rudern am Pfosten, Türrahmen und Rudergerät, Schlingentrainer-Curls, Crunches auf dem Ball, Seitstütz mit Hüftheben, Dips am Stuhl, Sternsprünge, Defizit-Liegestütze, Ausfallschritt mit Armen nach oben, Unterarm-Dehnung im Kniestand.
+- **Frontheben und Svend Press mit Hantelscheibe**: Vorgeschlagen werden nur Scheiben, die du hast.
+- **Leichte Woche**: Geht es nicht leichter als die leere Stange, steht das jetzt da, statt „etwa 60 %“.
+- **Maximalkraft**: Die Kurve stürzt in leichten Wochen nicht mehr ab. Die Zahlen darüber sind gleich geblieben.
+- **Besser lesbar**: Hinweis zum Technikbruch im Design Tag, Zahl beim Körpergewicht und bei Sekunden, Achse der Kraftziele. Die Tempo-Angabe im Übungsblatt nennt die richtige Reihenfolge.
+- **Texte**: Pulsmesser erklärt, warum manche Bänder nicht gefunden werden und was dann hilft. Einarmiges Rudern passt zur Figur, Tipps nennen den richtigen Menüpunkt.
+- Für Neugierige: Backup-Format bleibt 5, Backups aus 3.29 bis 3.31 passen in beide Richtungen. Neuer Test t59, Gelenke in t29 neu eingefroren.
 
 ---
 

@@ -8,14 +8,14 @@
 <p align="center">Android-App für das Training zu Hause: animierte Übungen, passende Gewichte, Pausen-Timer und Sprachansagen. Läuft komplett ohne Internet.</p>
 
 <p align="center">
-  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.31.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.31 für Android herunterladen (APK, 11 MB)"></a>
+  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.32.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.32 für Android herunterladen (APK, 11 MB)"></a>
 </p>
 
 <p align="center">
-  <img src="docs/grafik/badge-version.svg" alt="Version 3.31">
+  <img src="docs/grafik/badge-version.svg" alt="Version 3.32">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
-  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="39 Testdateien"></a>
+  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="40 Testdateien"></a>
 </p>
 
 ## Schnellstart am Handy
@@ -281,7 +281,7 @@ Nur Knopf, Badges, Icons und Schaubild: `python3 tools/make_screenshots.py --gra
 Die Tests brauchen Python-Playwright mit Chromium und einen fertigen Build in `out/`.
 
 ```bash
-tools/run_tests.sh             # t17g bis t58
+tools/run_tests.sh             # t17g bis t59
 python3 -I tests/t53.py        # ein einzelner Test
 ```
 
@@ -297,7 +297,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t26`: Designs: 8 Themes, Live-Vorschau, Speichern, Backup, Kontrast, Effekte
 - `t27`: Plan nach Einheiten, Migration, Wiedereinstieg, Anstrengung, Plateau, Aufwärmsätze, Backup
 - `t28`: Auswertung: Kraft/1RM, Muskeln, Kalender/Serien, Körpermaße, Monatsbericht
-- `t29`: Figuren: Vergleich mit 3.0 (Gelenke/Griffpunkte gleich, Kinn, Proportionen, Tempo)
+- `t29`: Figuren: Vergleich mit 3.0 und dem eingefrorenen Stand 3.32 (Gelenke/Griffpunkte gleich, Kinn, Proportionen, Tempo)
 - `t30`: Yoga in 3 Stufen, 24-Wochen-Plan, Startstufe, Übernahme aus 3.1, Profi-Sicherheit, Übungen ohne Geräte, Hauptübungen wie in 3.1
 - `t32`: Griffkraft & Hängen: Stufen, Hang-Test, Hang-Pause, Farmer's Hold, 60-Minuten-Grenze, Migration, Backup
 - `t35`: Extras: Freischaltung, Speicherung, Backup inkl. 3.2-Backup, Zufällig pro Training, Vorschau (Kennwort per Umgebungsvariable)
@@ -322,8 +322,9 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t54`: Verbindungen: automatisches Backup, Schlaf und Puls vom Band, Live-Puls (nachgebildete Android-Bridge)
 - `t55`: Coach: Sonntags-Rückblick, Hilfe bei Stillstand, Hänge-Ziel
 - `t56`: Diese Seite: Bilder vorhanden, Version, Download-Link und Zahlen stimmen mit dem Code überein
-- `t57`: Zusammenspiel: ein Hinweis auf der Startseite, Schlaf nur einmal gezählt, Update von 3.29 und 3.30, ganzes Training mit Puls
+- `t57`: Zusammenspiel: ein Hinweis auf der Startseite, Schlaf nur einmal gezählt, Update von 3.29 bis 3.31, ganzes Training mit Puls
 - `t58`: Training minimieren: Knopf, Balken, Pause und Zeit-Übungen, Sperren, Zurück-Taste, Neustart, gleiches Ergebnis
+- `t59`: Fehlerbehebungen 3.32: Figuren, ganze Langhantel, Texte und Lesbarkeit, vorhandene Scheiben, Steigerung nach geplanten Sätzen
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
 
@@ -342,8 +343,9 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 ## Versionen
 
-Aktuell: **3.31**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
+Aktuell: **3.32**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
+- **3.32**: Fehlerbehebungen: Steigerung vergleicht mit den damals geplanten Sätzen, ganze Langhantel bei Kniebeuge, Kreuzheben und 25 weiteren Übungen, Rudern im Rack und weitere Figuren berichtigt, Texte besser lesbar
 - **3.31**: Automatisches Backup in einen eigenen Ordner, Schlaf und Puls vom Band, Live-Puls im Training, Coach-Rückblick am Sonntag, Hilfe bei Stillstand, Ziel fürs Hängen, Training minimieren und kurz ins Menü, helle Bank bei allen Übungen
 - **3.30**: Leistung und Sauberkeit: Übungsliste öffnet sofort, Figuren zeichnen schneller und nur, wenn man sie sieht (weniger Akku), Intro mit richtigen Langhantel-Kniebeugen statt Hüpfern, Bankdrücken & Co. mit deutlich sichtbarer Bank und Langhantel, Start-Knopf auch bei langer Pause ohne Scrollen
 - **3.29**: Qualitätsrunde: aufgeräumte Startseite, Aufwärmsätze mit einem großen Knopf, große Zahlen in der Pause, kurzer Morgen-Check, „Heute geschafft“, Dauer nach deinem Tempo (auch im Kalender), Tippflächen ab 44 px
