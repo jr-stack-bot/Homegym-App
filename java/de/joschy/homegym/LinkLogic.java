@@ -65,6 +65,15 @@ final class LinkLogic {
         return "io";
     }
 
+    /* ================= WebView-Prozess beendet ================= */
+    private static final long[] gone = new long[2];
+    /** 3.34: Darf die Seite nach einem Absturz des WebView-Prozesses neu geladen werden? Höchstens zweimal je Minute, sonst entstünde eine Endlosschleife. now = Zeit seit dem Einschalten. */
+    static synchronized boolean reviveOk(long now) {
+        if (gone[0] != 0 && now - gone[0] < MIN) return false;
+        gone[0] = gone[1]; gone[1] = Math.max(1, now);
+        return true;
+    }
+
     /* ================= Herzfrequenz-Paket (Bluetooth-Merkmal 0x2A37) ================= */
     static final int HR_BAD = -1, HR_NOCONTACT = -2;
 

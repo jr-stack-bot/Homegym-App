@@ -84,6 +84,7 @@ public class LinkLogicTest {
         eq(sleep(ses("band", 6, 5), ses("band", -30, 6)), "{\"np\":0}", "kaputte Sitzungen");
         eq(num(sleep(ses("band", -26, -18)), "m"), "-", "vorletzte Nacht zählt nicht");
         eq(num(sleep(ses("band", 3, 11)), "m"), "480", "spät ins Bett");
+        eq(LinkLogic.reviveOk(5000) + "," + LinkLogic.reviveOk(6000) + "," + LinkLogic.reviveOk(7000) + "," + LinkLogic.reviveOk(70000) + "," + LinkLogic.reviveOk(71000) + "," + LinkLogic.reviveOk(72000), "true,true,false,true,true,false", "WebView-Absturz: höchstens zweimal je Minute neu laden");
         /* ---- Dateien ---- */
         TimeZone z = TimeZone.getTimeZone("Europe/Berlin");
         eq(LinkLogic.stem(D0, z), "homegym-auto-2025-12-22_000000", "Dateiname");

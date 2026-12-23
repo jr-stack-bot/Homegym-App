@@ -74,7 +74,19 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            /** 3.34: Android hat den Prozess der Webseite beendet (Speichermangel, Absturz). Ohne diese Methode stürzt die ganze App mit ab, samt Pausen-Timer. */
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                if (v != web) { try { v.destroy(); } catch (Throwable t) { } return true; }
+                if (!LinkLogic.reviveOk(android.os.SystemClock.elapsedRealtime())) return false;
+                volKey = false;
+                web = null;
+                try { setContentView(new View(MainActivity.this)); v.destroy(); } catch (Throwable t) { }
+                recreate(); // lädt die Seite neu; ein laufendes Training ist gespeichert und geht weiter
+                return true;
+            }
+        });
         bridge = new Bridge(this);
         web.addJavascriptInterface(bridge, "Android");
         web.addJavascriptInterface(new LinkBridge(this), "AndroidLink"); // LINK 1/4: Auto-Backup, Health Connect, Live-Puls (LinkBridge.java, src/link.js)
