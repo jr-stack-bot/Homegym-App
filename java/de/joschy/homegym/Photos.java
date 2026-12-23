@@ -102,8 +102,15 @@ public class Photos {
         long id = System.currentTimeMillis();
         File f = new File(dir(c), id + ".jpg");
         while (f.exists()) { id++; f = new File(dir(c), id + ".jpg"); }
-        FileOutputStream os = new FileOutputStream(f);
-        try { out.compress(Bitmap.CompressFormat.JPEG, Q, os); } finally { os.close(); }
+        // 3.34: erst fertig schreiben, dann umbenennen – bei vollem Speicher bleibt kein halbes Bild, das als gespeichert gilt
+        File n = new File(f.getPath() + ".neu");
+        boolean ok = false;
+        try {
+            FileOutputStream os = new FileOutputStream(n);
+            try { ok = out.compress(Bitmap.CompressFormat.JPEG, Q, os); os.flush(); os.getFD().sync(); } finally { os.close(); }
+            ok = ok && n.length() > 0 && n.renameTo(f);
+        } catch (java.io.IOException e) { ok = false; }
+        if (!ok) { n.delete(); throw new Exception("Das Foto passt nicht mehr in den Speicher."); }
         if (out != bm) out.recycle();
         bm.recycle();
         return meta(f).toString();
