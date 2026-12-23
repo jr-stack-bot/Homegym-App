@@ -58,7 +58,7 @@ LK_ON.bkFolder=()=>{const s=abRead();if(s&&s.set&&!s.err){AB.say=true;if(!abSave
 @media (max-height:800px){#trainInner:has(.hrbig) .stage canvas{height:196px}}
 @media (max-height:700px){#trainInner:has(.hrbig) .stage canvas{height:104px}#fightInner:has(.hrbig) .stage canvas{height:180px}}`;document.head.appendChild(st)}
 /* Training gespeichert (Kraft): erst wie bisher speichern, dann Puls anhängen und sichern */
-{const _d=bindDone;bindDone=function(){_d();const b=$("#saveS");if(!b)return;const f=b.onclick;b.onclick=e=>{const ss=S.session,n=S.history.length,t=Date.now();const hr=lkBeforeSave(ss,t);f(e);
+{const _d=bindDone;bindDone=function(){_d();const b=$("#saveS");if(!b)return;const f=b.onclick;b.onclick=e=>{const ss=S.session,n=S.history.length,t=sesEnd(ss);/* 3.34: auch der Puls endet mit dem Training, nicht mit dem späten Tipp */const hr=lkBeforeSave(ss,t);f(e);
   if(S.history.length>n){lkSaved(S.history[S.history.length-1],hr);abSave("train")}}}}
 {const _f=kfFinish;kfFinish=function(early){const r=S.frun,n=kfS().log.length,t=Date.now();const hr=r?lkBeforeSave({start:r.start,kf:1},t):null;_f(early);
   const L=kfS().log;if(L.length>n){lkSaved(L[L.length-1],hr);abSave("train")}}}

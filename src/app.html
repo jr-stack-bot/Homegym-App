@@ -3173,7 +3173,7 @@ function endRest(){clearInterval(restT);const ss=S.session;if(ss){/* 3.26 B2e: t
 /* done */
 function doneView(){const ss=S.session;const sum=summary(ss);if(!ss.annDone){ss.annDone=1;save();setTimeout(()=>announce("Training geschafft. Stark, "+userName()+"!",[...(sum.prs.length?["pr"]:[]),jaiNamed("session_done")],{pling:true}),300)}
   return`<div style="text-align:center;padding:10px 0"><div class="donecheck">✓</div><h1 style="font-size:36px;margin-top:10px">Stark, ${esc(userName())}!</h1><p class="muted" style="margin:6px 0 0">Training ${ss.plan} geschafft.</p></div>
-  <div class="stats">${statTile(mmss((Date.now()-ss.start)/1000),"Dauer")}${statTile(sum.sets,"Sätze")}${statTile(fmtKg(Math.round(sum.vol)),"kg bewegt")}</div>
+  <div class="stats">${statTile(mmss((sesEnd(ss)-ss.start)/1000),"Dauer")}${statTile(sum.sets,"Sätze")}${statTile(fmtKg(Math.round(sum.vol)),"kg bewegt")}</div>
   ${sum.prs.length?`<div class="card"><div class="label">Neue Bestwerte</div>${sum.prs.map(p=>`<div class="row between"><span>${esc(EX[p.ex].n)}</span><span class="num" style="font-size:20px;color:var(--good)">${fmtKg(p.w)} kg × ${p.r}</span></div>`).join("")}</div>`:""}
   ${effCard(ss)}
   <label class="field card" for="sNote" id="sNoteBox"><span class="label">Notiz zum Training <small class="opt">optional</small></span><input type="text" id="sNote" maxlength="${NOTE_MAX}" value="${esc(ss.note||"")}" placeholder="z. B. Schulter zwickt, wenig geschlafen, neues Band"></label>
@@ -3185,7 +3185,9 @@ function summary(ss){let sets=0,vol=0;const prs=[];
     if(best){let prev=0;for(const h of S.history)for(const x of h.log)if(x.ex===l.ex)for(const s of x.sets)if(s.done&&+s.w>0)prev=Math.max(prev,e1(s));if(prev>0&&e1(best)>prev+0.01)prs.push({ex:l.ex,w:best.w,r:best.r})}}
   return{sets,vol,prs}}
 const e1=s=>(+s.w)*(1+(+s.r)/30);
-function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()}}$("#saveS").onclick=()=>{const ss=S.session;const rec={date:new Date().toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.max(0,Math.round((Date.now()-ss.start)/1000)),
+/* 3.34: Ende des Trainings. Wurde „Speichern & beenden“ erst viel später getippt (letzter Satz über 3 h her), zählt der letzte Satz + 5 min, sonst jetzt. */
+function sesEnd(ss){const n=Date.now();let a=0;for(const l of(ss&&ss.log)||[])for(const s of(l&&l.sets)||[])if(s&&s.done&&typeof s.at==="number"&&s.at<=n&&s.at>a)a=s.at;return a&&n-a>108e5?a+3e5:n}
+function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()}}$("#saveS").onclick=()=>{const ss=S.session;const end=sesEnd(ss),late=end<Date.now()-6e4;const rec={date:new Date(end).toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.max(0,Math.round((end-ss.start)/1000)),
     unit:!ss.quick&&ss.unit!==false,cyc:ss.cyc||(S.prog&&S.prog.cycle)||1,
     log:ss.log.map((l,i)=>{const o={ex:l.ex,sets:l.sets.filter(s=>s.done).map(s=>{const x={w:+s.w,r:+s.r,done:true};if(typeof s.at==="number")x.at=s.at;if(typeof s.rp==="number")x.rp=s.rp;return x})};if(EFF[l.eff])o.eff=l.eff;if(l.own4===1)o.own4=1;
       const it=ss.items[i];if(it&&isFinite(+it.lo)&&isFinite(+it.hi))o.z=[+it.lo,+it.hi];/* 3.26 B2: Ziel dieser Einheit */if(it&&Number.isInteger(it.sets)&&it.sets>0)o.n=it.sets;/* 3.32: geplante Sätze */return o}).filter(l=>l.sets.length)};
@@ -3195,7 +3197,7 @@ function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{
   if(wu.length||wup.length)rec.warmup=[...wup,...(wu.length?[{ex:ss.wu.ex,sets:wu}]:[])];/* kept apart: no records, no volume */
   let msg=null;if(rec.log.length){S.history.push(rec);msg=rec.unit?progAdvance(ss):null}
   if(rec.log.length)window.__hgShine=Date.now();/* 3.7: Gold-Glanz im Kopf */
-  S.pick=null;S.session=null;save();closeTrain();toast(rec.log.length?msg?"Gespeichert · "+msg:"Training gespeichert":"Nichts zu speichern")};
+  S.pick=null;S.session=null;save();closeTrain();toast(rec.log.length?(late?`Gespeichert für ${fDs(end)}`:msg?"Gespeichert":"Training gespeichert")+(msg?" · "+msg:""):"Nichts zu speichern")};
   $("#backS").onclick=()=>{const ss=S.session;ss.phase="work";ss.ei=ss.items.length-1;const lg=ss.log[ss.ei];const i=lg.sets.findIndex(s=>!s.done);ss.si=i<0?lg.sets.length-1:i;if(i<0)lg.sets[ss.si].done=false;save();renderTrain()}}
 function askPause(){confirmSheet("Training unterbrechen?","Dein Fortschritt bleibt erhalten. Du kannst später auf „Weiter trainieren“ tippen. Nur kurz ins Menü? Dann nimm den Pfeil nach unten.","Unterbrechen",()=>{closeTrain()},`<button class="btn ghost block" id="discard">Training verwerfen</button>`,()=>{$("#discard").onclick=()=>{closeSheet();confirmSheet("Wirklich verwerfen?","Alle Sätze dieser Einheit gehen verloren.","Verwerfen",()=>{S.session=null;save();closeTrain()})}})}
 
@@ -4051,8 +4053,10 @@ function sanitize3(st){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
   if(st.meas!=null)st.meas=normMeas(st.meas);/* 3.0 Körpermaße: tolerant, kaputte Einträge fallen weg */
   st.prog=validProg(st.prog)?normProg(st.prog):normProg(deriveProg(st));return st}
 function natBk(){try{const A=window.Android;return A&&typeof A.saveBackup==="function"&&typeof A.openBackup==="function"?A:null}catch(e){return null}}
+/* 3.34: jedes Backup von Hand bekommt Tag und Uhrzeit im Namen, sonst ersetzte ein leeres oder halbes Backup das letzte gute */
+function bkName(){const d=new Date();return`homegym-backup-${todayKey()}_${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.json`}
 function exportBackup(){const t=backupText();const A=natBk();
-  if(A){try{A.saveBackup(t,"homegym-backup.json");toast("Backup wird gespeichert …");return}catch(e){hgErr("Backup speichern",e)}}
+  if(A){try{A.saveBackup(t,bkName());toast("Backup wird gespeichert …");return}catch(e){hgErr("Backup speichern",e)}}
   try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="homegym-backup.json";document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Backup gespeichert: homegym-backup.json");bkMark()}catch(e){toast("Backup fehlgeschlagen")}}
 window.hgBackupSaved=function(ok,where){toast(window.__badSave?(ok?"Gespeichert: "+where:"Speichern fehlgeschlagen"):ok?"Backup gespeichert: "+where:"Backup fehlgeschlagen"+(where?": "+where:""));if(ok&&!window.__badSave)bkMark();window.__badSave=false};
