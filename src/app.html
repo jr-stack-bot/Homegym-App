@@ -3138,7 +3138,8 @@ function renderRest(){const ss=S.session;const it=curItem();const e=EX[it.ex];co
    <div class="restbtns"><button class="btn" id="rm">−15 s</button><button class="btn" id="rp">+15 s</button><button class="btn primary" id="rs" style="font-size:18px">Weiter</button></div></div>`;
   if(ss.restNewEx)attachAnim($("#rcv"),animOf(it.ex),{phaseEl:$("#rph"),ex:it.ex});bindEff(ss);
   $("#rm").onclick=()=>{ss.restEnd-=15000;save();tick();nativeState()};$("#rp").onclick=()=>{ss.restEnd+=15000;ss.restTotal+=15;save();tick();nativeState()};$("#rs").onclick=endRest;
-  let lastS=null;const tick=()=>{const left=(ss.restEnd-Date.now())/1000;const rt=$("#rt");if(!rt)return;rt.textContent=mmss(left);
+  let lastS=null;const tick=()=>{const back=ss.restStart?ss.restStart-Date.now():0;if(back>2000&&ss.restEnd){ss.restStart-=back;ss.restEnd-=back;save();nativeState()}/* 3.34: Uhr wurde zurückgestellt */
+    const left=(ss.restEnd-Date.now())/1000;const rt=$("#rt");if(!rt)return;rt.textContent=mmss(left);
     const rc=$("#rc");if(rc)rc.style.strokeDashoffset=String(C*(1-Math.max(0,left)/ss.restTotal));
     const sNow=Math.ceil(left);if(sNow!==lastS){lastS=sNow;if(sNow<=3&&sNow>0){if(jaiOn())jaiPlay(["cd_"+sNow]);else beep(660,.1)}if(sNow===10&&ss.restTotal>20){beep(520,.08);announce("Noch zehn Sekunden",["ten_left"],{urgent:true})}}
     if(left<=0){if(nativeBg())return;if(nativePlayed(ss.restEnd)){if(ss.restNewEx)ss.annEi=ss.ei;/* 3.7: Start-Ansage kam schon nativ */endRest();return}beep(990,.45);vib(600);if(!ss.restNewEx){const w=+st.w;announce(`Los geht's. Satz ${ss.si+1}.${w>0&&e.type!=="band"?` ${fmtKg(w)} Kilo.`:""}`,jaiSetSeq(ss,it,st),{urgent:true})}endRest()}};
@@ -3162,7 +3163,7 @@ function summary(ss){let sets=0,vol=0;const prs=[];
     if(best){let prev=0;for(const h of S.history)for(const x of h.log)if(x.ex===l.ex)for(const s of x.sets)if(s.done&&+s.w>0)prev=Math.max(prev,e1(s));if(prev>0&&e1(best)>prev+0.01)prs.push({ex:l.ex,w:best.w,r:best.r})}}
   return{sets,vol,prs}}
 const e1=s=>(+s.w)*(1+(+s.r)/30);
-function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()}}$("#saveS").onclick=()=>{const ss=S.session;const rec={date:new Date().toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.round((Date.now()-ss.start)/1000),
+function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()}}$("#saveS").onclick=()=>{const ss=S.session;const rec={date:new Date().toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.max(0,Math.round((Date.now()-ss.start)/1000)),
     unit:!ss.quick&&ss.unit!==false,cyc:ss.cyc||(S.prog&&S.prog.cycle)||1,
     log:ss.log.map((l,i)=>{const o={ex:l.ex,sets:l.sets.filter(s=>s.done).map(s=>{const x={w:+s.w,r:+s.r,done:true};if(typeof s.at==="number")x.at=s.at;if(typeof s.rp==="number")x.rp=s.rp;return x})};if(EFF[l.eff])o.eff=l.eff;if(l.own4===1)o.own4=1;
       const it=ss.items[i];if(it&&isFinite(+it.lo)&&isFinite(+it.hi))o.z=[+it.lo,+it.hi];/* 3.26 B2: Ziel dieser Einheit */if(it&&Number.isInteger(it.sets)&&it.sets>0)o.n=it.sets;/* 3.32: geplante Sätze */return o}).filter(l=>l.sets.length)};
