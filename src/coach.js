@@ -89,7 +89,7 @@ function coVariant(ex){const P=coDay(ex);if(!P||P.it.slot===0)return null;const 
 function coPropose(g,now){now=now||Date.now();if(!coOn()||dlOn(curWeek()))return null;const C=co();if(C.act[g])return null;const F=coFlat(g,now);if(!F)return null;const lt=coLast(g);if(lt&&F.L[0].t<=lt)return null;
   const no=C.no[g];if(no&&(dT(dkey(now))-dT(no.d))/DAYMS<CO.quiet)return null;const old=S.plat&&S.plat[g]&&S.plat[g].reset;if(old&&F.L[0].t<=new Date(old).getTime())return null;
   if(Object.keys(C.act).filter(k=>coAct(k)).length>=2)return null;
-  const x=F.L[2];const main=!!CO_G[g];const sg=suggest0({ex:x.ex,sets:x.l.sets.length,lo:x.z?x.z[0]:Math.round(x.r),hi:x.z?x.z[1]:Math.round(x.r)});
+  const x=F.L[2];const main=!!CO_G[g];const sg=suggest0({ex:x.ex,sets:x.l.n||x.l.sets.length,lo:x.z?x.z[0]:Math.round(x.r),hi:x.z?x.z[1]:Math.round(x.r)});
   if(sg.mode==="down")return null;/* die App nimmt das Gewicht schon selbst zurück (zweimal hart und Ziel verfehlt) */
   const I=coFacts(g,F,now);const used=new Set(C.log.filter(l=>l.g===g&&now-new Date(l.end).getTime()<CO.again*DAYMS).map(l=>l.m));if(no&&(dT(dkey(now))-dT(no.d))/DAYMS<CO.again)used.add(no.m);
   const st=coStepW(x.ex,x.w),va=main?null:coVariant(x.ex);const bw=EX[x.ex].type==="bw"&&!(x.w>0);const pos=coDay(x.ex);

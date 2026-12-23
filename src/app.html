@@ -873,7 +873,24 @@ function lastLine(it){const l=lastFor(it.ex);if(!l)return"";const e=EX[it.ex];co
 const EFF={easy:"leicht",ok:"passend",hard:"hart"};
 function effOf(l){return l&&EFF[l.eff]?l.eff:null}
 function occFor(ex,n){const o=[];for(let i=S.history.length-1;i>=0&&o.length<n;i--){const h=S.history[i];const l=h&&Array.isArray(h.log)&&h.log.find(x=>x.ex===ex&&Array.isArray(x.sets)&&x.sets.some(s=>s.done));if(l)o.push({h,l})}return o}
-function missedOf(l,item){const d=l.sets.filter(s=>s.done);return d.length<item.sets||d.some(s=>+s.r<item.lo)}
+/* 3.32 (@ Joschy freigegeben): Die Steigerung vergleicht nur mit den Sätzen, die letztes Mal geplant waren (min(heute, damals)). Neue Einträge speichern sie als l.n.
+   Alte Einträge ohne n: Satzzahl aus dem damaligen Plan (Block, Einheit, Übung, Ziel z), nur wenn sie eindeutig ist, sonst null = wie bisher. PLAN326 = Plan bis 3.26
+   (seit 2.0 unverändert), PROGRAM = ab 3.27. Ziele z gibt es erst seit 3.26: ohne z stammt der Eintrag sicher aus dem alten Plan. Der Plan ist immer die Obergrenze
+   (Zeitgrenze kürzt nur), ein ausgelassener Satz zählt also nie als geschafft. */
+const PLAN326="bench 4 6 8,ohpdb 3 8 12,feetpush 3 8 15,lateral 3 12 15,pushdown 3 10 15,ohext 2 10 12,boxing 3 45 60|pullup 4 5 8,chestrow 4 8 12,invrow 3 8 12,facepull 3 12 15,curl 3 10 12,hammer 2 10 12,farmer 3 40 60|squat 4 5 8,rdl 3 8 12,revlunge 3 8 12,calf 3 12 15,plank 3 30 45,kneeraise 3 10 15,run 4 30 45/ohp 4 5 8,dbbench 4 8 12,pushup 3 10 15,lateral 3 12 15,ohext 3 10 12,frontraise 2 10 12,boxing 3 45 60|chestrow 4 8 10,negpull 3 5 8,dbrow 3 8 12,facepull 3 12 15,bbcurl 3 8 12,hammer 2 10 12,run 4 30 45|deadlift 3 5 6,goblet 3 10 12,hipthrust 3 8 12,stepup 3 8 12,calf 3 12 15,deadbug 3 8 10,run 4 30 45/dbbench 4 6 8,arnold 3 8 12,diamondpush 3 8 15,lateral 3 12 15,pikepush 2 8 12,skull 3 10 12,run 4 30 45|chinup 4 6 8,dbrow 3 8 12,invrow 3 8 12,facepull 3 12 15,curl 3 10 12,hammer 2 10 12,farmer 3 40 60|frontsquat 4 5 8,rdlbb 3 8 10,lunge 3 8 12,calf 3 12 15,crunch 3 12 15,birddog 2 8 10,run 4 30 45/incline 4 8 10,closegrip 3 6 8,feetpush 3 10 15,lateral 3 12 15,frontraise 2 10 12,pushdown 3 12 15,boxing 3 45 60|dbrow 4 8 10,pullup 3 5 8,invrow 3 8 12,facepull 3 12 15,bbcurl 3 8 12,hammer 3 10 12,run 4 30 45|bss 3 8 10,hipthrust 4 8 12,goblet 3 10 15,goodmorning 3 8 10,calf 3 12 15,plank 3 40 60,legraise 3 8 12,run 4 30 45".split("/").map(w=>w.split("|").map(d=>d.split(",").map(x=>x.split(" ").map((v,i)=>i?+v:v))));
+function planDayN(old,b,d){if(old)return PLAN326[b-1][d];const D=PROGRAM[b-1].days[d];return[...D.items,D.fin]}
+function planN(h,l){if(!l)return null;if(Number.isInteger(l.n)&&l.n>0)return l.n;const b=h&&+h.week,d=h?DAYS.indexOf(h.plan):-1;if(!(b>=1&&b<=4)||!Number.isInteger(b)||d<0||l.own4)return null;
+  const z=Array.isArray(l.z)&&l.z.length===2?l.z:null;const L=h.log.filter(x=>x);const me=L.indexOf(l);let r=null;
+  for(const old of z?[true,false]:[true]){const P=planDayN(old,b,d);const at=P.findIndex(x=>x[0]===l.ex);if(at<0)continue;const p=P[at];if(z&&(+z[0]!==p[2]||+z[1]!==p[3]))continue;
+    /* Reihenfolge wie im Plan, sonst wurde getauscht */if(L.some((x,i)=>{const q=P.findIndex(y=>y[0]===x.ex);return i!==me&&q>=0&&(q-at)*(i-me)<=0}))return null;
+    const fin=at===P.length-1;let n=p[1];if(h.quick){if(fin)return null;n=Math.max(2,n-1)}else if((h.reentry&&!fin&&at>0)||(h.lite&&!fin))n=Math.max(1,n-1);
+    if(r!=null&&r!==n)return null;r=n}
+  if(r==null||l.sets.filter(s=>s.done).length>r)return null;
+  /* Coach „Ein Satz mehr“ (3.31): geplant war einer mehr, als im Plan steht */
+  const c=S.coach,t=new Date(h.date).getTime(),g=c&&typeof coG==="function"?coG(l.ex):null;if(g&&([...(Array.isArray(c.log)?c.log:[])].some(a=>a&&a.g===g&&a.m==="setp"&&new Date(a.at)<=t&&!(new Date(a.end)<t))||(c.act&&c.act[g]&&c.act[g].m==="setp"&&new Date(c.act[g].at)<=t)))return null;
+  return r}
+function setsNeed(o,item){const n=planN(o.h,o.l);return n!=null&&n<item.sets?n:item.sets}
+function missedOf(o,item){const d=o.l.sets.filter(s=>s.done);return d.length<setsNeed(o,item)||d.some(s=>+s.r<item.lo)}
 /* 3.25 C1 (@ Joschy): Übungen, die nur in der automatischen leichten Woche (Block 4) vorkommen, hatten nie eine normale Einheit.
    Sie bekommen in Block 4 ihre normale Woche: Gewicht mit doppelter Progression aus den eigenen letzten Einheiten (auch denen aus Block 4),
    statt dauerhaft „leicht“ ohne Vorschlag. Alle anderen Übungen bleiben in Block 4 bei ca. 60 %. Entlastung von Hand gilt weiter für alle. */
@@ -899,10 +916,10 @@ function rrShift(item,last,done,w){const z=last.l.z;if(!Array.isArray(z)||z.leng
 function suggestRaw(item){const e=EX[item.ex];const occ=occForP(item.ex,2);const last=occ[0];if(!last)return deriveStart(item)||{w:null,why:null};
   const done=last.l.sets.filter(s=>s.done);const w=Math.max(...done.map(s=>+s.w||0));const eff=effOf(last.l);const isT=e.type==="time";
   {const rs=rrShift(item,last,done,w);if(rs)return rs}
-  const tol=isT?5:1;const allTop=done.length>=item.sets&&done.every(s=>+s.r>=item.hi);
-  const nearTop=!allTop&&done.length>=item.sets&&done.every(s=>+s.r>=item.hi-tol)&&done.some(s=>+s.r>=item.hi);
-  const missed=missedOf(last.l,item);const reps=done.map(s=>s.r+(isT?" s":"")).join(" / ");const base={w,last:done,eff};
-  const prev=occ[1];const hard2=eff==="hard"&&missed&&prev&&effOf(prev.l)==="hard"&&missedOf(prev.l,item);
+  const tol=isT?5:1;const need=setsNeed(last,item);const allTop=done.length>=need&&done.every(s=>+s.r>=item.hi);
+  const nearTop=!allTop&&done.length>=need&&done.every(s=>+s.r>=item.hi-tol)&&done.some(s=>+s.r>=item.hi);
+  const missed=missedOf(last,item);const reps=done.map(s=>s.r+(isT?" s":"")).join(" / ");const base={w,last:done,eff};
+  const prev=occ[1];const hard2=eff==="hard"&&missed&&prev&&effOf(prev.l)==="hard"&&missedOf(prev,item);
   if(isT){/* holds and timed sets progress in seconds, never in kg */
     if(hard2)return{...base,mode:"down",dr:-5,why:`<b>−5 s</b>, weil zweimal hart und Ziel verfehlt. Sauber halten, dann neu aufbauen.`};
     if(eff==="hard"&&allTop)return{...base,mode:"up",up:true,dr:5,why:`Alle Sätze mit ${item.hi} s geschafft, auch wenn es hart war. Heute <b>+5 s</b> pro Satz.`};/* 3.25 A3: hart blockiert die Steigerung nicht */
@@ -3134,7 +3151,7 @@ const e1=s=>(+s.w)*(1+(+s.r)/30);
 function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()}}$("#saveS").onclick=()=>{const ss=S.session;const rec={date:new Date().toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.round((Date.now()-ss.start)/1000),
     unit:!ss.quick&&ss.unit!==false,cyc:ss.cyc||(S.prog&&S.prog.cycle)||1,
     log:ss.log.map((l,i)=>{const o={ex:l.ex,sets:l.sets.filter(s=>s.done).map(s=>{const x={w:+s.w,r:+s.r,done:true};if(typeof s.at==="number")x.at=s.at;if(typeof s.rp==="number")x.rp=s.rp;return x})};if(EFF[l.eff])o.eff=l.eff;if(l.own4===1)o.own4=1;
-      const it=ss.items[i];if(it&&isFinite(+it.lo)&&isFinite(+it.hi))o.z=[+it.lo,+it.hi];/* 3.26 B2: Ziel dieser Einheit */return o}).filter(l=>l.sets.length)};
+      const it=ss.items[i];if(it&&isFinite(+it.lo)&&isFinite(+it.hi))o.z=[+it.lo,+it.hi];/* 3.26 B2: Ziel dieser Einheit */if(it&&Number.isInteger(it.sets)&&it.sets>0)o.n=it.sets;/* 3.32: geplante Sätze */return o}).filter(l=>l.sets.length)};
   {const n=noteNorm(ss.note);if(n)rec.note=n}/* 3.26 B4 */
   if(ss.quick)rec.quick=true;if(ss.deload)rec.deload=true;if(ss.reentry)rec.reentry=true;if(ss.lite==='y'||ss.lite==='r')rec.lite=ss.lite;
   const wu=ss.wu&&Array.isArray(ss.wu.sets)?ss.wu.sets.filter(x=>x&&x.done).map(x=>({w:+x.w,r:+x.r,p:+x.p})):[];const wup=Array.isArray(ss.wuPrev)?ss.wuPrev.filter(x=>x&&EX[x.ex]&&Array.isArray(x.sets)&&x.sets.length):[];
@@ -3890,7 +3907,7 @@ function wUp(k,w,n){const e=EX[k];const L=wLadder(k);const inc=e.inc||2.5;
 /* heaviest loadable weight <= target (never below the bar) */
 function wFloor(k,t){const e=EX[k];const L=wLadder(k);if(!L)return Math.max(0,Math.floor(t*2+1e-9)/2);let b=L[0];for(const v of L)if(v<=t+1e-9)b=v;return b}
 function wNear(k,t){const L=wLadder(k);if(!L)return Math.max(0,Math.round(t*2)/2);return snapW(L,t)}
-function suggestBase(item){const r=suggestRaw(item);if(r.w==null||!r.last)return r;if(r.mode==="rr"){const L=wLadder(item.ex);return{...r,w:L?snapW(L,r.w):r.w}}/* 3.27: schon gerundet, keine Steigerung obendrauf */const e=EX[item.ex];const L=wLadder(item.ex);
+function suggestBase(item){const r=suggestRaw(item);if(r.w==null||!r.last)return r;{const o=occForP(item.ex,1)[0],n=o?setsNeed(o,item):item.sets;if(n!==item.sets)item={...item,sets:n}}/* 3.32: Paare, Scheiben, Körpergewicht: dieselbe Regel */if(r.mode==="rr"){const L=wLadder(item.ex);return{...r,w:L?snapW(L,r.w):r.w}}/* 3.27: schon gerundet, keine Steigerung obendrauf */const e=EX[item.ex];const L=wLadder(item.ex);
   if(e.type==="time")return r;if(!(r.w>0))return bwAdvice(item,r);
   if(L&&PLATE_EX.has(item.ex))return plateAdvice(item,r,L);if(L&&wGearOf(item.ex)==="db")return dbPairAdvice(item,r,L);const w=r.w;
   const plus=nw=>`<b>+${fmtKg(nw-w)} kg</b> (${fmtKg(nw)} kg), `;
@@ -3977,7 +3994,7 @@ function parseBackup(t){let d;try{d=JSON.parse(String(t).replace(/^﻿/,""))}cat
 /* 3.0 fields, validated tolerantly: anything odd is dropped (or re-derived), never the history itself. Older backups get S.prog here (migration). */
 function sanitize3(st){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);const fin=v=>typeof v==="number"&&isFinite(v);
   for(const h of st.history){for(const l of h.log){if(l.eff!=null&&!EFF[l.eff])delete l.eff;if(l.own4!=null&&l.own4!==1)delete l.own4;
-      if(l.z!=null&&!(Array.isArray(l.z)&&l.z.length===2&&l.z.every(v=>fin(v)&&v>=0&&v<=600)&&l.z[0]<=l.z[1]))delete l.z;/* 3.26 B2 */
+      if(l.z!=null&&!(Array.isArray(l.z)&&l.z.length===2&&l.z.every(v=>fin(v)&&v>=0&&v<=600)&&l.z[0]<=l.z[1]))delete l.z;/* 3.26 B2 */if(l.n!=null&&!(Number.isInteger(l.n)&&l.n>0&&l.n<=20))delete l.n;/* 3.32 */
       for(const s of l.sets)if(obj(s)){if(s.at!=null&&!(fin(s.at)&&s.at>0))delete s.at;if(s.rp!=null&&!(fin(s.rp)&&s.rp>=0&&s.rp<=7200))delete s.rp}}
     if(h.note!=null){const n=typeof noteNorm==="function"?noteNorm(h.note):"";if(n)h.note=n;else delete h.note}/* 3.26 B4 */
     if(h.warmup!=null){h.warmup=Array.isArray(h.warmup)?h.warmup.filter(x=>obj(x)&&EX[x.ex]&&Array.isArray(x.sets)).map(x=>({ex:x.ex,sets:x.sets.filter(s=>obj(s)&&fin(+s.w)&&fin(+s.r))})):[];if(!h.warmup.length)delete h.warmup}}
