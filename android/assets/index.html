@@ -10452,7 +10452,8 @@ function miniBoot(){const ss=S.session;if(!ss||!ss.min)return;delete ss.min;cons
    Gekürzt wird nach geschätzter Dauer (estSecs × „dein Tempo“, inkl. Aufwärmen, Aufwärmsätzen und Pausen), in dieser Reihenfolge:
      1 Bonus, danach Griffkraft/Hängen   2 kleine Übungen (ein Gelenk, Rumpf, Waden)   3 Sätze der Nebenübungen (nie unter 2)   4 Nebenübungen
    Nie angetastet: Aufwärmen, Aufwärmsätze, Hauptübung (erste Übung) mit allen Sätzen, Pausen. Passt es dann noch nicht, steht die ehrliche Zahl da.
-   Bleibt danach Zeit übrig, bekommen Nebenübungen Sätze zurück bzw. die zuletzt gestrichene Übung kommt mit mindestens 2 Sätzen wieder.
+   Bleibt danach Zeit übrig, bekommen Nebenübungen Sätze zurück bzw. die zuletzt gestrichene Übung kommt mit mindestens 2 Sätzen wieder
+   (Griffkraft/Hängen nur ganz oder gar nicht: die Stufen dort zählen feste Sätze).
 
    Daten (alle Felder optional):
      S.session.tb Minuten, tc [[Übung, Sätze im Plan, Sätze heute (0 = weggelassen), Art (ztKind)]], te geschätzte Minuten; Übung mit weniger Sätzen: item.tn = Sätze im Plan
@@ -10474,7 +10475,7 @@ function ztCut(items,m){const LIM=m*60;const L=items.map((x,i)=>({x:{...x},k:ztK
   drop(4);
   /* übrige Zeit nutzen: erst Sätze der gebliebenen Nebenübungen, sonst die zuletzt gestrichene Übung etwas kürzer */
   for(const o of side)while(o.on&&o.x.sets<o.n){o.x.sets++;if(!fits()){o.x.sets--;break}}
-  if(last&&last.k!==4&&side.every(o=>o.on&&o.x.sets===o.n))for(let n=last.n-1;n>=2;n--){last.x.sets=n;last.on=true;if(fits())break;last.on=false}
+  if(last&&last.k!==4&&last.k!==2&&side.every(o=>o.on&&o.x.sets===o.n))for(let n=last.n-1;n>=2;n--){last.x.sets=n;last.on=true;if(fits())break;last.on=false}
   const out=L.filter(o=>o.on).map(o=>o.x.sets<o.n?{...o.x,tn:o.n}:o.x);
   return{m,items:out.map((x,i)=>({...x,slot:i})),cut:L.filter(o=>!o.on||o.x.sets<o.n).map(o=>[o.x.ex,o.n,o.on?o.x.sets:0,o.k]),min:Math.max(1,Math.round(ztSec(out)/60)),over:!fits()}}
 /* was heute auf der Startseite steht: mit angenommener Ampel-Wahl schon auf die leichtere Einheit gerechnet, genau wie beim Start */
