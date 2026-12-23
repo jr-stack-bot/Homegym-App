@@ -53,7 +53,7 @@ echo "4/5 apktool"
 java -jar "$APKTOOL_JAR" b "$REPO/android" -o "$B/homegym-unsigned.apk"
 
 echo "5/5 signieren"
-# Immer der im Signierer eingebaute Debug-Schlüssel: Ohne --ksDebug nähme er zuerst ~/.android/debug.keystore (z. B. von Android Studio).
+# Ausdrücklich der im Signierer eingebaute Debug-Schlüssel: Liegt neben der JAR eine andere debug.keystore, nähme er sonst die.
 python3 -c 'import sys,zipfile; open(sys.argv[2],"wb").write(zipfile.ZipFile(sys.argv[1]).read("debug.keystore"))' "$SIGNER_JAR" "$B/debug.keystore"
 java -jar "$SIGNER_JAR" -a "$B/homegym-unsigned.apk" -o "$B/signed" --ksDebug "$B/debug.keystore"
 java -jar "$SIGNER_JAR" -y -a "$B/signed" --verifySha256 "$CERT" >/dev/null || { echo "FALSCHES ZERTIFIKAT – diese APK nicht verteilen" >&2; exit 1; }

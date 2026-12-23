@@ -229,6 +229,8 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 
 ## Technik
 
+Du willst die App weiterentwickeln, selbst oder mit einer KI? Alles dafür steht in der [Anleitung zum Weiterentwickeln](docs/WEITERENTWICKELN.md).
+
 <p align="center"><img src="docs/grafik/technik.svg" width="560" alt="Schaubild: Aus dem Ordner src baut tools/build_html.py eine einzige index.html. tools/build.sh packt sie in die Android-App. Dort zeigt ein WebView die Datei, eine Bridge verbindet sie mit Timer, Widget, Erinnerung, Teilen und Fotos."></p>
 
 <details>
@@ -237,7 +239,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 - `src/`: `app.html` (Oberfläche, Logik, Zeichen-Engine), `program.js` (Trainingsplan), `kraft.js`, `yoga.js`, `warm.js`, `fight.js` und `hang.js` (Übungen), `daily.js` (Morgen-Check, Ampel, Alltag, Export), `plus.js` (Widget, Kraftziele, Bericht, Fotos, Kalender), `link.js` (automatisches Backup, Schlaf und Puls), `coach.js` (Rückblick, Hilfe bei Stillstand, Hänge-Ziel), `mini.js` (Training minimieren), `costume.js` (Extras) und `icon.svg` (App-Icon). Der Build setzt alles zu einer Datei zusammen.
 - `java/`: Android-Hülle mit `MainActivity` (WebView, Bild-in-Bild), `Bridge` (Verbindung zu JavaScript), `TimerService` (Pausen-Timer), `WidgetProvider` und `WidgetAction` (Widget), `Reminder` und `BootReceiver` (Erinnerungen), `ExportProvider` (Teilen), `Photos` (Fortschrittsfotos), `LinkBridge` mit `AutoBackup`, `Health` und `HeartRate` (Backup-Ordner, Health Connect, Pulsmesser) und `HealthInfoActivity` (Datenschutz-Erklärung für Health Connect)
 - `android/`: apktool-Projekt: Manifest, Ressourcen, `assets/index.html`, `assets/jai/*.mp3`, kompilierte `classes.dex`
-- `tools/`: `build_html.py`, `build.sh` (kompletter Build), `make_icons.py` (App-Icons), `make_screenshots.py` und `docs_art.py` (alle Bilder dieser Seite), `run_tests.sh`
+- `tools/`: `build_html.py`, `build.sh` (kompletter Build), `make_icons.py` (App-Icons), `make_screenshots.py` und `docs_art.py` (alle Bilder dieser Seite), `run_tests.sh`, `setup.sh` (holt die Bau-Werkzeuge)
 - `jai/`: Ansage-Liste (`manifest.json`), Schnitt-Skripte, Effekt-Kette, Prüftabelle der Clips
 - `tests/`: Playwright-Tests (Pläne/Geräte, UI, JAI, Hintergrund-Timer)
 - `docs/`: Bilder dieser Seite und Prüfberichte
@@ -247,10 +249,10 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 <details>
 <summary><b>App selbst bauen</b></summary>
 
-Voraussetzungen: JDK, python3, npm. Die Werkzeuge (apktool 2.9.3, uber-apk-signer 1.3.0, dex2jar 2.4, android.jar API 34) nach `tools/.cache/` legen oder per Umgebungsvariable angeben, Details im Kopf von `tools/build.sh`.
+Voraussetzungen: JDK (getestet mit 21), python3 und curl. Die Werkzeuge holt ein Skript und prüft jede Datei.
 
 ```bash
-tools/build.sh fonts   # Schriften per npm holen (einmalig)
+tools/setup.sh         # einmalig: Werkzeuge und Schriften holen
 tools/build.sh         # -> out/index.html und dist/Homegym.apk
 ```
 
