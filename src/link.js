@@ -32,7 +32,7 @@ function abSave(reason){if(!lkNat()||window.__hgLock)return false;const s=lkCall
   if(reason==="check"&&s.check===todayKey())return false;lkCall("bkWrite",backupText(),reason);return true}
 function abRow(){const s=AB.st;if(!s)return"";
   return`<div class="field" id="abBox"><span class="label">Automatisch sichern</span>${s.set?`<span class="fine" id="abTxt">${s.last?`Zuletzt gesichert: <b>${esc(lkAgo(s.last))}</b>`:"Noch nichts gesichert"} · Ordner „${esc(s.name||"?")}“</span>
-    ${s.err?`<span class="fine lkerr" id="abErr">${esc(AB_ERR[s.err]||AB_ERR.io)}</span>`:""}<span class="muted fine">Nach jedem Training und einmal täglich nach dem Morgen-Check. Die letzten 10 Stände bleiben. Fotos sind nicht dabei.</span>
+    ${s.err?`<span class="fine lkerr" id="abErr">${esc(AB_ERR[s.err]||AB_ERR.io)}</span>`:""}<span class="muted fine">Nach jedem Training und einmal täglich nach dem Morgen-Check. Die letzten 10 Stände bleiben, dazu der erste aus jedem der letzten 12 Monate. Fotos sind nicht dabei.</span>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" id="abNow">Jetzt sichern</button><button class="btn small ghost" id="abPick">Ordner ${s.err?"neu wählen":"ändern"}</button><button class="btn small ghost" id="abOff">Aus</button></div>`
    :`<span class="muted fine">Einmal einen Ordner wählen, dann sichert die App nach jedem Training und einmal täglich nach dem Morgen-Check von selbst. Tipp: ein Ordner, den dein NAS oder deine Cloud mitsichert.</span><button class="btn small" id="abPick" style="align-self:flex-start">Ordner wählen</button>`}</div>`}
 function abBind(){const b=(id,f)=>{const e=$(id);if(e)e.onclick=f};b("#abPick",()=>lkCall("bkChoose"));

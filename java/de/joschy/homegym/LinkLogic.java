@@ -35,13 +35,22 @@ final class LinkLogic {
         return stem(t, z);
     }
 
-    /** Eigene alte Stände über „keep“ hinaus (älteste zuerst). „fresh“ (gerade geschrieben) wird nie gelöscht und zählt mit, auch wenn die Uhr zurückgestellt wurde. */
+    static final int MONTHS = 12;
+
+    /** Eigene alte Stände über „keep“ hinaus (älteste zuerst). „fresh“ (gerade geschrieben) wird nie gelöscht und zählt mit, auch wenn die Uhr zurückgestellt wurde.
+     *  3.34: Dazu bleibt aus jedem der letzten 12 Monate mit Sicherungen der erste Stand, damit ein spät bemerkter Fehler nicht alle guten Stände verdrängt. */
     static List<String> toDelete(Collection<String> names, int keep, String fresh) {
         ArrayList<String> own = new ArrayList<String>();
         for (String n : names) if (n != null && NAME.matcher(n).matches() && !n.equals(fresh) && !own.contains(n)) own.add(n);
         Collections.sort(own);
         int drop = own.size() - Math.max(0, keep - (fresh == null ? 0 : 1));
-        return drop <= 0 ? new ArrayList<String>() : new ArrayList<String>(own.subList(0, drop));
+        ArrayList<String> out = new ArrayList<String>();
+        if (drop <= 0) return out;
+        java.util.TreeMap<String, String> first = new java.util.TreeMap<String, String>(); // „JJJJ-MM“ → erster Stand
+        for (String n : own) { String m = n.substring(13, 20); if (!first.containsKey(m)) first.put(m, n); }
+        while (first.size() > MONTHS) first.remove(first.firstKey());
+        for (String n : own.subList(0, drop)) if (!first.containsValue(n)) out.add(n);
+        return out;
     }
 
     /** Fehler in einen kurzen Schlüssel übersetzen: perm (Freigabe weg), full (Speicher voll), dir (Ordner weg), io (sonst). */

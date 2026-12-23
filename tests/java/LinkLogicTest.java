@@ -92,7 +92,19 @@ public class LinkLogicTest {
         List<String> n = new ArrayList<String>();
         for (int i = 1; i <= 13; i++) n.add(String.format("homegym-auto-2025-12-%02d_183000.json", i));
         n.addAll(Arrays.asList("homegym-backup.json", "homegym-auto-2025-12-01_183000 (1).json", "homegym-auto-2025-12-01.json", "urlaub.jpg", "xhomegym-auto-2025-01-01_000000.json", "homegym-auto-2025-01-01_000000.json.bak", "homegym-auto-2025-01-01_000000.tmp"));
-        eq(LinkLogic.toDelete(n, 10, "homegym-auto-2025-12-13_183000.json"), "[homegym-auto-2025-12-01_183000.json, homegym-auto-2025-12-02_183000.json, homegym-auto-2025-12-03_183000.json]", "Rotation: 10 bleiben, fremde Dateien nie");
+        eq(LinkLogic.toDelete(n, 10, "homegym-auto-2025-12-13_183000.json"), "[homegym-auto-2025-12-02_183000.json, homegym-auto-2025-12-03_183000.json]", "Rotation: 10 bleiben und der erste des Monats, fremde Dateien nie");
+        { // 3.34: drei Jahre lang jeden Tag sichern und jedes Mal aufräumen
+            List<String> k = new ArrayList<String>();
+            java.util.Calendar c = java.util.Calendar.getInstance(z); c.setTimeInMillis(D0); c.set(java.util.Calendar.HOUR_OF_DAY, 7);
+            boolean fine = true;
+            for (int i = 0; i < 1096; i++) { String f = LinkLogic.stem(c.getTimeInMillis(), z) + ".json"; k.add(f); k.removeAll(LinkLogic.toDelete(k, 10, f)); fine &= k.contains(f) && k.size() <= 22; c.add(java.util.Calendar.DAY_OF_YEAR, 1); }
+            java.util.Collections.sort(k); int firsts = 0; for (String x : k) if (x.contains("-01_")) firsts++;
+            eq(fine + "/" + k.size() + "/" + firsts, "true/21/12", "Rotation über 3 Jahre: 10 neueste und 12 Monatserste, nie mehr als 22 (22.12.: der Monatserste 1.12. zählt extra)");
+            eq(k.get(0).substring(13, 23), "2028-01-01", "Rotation: ältester Stand ist fast ein Jahr alt");
+            List<String> bad = new ArrayList<String>(Arrays.asList("homegym-auto-2026-01-02_070000.json", "homegym-auto-2026-02-01_070000.json"));
+            for (int i = 1; i <= 28; i++) { String f = String.format("homegym-auto-2026-03-%02d_070000.json", i); bad.add(f); bad.removeAll(LinkLogic.toDelete(bad, 10, f)); }
+            eq(bad.contains("homegym-auto-2026-01-02_070000.json") && bad.contains("homegym-auto-2026-02-01_070000.json"), true, "vier Wochen lang schlechte Stände verdrängen die guten der Vormonate nicht");
+        }
         eq(LinkLogic.toDelete(n, 10, "homegym-auto-2025-12-01_183000.json").contains("homegym-auto-2025-12-01_183000.json"), false, "gerade geschriebene Datei bleibt (Uhr zurückgestellt)");
         eq(LinkLogic.toDelete(n.subList(0, 9), 10, null) + "" + LinkLogic.toDelete(new ArrayList<String>(), 10, null), "[][]", "unter 10: nichts löschen");
         eq(LinkLogic.errorCode(new IOException("write failed", new IOException("ENOSPC (No space left on device)"))) + LinkLogic.errorCode(new SecurityException("x")) + LinkLogic.errorCode(new FileNotFoundException("x")) + LinkLogic.errorCode(new IOException("x")), "fullpermdirio", "Fehlerarten");
