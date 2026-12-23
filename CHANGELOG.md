@@ -23,6 +23,8 @@ Zwei neue Helfer für den Alltag: Training passend zu deiner Zeit und eine eigen
   - Auf Wunsch erinnert dich die App abends, aber nur, wenn noch etwas offen ist. Am Anfang ist das aus.
   - Verlauf → Alltag zeigt die Woche und lässt dich nachtragen. Häkchen sind im Backup und im Export.
   - Die App merkt sich nur die Häkchen und gibt keine Empfehlungen dazu.
+- **Steigerung**: Es zählen immer die Sätze, die letztes Mal geplant waren, auch wenn heute weniger im Plan stehen. Waren es 4 und du hast 3 gemacht, bleibt das Gewicht.
+- **Frontheben und Svend Press**: Ein altes Gewicht, das es nicht als Scheibe gibt, wird beim Halten abgerundet statt aufgerundet.
 - Für Neugierige: Backup-Format bleibt 5, keine neue Berechtigung. Neue Tests t60 und t61.
 
 ---

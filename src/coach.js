@@ -75,7 +75,7 @@ function coSince(g,at,ex){const t=new Date(at).getTime();return ex?S.history.fil
 function coAct(g){if(!g||!coOn())return null;const a=co().act[g];if(!a)return null;const n=coSince(g,a.at,a.m==="variant"?a.to:null).length;return n>=CO.hold?null:{...a,g,n}}
 /* Ausgangslage der letzten 3 Wochen für die Ursache */
 function coFacts(g,F,now){const D=dly().days;const dk=dkey(now);const E=[];for(let i=0;i<21;i++){const e=D[dkShift(dk,-i)];if(e)E.push(e)}const sl=E.filter(e=>e.sl!=null).map(coSl),mk=E.filter(e=>e.mk!=null).map(e=>e.mk);
-  const miss=x=>!!x.z&&x.l.sets.some(s=>sDone(s)&&+s.r<x.z[0]);const hard=F.L.filter(x=>x.eff==="hard"&&(!x.z||miss(x))).length;
+  const miss=x=>!!x.z&&(x.l.sets.some(s=>sDone(s)&&+s.r<x.z[0])||(x.l.n>0&&x.l.sets.filter(sDone).length<x.l.n));/* 3.33: ein ausgelassener geplanter Satz ist auch hier „nicht geschafft“ */const hard=F.L.filter(x=>x.eff==="hard"&&(!x.z||miss(x))).length;
   let up=0;for(let i=1;i<F.L.length;i++)if(F.L[i].ex===F.L[i-1].ex&&F.L[i].w>F.L[i-1].w&&miss(F.L[i]))up++;const all=[...F.P,...F.L];const by={};for(const x of all){if(by[x.ex]&&x.w>by[x.ex]&&miss(x))up++;by[x.ex]=x.w}
   const mg=mgOf(F.L[2].ex);let sets=0;const wk=new Set();for(const h of S.history)if(hOk(h)&&!h.deload&&coT(h)>now-28*DAYMS&&coT(h)<=now&&wk.add(coWs(coT(h))))for(const l of h.log)if(l&&mgOf(l.ex)===mg&&Array.isArray(l.sets))sets+=l.sets.filter(sDone).length;for(const h of S.history)if(h.tc&&hOk(h)&&!h.deload&&coT(h)>now-28*DAYMS&&coT(h)<=now)sets+=ztMiss(h,k=>mgOf(k)===mg);/* 3.33: aus Zeitgründen weggelassen ist nicht „zu wenig“ */
   return{sl:sl.length>=7?avg(sl):null,mk:mk.length>=7?avg(mk):null,hard,up,mg,sets:sets/Math.max(1,wk.size),gap:(F.L[2].t-F.L[0].t)/2/DAYMS}}

@@ -5,6 +5,7 @@
 # 4) Texte und Lesbarkeit: Technikbruch im Design Tag, Tempo-Beschriftung, Körpergewicht, Achse der Kraftziele, Sätze, Pulsmesser-Hinweis
 # 5) Maximalkraft-Kurve ohne leichte Einheiten (Werte gleich), „nur die Stange“, Frontheben nur mit vorhandenen Scheiben
 # 6) Steigerung vergleicht nur mit den damals geplanten Sätzen: neue und alte Einträge, Abbruch, Kurz-Training, Zeit-Übungen, Coach, Speichern, Backup
+# 7) 3.33: damals geplante Sätze gelten auch, wenn heute weniger geplant sind; krumme Scheibengewichte beim Halten abrunden. Vergleich mit 3.32 über viele Verläufe: nie schwerer
 # Aufruf: python3 -I tests/t59.py  (HOMEGYM_OUT = Ordner mit index.html, Standard out/)
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -13,6 +14,8 @@ import asyncio,subprocess,time,sys,re,zipfile,tempfile
 from playwright.async_api import async_playwright
 _V=tempfile.mkdtemp(prefix='hg-t59-');_os.makedirs(_os.path.join(_V,'alt'))
 with zipfile.ZipFile(_os.path.join(_REPO,'releases','Homegym-3.31.apk')) as z:open(_os.path.join(_V,'alt','index.html'),'wb').write(z.read('assets/index.html'))
+_os.makedirs(_os.path.join(_V,'v332'))
+with zipfile.ZipFile(_os.path.join(_REPO,'releases','Homegym-3.32.apk')) as z:open(_os.path.join(_V,'v332','index.html'),'wb').write(z.read('assets/index.html'))
 _os.symlink(_os.path.abspath(_OUTDIR),_os.path.join(_V,'neu'))
 srv=subprocess.Popen([sys.executable,'-m','http.server','9241','--bind','127.0.0.1','-d',_V],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read()
@@ -90,7 +93,34 @@ async def main():
             t=await q.evaluate("backupText()");r=await q.evaluate("""t=>{const f=u=>{const s=parseBackup(u).st;return s.history[s.history.length-1].log.map(l=>l.n)};const d=JSON.parse(t);const L=d.state.history[d.state.history.length-1].log;L[0].n='4';L[1].n=-1;return[f(t),f(JSON.stringify(d)).slice(0,2)]}""",t)
             chk(all(isinstance(n,int) for n in r[0]) and r[1]==[None,None],f'Backup behält das Feld, unsinnige Werte fallen weg {r}')
             o=await page('alt',st=ST);r=await o.evaluate("t=>{const x=parseBackup(t);return[APP_VER,x.n,x.st.history[x.n-1].log.length]}",t);ot=await o.evaluate("backupText()");m=await q.evaluate("t=>parseBackup(t).n",ot);chk(r[0]=='3.31' and r[1]>5 and m>5,f'3.31 liest das 3.32-Backup und umgekehrt {r} {m}');await o.close()
-        for n,f in(('Version',s1),('Figuren',s2),('Langhantel',s3),('Texte',s4),('Kraft',s5),('Steigerung',s6)):await step(n,f)
+        async def s7():
+            a=await page('v332',st=ST);B={'ex':'squat','lo':5,'hi':8,'w':80,'eff':'ok'};C=[{**B,'sets':3,'n':4,'r':[8,8,8]},{**B,'sets':3,'n':4,'r':[8,8,8,8]},{**B,'sets':4,'n':3,'r':[8,8,8]},{**B,'sets':3,'n':None,'plan':'B','r':[8,8,8]},{**B,'sets':3,'week':1,'r':[8,8,8]},
+              {'ex':'calf','lo':12,'hi':15,'w':22.5,'eff':'ok','sets':3,'week':1,'r':[15,15,15],'vor':['squat','revlunge']},{**B,'sets':2,'n':4,'eff':'hard','r':[8,8]},{'ex':'pullup','sets':3,'lo':5,'hi':8,'n':4,'r':[8,8,8],'plan':'B'},{'ex':'run','sets':2,'lo':30,'hi':45,'n':3,'r':[45,45],'eff':'ok'}]
+            x=await a.evaluate(SG,C);y=await q.evaluate(SG,C);f=lambda L:[v[:2] for v in L];print('3.32',f(x),'3.33',f(y))
+            chk(x[0][0]>80 and y[0][0]==80 and 'verfehlt' in y[0][2],f'Kniebeuge 4 geplant, 3 × 8 gemacht, heute 3: 3.32 steigert ({x[0][0]:g} kg), 3.33 hält 80 kg');chk(y[1][:2]==x[1][:2] and y[1][0]>80 and y[2][0]>80,'alles Geplante geschafft: Steigerung, egal ob heute mehr oder weniger Sätze')
+            chk(y[3]==x[3],'damalige Zahl unbekannt: wie bisher');chk(x[4][0]>80 and y[4][0]==80 and y[5]==x[5],'alter Eintrag: Hauptübung sicher aus dem Plan, Nebenübung (Zeitgrenze konnte kürzen) wie bisher')
+            chk(y[6][0]==80 and y[7][1]=='hold' and 'verfehlt' in y[8][2] and x[7][1]=='top' and '+5 s' in x[8][2],f'hart, Körpergewicht und Zeit-Übung nach derselben Regel {f(y[6:])}')
+            P={'ex':'platefront','sets':3,'lo':10,'hi':12,'n':3};K=[{**P,'w':w,'r':[r_]*3,**({'eff':e} if e else {})} for w,r_,e in((8,7,'hard'),(8,11,''),(13,8,''),(23,9,''),(9.25,7,'hard'),(8,11,'easy'),(8,12,''),(5,11,''),(10,14,''),(1,8,''))]+[{**P,'ex':'svend','w':8,'r':[7]*3,'eff':'hard'}];x=await a.evaluate(SG,K);y=await q.evaluate(SG,K);print('3.32',f(x),'3.33',f(y))
+            L=await q.evaluate("plateList()");fl=lambda w:max([v for v in L if v<=w] or [L[0]]);chk([v[0] for v in y[:6]]==[fl(8),fl(8),fl(13),fl(23),fl(9.25),fl(8)] and y[10][0]==fl(8) and x[0][0]>8 and x[2][0]>13,f'Scheibe gibt es nicht: beim Halten abrunden {[v[0] for v in y]}, 3.32 rundete auf {[v[0] for v in x]}');chk([v[:2] for v in y[6:10]]==[v[:2] for v in x[6:10]] and y[6][0]>8,'echtes Steigern und vorhandene Scheiben wie in 3.32')
+            GEN="""([seed,strip])=>{let s=seed*7919+1;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};const sv=JSON.stringify(S);S.history=[];S.coach=undefined;S.settings.deload=false;const t0=Date.now();let cyc=1,b=1+seed%4,di=0;const N=24;
+              for(let u=0;u<N;u++){S.prog={v:1,block:b,done:DAYS.slice(0,di),cycle:cyc,units:u,dlLeft:0,dlAt:0};const p=DAYS[di],lite=rnd()<.08?'y':null;let it=planItems(p,false,b);if(lite)it=liteItems(it,lite);if(rnd()<.35)it=it.map((x,i)=>i&&!x.fin&&x.sets>2&&rnd()<.6?{...x,sets:x.sets-1}:x);const log=[];
+                for(const x of it){const e=EX[x.ex];const q=rnd();const n=q<.2?Math.max(1,x.sets-1):q<.25?1:x.sets;const sg=suggest(x);let w=sg.w!=null?sg.w:e.type==='bar'?20+Math.floor(rnd()*8)*2.5:e.type==='db'?wNear(x.ex,5+rnd()*15):0;if(PLATE_EX.has(x.ex)&&rnd()<.5)w=Math.round((3+rnd()*20)*4)/4;const g=rnd();const f=rnd();
+                  log.push({ex:x.ex,z:[x.lo,x.hi],...(strip?{}:{n:x.sets}),...(f<.75?{eff:f<.2?'easy':f<.45?'ok':'hard'}:{}),sets:Array.from({length:n},()=>({w,r:g<.6?x.hi:Math.max(1,x.lo-2+Math.floor(rnd()*(x.hi-x.lo+3))),done:true}))})}
+                S.history.push({date:new Date(t0-(N-u)*2.3*864e5).toISOString(),plan:p,day:p,week:b,dur:3600,unit:true,cyc,log,...(lite?{lite}:{}),...(dlOn(b)?{deload:true}:{})});di++;if(di>2){di=0;b++;if(b>4){b=1;cyc++}}}
+              S.prog={v:1,block:b,done:DAYS.slice(0,di),cycle:cyc,units:N,dlLeft:0,dlAt:0};const o=JSON.parse(JSON.stringify(S));S=JSON.parse(sv);return o}"""
+            Q="""(st)=>{const sv=S;S=JSON.parse(JSON.stringify(st));CO_MEMO.k='';const o=[];for(let w=1;w<=4;w++){S.prog.block=w;for(const p of DAYS)for(const full of planItems(p,false,w))for(const x of [full,...(full.sets>2?[{...full,sets:2}]:[])]){const l=occForP(x.ex,1)[0];const s=suggest(x);o.push({k:p+w+x.ex+x.sets,p:PLATE_EX.has(x.ex),w:s.w||0,dr:s.dr||0,m:s.mode||'',n:l&&l.l.n||null,d:l?l.l.sets.length:0,s:x.sets,l:l?Math.max(...l.l.sets.map(y=>y.w)):0})}}S=sv;return o}"""
+            tot=ch=0;bad=[];up=[]
+            for seed in range(1,41):
+                for strip in(0,1):
+                    st=await q.evaluate(GEN,[seed,strip]);X=await a.evaluate(Q,st);Y=await q.evaluate(Q,st)
+                    for o,n in zip(X,Y):
+                        tot+=1
+                        if (o['w'],o['dr'],o['m'])!=(n['w'],n['dr'],n['m']):ch+=1
+                        if n['w']>o['w']+1e-9 or n['dr']>o['dr']:bad.append((seed,strip,o,n))
+                        if not strip and n['n'] and n['d']<n['n'] and (n['w']>n['l']+1e-9 and n['l']>0 and n['m'] in('up','up2','early') or n['dr']>0):up.append((seed,n))
+            chk(tot>8000 and ch>50 and not bad,f'{tot} Vorschläge aus 80 Verläufen gegen 3.32: {ch} anders, keiner schwerer {bad[:2]}');chk(not up,f'nie eine Steigerung nach einem ausgelassenen geplanten Satz {up[:2]}')
+            r=await q.evaluate("""()=>{const mk=(n,d)=>({t:0,z:[5,8],eff:'hard',ex:'bench',w:80,l:{ex:'bench',n,sets:Array.from({length:d},()=>({w:80,r:8,done:true}))}});const F=L=>coFacts('bench',{L,P:[]},Date.now()).hard;return[F([mk(4,3),mk(4,3),mk(4,4)]),F([mk(4,4),mk(4,4),mk(4,4)])]}""");chk(r==[2,0],f'Coach zählt einen ausgelassenen geplanten Satz als nicht geschafft {r}');await a.close()
+        for n,f in(('Version',s1),('Figuren',s2),('Langhantel',s3),('Texte',s4),('Kraft',s5),('Steigerung',s6),('Steigerung 3.33',s7)):await step(n,f)
         chk(not errs,f'keine Fehler im Code {errs[:3]}');await b.close()
 try:asyncio.run(main())
 finally:srv.terminate()

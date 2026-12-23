@@ -330,7 +330,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t56`: Diese Seite: Bilder vorhanden, Version, Download-Link und Zahlen stimmen mit dem Code überein
 - `t57`: Zusammenspiel: ein Hinweis auf der Startseite, Schlaf nur einmal gezählt, Update von 3.29 bis 3.31, ganzes Training mit Puls
 - `t58`: Training minimieren: Knopf, Balken, Pause und Zeit-Übungen, Sperren, Zurück-Taste, Neustart, gleiches Ergebnis
-- `t59`: Fehlerbehebungen 3.32: Figuren, ganze Langhantel, Texte und Lesbarkeit, vorhandene Scheiben, Steigerung nach geplanten Sätzen
+- `t59`: Fehlerbehebungen 3.32: Figuren, ganze Langhantel, Texte und Lesbarkeit, vorhandene Scheiben, Steigerung nach geplanten Sätzen (mit Vergleich zu 3.32 über viele Verläufe)
 - `t60`: Zeitwahl vor dem Training: alle Einheiten mit 30/45/60 Minuten, Hauptübung bleibt, „Alles“ wie vorher, Steigerung danach, Neustart, Backup
 - `t61`: Tägliche Häkchen: Einrichten, Abhaken, wöchentlich, Erinnerung, Wochenübersicht, Export, Backup
 

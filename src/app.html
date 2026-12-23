@@ -873,7 +873,7 @@ function lastLine(it){const l=lastFor(it.ex);if(!l)return"";const e=EX[it.ex];co
 const EFF={easy:"leicht",ok:"passend",hard:"hart"};
 function effOf(l){return l&&EFF[l.eff]?l.eff:null}
 function occFor(ex,n){const o=[];for(let i=S.history.length-1;i>=0&&o.length<n;i--){const h=S.history[i];const l=h&&Array.isArray(h.log)&&h.log.find(x=>x.ex===ex&&Array.isArray(x.sets)&&x.sets.some(s=>s.done));if(l)o.push({h,l})}return o}
-/* 3.32 (@ Joschy freigegeben): Die Steigerung vergleicht nur mit den Sätzen, die letztes Mal geplant waren (min(heute, damals)). Neue Einträge speichern sie als l.n.
+/* 3.32 (@ Joschy freigegeben): Die Steigerung vergleicht nur mit den Sätzen, die letztes Mal geplant waren (setsNeed). Neue Einträge speichern sie als l.n.
    Alte Einträge ohne n: Satzzahl aus dem damaligen Plan (Block, Einheit, Übung, Ziel z), nur wenn sie eindeutig ist, sonst null = wie bisher. PLAN326 = Plan bis 3.26
    (seit 2.0 unverändert), PROGRAM = ab 3.27. Ziele z gibt es erst seit 3.26: ohne z stammt der Eintrag sicher aus dem alten Plan. Der Plan ist immer die Obergrenze
    (Zeitgrenze kürzt nur), ein ausgelassener Satz zählt also nie als geschafft. */
@@ -889,7 +889,11 @@ function planN(h,l){if(!l)return null;if(Number.isInteger(l.n)&&l.n>0)return l.n
   /* Coach „Ein Satz mehr“ (3.31): geplant war einer mehr, als im Plan steht */
   const c=S.coach,t=new Date(h.date).getTime(),g=c&&typeof coG==="function"?coG(l.ex):null;if(g&&([...(Array.isArray(c.log)?c.log:[])].some(a=>a&&a.g===g&&a.m==="setp"&&new Date(a.at)<=t&&!(new Date(a.end)<t))||(c.act&&c.act[g]&&c.act[g].m==="setp"&&new Date(c.act[g].at)<=t)))return null;
   return r}
-function setsNeed(o,item){const n=planN(o.h,o.l);return n!=null&&n<item.sets?n:item.sets}
+/* 3.33: Maßgeblich sind die damals geplanten Sätze, auch wenn heute weniger geplant sind (4 geplant, 3 gemacht, heute 3 → nicht geschafft). Bei alten Einträgen ohne n
+   ist die Planzahl nur für die Hauptübung sicher, Nebenübungen konnte die Zeitgrenze kürzen: dort und ohne bekannte Zahl zählt höchstens die heutige Satzzahl, wie bisher. */
+function planSure(h,l){if(Number.isInteger(l.n)&&l.n>0)return true;const b=+h.week,d=DAYS.indexOf(h.plan),z=Array.isArray(l.z)?l.z:null;if(h.log.find(x=>x)!==l||!(z?[true,false]:[true]).some(old=>{const p=planDayN(old,b,d)[0];return p[0]===l.ex&&(!z||(+z[0]===p[2]&&+z[1]===p[3]))}))return false;
+  const c=S.coach,g=c&&typeof coG==="function"?coG(l.ex):null,t=new Date(h.date).getTime();return!g||![...(Array.isArray(c.log)?c.log:[]),...(c.act&&c.act[g]?[{...c.act[g],g}]:[])].some(a=>a&&a.g===g&&a.m==="setm"&&new Date(a.at)<=t&&!(a.end&&new Date(a.end)<t))}
+function setsNeed(o,item){const n=planN(o.h,o.l);return n!=null&&(n<item.sets||planSure(o.h,o.l))?n:item.sets}
 function missedOf(o,item){const d=o.l.sets.filter(s=>s.done);return d.length<setsNeed(o,item)||d.some(s=>+s.r<item.lo)}
 /* 3.25 C1 (@ Joschy): Übungen, die nur in der automatischen leichten Woche (Block 4) vorkommen, hatten nie eine normale Einheit.
    Sie bekommen in Block 4 ihre normale Woche: Gewicht mit doppelter Progression aus den eigenen letzten Einheiten (auch denen aus Block 4),
@@ -910,7 +914,7 @@ function deriveStart(item){const d=DERIVE[item.ex];if(!d||!EX[d[0]])return null;
 function rrShift(item,last,done,w){const z=last.l.z;if(!Array.isArray(z)||z.length!==2||!(w>0))return null;if(+z[0]===+item.lo&&+z[1]===+item.hi)return null;
   const e=EX[item.ex];if(e.type==="time"||e.type==="bw"||e.type==="band")return null;
   const avg=done.reduce((a,s)=>a+(+s.r||0),0)/done.length;if(!(avg>0))return null;const orm=w*(1+avg/30);const mid=(+item.lo+ +item.hi)/2;
-  let t=Math.min(orm/(1+mid/30),w*1.1);let nw=wNear(item.ex,t);if(e.type==="bar")nw=Math.max(+S.settings.bar||20,nw);
+  let t=Math.min(orm/(1+mid/30),w*1.1);let nw=wNear(item.ex,t);if(PLATE_EX.has(item.ex)&&nw>w+1e-9&&t<=w+1e-9)nw=wFloor(item.ex,t);/* 3.33 */if(e.type==="bar")nw=Math.max(+S.settings.bar||20,nw);
   const reps=done.map(s=>s.r).join(" / ");
   return{w:nw,last:done,eff:effOf(last.l),mode:"rr",up:nw>w+1e-9,rr:[+z[0],+z[1]],why:`<b>Neuer Wiederholungsbereich ${item.lo}–${item.hi}</b> (letztes Mal ${z[0]}–${z[1]}: ${fmtKg(w)} kg × ${reps}). Gewicht umgerechnet über die geschätzte Maximalkraft: <b>${fmtKg(nw)} kg</b>${nw<w-1e-9?" – mehr Wiederholungen, dafür weniger Gewicht":nw>w+1e-9?" – weniger Wiederholungen, dafür mehr Gewicht":""}.`}}
 function suggestRaw(item){const e=EX[item.ex];const occ=occForP(item.ex,2);const last=occ[0];if(!last)return deriveStart(item)||{w:null,why:null};
@@ -3882,13 +3886,14 @@ function wGearOf(k){const e=EX[k];if(!e)return null;const n=(NEEDS[k]||[]).flat(
 /* 3.32: Frontheben und Svend Press mit einer Hantelscheibe: nur Scheiben, die in den Einstellungen stehen */
 const PLATE_EX=new Set(["platefront","svend"]);
 function plateList(){const P=S.settings.plates||{};const L=Object.keys(P).filter(k=>+k>0&&+P[k]>0).map(Number).sort((a,b)=>a-b);return L.length?L:null}
-function plateAdvice(item,r,L){const w0=r.w;const w=snapW(L,w0);const top=L[L.length-1];const reps=r.last.map(s=>+s.r||0),mn=Math.min(...reps),hi=item.hi,lo=item.lo;const all=reps.length>=item.sets;const S_=x=>`<b>${fmtKg(x)}-kg-Scheibe</b>`;const mv=Math.abs(w-w0)>1e-9?` (${fmtKg(w0)} kg gibt es nicht als Scheibe)`:"";
-  if(r.mode==="down"){const nw=stepW(L,w,-1);if(nw<w-1e-9)return{...r,w:nw,up:false,why:`<b>Eine Scheibe leichter: ${fmtKg(nw)} kg</b>, ${r.why}`};
+/* 3.33: ein altes Gewicht, das es nicht als Scheibe gibt (8 kg), wird beim Halten abgerundet (5 kg), nie auf; nur echtes Steigern geht auf die nächste Scheibe darüber */
+function plateAdvice(item,r,L){const w0=r.w;const near=snapW(L,w0);const w=[...L].reverse().find(x=>x<=w0+1e-9)||L[0];const top=L[L.length-1];const reps=r.last.map(s=>+s.r||0),mn=Math.min(...reps),hi=item.hi,lo=item.lo;const all=reps.length>=item.sets;const S_=x=>`<b>${fmtKg(x)}-kg-Scheibe</b>`;const mv=Math.abs(w-w0)>1e-9?` (${fmtKg(w0)} kg gibt es nicht als Scheibe)`:"";
+  if(r.mode==="down"){const nw=stepW(L,near,-1);if(nw<near-1e-9)return{...r,w:nw,up:false,why:`<b>Eine Scheibe leichter: ${fmtKg(nw)} kg</b>, ${r.why}`};
     const rl=repsDown(item);return{...r,w,mode:"hold",up:false,rlo:rl.lo,rhi:rl.hi,rt:rl.lo,why:`Zweimal hart und Ziel verfehlt (${reps.join(" / ")}). Die ${S_(w)} ist deine leichteste und bleibt. Dafür heute <b>${rl.lo}–${rl.hi} Wiederholungen pro Satz</b>, sauber ausführen, dann wieder aufbauen.`}}
   if(r.mode==="early")return{...r,w,mode:"hold",up:false,rt:hi,why:`Letzte Einheit leicht. Erst die Wiederholungen voll machen: heute <b>${hi} pro Satz</b> mit der ${S_(w)}${mv}, danach kommt die nächste Scheibe.`};
   if(r.mode==="up"||r.mode==="up2"){
     if(w>=top-1e-9)return{...r,w:top,mode:"top",up:false,rt:hi,why:`Alle Sätze geschafft. Die ${S_(top)} ist deine schwerste: mach jede Wiederholung langsamer oder halte oben 2 Sekunden.`};
-    const nw=w>w0+1e-9?w:stepW(L,w,1),xr=nw>w&&(nw-w)/w>.2+1e-9?2:0;
+    const nw=near>w0+1e-9?near:stepW(L,w,1),xr=near<=w0+1e-9&&nw>w&&(nw-w)/w>.2+1e-9?2:0;
     if(xr&&!(all&&mn>=hi+xr))return{...r,w,mode:"hold",up:false,rt:hi+xr,why:`Alle Sätze mit ${hi} geschafft. Die nächste Scheibe (${fmtKg(nw)} kg) ist ein großer Sprung, deshalb erst mehr Wiederholungen: heute <b>${hi+xr} pro Satz</b> mit der ${S_(w)}${mv}.`};
     return{...r,w:nw,mode:"up",rt:lo,why:`Alle Sätze geschafft${xr?` (sogar ${hi+xr} Wdh.)`:""}. Heute die <b>nächste Scheibe: ${fmtKg(nw)} kg</b>. Starte mit ${lo} Wiederholungen und bau wieder bis ${hi} auf.`}}
   return{...r,w,why:r.why+mv}}
