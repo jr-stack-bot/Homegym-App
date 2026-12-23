@@ -30,7 +30,7 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},locale='de-DE',timezone_id='Europe/Berlin');pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.31','string',5],f'Version 3.31 (Text), Backup-Format bleibt 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.32','string',5],f'Version 3.32 (Text), Backup-Format bleibt 5 {v}')
         # ---------- 9a) Migration ----------
         await put(pg,BASE)
         r=await pg.evaluate("()=>{const st=JSON.parse(localStorage.getItem(KEY));return st.daily}")
@@ -229,7 +229,7 @@ async def main():
             prof:a.profil,ziele:a.ziele,zyk:a.zyklus,secret:['extras','riege','unlocked','arvid','COS_HASH','kennwort','"theme"'].filter(x=>j.toLowerCase().includes(x.toLowerCase())),hash:typeof COS_HASH!=='undefined'&&j.includes(String(COS_HASH)),
             nameKey:'name' in a.profil||j.includes('"name":"Joschy"'),fn:[f.name,f.mime,g.name,g.mime],csv:g.text.split(String.fromCharCode(13,10)).filter(Boolean),old:c.trainings[0].datum,ver:a.appVer}}""")
         print('  Export',r['keys'],r['zr'],r['n'],r['tr'])
-        chk(r['ver']=='3.31' and r['zr']['tage']==28 and r['n'][0]==28 and r['n'][1]==84 and r['n'][2]>=71 and r['tr']==[2,3,3],f'Zeitraum 4 Wochen / 12 Wochen / alles (Tage, Trainings) {r["n"]} {r["tr"]}')
+        chk(r['ver']=='3.32' and r['zr']['tage']==28 and r['n'][0]==28 and r['n'][1]==84 and r['n'][2]>=71 and r['tr']==[2,3,3],f'Zeitraum 4 Wochen / 12 Wochen / alles (Tage, Trainings) {r["n"]} {r["tr"]}')
         t=r['t0'];u=t['uebungen'][0]
         # 3.26 (B2): jeder Satz trägt zusätzlich seine Nummer (nr) – Werte sonst unverändert
         chk(t['einheit']=='B' and t['leichteWoche'] is True and t['block']==4 and t['dauerMin']==55 and u['key']=='chestrow' and [{k:v for k,v in x.items() if k!='nr'} for x in u['saetze']]==[{'kg':30,'wdh':10},{'kg':30,'wdh':9}] and [x['nr'] for x in u['saetze']]==[1,2] and u['volumenKg']==570 and u['anstrengung']=='hart' and t['volumenKg']==570 and t['uebungen'][1]['saetze']==[{'nr':1,'kg':0,'sek':40}],f'Trainings: Übung, Sätze, Wdh., kg, Volumen, Dauer, leichte Woche, Anstrengung {t}')

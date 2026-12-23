@@ -1,12 +1,12 @@
 # Homegym 3.31 @ Joschy – t57: Zusammenspiel von Verbindungen (link.js) und Coach (coach.js) auf dem Stand 3.30
-# 1) Reihenfolge der Module, Version 3.31 / versionCode 46, 12 Berechtigungen, kein INTERNET
+# 1) Reihenfolge der Module, Version 3.32 / versionCode 47, 12 Berechtigungen, kein INTERNET
 # 2) Startseite: genau eine Hinweis-Karte nach Vorrang (leichte Woche → Rückblick → Maßnahme → Auto-Backup gestört → Backup fällig → Plateau),
 #    Start-Knopf ohne Scrollen frei (360×780, 412×915), nie zwei Backup-Hinweise, auch bei „Coach: Aus“
 # 3) Schlaf: übernommener Bandwert genau, sonst die Eingabe, nie beides (von Hand geändert: t55)
 # 4) Rückblick nie beim Zeichnen der Startseite, höchstens eine Woche je Häppchen, nur nach Änderungen
 # 5) Übungsliste: nach dem Kategorie-Sprung unter Last keine leeren Vorschaubilder; danach Ruhe
 # 6) Bank/Kiste hell, SZ-Stange mit zwei Scheiben
-# 7) Update von 3.29 und 3.30 ohne Verlust, beide lesen ein 3.31-Backup
+# 7) Update von 3.29, 3.30 und 3.31 ohne Verlust, beide lesen ein 3.32-Backup
 # 8) ganzes Training mit Pulsmesser-Attrappe bis zum Speichern, ohne Fehler
 # Aufruf: python3 -I tests/t57.py  (HOMEGYM_OUT = Ordner mit index.html, Standard out/)
 import os as _os
@@ -16,7 +16,7 @@ _SHOTS=_os.environ.get('HOMEGYM_SHOTS','/tmp/homegym-shots-t57/');_os.makedirs(_
 import asyncio,subprocess,time,sys,json,re,zipfile,tempfile
 from playwright.async_api import async_playwright
 _V=tempfile.mkdtemp(prefix='hg-t57-')
-for v in('3.29','3.30'):
+for v in('3.29','3.30','3.31'):
     _os.makedirs(_os.path.join(_V,v))
     with zipfile.ZipFile(_os.path.join(_REPO,'releases',f'Homegym-{v}.apk')) as z:open(_os.path.join(_V,v,'index.html'),'wb').write(z.read('assets/index.html'))
 _os.symlink(_os.path.abspath(_OUTDIR),_os.path.join(_V,'neu'))
@@ -50,7 +50,7 @@ async def main():
         # ---------- 1) ----------
         a=rd('src','app.html');i=[a.index(m) for m in('/*PLUS*/','/*LINK*/','/*COACH*/','plusBoot();','linkBoot();','coachBoot();')];chk(i==sorted(i),'Module und Start in der Reihenfolge PLUS, LINK, COACH')
         q=await page();v=await q.evaluate("[APP_VER,typeof APP_VER,BK_VER]");y=rd('android','apktool.yml');mf=rd('android','AndroidManifest.xml')
-        chk(v==['3.31','string',5] and "versionCode: '46'" in y and "versionName: '3.31'" in y,f'Version 3.31 (Text), versionCode 46, Backup-Format 5 {v}');chk(mf.count('<uses-permission')==12 and 'INTERNET' not in mf,'12 Berechtigungen, kein INTERNET')
+        chk(v==['3.32','string',5] and "versionCode: '47'" in y and "versionName: '3.32'" in y,f'Version 3.32 (Text), versionCode 47, Backup-Format 5 {v}');chk(mf.count('<uses-permission')==12 and 'INTERNET' not in mf,'12 Berechtigungen, kein INTERNET')
         big=await q.evaluate(DATA,{'today':CHECK,'days':120,'block':1,'done':['A']});await q.context.close()
         # ---------- 2) ----------
         for w,h in((360,780),(412,915)):
@@ -105,12 +105,12 @@ async def main():
         chk(set(r)=={'ezskull','ezcurl'} and all(n>=2 for n in r.values()),f'SZ-Stange: zwei Scheiben {r}');await q.context.close()
         # ---------- 7) ----------
         RB="(t)=>{try{const s=parseBackup(t).st;return{ok:true,n:s.history.length,d:Object.keys(s.daily.days).length}}catch(e){return{e:String(e)}}}"
-        for v in('3.29','3.30'):
+        for v in('3.29','3.30','3.31'):
             o=await page(v);st=await o.evaluate(DATA,{'today':CHECK,'days':90,'block':2,'done':['A']});await put(o,st);await o.evaluate("()=>{S.settings.theme='toxic';save();S.settings.quick=false;startSession('B');save()}");alt=json.loads(await o.evaluate("localStorage.getItem(KEY)"))
             q=await page();await put(q,alt);neu=json.loads(await q.evaluate("localStorage.getItem(KEY)"));dif=[k for k in{*alt,*neu} if alt.get(k)!=neu.get(k)]
-            chk(not dif and await q.evaluate("!!S.session&&S.session.plan==='B'"),f'Update {v} → 3.31 mit laufendem Training: Speicher unverändert {dif}')
-            await q.evaluate("()=>{S.session=null;linkSet('mx',178);S.history[S.history.length-1].hr={q:'ble',a:120,m:150,n:100,s:900};coStore();save()}");t=await q.evaluate("backupText()");r=await o.evaluate(RB,t);n=await q.evaluate("[S.history.length,Object.keys(S.daily.days).length]");chk(r.get('ok') and [r['n'],r['d']]==n,f'{v} liest ein 3.31-Backup {r}')
-            t0=await o.evaluate("()=>{S.session=null;return backupText()}");r=await q.evaluate(RB,t0);chk(r.get('ok') and r['n']==len(alt['history']),f'3.31 liest ein {v}-Backup {r}');await o.context.close();await q.context.close()
+            chk(not dif and await q.evaluate("!!S.session&&S.session.plan==='B'"),f'Update {v} → 3.32 mit laufendem Training: Speicher unverändert {dif}')
+            await q.evaluate("()=>{S.session=null;linkSet('mx',178);S.history[S.history.length-1].hr={q:'ble',a:120,m:150,n:100,s:900};coStore();save()}");t=await q.evaluate("backupText()");r=await o.evaluate(RB,t);n=await q.evaluate("[S.history.length,Object.keys(S.daily.days).length]");chk(r.get('ok') and [r['n'],r['d']]==n,f'{v} liest ein 3.32-Backup {r}')
+            t0=await o.evaluate("()=>{S.session=null;return backupText()}");r=await q.evaluate(RB,t0);chk(r.get('ok') and r['n']==len(alt['history']),f'3.32 liest ein {v}-Backup {r}');await o.context.close();await q.context.close()
         # ---------- 8) ----------
         for w,h in((360,780),(412,915)):
             q=await page(w=w,h=h,mock=True);await put(q,big)

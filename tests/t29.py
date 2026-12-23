@@ -14,10 +14,13 @@ if not _os.path.isfile(_os.path.join(_V30,'index.html')):raise SystemExit('FEHLT
 # tests/fixtures/v321/index.html = Build von src (Branch v321), anderer Ordner per HOMEGYM_V321
 _V320=_os.environ.get('HOMEGYM_V321',_os.path.join(_REPO,'tests','fixtures','v321'))
 if not _os.path.isfile(_os.path.join(_V320,'index.html')):raise SystemExit('FEHLT: 3.21-Referenzstand '+_V320+'/index.html (siehe tests/fixtures/README.txt)')
+# 3.32 (@ Joschy): neu eingefroren (tests/fixtures/v332) nach den berichtigten Bewegungen; gegen v321 muss genau die Liste NEU332 (und BANK aus 3.30) abweichen
+_V332=_os.environ.get('HOMEGYM_V332',_os.path.join(_REPO,'tests','fixtures','v332'))
+if not _os.path.isfile(_os.path.join(_V332,'index.html')):raise SystemExit('FEHLT: 3.32-Referenzstand '+_V332+'/index.html (siehe tests/fixtures/README.txt)')
 import asyncio,subprocess,time,json,sys,os
 from playwright.async_api import async_playwright
-NEW,OLD,REF=8801,8802,8803
-srvs=[subprocess.Popen([sys.executable,'-m','http.server',str(p),'-d',d],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) for p,d in[(NEW,_OUTDIR),(OLD,_V30),(REF,_V320)]];time.sleep(1)
+NEW,OLD,REF,R332=8801,8802,8803,8804
+srvs=[subprocess.Popen([sys.executable,'-m','http.server',str(p),'-d',d],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) for p,d in[(NEW,_OUTDIR),(OLD,_V30),(REF,_V320),(R332,_V332)]];time.sleep(1)
 THEMES=['arc','ironman','toxic','cyber','sunset','ice','stealth','day']
 FAIL=[]
 def chk(c,m):
@@ -69,8 +72,8 @@ async def page(b,port):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pn,en=await page(b,NEW);po,eo=await page(b,OLD)
-        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.31',5,'number'],'version 3.31 / backup format 5 '+str(v))
-        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.31 · @ Joschy' in vl,vl)
+        v=await pn.evaluate("[APP_VER,BK_VER,typeof BODY.f.fr.shV]");chk(v==['3.32',5,'number'],'version 3.32 / backup format 5 '+str(v))
+        await pn.evaluate("go('set')");vl=await pn.text_content('#verLine');chk('Version 3.32 · @ Joschy' in vl,vl)
         # 1) joints + grip points (all strength animations + yoga loops incl. transitions, both figures, 5 moments)
         gn=await pn.evaluate(GEO);go=await po.evaluate(GEO)
         pr,er=await page(b,REF);gr=await pr.evaluate(GEO);await pr.close()
@@ -82,9 +85,14 @@ async def main():
         # (Unterarm unten senkrecht; Schulterblatt, Hals und Kopf ziehen minimal nach). Alles andere bleibt auch dort exakt.
         LEG={'knee2','ankle2','toe2'};ARM=LEG|{'hand','hand2','elbow','elbow2','_gH','_gH2','sh','neck','head','back'}
         BANK={k:LEG for k in['skull','ezskull','jmpress','tatepress','dbpullover','inclinecurl','chestrow','chestrowhold','inclineyraise','spidercurl']}|{k:ARM for k in['bench','benchpause','dbbench','dbbenchuni','squeezepress','incline','bbincline']}
-        okb=lambda k,q:q in BANK.get(k.split('|')[0],())
+        # 3.32: diese Bewegungen sind berichtigt (Rudern im Rack, Ellbogen, Ball, Arme) bzw. haben den Ellbogen unter der Stange (Kniebeugen)
+        NEU332=set('invrow invrowhold ringrow invrowfeet dragcurl squat pausesquat boxsquat goodmorning bbcalf balljack toesbar towelpost doorrowuni trxcurl rowint sideplankhip chairdipx starjump w_ausfallarme f_handvf'.split())
+        okb=lambda k,q:k.split('|')[0] in NEU332 or q in BANK.get(k.split('|')[0],())
+        n332={k.split('|')[0] for k in gr if k.split('|')[0] in NEU332 for q in gr[k] if far(gn.get(k,{}).get(q),gr[k][q])};chk(n332==NEU332,f'3.32: genau die {len(NEU332)} berichtigten Bewegungen sind geändert {sorted(NEU332-n332)}')
+        p3,e3=await page(b,R332);g3=await p3.evaluate(GEO);await p3.close();d3=[(k,q) for k in g3 for q in g3[k] if far(gn.get(k,{}).get(q),g3[k][q])]
+        chk(len(gn)>=len(g3)>=624*2*5 and not d3,f'Gelenke/Griffpunkte wie eingefroren in 3.32: {len(g3)} Bilder, Abweichungen {len(d3)} {d3[:4]}')
         d320=[(k,q) for k in gr for q in gr[k] if not okb(k,q) and far(gn.get(k,{}).get(q),gr[k][q])]
-        nb={k.split('|')[0] for k in gr for q in gr[k] if okb(k,q) and far(gn.get(k,{}).get(q),gr[k][q])};chk(nb==set(BANK),f'3.30: genau die {len(BANK)} Bank-Übungen sind bewusst geändert {sorted(set(BANK)-nb)}')
+        nb={k.split('|')[0] for k in gr for q in gr[k] if okb(k,q) and far(gn.get(k,{}).get(q),gr[k][q])};chk(nb-NEU332==set(BANK),f'3.30: genau die {len(BANK)} Bank-Übungen sind bewusst geändert {sorted(set(BANK)-nb)}')
         print('Abweichungen gegen den eingefrorenen Stand (3.21):',sorted({k.split('|')[0] for k,q in d320})[:40])
         chk(len(gn)>=len(gr)>=150*2*5 and not d320,f'joints/grip points identical to frozen 3.21: {len(gr)} frames, diffs {len(d320)} {d320[:4]}')
         # b) gegen 3.0: was im 3.20-Stand noch wie 3.0 ist (ohne Kopf/Hals, die seit 3.19 nachziehen), bleibt wie 3.0

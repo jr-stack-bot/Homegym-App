@@ -40,7 +40,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':360,'height':640},locale='de-DE',timezone_id='Europe/Berlin');await ctx.add_init_script(MOCK);pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(U);await pg.wait_for_timeout(500)
-        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.31','string',5],f'Version 3.31 (Text), Backup-Format bleibt 5 {v}')
+        v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");chk(v==['3.32','string',5],f'Version 3.32 (Text), Backup-Format bleibt 5 {v}')
 
         # ---------- B1: Aktivität ----------
         await put(pg,today={'sl':7,'en':4,'mk':4,'wa':2,'t':1},mod="(st,ago,days)=>{days[dkey(ago(1))].act=[{k:'kampf',min:75,h:5}]}")

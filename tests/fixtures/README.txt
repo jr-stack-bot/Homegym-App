@@ -60,3 +60,13 @@ v321/index.html eingefrorener Stand nach Version 3.21 (Build von src auf Branch 
 
 Neu erzeugen:   unzip -p releases/Homegym-3.21.apk assets/index.html > tests/fixtures/v321/index.html
 Anderer Ordner: Umgebungsvariable HOMEGYM_V321=<ordner mit index.html>
+
+Testdaten für tests/t29.py (3.32)
+
+v332/index.html eingefrorener Stand nach Version 3.32: berichtigte Bewegungen (Rudern im Rack, Drag Curls, Ellbogen bei der
+                Kniebeuge, Ball-Klappmesser und weitere, Liste NEU332 in t29), nach Sichtprüfung bei Mann und Frau. t29 vergleicht
+                alle Animationen mit diesem Stand und prüft zusätzlich, dass gegen v321 nur die genannten Bewegungen abweichen.
+                Byte-gleich zu assets/index.html aus releases/Homegym-3.32.apk.
+
+Neu erzeugen:   unzip -p releases/Homegym-3.32.apk assets/index.html > tests/fixtures/v332/index.html
+Anderer Ordner: Umgebungsvariable HOMEGYM_V332=<ordner mit index.html>
