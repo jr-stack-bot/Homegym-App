@@ -93,7 +93,7 @@ async def main():
         await pg.evaluate("()=>{S.history=[];S.body=[];S.profile.name='Kaputt';S.profile.weights={};save()}")
         # invalid file first
         await pg.evaluate('closeSheet()');open(D+'/bad.json','w').write('{"foo":1}');await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.click('#bkBtn')
-        await pg.set_input_files('#bkFile',D+'/bad.json');await pg.wait_for_timeout(300);assert 'keine Homegym' in await pg.inner_text('#sheet');await pg.click('#sheet [data-close]')
+        await pg.set_input_files('#bkFile',D+'/bad.json');await pg.wait_for_timeout(300);assert 'kein Homegym-Backup' in await pg.inner_text('#sheet');await pg.click('#sheet [data-close]')
         open(D+'/newer.json','w').write(json.dumps({**bk,'v':99}));await pg.click('#bkBtn');await pg.set_input_files('#bkFile',D+'/newer.json');await pg.wait_for_timeout(300)
         assert 'neueren' in await pg.inner_text('#sheet');await pg.click('#sheet [data-close]')
         await pg.click('#bkBtn');await pg.set_input_files('#bkFile',path);await pg.wait_for_timeout(300)
