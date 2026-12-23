@@ -106,7 +106,7 @@ async def main():
         # Neustart durch Android
         async with q.expect_navigation():await q.evaluate("location.reload()")
         await q.wait_for_timeout(500);i=await q.evaluate(BAR);r=await q.evaluate("[miniOn(),TAB,!!S.session.restEnd,S.session.log[0].sets[0].done]");chk(i[0] and i[4]=='Pause' and r==[True,'home',True,True],f'Neustart in der Pause: Balken und Pause sind wieder da {i} {r}')
-        await pause(q);st=await q.evaluate("(()=>{S.session.restEnd=Date.now()-5000;return JSON.parse(JSON.stringify(S))})()");await q.context.close();q=await page(st=st);i=await q.evaluate(BAR);await q.click('#miniBar');r=await q.evaluate("[!!$('#doneSet'),S.session.si,S.session.min]");chk(i[1]=='Pause vorbei – weiter' and r==[True,1,None],f'Neustart nach dem Pausenende: Hinweis, dann nächster Satz {i} {r}');await q.context.close()
+        await pause(q);st=await q.evaluate("(()=>{S.session.restEnd=Date.parse('2026-12-23T17:34:55+01:00');return JSON.parse(JSON.stringify(S))})()");await q.context.close();q=await page(st=st);i=await q.evaluate(BAR);await q.click('#miniBar');r=await q.evaluate("[!!$('#doneSet'),S.session.si,S.session.min]");chk(i[1]=='Pause vorbei – weiter' and r==[True,1,None],f'Neustart nach dem Pausenende: Hinweis, dann nächster Satz {i} {r}');await q.context.close()
         # ---------- gleiches Ergebnis, Notiz ----------
         RES=[]
         base=None
@@ -114,14 +114,14 @@ async def main():
             q=await page(st=base)
             if base is None:base=await q.evaluate("JSON.parse(localStorage.getItem(KEY))")
             await q.clock.pause_at('2026-12-23T18:00:00+01:00')
-            await q.evaluate("()=>{S.settings.voiceMode='off';Math.random=()=>.3;startSession('A');S.session.phase='work';save();renderTrain()}");k=0
+            await q.evaluate("()=>{S.settings.voiceMode='off';Math.random=()=>.3;renderCanvas=()=>{};/* Zeichnen kostet hier nur Zeit, geprüft wird das Ergebnis */startSession('A');S.session.phase='work';save();renderTrain()}");k=0
             async def hop(tab):
                 if mini:await q.evaluate("(t)=>{appBack();go(t)}",tab);await q.clock.run_for(3000);await q.evaluate("miniBack()")
                 else:await q.clock.run_for(3000)
             while await q.evaluate("S.session.phase")!='done' and k<120:
                 k+=1;tab=['set','hist','lib','home','tips'][k%5];await hop(tab)
                 if await q.evaluate("!$('#rest').hidden"):
-                    if k%3==0:await q.clock.run_for(400000)
+                    if k%3==0:await q.clock.fast_forward(400000)
                     else:await q.evaluate("$('#rs').click()")
                     continue
                 await q.clock.run_for(2000);await q.evaluate("(k)=>{if(k%4===0){const b=document.querySelector('[data-w=\"1\"]');b&&b.click()}if(k%5===0){const b=document.querySelector('[data-r=\"-1\"]');b&&b.click()}($('#wuNext')||document.querySelector('[data-effdone=\"ok\"]')||$('#doneSet')).click()}",k)
