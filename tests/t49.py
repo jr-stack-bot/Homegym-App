@@ -102,7 +102,7 @@ async def main():
           const dc=c.text.replace(/^\\ufeff/,'').split('\\r\\n').filter(Boolean);const dh=parse(dc[0]);const day=dc.map(parse).find(x=>x[0]===t.datum);
           return{f:d.format,keys:['yoga','kampf','hang','aktivitaeten','e1rmProWoche','saetzeProMuskelUndWoche'].map(k=>k in d),t:{notiz:t.notiz,zeit:t.zeit,u:t.uebungen[0]},n:[R.length,nSets],cols:R.every(r=>r.length===head.length),
             vol:[Math.round(vol*100)/100,Math.round(volJ*100)/100],head,yoga:d.yoga,kampf:d.kampf,hang:d.hang,akt:d.aktivitaeten,rm:d.e1rmProWoche,mg:d.saetzeProMuskelUndWoche.slice(-1)[0],
-            names:[j.name,s.name,s.mime],dh:dh.slice(-7),dayNote:day[dh.indexOf('Notiz Training')],tagNote:d.tage.find(x=>x.notiz),row:R.find(r=>r[head.indexOf('Key')]==='bench'&&r[ai]==='Arbeit'&&r[head.indexOf('Satz')]==='2')}}""")
+            names:[j.name,s.name,s.mime],dh:dh.slice(-9),dayNote:day[dh.indexOf('Notiz Training')],tagNote:d.tage.find(x=>x.notiz),row:R.find(r=>r[head.indexOf('Key')]==='bench'&&r[ai]==='Arbeit'&&r[head.indexOf('Satz')]==='2')}}""")
         chk(r['f']==2 and all(r['keys']),f'B2: JSON format 2 mit yoga/kampf/hang/aktivitaeten/e1rm/saetzeProMuskel {r["keys"]}')
         u=r['t']['u'];s2=u['saetze'][1]
         chk(r['t']['notiz']=='Test, Komma' and re.match(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$',r['t']['zeit']),f'B2: Training mit Notiz, Ortszeit mit Offset {r["t"]["zeit"]}')
@@ -114,7 +114,7 @@ async def main():
         chk(len(r['yoga'])==1 and r['yoga'][0]['dauerMin']==20 and len(r['kampf'])==1 and r['kampf'][0]['schwerpunkt']=='boxen' and r['hang']['tests'][0]['sek']==35 and r['hang']['pausen'][0]['saetze']==3,f'B2: Yoga-, Kampf- und Hang-Einheiten {r["yoga"]} {r["kampf"]} {r["hang"]}')
         chk(any(a['art']=='yoga' and a['haerte']==2 for a in r['akt']) and r['tagNote'] and r['tagNote']['aktivitaeten'][0]['dauerMin']==60,'B2: Aktivitäten und Tagesnotiz in der JSON')
         chk(any(x['uebung']=='bench' and abs(x['kg']-76)<.1 for x in r['rm']),f'B2: geschätztes 1RM Bankdrücken je Woche (60×8 → 76) {r["rm"]}')
-        chk(r['dh']==['Aktivitäten','Aktivität (min)','Yoga App (min)','Kampf App (min)','Hang-Test (s)','Notiz Tag','Notiz Training'] and r['dayNote']=='Test, Komma',f'B2: Tages-CSV mit neuen Spalten am Ende {r["dh"]}')
+        chk(r['dh']==['Aktivitäten','Aktivität (min)','Yoga App (min)','Kampf App (min)','Hang-Test (s)','Notiz Tag','Notiz Training','Zeitwahl (min)','Häkchen'] and r['dayNote']=='Test, Komma',f'B2: Tages-CSV mit neuen Spalten am Ende {r["dh"]}')
         chk(isinstance(r['mg'],dict) and 'gruppen' in r['mg'] and 'brust' in r['mg']['gruppen'],'B2/B6: Sätze pro Muskel und Woche im Export')
         await pg.evaluate("()=>{EXP.fmt='csvs';openExport()}");await pg.wait_for_timeout(150)
         chk('CSV · pro Satz' in await pg.text_content('#sheet') and 'saetze' in await pg.text_content('#expInfo'),'B2: Format „CSV · pro Satz“ im Export-Blatt');await pg.evaluate("closeSheet()")

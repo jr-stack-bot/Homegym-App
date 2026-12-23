@@ -60,6 +60,9 @@ src = src.replace('/*COACH*/', coach_js)  # COACH-HAKEN: Sonntags-Rückblick, Pl
 mini_js = open(os.path.join(REPO, 'src', 'mini.js'), encoding='utf-8').read()
 assert src.count('/*MINI*/') == 1, 'Marker /*MINI*/ fehlt in app.html'
 src = src.replace('/*MINI*/', mini_js)  # 3.31: Training minimieren
+for _m, _f in (('/*ZEIT*/', 'zeit.js'), ('/*HAKEN*/', 'haken.js')):  # 3.33: Zeitwahl beim Start, tägliche Häkchen
+    assert src.count(_m) == 1, 'Marker ' + _m + ' fehlt in app.html'
+    src = src.replace(_m, open(os.path.join(REPO, 'src', _f), encoding='utf-8').read())
 # 3.21 (@ Joschy): neue JAI-Clips (manifest.json Gruppe "neu321") nur aktivieren, wenn die Datei schon in android/assets/jai liegt
 import json as _json
 _man = _json.load(open(os.path.join(REPO, 'jai', 'manifest.json'), encoding='utf-8'))

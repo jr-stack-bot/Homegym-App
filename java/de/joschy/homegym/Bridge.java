@@ -123,7 +123,8 @@ public class Bridge {
             JSONObject o = new JSONObject(json);
             android.content.SharedPreferences sp = Reminder.prefs(c);
             JSONObject q = o.optJSONObject("mrem");
-            boolean any = o.optBoolean("on", false) || (q != null && q.optBoolean("on", false));
+            JSONObject x = o.optJSONObject("hrem");
+            boolean any = o.optBoolean("on", false) || (q != null && q.optBoolean("on", false)) || (x != null && x.optBoolean("on", false));
             if (any && o.optBoolean("ask", false) && !sp.getBoolean("remAsked", false) && a instanceof MainActivity) {
                 sp.edit().putBoolean("remAsked", true).apply();
                 ((MainActivity) a).askNotificationPermission();

@@ -167,6 +167,7 @@ function dlyFormHtml(d,sheet){const c=dlyCfg();const g=glassGoal(d.dk);const wd=
     <span class="muted fine" id="dSlHint">${d.sl===sug?`Vorschlag aus ${c.bed}–${c.wake} Uhr: ${fH(sug)}`:`<button type="button" class="linkbtn" id="dSlSug">Vorschlag aus ${c.bed}–${c.wake} Uhr: ${fH(sug)}</button>`}</span></div>
    <div class="field"><span class="label">Energie</span>${pick5("den",d.en,EN_L)}</div>
    <div class="field"><span class="label">Muskelkater</span>${pick5("dmk",d.mk,MK_L)}</div>
+   ${hkRow(d.dk,true)}
    ${wd?dKgBox:""}
    <details class="hfold" id="dMore"${d.more?" open":""}><summary><span>Mehr: Wasser, Schlafenszeit, ${wd?"":"Gewicht, "}Notiz <small class="muted">optional</small></span><span class="chev" aria-hidden="true"></span></summary>
    <div class="field"><div class="row between"><span class="label">Wasser</span><span class="muted fine num" id="dWaTxt">${d.wa} / ${g} Gläser · ${fL(d.wa)} von ${fL(g)}</span></div>${glassRow(d.wa,g,"data-dwa")}
@@ -183,7 +184,7 @@ function dlyFormBind(root,d,sheet,after){const q=s=>root.querySelector(s);const 
   for(const b of root.querySelectorAll("[data-den]"))b.onclick=()=>{d.en=+b.dataset.den;redraw()};
   for(const b of root.querySelectorAll("[data-dmk]"))b.onclick=()=>{d.mk=+b.dataset.dmk;redraw()};
   for(const b of root.querySelectorAll("[data-dwa]"))b.onclick=()=>{d.wa=glassTap(d.wa,+b.dataset.dwa);redraw()};
-  const mo=q("#dMore");if(mo)mo.ontoggle=()=>{d.more=mo.open};
+  hkBind(root);const mo=q("#dMore");if(mo)mo.ontoggle=()=>{d.more=mo.open};
   const td=q("#dTd");if(td)td.onclick=()=>{d.td=!d.td;redraw()};
   const bo=q("#dBottle");if(bo)bo.onclick=()=>{d.wa=Math.min(30,d.wa+BOTTLE);redraw()};
   for(const b of root.querySelectorAll("[data-dbt]"))b.onclick=()=>{const v=b.dataset.dbt==="1";d.bt=d.bt===v?null:v;redraw()};/* nochmal tippen = leer */
@@ -284,7 +285,7 @@ function dlyInsights(now){now=now||Date.now();const D=dly().days;const from=dkey
     if(hi.length>=4&&lo.length>=4){const a=avg(hi),b=avg(lo),df=a-b;out.push({k:"sleepEnergy",n:[hi.length,lo.length],shaky:shaky(hi.length,lo.length,8),t:(Math.abs(df)<.3?`Zwischen Nächten mit ≥ 7 h und kürzeren Nächten zeigt sich bei deiner Energie bisher kaum ein Unterschied (${fmt(a)} zu ${fmt(b)}).`:`An Tagen mit ≥ 7 h Schlaf war deine Energie im Schnitt ${fmt(Math.abs(df))} ${df>0?"höher":"niedriger"} (${fmt(a)} statt ${fmt(b)}).`)+nTxt(hi.length,lo.length,"Tage")})}
     else out.push({k:"sleepEnergy",few:true,t:`Schlaf & Energie: noch zu wenig Daten (je mind. 4 Tage mit ≥ 7 h und mit weniger Schlaf, bisher ${hi.length} und ${lo.length}).`})}
   /* 2) Schlaf → Trainingsvolumen, verglichen mit dem Schnitt derselben Einheit (A/B/C) */
-  {const SB=sesByDay();const ses=[];for(const k of Object.keys(SB))if(k>=from&&k<=to)for(const h of SB[k])if(!h.quick&&!h.deload&&!h.lite&&sesVol(h)>0)ses.push({k,h,v:sesVol(h)});
+  {const SB=sesByDay();const ses=[];for(const k of Object.keys(SB))if(k>=from&&k<=to)for(const h of SB[k])if(!h.quick&&!h.deload&&!h.lite&&!h.tc&&sesVol(h)>0)ses.push({k,h,v:sesVol(h)});
     const byP={};for(const s of ses)(byP[s.h.plan]=byP[s.h.plan]||[]).push(s.v);const mean=p=>avg(byP[p]);
     const withC=ses.filter(s=>D[s.k]&&D[s.k].sl!=null).map(s=>({...s,r:s.v/mean(s.h.plan),sl:D[s.k].sl}));
     const hi=withC.filter(s=>s.sl>=7).map(s=>s.r),lo=withC.filter(s=>s.sl<7).map(s=>s.r);
@@ -339,6 +340,7 @@ function alltagView(){const now=Date.now();const D=dly().days;const SB=sesByDay(
     <div class="muted fine">Tippe auf einen Tag, um seinen Check nachzutragen oder zu bearbeiten.</div></div>
    ${wk.length?`<div class="card" id="dWeekCard"><div class="label">Wochen</div><div class="dtab"><table><thead><tr><th>KW</th><th>Schlaf</th><th>Energie</th><th>Kater</th><th>Wasser</th><th>Train.</th><th>Vol. t</th><th>hart</th></tr></thead><tbody>${wk.join("")}</tbody></table></div>
      <div class="muted fine">KW = Kalenderwoche, Durchschnitt je Woche (Schlaf in h, Energie/Kater 1–5, Wasser in Gläsern). Vol. = Gewicht × Wiederholungen aller Sätze in Tonnen, Train. = Trainings, „hart“ = Anteil der Übungen, die du nach dem letzten Satz als hart bewertet hast. * = mit leichterer Einheit.</div></div>`:""}
+   ${hkWeekCard()}
    ${notesCard(28)}
    <div class="card" id="dInsCard"><div class="label">Zusammenhänge</div>${ins}<div class="muted fine">Einfache Durchschnitte aus deinen eigenen Einträgen der letzten 90 Tage: Hinweise, keine Beweise und keine medizinische Aussage. n = Anzahl Tage bzw. Trainings je Gruppe; „noch unsicher“ = weniger als 8 Tage (5 Trainings) in einer Gruppe.</div></div>
    <div class="card" id="dAmpCard"><div class="label">Ampel</div><div class="dsum"><span class="ampdot amp-g"><i class="dot"></i><b class="num">${ac.g}</b>× grün</span><span class="ampdot amp-y"><i class="dot"></i><b class="num">${ac.y}</b>× gelb</span><span class="ampdot amp-r"><i class="dot"></i><b class="num">${ac.r}</b>× rot</span></div>
@@ -351,7 +353,7 @@ function notesList(days){const from=dkShift(todayKey(),-(days-1));const o=[];for
 function notesCard(days){const L=notesList(days);if(!L.length)return"";
   return`<div class="card" id="dNotesCard"><div class="label">Notizen</div><ul class="notes">${L.slice(0,14).map(n=>`<li${n.kind==="tag"?` data-ndk="${n.dk}"`:` data-nh="${n.i}"`}><span class="muted fine">${fDs(dT(n.dk))} · ${n.kind==="tag"?"Tag":"Training "+esc(n.plan||"")}</span><br>${esc(n.txt)}</li>`).join("")}</ul>
    <div class="muted fine">Tippe eine Notiz an, um sie zu bearbeiten. Notizen gehen mit in den Export.</div></div>`}
-function bindAlltag(){const b=$("#dCheckBtn");if(b)b.onclick=()=>openCheck(todayKey());for(const c of document.querySelectorAll("#dGridCard [data-dk]"))c.onclick=()=>openCheck(c.dataset.dk);
+function bindAlltag(){hkWeekBind();const b=$("#dCheckBtn");if(b)b.onclick=()=>openCheck(todayKey());for(const c of document.querySelectorAll("#dGridCard [data-dk]"))c.onclick=()=>openCheck(c.dataset.dk);
   for(const c of document.querySelectorAll("[data-ndk]"))c.onclick=()=>openCheck(c.dataset.ndk);for(const c of document.querySelectorAll("[data-nh]"))c.onclick=()=>openHist(+c.dataset.nh)}
 /* ---- Einstellungen ---- */
 function remNat(){try{const A=window.Android;return A&&typeof A.setReminder==="function"?A:null}catch(e){return null}}
@@ -360,7 +362,7 @@ const REM={st:null,t:null,asked:false};
 const MREM_TITLE="Morgen-Check (20 s)",MREM_TEXT="Schlaf, Energie, Muskelkater und Wasser kurz eintragen – dann weiß die Ampel Bescheid.";
 function remPayload(){const c=dlyCfg();const[h,m]=c.remT.split(":").map(Number);const[mh,mm]=c.mremT.split(":").map(Number);const dk=todayKey();
   return{on:!!c.rem,h,m,title:"Handy weg",text:`Um ${c.bed} Uhr ist Schlafenszeit – leg das Handy jetzt weg. Wecker ${c.wake} Uhr.`,
-    mrem:{on:!!c.mrem,h:mh,m:mm,title:MREM_TITLE,text:MREM_TEXT},checkDay:dlyFull(dlyDay(dk))||(dlyDay(dk)||{}).skip?dk:""}}
+    mrem:{on:!!c.mrem,h:mh,m:mm,title:MREM_TITLE,text:MREM_TEXT},hrem:hkRem(),checkDay:dlyFull(dlyDay(dk))||(dlyDay(dk)||{}).skip?dk:""}}
 /* Android: echte tägliche Benachrichtigung (AlarmManager, neustartfest). Sonst (Browser): Hinweis in der offenen App. */
 function remSync(ask){const p=remPayload();const A=remNat();const askM=!!ask;
   if(A){try{p.ask=askM;const s=A.setReminder(JSON.stringify(p));REM.st=s?JSON.parse(s):null}catch(e){hgErr("Erinnerung planen",e);REM.st=null}return REM.st}
@@ -431,7 +433,7 @@ function expData(range,now){now=now||Date.now();const to=dkey(now),from=expFrom(
       trainingUhrzeit:H.length?H.map(h=>hhmm(new Date(h.date).getTime()-(+h.dur||0)*1000)).join(" + "):null,
       aktivitaeten:actList(k).map(x=>({art:x.k,name:ACT_OF[x.k][1],dauerMin:x.min,haerte:x.h})),aktivitaetMin:actList(k).reduce((a,x)=>a+x.min,0)||null,
       yogaAppMin:(U=>U.length?U.reduce((a,u)=>a+u.min,0):null)((AU[k]||[]).filter(u=>u.art==="yoga")),kampfAppMin:(U=>U.length?U.reduce((a,u)=>a+u.min,0):null)((AU[k]||[]).filter(u=>u.art==="kampf")),
-      hangTestSek:hT[k]!=null?hT[k]:null,hangPauseSaetze:hP[k]!=null?hP[k]:null,notiz:e.note||null,trainingNotiz:H.map(h=>typeof h.note==="string"?h.note:"").filter(Boolean).join(" | ")||null}});
+      hangTestSek:hT[k]!=null?hT[k]:null,hangPauseSaetze:hP[k]!=null?hP[k]:null,notiz:e.note||null,trainingNotiz:H.map(h=>typeof h.note==="string"?h.note:"").filter(Boolean).join(" | ")||null,taeglich:hkExpDay(k)}});
   const EFFW={easy:"leicht",ok:"passend",hard:"hart"};
   const trainings=S.history.map((h,i)=>({h,i})).filter(({h})=>h&&h.date&&!isNaN(new Date(h.date))&&dkey(h.date)>=from&&dkey(h.date)<=to).sort((a,b)=>new Date(a.h.date)-new Date(b.h.date)||a.i-b.i).map(({h})=>{
     const bw=bwAt(dkey(h.date));
@@ -447,7 +449,7 @@ function expData(range,now){now=now||Date.now();const to=dkey(now),from=expFrom(
     const wu=Array.isArray(h.warmup)?h.warmup.filter(x=>x&&EX[x.ex]&&Array.isArray(x.sets)).map(x=>({key:x.ex,name:EX[x.ex].n,saetze:x.sets.map(s=>({kg:+s.w||0,wdh:+s.r||0}))})):[];
     const t1=new Date(h.date).getTime(),t0=t1-(+h.dur||0)*1000;
     return{datum:dkey(h.date),zeit:isoLocal(t1),beginn:hhmm(t0),ende:hhmm(t1),einheit:h.plan||null,block:+h.week||null,zyklus:+h.cyc||null,kurz:!!h.quick,planEinheit:h.unit!==false&&!h.quick,
-      leichteWoche:!!h.deload&&+h.week===4,entlastung:!!h.deload&&+h.week!==4,ampelLeichter:h.lite==="r"?"rot: −1 Satz, ca. 80 %":h.lite==="y"?"gelb: −1 Satz":null,wiedereinstieg:!!h.reentry,
+      leichteWoche:!!h.deload&&+h.week===4,entlastung:!!h.deload&&+h.week!==4,ampelLeichter:h.lite==="r"?"rot: −1 Satz, ca. 80 %":h.lite==="y"?"gelb: −1 Satz":null,wiedereinstieg:!!h.reentry,...(h.tb?{zeitwahlMin:h.tb,weggelassen:(h.tc||[]).filter(c=>EX[c[0]]).map(c=>({key:c[0],name:EX[c[0]].n,saetzePlan:c[1],saetzeHeute:c[2]}))}:{}),
       dauerMin:Math.round((+h.dur||0)/60),saetze:ue.reduce((a,u)=>a+u.saetze.length,0),volumenKg:r2(ue.reduce((a,u)=>a+u.volumenKg,0)),notiz:typeof h.note==="string"&&h.note?h.note:null,uebungen:ue,...(wu.length?{aufwaermsaetze:wu}:{})}});
   const tr=wTrend(now);const I=dlyInsights(now);
   const yoga=yLog().filter(y=>y&&y.date&&!isNaN(new Date(y.date))&&inR(dkey(y.date))).map(y=>({datum:dkey(y.date),zeit:isoLocal(new Date(y.date).getTime()),art:y.kind||null,woche:y.week||null,dauerMin:Math.round((+y.dur||0)/60),uebungen:+y.n||null}));
@@ -472,6 +474,8 @@ function expData(range,now){now=now||Date.now();const to=dkey(now),from=expFrom(
       zeit:"Uhrzeiten lokal mit Zeitzone; zeit/ende = Speichern am Trainingsende, beginn = Ende − Dauer.",
       saetzeDetail:"Ab 3.26 je Satz: uhrzeit (erledigt), abstandVorherSek = Zeit seit dem vorherigen Satz der Einheit (Pause + Satzdauer), pauseSek = tatsächliche Pause laut Pausen-Timer (früher weiter = kürzer), zielVon/zielBis = Ziel-Wiederholungen bzw. -Sekunden, imZiel = Ziel-Untergrenze erreicht, oben = obere Grenze erreicht. Ältere Einträge ohne diese Felder.",
       aktivitaeten:"Von Hand eingetragen (Kampfsport im Verein, Yoga-Kurs, Laufen, Sonstiges) mit Dauer und Härte 1–5. Nur Hinweis in der Ampel, ändert die Ampel-Farbe nicht.",
+      zeitwahl:"zeitwahlMin = vor dem Start gewählte Zeit (30/45/60 min). weggelassen = deshalb nicht oder mit weniger Sätzen gemacht, gilt nicht als verfehlt.",
+      taeglich:"Eigene Häkchen-Liste je Tag (Name, Menge, erledigt), ohne Bewertung durch die App.",
       notizen:"Freitext je Tag (Morgen-Check) und je Training (Fertig-Bildschirm/Verlauf), ohne Bewertung durch die App.",
       saetzeProMuskel:`Volle Arbeitssätze je Muskelgruppe und Woche (Zielband ${MG_BAND[0]}–${MG_BAND[1]}): Hauptgruppe 1, Bizeps beim Ziehen und Trizeps beim Drücken je 0,5; Sätze der leichten Woche/Entlastung (60 %) zählen nicht, außer Übungen, die nur in Block 4 vorkommen; Griffkraft/Hängen und Finisher zählen nicht.`},
     auswertung:{gewichtTrendKgProMonat:tr.ok?r2(tr.slope):null,zusammenhaenge:I.few?[]:I.items.map(x=>x.t),checks:tage.filter(t=>t.check).length,trainings:trainings.length},
@@ -479,11 +483,11 @@ function expData(range,now){now=now||Date.now();const to=dkey(now),from=expFrom(
     aktivitaeten:akt,e1rmProWoche:e1rm,saetzeProMuskelUndWoche:mgw}}
 function csvCell(v){if(v==null)return"";const s=typeof v==="boolean"?(v?"ja":"nein"):String(v);return/[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 function expCsv(d){const SB={};for(const t of d.trainings)(SB[t.datum]=SB[t.datum]||[]).push(t);
-  const head=["Datum","Wochentag","Schlaf (h)","Energie (1-5)","Muskelkater (1-5)","Wasser (Gläser)","Wasser-Ziel (Gläser)","Wasser (l)","Gewicht (kg)","Ampel","Leichtere Einheit","Pünktlich im Bett (gestern)","Training","Uhrzeit","Einheit","Block","Leichte Woche","Ampel-leichter","Sätze","Volumen (kg)","Dauer (min)","Anstrengung hart (Übungen)","Aktivitäten","Aktivität (min)","Yoga App (min)","Kampf App (min)","Hang-Test (s)","Notiz Tag","Notiz Training"];
+  const head=["Datum","Wochentag","Schlaf (h)","Energie (1-5)","Muskelkater (1-5)","Wasser (Gläser)","Wasser-Ziel (Gläser)","Wasser (l)","Gewicht (kg)","Ampel","Leichtere Einheit","Pünktlich im Bett (gestern)","Training","Uhrzeit","Einheit","Block","Leichte Woche","Ampel-leichter","Sätze","Volumen (kg)","Dauer (min)","Anstrengung hart (Übungen)","Aktivitäten","Aktivität (min)","Yoga App (min)","Kampf App (min)","Hang-Test (s)","Notiz Tag","Notiz Training","Zeitwahl (min)","Häkchen"];
   const rows=d.tage.map(t=>{const T=SB[t.datum]||[];const effs=T.flatMap(x=>x.uebungen.map(u=>u.anstrengung)).filter(Boolean);
     return[t.datum,t.wochentag,t.schlafH,t.energie,t.muskelkater,t.wasserGlaeser,t.wasserZielGlaeser,t.wasserL,t.gewichtKg,t.ampel,t.leichtereEinheit,t.puenktlichImBettGestern,T.length?"ja":"nein",T.map(x=>x.beginn).join(" + "),T.map(x=>(x.kurz?"Kurz ":"")+(x.einheit||"")).join(" + "),
       T.map(x=>x.block).filter(Boolean).join(" + "),T.some(x=>x.leichteWoche||x.entlastung),T.length?T.some(x=>x.ampelLeichter):"",T.length?T.reduce((a,x)=>a+x.saetze,0):"",T.length?r2(T.reduce((a,x)=>a+x.volumenKg,0)):"",T.length?T.reduce((a,x)=>a+x.dauerMin,0):"",effs.length?effs.filter(e=>e==="hart").length+"/"+effs.length:"",
-      t.aktivitaeten.map(a=>`${a.name} ${a.dauerMin} min H${a.haerte}`).join(" + "),t.aktivitaetMin,t.yogaAppMin,t.kampfAppMin,t.hangTestSek,t.notiz,t.trainingNotiz].map(csvCell).join(",")});
+      t.aktivitaeten.map(a=>`${a.name} ${a.dauerMin} min H${a.haerte}`).join(" + "),t.aktivitaetMin,t.yogaAppMin,t.kampfAppMin,t.hangTestSek,t.notiz,t.trainingNotiz,T.map(x=>x.zeitwahlMin).filter(Boolean).join(" + "),(t.taeglich||[]).filter(x=>x.erledigt).map(x=>x.name).join(" + ")].map(csvCell).join(",")});
   return"\ufeff"+[head.map(csvCell).join(","),...rows].join("\r\n")+"\r\n"}
 /* 3.26 B2a: eine Zeile je Satz (Arbeits- und Aufwärmsätze), gebaut aus denselben trainings[] wie die JSON → Summen stimmen überein */
 function expCsvSets(d){const head=["Datum","Beginn","Einheit","Block","Zyklus","Kurz","Leichte Woche","Entlastung","Ampel-leichter","Übung","Key","Typ","Muskelgruppe","Art","Satz","kg","Wdh","Sek","Ziel von","Ziel bis","Im Ziel","Oben","Uhrzeit","Abstand vorher (s)","Pause (s)","Körpergewicht-Anteil","Volumen (kg)","Anstrengung (Übung)","Normal in leichter Woche","Notiz Training"];
@@ -503,7 +507,7 @@ function expDownload(f){const A=window.Android;
 window.hgShareFailed=function(){toast("Teilen nicht möglich – bitte „In Downloads speichern“")};
 function openExport(){const f=expFile(EXP.range,EXP.fmt);const share=!!expNat();
   openSheet(`<div class="row between"><h2 style="font-size:24px">Verlauf exportieren</h2><button class="iconbtn" data-close aria-label="Schließen">${xIco}</button></div>
-   <p class="muted" style="margin:0;font-size:13.5px">Eine Datei zum Auswerten, z. B. zum Schicken an Claude: Morgen-Checks, Wasser, Gewicht, Ampel, Aktivitäten, Notizen, Yoga/Kampf/Hängen und alle Trainings mit Sätzen, Gewichten und Volumen. Ohne Namen, Kennwort und Extras. Ändert nichts an deinen Daten.</p>
+   <p class="muted" style="margin:0;font-size:13.5px">Eine Datei zum Auswerten, z. B. zum Schicken an Claude: Morgen-Checks, Wasser, Gewicht, Ampel, Aktivitäten, Notizen, Häkchen, Yoga/Kampf/Hängen und alle Trainings mit Sätzen, Gewichten und Volumen. Ohne Namen, Kennwort und Extras. Ändert nichts an deinen Daten.</p>
    <div class="field"><span class="label">Zeitraum</span><div class="seg">${Object.entries(EXP_R).map(([k,[l]])=>`<button data-exr="${k}" aria-pressed="${EXP.range===k}">${l}</button>`).join("")}</div></div>
    <div class="field"><span class="label">Format</span><div class="seg"><button data-exf="json" aria-pressed="${EXP.fmt==="json"}">JSON · alles</button><button data-exf="csv" aria-pressed="${EXP.fmt==="csv"}">CSV · pro Tag</button><button data-exf="csvs" aria-pressed="${EXP.fmt==="csvs"}">CSV · pro Satz</button></div>
     <span class="muted fine" id="expFmtTxt">${EXP.fmt==="json"?"Alles in einer Datei – am besten für Claude.":EXP.fmt==="csv"?"Eine Zeile je Tag (für Tabellen).":"Eine Zeile je Satz (für Tabellen)."}</span></div>

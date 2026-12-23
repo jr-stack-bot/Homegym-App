@@ -1,4 +1,4 @@
-/* Homegym 3.25 · 3.26 · @ Joschy – tägliche Erinnerungen „Handy weg“ und (3.26 B8) „Morgen-Check (20 s)“: AlarmManager, je eigener Kanal, eigene ID, neustartfest über BootReceiver */
+/* Homegym 3.25 · 3.26 · 3.33 · @ Joschy – tägliche Erinnerungen „Handy weg“, (3.26 B8) „Morgen-Check (20 s)“ und (3.33) „Häkchen für heute“ (Vorgabe aus): AlarmManager, je eigener Kanal, eigene ID, neustartfest über BootReceiver */
 package de.joschy.homegym;
 
 import android.app.AlarmManager;
@@ -18,9 +18,9 @@ import org.json.JSONObject;
  *  3.26 B8: second alarm "Morgen-Check" with its own action, request code, notification id and channel – both are always cancelled before
  *  they are set again (same PendingIntent = replaced), so there are never two alarms of the same kind. Only the two actions are accepted. */
 public class Reminder extends BroadcastReceiver {
-    static final String ACT = "de.joschy.homegym.REMIND", ACT_M = "de.joschy.homegym.REMIND_M";
-    static final String CH = "handyweg", CH_M = "morgencheck";
-    static final int NID = 4711, REQ = 47, NID_M = 4712, REQ_M = 49;
+    static final String ACT = "de.joschy.homegym.REMIND", ACT_M = "de.joschy.homegym.REMIND_M", ACT_H = "de.joschy.homegym.REMIND_H";
+    static final String CH = "handyweg", CH_M = "morgencheck", CH_H = "haekchen";
+    static final int NID = 4711, REQ = 47, NID_M = 4712, REQ_M = 49, NID_H = 4713, REQ_H = 51;
 
     @Override
     public void onReceive(Context c, Intent i) {
@@ -28,6 +28,7 @@ public class Reminder extends BroadcastReceiver {
             String a = i == null ? null : i.getAction();
             if (ACT.equals(a)) show(c, false);
             else if (ACT_M.equals(a)) show(c, true);
+            else if (ACT_H.equals(a)) showH(c);
             else return; // whitelist: nothing else is handled (and nothing re-planned)
         } catch (Throwable t) { }
         schedule(c);
@@ -48,6 +49,12 @@ public class Reminder extends BroadcastReceiver {
                 e.putBoolean("mremOn", q.optBoolean("on", true)).putInt("mremH", mh).putInt("mremM", mm)
                         .putString("mremTitle", q.optString("title", M_TITLE)).putString("mremText", q.optString("text", M_TEXT)).remove("mremDef");
             }
+            JSONObject x = o.optJSONObject("hrem"); // 3.33: without "hrem" (older web app) nothing changes
+            if (x != null) {
+                int hh = Math.max(0, Math.min(23, x.optInt("h", 20))), hm = Math.max(0, Math.min(59, x.optInt("m", 0)));
+                e.putBoolean("hremOn", x.optBoolean("on", false)).putInt("hremH", hh).putInt("hremM", hm).putString("hremTitle", x.optString("title", H_TITLE))
+                        .putString("hremText", x.optString("text", H_TEXT)).putString("hremQuiet", x.optString("quiet", ""));
+            }
             if (o.has("checkDay")) e.putString("mremDone", o.optString("checkDay", ""));
             e.apply();
         } catch (Throwable t) { }
@@ -57,6 +64,7 @@ public class Reminder extends BroadcastReceiver {
      *  on, 21:45, bedtime 22:15, alarm 05:45. As soon as the web app syncs (remSync), its values replace these. */
     static final String DEF_TEXT = "Um 22:15 Uhr ist Schlafenszeit \u2013 leg das Handy jetzt weg. Wecker 05:45 Uhr.";
     static final String M_TITLE = "Morgen-Check (20 s)";
+    static final String H_TITLE = "H\u00e4kchen f\u00fcr heute", H_TEXT = "In deiner t\u00e4glichen Liste ist noch etwas offen.";
     static final String M_TEXT = "Schlaf, Energie, Muskelkater und Wasser kurz eintragen \u2013 dann wei\u00df die Ampel Bescheid.";
     /** 3.26 B8: same for the morning reminder (on, 06:00) – also after an update from 3.25, where only the evening values exist. */
     static void ensureDefaults(Context c) {
@@ -108,7 +116,51 @@ public class Reminder extends BroadcastReceiver {
     static long schedule(Context c) {
         long t = schedule(c, false);
         schedule(c, true);
+        scheduleH(c);
         return t;
+    }
+
+    /** 3.33 "Häkchen": own action, request code, id and channel; off unless switched on in the app. */
+    static PendingIntent piH(Context c) {
+        return PendingIntent.getBroadcast(c, REQ_H, new Intent(c, Reminder.class).setAction(ACT_H), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static void scheduleH(Context c) {
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            PendingIntent p = piH(c);
+            am.cancel(p);
+            SharedPreferences sp = prefs(c);
+            if (!sp.getBoolean("hremOn", false)) return;
+            long t = next(sp.getInt("hremH", 20), sp.getInt("hremM", 0), System.currentTimeMillis());
+            if (exactOk(am)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+        } catch (Throwable t) { }
+    }
+
+    /** Nothing open up to and including day "quiet" (JJJJ-MM-TT, written by the web app with every tick) → no notification. */
+    static boolean openToday(String today, String quiet) { return quiet == null || quiet.length() != 10 || today.compareTo(quiet) > 0; }
+
+    static void showH(Context c) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0) return;
+        SharedPreferences sp = prefs(c);
+        if (!sp.getBoolean("hremOn", false) || !openToday(today(), sp.getString("hremQuiet", ""))) return;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CH_H, "Erinnerung H\u00e4kchen", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription("Wenn in der t\u00e4glichen Liste noch etwas offen ist");
+            nm.createNotificationChannel(ch);
+        }
+        String text = sp.getString("hremText", H_TEXT);
+        Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent cp = PendingIntent.getActivity(c, 52, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_H) : new Notification.Builder(c);
+        b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle(sp.getString("hremTitle", H_TITLE)).setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).setContentIntent(cp)
+                .setCategory(Notification.CATEGORY_REMINDER).setShowWhen(true);
+        nm.notify(NID_H, b.build());
     }
 
     /** One reminder: cancel its PendingIntent, then set it again if on (prefs prefix "rem" or "mrem"). */
