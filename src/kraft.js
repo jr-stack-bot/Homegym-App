@@ -809,9 +809,9 @@ Object.assign(AN,{
   woodchop:{view:"front",A:{yf:1,lean:-6,hx:3,ua:52,fa:58,uaL:22,faL:40,s:14},B:{yf:1,lean:10,hx:-4,ua:-150,fa:-142,uaL:-118,faL:-126,s:14},eq:[{t:"kband",from:[118,205],at:"handR"}],floor:0,tempo:[1.2,.4,1.8,.4],ph:["Diagonal ziehen","Zurück"]},
   suitcase:kxA("farmer",{eq:[DB()]}),
   sidebend:{view:"front",A:{yf:1,lean:0,ua:-86,fa:-86,s:10},B:{yf:1,lean:-16,ua:-90,fa:-90,s:10},eq:[{t:"db",at:"handR"}],floor:0,tempo:[1.4,.3,1.4,.4],ph:["Neigen","Aufrichten"]},
-  toesbar:kxA("legraise",{tempo:[2.4,.4,2.4,.4],B:{upper:108,fore:110,torso:116,thigh:94,shin:94,foot:70}}),
+  toesbar:kxA("legraise",{tempo:[2.4,.4,2.4,.4],B:{upper:108,fore:110,torso:116,thigh:84,shin:84,foot:70}}),
   stirpot:{anchor:"foot",at:[0,10.3],noBal:1,A:{...kxPl(33),upper:-76,fore:4},B:{...kxPl(33.5),upper:-102,fore:-4},eq:[{t:"gymball",x:136,y:30,r:30}],floor:0,tempo:[.9,0,.9,0],ph:["Kreisen","Kreisen"]},
-  balljack:{anchor:"hand",A:{upper:-90,fore:-90,torso:-2,thigh:182,shin:182,foot:-70},B:{upper:-96,fore:-92,torso:-20,thigh:-32,shin:178,foot:-170},eq:[{t:"mball",at:"ankle",r:28,dy:-30,c:"gym"}],floor:0,tempo:[1,.5,1.3,.4],ph:["Knie ran","Strecken"]},
+  balljack:{anchor:"hand",A:{upper:-90,fore:-90,torso:-2,thigh:182,shin:182,foot:-70},B:{upper:-96,fore:-92,torso:-20,thigh:-32,shin:178,foot:-170},K:[{t:.25,shin:154},{t:.5,shin:137},{t:.75,shin:147}],eq:[{t:"mball",at:"ankle",r:28,dy:-30,c:"gym"}],floor:0,tempo:[1,.5,1.3,.4],ph:["Knie ran","Strecken"]},
   seatedtuck:{anchor:"hip",at:[0,48],A:{torso:108,thigh:-12,shin:-42,foot:-20,handAt:[6,42],bend:1},B:{torso:112,thigh:46,shin:-58,foot:-40,handAt:[6,42],bend:1},eq:[{t:"box",x:-30,w:44,y:40},{t:"chairback",x:-28,y:40,side:"l",h:42,lean:-3}],floor:0,tempo:[1,.4,1.4,.4],ph:["Knie ran","Strecken"]},
   crabwalk:{anchor:"hip",at:[0,40],A:{torso:158,thigh:14,shin:-94,thigh2:4,shin2:-98,foot:0,foot2:0,upper:-98,fore:-94,upper2:-92,fore2:-90},B:{torso:158,thigh:4,shin:-98,thigh2:14,shin2:-94,foot:0,foot2:0,upper:-92,fore:-90,upper2:-98,fore2:-94},K:[{t:.5,thigh:12,shin:-90}],K2:[{t:.5,thigh2:12,shin2:-90}],eq:[],floor:0,tempo:[.7,.1,.7,.1],ph:["Schritt","Schritt"]},
   floordip:{anchor:"hand",at:[-38,0],fixFeet:1,A:{upper:-80,fore:-80,torso:135,thigh:28,shin:-78,foot:8},B:{upper:-122,fore:-58,torso:136,thigh:40,shin:-70,foot:0},eq:[],floor:0,tempo:[1.4,.3,1.1,.5],ph:["Beugen","Strecken"]},
@@ -832,7 +832,7 @@ Object.assign(AN,{
   dbbenchuni:kxA("dbbench",{A:{upper2:-4,fore2:-12},B:{upper2:-4,fore2:-12},eq:[{t:"bench"},DB()]}),
   pushplus:kxA("highplank",{A:{upper:-90,fore:-90,torso:24,thigh:204,shin:204,foot:-80},B:{upper:-87,fore:-87,torso:26,thigh:206,shin:206,foot:-80},tempo:[.8,.6,1.2,.4],ph:["Wegdrücken","Sinken lassen"]}),
   handrelease:{anchor:"foot",at:[0,10.3],noBal:1,A:{...kxPl(19.2),handAt:[141,0],bend:-1},B:{...kxPl(2.2),handAt:[141,9],bend:-1,neck:-4},K:[{t:.55,...kxPl(5),handAt:[141,0]}],K2:[{t:.4,...kxPl(5),handAt:[141,0]}],eq:[],floor:0,tempo:[1.6,.6,1.1,.4],ph:["Ablassen & lösen","Hochdrücken"]},
-  deficitpush:kxA("pushup",{floor:-15,B:{upper:-176,fore:-48,torso:7.5,thigh:187.5,shin:187.5,foot:-96},K2:undefined,eq:[{t:"db",at:"hand",dir:[1,0]}]}),
+  deficitpush:kxA("pushup",{floor:-8,B:{upper:-176,fore:-48,torso:7.5,thigh:187.5,shin:187.5,foot:-96},K2:undefined,eq:[{t:"db",at:"hand",dir:[1,0]}]}),
   isopress:{view:"front",A:{yf:1,s:10,hR:[3,128],hL:[-3,128],bR:1,bL:-1},B:{yf:1,s:10,hR:[2.4,128.5],hL:[-2.4,128.5],bR:1,bL:-1,shr:.6},eq:[],floor:0,tempo:[2,1,2,1],ph:["Drücken","Halten"]},
   /* ---- Schulter ---- */
   scaption:{view:"front",A:{ua:-82,fa:-82,s:12},B:{ua:26,us:.88,fa:30,fs:.9,s:12},eq:[{t:"db",at:"handR"},{t:"db",at:"handL"}],floor:0,tempo:[1.2,.4,2,.4],ph:["Heben","Ablassen"]},
@@ -895,7 +895,7 @@ Object.assign(AN,{
   squatjack:{view:"front",A:{yf:1,hy:90,s:5,hR:[3,126],hL:[-3,126],bR:1,bL:-1},B:{yf:1,hy:62,aR:[44,0],kR:[44,46],hR:[3,126],hL:[-3,126],bR:1,bL:-1},eq:[],floor:0,hop:7,tempo:[.45,.15,.45,.15],ph:["Breit runter","Zurück"]},
   lathop:{view:"front",A:{yf:1,hx:-22,hy:86,aR:[-12,0],aL:[-32,0],kR:[-10,44],kL:[-30,44],ua:-60,fa:-20},B:{yf:1,hx:22,hy:86,aR:[32,0],aL:[12,0],kR:[30,44],kL:[10,44],ua:-60,fa:-20},eq:[],floor:0,hop:8,tempo:[.35,.1,.35,.1],ph:["Hüpfen","Hüpfen"]},
   fastfeet:kxA("march",{A:{torso:74,thigh:-70,shin:-112,thigh2:-84,shin2:-100,upper:-40,fore:40,upper2:-110,fore2:-40},B:{torso:74,thigh:-84,shin:-100,thigh2:-70,shin2:-112,upper:-110,fore:-40,upper2:-40,fore2:40},tempo:[.16,0,.16,0]}),
-  starjump:{view:"front",A:{yf:1,hy:60,aR:[18,0],kR:[24,40],hR:[24,94],hL:[-24,94],bR:1,bL:-1},B:{yf:1,hy:98,aR:[40,10],ua:52,fa:56},eq:[],floor:0,hop:10,tempo:[.5,.2,.5,.4],ph:["Absprung","Landen"]}
+  starjump:{view:"front",A:{yf:1,hy:60,aR:[18,0],kR:[24,40],ua:-78,fa:-84},B:{yf:1,hy:98,aR:[40,10],ua:52,fa:56},eq:[],floor:0,hop:10,tempo:[.5,.2,.5,.4],ph:["Absprung","Landen"]}
 });
 /* 3.21: der Wechselzyklus (Nebenplätze) und die Finisher bleiben wie 3.20 – die neuen Übungen kommen über Tauschen, Bibliothek und Filter */
 const KX321=new Set(["dbbenchuni", "pushplus", "handrelease", "deficitpush", "isopress", "scaption", "lhspu", "cubanpress", "halfkneelpress", "bbseatpress", "bbhighpull", "meadows", "tbarrow", "yatesrow", "frontlever", "zottman", "waitercurl", "jmpress", "tatepress", "wristcurl", "revwrist", "curlpress", "latstep", "skatersq", "cyclistsq", "ohsquat", "hackensq", "revnordic", "squatcalf", "ohlunge", "bstance", "deficitdl", "suitcasedl", "clamshell", "adduction", "copenhagen", "jeffcurl", "dbswing", "dragonflag", "lsit", "hollowrock", "bearhold", "toetouch", "windmill", "sideplankreach", "kneelthrust", "obliquecrunch", "hanglsit", "ohcarry", "rackcarry", "squatthrust", "crossint", "inclwalk", "hangclean", "jumplunge", "tuckjump", "squatjack", "lathop", "fastfeet", "starjump"]);

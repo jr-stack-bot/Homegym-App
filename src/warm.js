@@ -174,7 +174,7 @@ const WX={
   ausfallarme:{n:"Ausfallschritt rückwärts mit Armen nach oben",r:"beine",s:1,z:"Hüftbeuger · Oberschenkel vorn",d:"C",pos:2,g:"lunge",dos:"6 je Seite, 2 s halten",
     t:"Großer, ruhiger Schritt nach hinten, hinteres Knie Richtung Boden. Po fest, beide Arme nach oben strecken, 2 s lang machen, dann zurück in den Stand.",
     b:"Einatmen beim Strecken.",x:"Kein Hohlkreuz, Becken leicht aufrichten. Arme nur so hoch, wie die Schulter mag.",
-    an:{anchor:"foot",noBal:1,A:{...WST,thigh2:-92,shin2:-94,upper:-90,fore:-90},B:{shin:-100,thigh:-25,torso:92,thigh2:-118,shin2:-160,foot2:-25,upper:92,fore:96},tempo:[1.8,2,1.6,.5],ph:["Schritt & strecken","Zurück"]}},
+    an:{anchor:"foot",noBal:1,A:{...WST,thigh2:-92,shin2:-94,upper:-90,fore:-90},B:{shin:-100,thigh:-25,torso:92,thigh2:-118,shin2:-160,foot2:-25,upper:88,fore:88},tempo:[1.8,2,1.6,.5],ph:["Schritt & strecken","Zurück"]}},
   seitkniebeuge:{n:"Seitschritt mit Kniebeuge",r:"beine",z:"Oberschenkel · Gesäß · Hüfte",d:"C",pos:2,dos:"8 je Seite",
     t:"Ruhiger Schritt zur Seite, Füße etwas weiter als schulterbreit, in eine halbe Kniebeuge sinken. Aufrichten, Füße wieder zusammen, zur anderen Seite.",
     b:"Einatmen runter, ausatmen hoch.",x:"Halbe Tiefe reicht, Knie zeigen über die Füße.",

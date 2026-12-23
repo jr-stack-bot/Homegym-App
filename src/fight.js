@@ -225,7 +225,7 @@ const KF={
   handvf:{n:"Unterarm-Dehnung im Kniestand",sp:"mob",z:"Handgelenke · Unterarme",lv:1,sec:60,dos:"60 s · sanft wippen",
     t:"Im Kniestand die Handflächen vor den Knien auf die Matte, Finger zeigen zu den Knien. Das Gesäß langsam Richtung Fersen schieben, bis die Unterarme sanft ziehen, und wieder nach vorn.",
     b:"Beim Zurückschieben ausatmen.",x:"Nur leichter Zug, kein Schmerz. Mit gebeugten Ellbogen beginnen. Wichtig fürs Handgelenk vor dem Schlagen.",wp:{d:"AB",s:1,g:"vf",pos:1},
-    an:{anchor:"foot",mat:1,A:{...KVF,thigh:-80,torso:30,handAt:[26,1],bend:1,neck:-8},B:{...KVF,thigh:-40,torso:44,handAt:[26,1],bend:1,neck:-6},tempo:[1.6,.6,1.4,.5],ph:["Zurück","Nach vorn"]}},
+    an:{anchor:"foot",mat:1,A:{...KVF,thigh:-80,torso:9,handAt:[32,1],bend:1,neck:2},B:{...KVF,thigh:-40,torso:25,handAt:[32,1],bend:1,neck:0},tempo:[1.6,.6,1.4,.5],ph:["Zurück","Nach vorn"]}},
   brustoeffner:{n:"Brustöffner aus der Deckung",sp:"mob",z:"Brust · vordere Schulter",lv:1,sec:60,dos:"60 s · ruhiger Rhythmus",
     t:"Grundstellung, Fäuste an den Wangen. Beide Arme auf Schulterhöhe weit nach hinten öffnen, die Schulterblätter ziehen zusammen. Zurück in die Deckung.",
     b:"Beim Öffnen einatmen, zurück ausatmen.",x:"Nicht mit Schwung nach hinten reißen, nur so weit, wie die Schulter frei bleibt.",wp:{d:"A",c:"A",s:1,g:"armopen",pos:2},
