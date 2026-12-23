@@ -255,7 +255,7 @@ function wGoalCard(){const h=wHint();const c=dlyCfg();
   return`<div class="card" id="wGoalCard"><div class="row between"><div class="label">Gewichtsziel</div><span class="tag">${f1(c.gLo)}–${f1(c.gHi)} kg</span></div>
    <canvas id="wChart" class="tchart sm" aria-label="Gewichtsverlauf mit Zielkorridor"></canvas>
    <div class="hint${h.k==="fast"?" soft":""}" id="wHint">${esc(h.t)}</div>
-   <div class="muted fine">Grünes Band = Zielbereich, gestrichelt = Plan mit ca. +${fmtKg(c.rate)} kg pro Monat. Ziel und Tempo änderst du in den Einstellungen.</div></div>`}
+   <div class="muted fine">Grünes Band = Zielbereich, gestrichelt = Plan mit ca. +${fmtKg(c.rate)} kg pro Monat. Ziel und Tempo änderst du in den <button type="button" class="linkbtn setgo" data-setgo="#dlySetCard">Einstellungen</button>.</div></div>`}
 /* ---- Übersicht „Alltag“: 4 Wochen, Wochenwerte, Zusammenhänge ---- */
 /* 3.25 C8 (@ Joschy): Körpergewicht zählt im Volumen (Alltag, Zusammenhänge, Export) mit seinem Anteil je Übung plus Zusatzgewicht.
    Anteile grob nach Biomechanik (Klimmzug ≈ 100 %, Liegestütz ≈ 65 %); Übungen ohne Eintrag zählen wie bisher nur das Zusatzgewicht.

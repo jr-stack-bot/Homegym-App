@@ -80,6 +80,27 @@ async def main():
         t=await q.evaluate("(()=>{const d=x=>new Date(x).toISOString();return[fDk('2027-01-02T12:00:00'),fDk('2026-12-30T12:00:00'),fDn('2026-12-30T12:00:00'),fDn('2027-01-02T12:00:00')]})()") if await q.evaluate("typeof fDk==='function'") else None;chk(t==['2. Jan.','30. Dez. 2026','30.12.26','2.1.'],f'kurze Datumsform {t}');await q.context.close()
         # Texte
         q=await page();r=await q.evaluate("[THEMES.find(t=>t[0]==='ironman')[1],calView().includes('Kurz-Training'),(()=>{S.history[0].quick=true;return calView().includes('Kurz-Training')})()]");chk(r==['Rot-Gold',False,True],f'Design „Rot-Gold“, Kurz-Training nur wenn vorhanden {r}');await q.context.close()
+        # 5) Einstellungen in Gruppen
+        for w,h in((412,915),(360,780)):
+            q=await page({'goals':True},w,h,hk=HK,link=True);await q.evaluate("Object.assign(__L.hc,{sleep:true,hr:true});S.link={v:1,hc:true};save()");await q.click('[data-tab=set]');await q.wait_for_timeout(150)
+            r=await q.evaluate("[document.documentElement.scrollHeight,!$('#bkCard').closest('details')&&$('#bkCard').offsetHeight>0,[...document.querySelectorAll('#v-set>*')].indexOf($('#bkCard')),[...document.querySelectorAll('details.setsec')].filter(d=>d.open).length,[...document.querySelectorAll('#v-set>.card,#v-set>form')].map(e=>e.id)]")
+            chk(r[0]<2*h and r[1:]==[True,1,0,['bkCard']],f'{w} px: Datensicherung oben offen, alles andere zugeklappt, {r[0]} px lang {r[1:]}')
+            S=await q.evaluate("Object.fromEntries([...document.querySelectorAll('details.setsec')].map(d=>[d.dataset.sec,d.querySelector('.gsum').textContent]))");chk(len(S)==10 and all(S.values()) and S['g_band'].startswith('Schlaf vom Band: an') and '3× pro Woche' in S['g_train'],f'{w} px: jede Gruppe mit kurzer Zeile {S["g_band"]}');
+            r=await q.evaluate("[...document.querySelectorAll('details.setsec>summary')].filter(s=>s.scrollWidth>s.clientWidth+1||s.offsetHeight<48).length");chk(r==0,f'{w} px: Kopfzeilen passen')
+            await q.click('#sec_g_train summary');await q.click('[data-goal="2"]');await q.click('[data-rf="1.2"]');r=await q.evaluate("[S.settings.goal,S.settings.restF,$('#sec_g_train').open,$('#sec_g_train .gsum').textContent.slice(0,2),document.querySelectorAll('details.setsec[open]').length]");chk(r==[2,1.2,True,'2×',1],f'{w} px: Gruppe bleibt beim Neuzeichnen offen, Zeile zieht nach {r}')
+            await q.click('[data-tab=home]');await q.click('[data-tab=set]');chk(await q.evaluate("$('#sec_g_train').open"),'bleibt auch nach einem Reiterwechsel offen')
+            await q.click('#setAll');r=await q.evaluate("[document.querySelectorAll('details.setsec:not([open])').length,$('#setAll').textContent]");chk(r==[0,'Alle zuklappen'],f'Alle aufklappen {r}');await q.click('#setAll');chk(await q.evaluate("document.querySelectorAll('details.setsec[open]').length")==0,'Alle zuklappen')
+            await q.evaluate("$('#hcOff')?.click()");r=await q.evaluate("$('#sec_g_band .gsum').textContent");chk('Band: aus' in r,f'Band ausgeschaltet: Zeile {r}')
+            # Sprünge
+            VIS="s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),d=e.closest('details.setsec');return[TAB,!d||d.open,r.top>=-2&&r.top<innerHeight*.6,$('#sheetBg').hidden]}"
+            await q.click('[data-tab=hist]');await q.click('[data-hs=koerper]');await q.click('[data-setgo="#dlySetCard"]');await q.wait_for_timeout(80);r=await q.evaluate(VIS,'#dlySetCard');chk(r==['set',True,True,True],f'Verlauf → Gewichtsziel: Gruppe offen und im Bild {r}')
+            for s in('[data-goal]','#gearCard','#hrCard','#themeCard','#abBox'):
+                await q.evaluate("setOpenAll(false);go('home')");await q.evaluate("s=>setGo(s)",s);await q.wait_for_timeout(80);r=await q.evaluate(VIS,s);chk(r==['set',True,True,True],f'Sprung {s} {r}')
+            r=await q.evaluate("(()=>{const f=coReportHtml;const h=document.createElement('div');S.settings.goal=3;h.innerHTML='('+'Einstellungen)';return /data-setgo/.test(String(f))})()");chk(r,'Coach-Tipp „Wochenziel“ verweist in die Gruppe')
+            await q.evaluate("(()=>{setOpenAll(false);go('home');AB.st={set:true,err:'perm'};__L.bk={set:true,name:'X',err:'perm',last:0};CO_X=undefined;renderHome()})()")
+            if await q.evaluate("!!$('#abGo')"):await q.click('#abGo');await q.wait_for_timeout(80);r=await q.evaluate(VIS,'#abBox');chk(r==['set',True,True,True],f'Hinweis „Backup pausiert“ → Ansehen {r}')
+            else:chk(False,'Hinweis „Backup pausiert“ fehlt')
+            await q.evaluate("(()=>{setOpenAll(false);go('home');startSession('B')})()");await q.evaluate("setGo('#gearCard')");await q.wait_for_timeout(80);r=await q.evaluate(VIS,'#gearCard');chk(r==['set',True,True,True] and await q.evaluate("miniOn()&&!!S.session"),f'aus dem Training: minimiert, Gruppe offen {r}');await q.context.close()
         chk(not errs,f'keine Fehler in der Konsole {errs[:2]}');await b.close()
 try:asyncio.run(main())
 except Exception as e:print('FAIL Abbruch',str(e)[:300]);fails.append('Abbruch')

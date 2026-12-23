@@ -1,4 +1,5 @@
 # Homegym 3.26 @ Joschy – t49: Aktivitäten, Export pro Satz, Notizen, Zielband je Muskel, Morgen-Erinnerung, Lautstärketaste, letzter Satz mit Ziel
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 # B1  Aktivität in 3 Taps (Startseite → Art → Speichern), Dauer/Härte vom letzten Mal, Ampel-Hinweis, Zeile im Alltag-Raster, Zusammenhang, tolerante Daten
 # B2  Export format 2: CSV pro Satz aus denselben Daten wie die JSON (Zeilen/Volumen stimmen), Yoga/Kampf/Hang/Aktivitäten/Notizen, Ziel/imZiel,
 #     Pausen und Abstände, 1RM je Woche, Sätze je Muskel und Woche, Ortszeit; Tages-CSV mit neuen Spalten am Ende
@@ -142,7 +143,7 @@ async def main():
         await pg.evaluate("()=>{delete S.daily.days[todayKey()];DLY_DRAFT=null;go('home')}");await pg.wait_for_timeout(150)
         await pg.click('[data-den="4"]');await pg.click('[data-dmk="1"]');await pg.click('#dSave');await pg.wait_for_timeout(150)
         chk(await pg.evaluate("window.__rem[window.__rem.length-1].checkDay===todayKey()"),'B8: Check erledigt → checkDay an Android (heute keine Morgen-Mitteilung)')
-        await pg.evaluate("()=>{go('set')}");await pg.wait_for_timeout(200);await pg.click('[data-mrem="0"]');await pg.wait_for_timeout(150)
+        await pg.evaluate("()=>{go('set');setOpenAll()}");await pg.wait_for_timeout(200);await pg.click('[data-mrem="0"]');await pg.wait_for_timeout(150)
         chk(await pg.evaluate("[dlyCfg().mrem,window.__rem[window.__rem.length-1].mrem.on]")==[False,False],'B8: abschaltbar in den Einstellungen')
         chk(await pg.evaluate("dlyNorm({cfg:{mrem:'ja',mremT:'25:00'}}).cfg.mremT+'|'+dlyNorm({cfg:{mrem:'ja'}}).cfg.mrem")=='06:00|true','B8: kaputte Werte → Standard')
         J=lambda f:open(_os.path.join(_REPO,'java','de','joschy','homegym',f),encoding='utf-8').read()
@@ -169,7 +170,7 @@ async def main():
         chk(r==[True,'ok',True],f'B9: letzter Satz: Lauter = „Passend“ {r}')
         await pg.evaluate("()=>{endRest();S.settings.volKey=false;save();renderTrain()}");await pg.wait_for_timeout(150)
         chk(await pg.evaluate("[volArmed(),hgVolKey('up')]")==[False,False],'B9: in den Einstellungen abschaltbar')
-        await pg.evaluate("()=>{S.settings.volKey=true;S.session=null;save();closeTrain();go('set')}");await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>{S.settings.volKey=true;S.session=null;save();closeTrain();go('set');setOpenAll()}");await pg.wait_for_timeout(200)
         t=await pg.inner_text('#volKeyField');chk('Passend' in t and 'Leiser' in t,'B9: Belegung in den Einstellungen erklärt')
         chk('KEYCODE_VOLUME_UP' in ma and 'KEYCODE_VOLUME_DOWN' not in ma and 'getRepeatCount() == 0' in ma and 'volumeUp()' in ma and 'ADJUST_RAISE' in ma and 'setVolKey' in bd and 'volKey = false;' in ma,'B9 nativ: nur Lauter-Taste, eine Aktion je Druck, sonst Lautstärke wie gewohnt')
 
@@ -187,7 +188,7 @@ async def main():
         await pg.click('#actAdd');await pg.click('[data-actk="yoga"]');sm+=await pg.evaluate(SM.replace('SEL',"'#sheet'"));await pg.evaluate("closeSheet()")
         await pg.evaluate("()=>{go('hist');HSUB='alltag';renderHist()}");await pg.wait_for_timeout(200);sm+=await pg.evaluate(SM.replace('SEL',"'#dGridCard,#dNotesCard'"))
         await pg.evaluate("()=>{HSUB='muskeln';renderHist()}");await pg.wait_for_timeout(200);sm+=await pg.evaluate(SM.replace('SEL',"'#mgBand'"))
-        await pg.evaluate("()=>{go('set')}");await pg.wait_for_timeout(200);sm+=await pg.evaluate(SM.replace('SEL',"'#mremField,#volKeyField'"))
+        await pg.evaluate("()=>{go('set');setOpenAll()}");await pg.wait_for_timeout(200);sm+=await pg.evaluate(SM.replace('SEL',"'#mremField,#volKeyField'"))
         chk(not sm,f'Keine Schrift unter 12 px in den neuen Bereichen {sm[:5]}')
 
         # ---------- Backup ----------

@@ -45,7 +45,7 @@ LK_ON.bk=()=>{const s=abRead();if(AB.say){AB.say=false;toast(s&&s.err?"Backup ha
 LK_ON.bkFolder=()=>{const s=abRead();if(s&&s.set&&!s.err){AB.say=true;if(!abSave("hand")){AB.say=false;toast("Ordner gemerkt ✓")}}abDraw()};
 {const _h=bkHomeHtml;bkHomeHtml=function(){const s=AB.st;if(!(s&&s.set&&s.err)||S.session)return _h();
   return`<div class="card" id="abHint"><div class="row between"><span class="fine"><b>Automatisches Backup pausiert.</b> ${esc(AB_ERR[s.err]||AB_ERR.io)}</span><button class="btn small ghost" id="abGo">Ansehen</button></div>${bkDue()?`<button class="btn small" id="bkNow">Backup von Hand machen</button>`:""}</div>`}}
-{const _b=bkHomeBind;bkHomeBind=function(){_b();const g=$("#abGo");if(g)g.onclick=()=>{go("set");const e=$("#abBox");if(e)e.scrollIntoView({block:"center"})}}}
+{const _b=bkHomeBind;bkHomeBind=function(){_b();const g=$("#abGo");if(g)g.onclick=()=>{setGo("#abBox")}}}
 {const _s=dlySave;dlySave=function(d){const e=_s(d);if(d.dk===todayKey())abSave("check");return e}}
 {const _f=yFinish;yFinish=function(...a){const r=_f(...a);abSave("train");return r}}
 {const _rs=renderSet;renderSet=function(){_rs();const c=$("#bkCard");if(c&&lkNat()){lkSync();c.insertAdjacentHTML("beforeend",abRow());abBind();($("#v-set #calCard")||c).insertAdjacentHTML("afterend",hcCard()+hrCard());hcBind();hrBind()}};RENDER.set=renderSet}
@@ -175,7 +175,7 @@ function hrHtml(h){const Z=hrZones(h);const tot=Z?Math.max(1,...Z.z):1;const mm=
   return`<div class="card" id="hHr"><div class="row between"><div class="label">Puls</div><span class="tag">${h.q==="ble"?"live gemessen":"vom Band"}</span></div>
    <div class="row" style="gap:18px"><span><b class="num" style="font-size:24px">${h.a}</b> Ø</span><span><b class="num" style="font-size:24px">${h.m}</b> max</span></div>${hrSvg(h.p)}
    ${Z?`<div class="hrbars">${Z.z.map((s,i)=>`<span>Zone ${i+1}</span><span class="b"><i style="width:${Math.round(100*s/tot)}%;background:${HRC[i]}"></i></span><span class="num">${mm(s)}</span>`).join("")}</div><span class="muted fine">Zonen ab 50, 60, 70, 80 und 90 % von ${Z.mx} (Maximalpuls). Zur Orientierung, keine medizinische Aussage.</span>`
-     :`<span class="muted fine">Mit einem Maximalpuls in den Einstellungen siehst du hier auch die Zonen.</span>`}</div>`}
+     :`<span class="muted fine">Mit einem Maximalpuls in den <button type="button" class="linkbtn setgo" data-setgo="#hrCard">Einstellungen</button> siehst du hier auch die Zonen.</span>`}</div>`}
 {const _o=openHist;openHist=function(i){_o(i);const h=S.history[i];if(!h||!h.hr)return;const n=$("#hNoteBox");if(n)n.insertAdjacentHTML("beforebegin",hrHtml(h.hr))}}
 {const _k=kfHistView;kfHistView=function(){const h=_k();const L=kfS().log.filter(l=>l.hr).slice(-12).reverse();if(!L.length)return h;
   return h+`<div class="card" id="kfHr"><div class="label">Puls beim Kämpfen</div>${L.map(l=>`<div class="row between fine"><span>${new Date(l.date).toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short"})}</span><span class="num">Ø ${l.hr.a} · max ${l.hr.m}</span></div>`).join("")}</div>`}}

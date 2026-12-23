@@ -1,4 +1,5 @@
 import os as _os
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
 _SHOTS=_os.environ.get('HOMEGYM_SHOTS','/tmp/homegym-shots/');_os.makedirs(_SHOTS,exist_ok=True)
@@ -57,7 +58,7 @@ async def main():
         await pg.evaluate("askPause()");await pg.click('#cOk');await pg.wait_for_timeout(300)
         L=await pg.evaluate("window.__natLog.slice(-1)[0]");print('paused',L);assert L=={'active':False}
         # settings toggles
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(300)
+        await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(300)
         await pg.click('[data-pip="0"]');await pg.click('[data-ntf="0"]')
         s=await pg.evaluate("[S.settings.pip,S.settings.notif]");assert s==[False,False],s
         await pg.screenshot(path=_SHOTS+'settings.png',full_page=True)

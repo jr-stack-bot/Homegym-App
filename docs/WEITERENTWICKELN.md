@@ -176,9 +176,10 @@ Richtig ist „signature verified“ und Rückgabewert 0. Bei „hash check fail
 | `/*MINI*/` | `mini.js` | Training minimieren |
 | `/*ZEIT*/` | `zeit.js` | Zeitwahl vor dem Start: 30/45/60 Minuten oder Alles |
 | `/*HAKEN*/` | `haken.js` | tägliche Häkchen: eigene Liste, Erinnerung, Wochenübersicht |
+| `/*GRUPPEN*/` | `gruppen.js` | Einstellungen in einklappbaren Gruppen (ab 3.34), Sprünge mit `setGo("#karte")` oder `data-setgo` im Text |
 | danach | `app.html`, Abschnitt BOOT | Migrationen und Start (`dlyBoot`, `plusBoot`, `linkBoot`, `coachBoot`, `miniBoot`) |
 
-Der Kopfkommentar jeder Datei beschreibt Daten und Regeln des Moduls, vor Änderungen lesen. Ein **neues Modul** kommt als eigene Datei mit eigenem Marker nach `/*HAKEN*/`, dazu drei Zeilen in `build_html.py` und ein `…Boot()` im Abschnitt BOOT.
+Der Kopfkommentar jeder Datei beschreibt Daten und Regeln des Moduls, vor Änderungen lesen. Ein **neues Modul** kommt als eigene Datei mit eigenem Marker nach `/*GRUPPEN*/`, dazu drei Zeilen in `build_html.py` und ein `…Boot()` im Abschnitt BOOT.
 
 Nützlich zum Suchen in `app.html`: Abschnitte beginnen mit `/* ================= NAME`.
 

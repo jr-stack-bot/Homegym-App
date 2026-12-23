@@ -1,4 +1,5 @@
 # Homegym 3.32 @ Joschy – t59: Fehlerbehebungen 3.32
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 # 1) Version 3.33 / versionCode 48
 # 2) Figuren: Rudern im Rack & Co. (Arme unten gestreckt, Zug zur Brust, Ellbogen hinter dem Griff), Drag Curls, Hände auf der Matte, Ball über dem Boden
 # 3) Ganze Langhantel bei 27 Übungen, keine Scheibe im Boden
@@ -64,7 +65,7 @@ async def main():
             t=await q.evaluate("()=>{plus().goals={bench:100,ohp:30};go('set');setOpenAll&&setOpenAll();return $('#goalSetTxt').textContent}");chk('kg. Verlauf' in t,f'Kraftziele: zwei getrennte Sätze „{t[:90]}“')
             t=await q.evaluate("()=>{go('tips');return $('#v-tips')?$('#v-tips').textContent:document.body.textContent}");chk('Meine Ausstattung' not in t,'Tipps nennen den richtigen Menüpunkt')
             t=await q.evaluate("EX.dbrow.cues.join(' ')");chk('Knie auf der Bank' not in t and 'Freie Hand' in t,'Einarmiges Rudern: Text passt zur Figur')
-            x=await page(st=ST,mock=True);await x.evaluate("go('set')");await x.wait_for_timeout(200);t=await x.evaluate("()=>{const c=$('#hrCard');return c?c.textContent:''}");chk('Manche Bänder senden ihren Puls nicht' in t and 'Schlaf & Puls vom Band' in t,'Pulsmesser: Hinweis für Bänder ohne Bluetooth-Puls');await x.close()
+            x=await page(st=ST,mock=True);await x.evaluate("go('set');setOpenAll()");await x.wait_for_timeout(200);t=await x.evaluate("()=>{const c=$('#hrCard');return c?c.textContent:''}");chk('Manche Bänder senden ihren Puls nicht' in t and 'Schlaf & Puls vom Band' in t,'Pulsmesser: Hinweis für Bänder ohne Bluetooth-Puls');await x.close()
             s2=dict(ST);s2['settings']={**ST['settings'],'theme':'day'};x=await page(st=s2)
             c=await x.evaluate("""()=>{S.session=null;startSession('C');const s=S.session;s.phase='work';if(s.wu)s.wu.skip=true;s.ei=0;s.si=0;renderTrain();const e=$('#techHint');if(!e)return null;const P=c=>c.match(/[\\d.]+/g).map(Number);const L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};const bg=P(getComputedStyle(e).backgroundColor),a=bg[3]==null?1:bg[3],B=[0,1,2].map(i=>bg[i]*a+240*(1-a));const k=f=>{const x=L(P(f)),y=L(B);return+((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)};return[k(getComputedStyle(e).color),k(getComputedStyle(e.querySelector('b')).color)]}""")
             chk(c and min(c)>=4.5,f'Design Tag: Technikbruch-Hinweis lesbar, Kontrast {c}');await x.close()

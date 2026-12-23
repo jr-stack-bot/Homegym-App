@@ -1,4 +1,5 @@
 # Homegym 3.25 @ Joschy – t48: Fehler, schnelle Gewinne, Satzbewertung, Ampel mit Schlaf-Schnitt
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 # C1  Block-4-Übungen: normale Woche mit Steigerung statt immer leicht, kein „Erstes Mal“ trotz „Letztes Mal“
 # A3  „hart“ blockiert die Steigerung nicht, wenn alle Sätze oben sind; zweimal hart + verfehlt = leichter; Band → stärkeres Band
 # A1/C2 „Satz erledigt“ und Stepper ohne Scrollen sichtbar (360×640, 360×780), Stepper nicht breiter als der Bildschirm
@@ -127,7 +128,7 @@ async def main():
         r=await pg.evaluate("()=>{const t=todayKey();return[slThrY(t).t,ampel({sl:5,en:3,mk:2},t).l]}");chk(r==[5.5,'y'],f'B7: Schnitt 4,5 h → Schwelle nie unter 5,5 h {r}')
         await put(pg,{'sl':6,'cfg':{'ampRef':'fix'}})
         r=await pg.evaluate("()=>{const t=todayKey();return[slThrY(t).t,ampel({sl:6,en:3,mk:2},t).l,dly().cfg.ampRef]}");chk(r==[6.5,'y','fix'],f'B7: Einstellung „Fest 6,5 h“ {r}')
-        await pg.evaluate("go('set')");await pg.click('[data-aref="own"]');await pg.wait_for_timeout(150)
+        await pg.evaluate("go('set');setOpenAll()");await pg.click('[data-aref="own"]');await pg.wait_for_timeout(150)
         r=await pg.evaluate("()=>[dly().cfg.ampRef,JSON.parse(localStorage.getItem(KEY)).daily.cfg.ampRef,$('#ampRefTxt').textContent]")
         chk(r[0]=='own' and r[1]=='own' and '5,5 h' in r[2],f'B7: Umschalten in den Einstellungen gespeichert {r}')
         r=await pg.evaluate("()=>[dlyNorm({cfg:{ampRef:'x'}}).cfg.ampRef,dlyNorm({cfg:{ampRef:'fix'}}).cfg.ampRef,dlyNorm(null).cfg.ampRef]");chk(r==['own','fix','own'],f'B7: Datenmodell tolerant {r}')
@@ -193,8 +194,8 @@ async def main():
 
         # ---------- A9: Einstellungen gegliedert ----------
         r=await pg.evaluate("()=>{const top=[...document.querySelectorAll('#v-set > .card, #v-set > details')].slice(0,2).map(x=>x.id);const secs=[...document.querySelectorAll('details.setsec')].map(d=>[d.dataset.sec,d.open]);return{top,secs,h:document.querySelector('#v-set').scrollHeight}}")
-        chk(r['top']==['dlySetCard','bkCard'],f'A9: oben Morgen-Check & Schlaf und Datensicherung {r["top"]}')
-        chk(sorted(s[0] for s in r['secs'])==['bar','extras','gear','yoga'] and not any(s[1] for s in r['secs']),f'A9: Geräte, Langhantel, Extras, Yoga eingeklappt {r["secs"]}')
+        chk(r['top']==['bkCard','sec_g_check'],f'A9/3.34: oben Datensicherung (offen), darunter Morgen-Check {r["top"]}')
+        chk(sorted(s[0] for s in r['secs'])==['bar','extras','g_check','g_hk','g_look','g_train','g_ziel','gear','yoga'] and not any(s[1] for s in r['secs']),f'A9/3.34: alle Gruppen eingeklappt {r["secs"]}')
         h0=r['h'];await pg.click('#setAll');await pg.wait_for_timeout(200)
         r=await pg.evaluate("()=>[[...document.querySelectorAll('details.setsec')].every(d=>d.open),document.querySelector('#v-set').scrollHeight,$('#setAll').textContent]")
         chk(r[0] and r[1]>h0 and r[2]=='Alle zuklappen',f'A9: „Alle aufklappen“ (Seite {h0} → {r[1]} px) {r[2]}')

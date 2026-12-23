@@ -1,4 +1,5 @@
 # Homegym 3.0 @ Joschy – Plan nach Einheiten, Migration, Wiedereinstieg, Anstrengung, Plateau, Aufwärmsätze, Zeit, Backup
+# 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
@@ -248,7 +249,7 @@ async def main():
         chk(r['b'][3]=='bw' and r['b'][1] is False and r['b'][2]==600,'5 bodyweight main lift: no warm-up sets '+str(r['b']))
         chk(r['c']==[False,6,600],'5 setting off: no warm-up sets, general warm-up 10 min '+str(r['c']))
         await pg.evaluate("closeTrain()")
-        await pg.click('[data-tab=set]');await pg.wait_for_timeout(150);chk(await pg.is_visible('[data-wsets="0"]'),'5 setting "Aufwärmsätze" in settings')
+        await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(150);chk(await pg.is_visible('[data-wsets="0"]'),'5 setting "Aufwärmsätze" in settings')
         await pg.click('[data-wsets="0"]');r=await pg.evaluate("S.settings.warmSets");await pg.click('[data-wsets="1"]');chk(r is False and await pg.evaluate("S.settings.warmSets") is True,'5 setting toggles')
         await pg.click('[data-tab=home]')
 
