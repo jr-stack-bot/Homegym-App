@@ -709,7 +709,16 @@ const DEF = {settings:{theme:"arc",fig:"mix",animSpd:1,voice:true,quick:false,de
    gibt es welche, steht die Anzahl ganz unten in den Einstellungen – antippen zeigt sie. */
 function hgErr(w,e){const L=hgErr.l;L.push({t:Date.now(),w,e:String(e&&e.message||e)});if(L.length>30)L.shift();try{console.warn("[Homegym] "+w,e)}catch(x){}}hgErr.l=[];
 let S;
-function load(){let raw=null;try{raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):null}catch(e){S=null;hgErr("Gespeicherte Daten lesen",e);if(raw)try{localStorage.setItem(KEY+".defekt",raw)}catch(x){}/* unlesbarer Stand bleibt als Kopie erhalten, statt überschrieben zu werden */}
+/* 3.34 (@ Joschy): Kopie unlesbarer Daten. Passt sie nicht neben das Original (großer Stand), wird der Platz des Originals benutzt: es ist dasselbe.
+   Geht auch das nicht, bleibt das Original unangetastet und die App startet nicht darüber hinweg (Notbildschirm). Gezeigt wird die Kopie in der Einrichtung und im Blatt „Backup“. */
+const BADK=[KEY+".defekt",KEY+".teile"];
+function badKeep(raw){const K=BADK[0];try{localStorage.setItem(K,raw);return}catch(e){}
+  try{localStorage.removeItem(K);localStorage.removeItem(KEY);localStorage.setItem(K,raw)}catch(e){try{localStorage.setItem(KEY,raw)}catch(x){}window.__hgLock=true;throw new Error("Unlesbare Daten ließen sich nicht sichern")}}
+function badRaw(){try{return localStorage.getItem(BADK[0])||localStorage.getItem(BADK[1])||""}catch(e){return""}}
+function badDrop(){for(const k of BADK)try{localStorage.removeItem(k)}catch(e){}}
+/* Schreiben; ist kein Platz mehr, weicht zuerst die alte Kopie unlesbarer Daten. Wirft wie bisher, wenn es trotzdem nicht passt (der alte Stand bleibt dann stehen). */
+function putState(t){try{localStorage.setItem(KEY,t)}catch(e){if(!badRaw())throw e;badDrop();localStorage.setItem(KEY,t)}}
+function load(){let raw=null;try{raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):null;if(S!==null&&(typeof S!=="object"||Array.isArray(S)))throw new Error("kein Homegym-Stand")}catch(e){S=null;hgErr("Gespeicherte Daten lesen",e);if(raw)badKeep(raw)/* unlesbarer Stand bleibt als Kopie erhalten, statt überschrieben zu werden */}
   if(!S)S=JSON.parse(JSON.stringify(DEF));
   S.settings=Object.assign({},DEF.settings,S.settings||{});normBarSet(S.settings);if(!THEME_KEYS.includes(S.settings.theme))S.settings.theme="arc";S.history=S.history||[];if(typeof S.next!=="number")S.next=0;
   S.protein=S.protein||{d:"",g:0,log:[]};S.body=S.body||[];
@@ -743,7 +752,7 @@ function dbMigrate318(st){const pr=st&&st.profile;if(!pr||typeof pr!=="object"||
   pr.db318=1;pr.weights={...W,db:JOSCHY_DB.slice()};return true}
 /* 3.25 C4 (@ Joschy): Speicherfehler (z. B. Speicher voll) nicht mehr verschlucken – Hinweis oben mit Backup aus dem Arbeitsspeicher */
 let SAVE_FAIL=0;
-function save(){if(window.__hgLock)return;try{localStorage.setItem(KEY,JSON.stringify(S));if(SAVE_FAIL)saveOk()}catch(e){saveFail(e)}}
+function save(){if(window.__hgLock)return;try{putState(JSON.stringify(S));if(SAVE_FAIL)saveOk()}catch(e){saveFail(e)}}
 function saveFail(e){SAVE_FAIL++;try{if(document.getElementById("saveErr")||!document.body)return;const full=/quota/i.test(String(e&&(e.name+" "+e.message)));const d=document.createElement("div");d.id="saveErr";d.className="saveerr";d.setAttribute("role","alert");
   d.innerHTML=`<div class="se-t"><b>Speichern fehlgeschlagen</b><span>Deine letzten Eingaben sind evtl. nicht gesichert${full?" (Speicher voll)":""}. Mach jetzt ein Backup.</span></div><button class="btn small primary" id="seBk">Backup</button><button class="iconbtn" id="seX" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   document.body.appendChild(d);d.querySelector("#seBk").onclick=()=>{try{exportBackup()}catch(x){}};d.querySelector("#seX").onclick=()=>d.remove()}catch(x){}}
@@ -3617,7 +3626,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   $("#testSig").onclick=()=>{audio();beep(660,.1);setTimeout(()=>beep(660,.1),400);setTimeout(()=>{beep(990,.45);vib(500)},800)};
   for(const i of document.querySelectorAll("[data-pc]"))i.onchange=()=>{st.plates[i.dataset.pc]=Math.max(0,Math.min(10,parseInt(i.value)||0));save()};
   $("#profForm").onsubmit=e=>{e.preventDefault();const n=$("#profName").value.trim().slice(0,24);if(!n){toast("Bitte einen Namen eingeben");return}S.profile={...(S.profile||{}),name:n};save();toast("Name gespeichert")};
-  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen, laufendes Training und Fortschrittsfotos werden gelöscht.","Alles löschen",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+".defekt")}catch(e){}try{phWipe()}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;delete S.coach;/* COACH-HAKEN */save();go("home");openOnboarding()})}
+  $("#reset").onclick=()=>confirmSheet("Alle Daten löschen?","Verlauf, Einstellungen, laufendes Training und Fortschrittsfotos werden gelöscht.","Alles löschen",()=>{try{localStorage.removeItem(KEY);badDrop()}catch(e){}try{phWipe()}catch(e){}S=JSON.parse(JSON.stringify(DEF));S.protein={d:"",g:0,log:[]};S.body=[];S.history=[];S.session=null;delete S.profile;delete S.cycleStart;delete S.prog;delete S.plat;delete S.rr;delete S.coach;/* COACH-HAKEN */save();go("home");openOnboarding()})}
 
 function userName(){return(S.profile&&S.profile.name)||"Sportler"}
 function openOnboarding(){let kg=S.body&&S.body.length?S.body[S.body.length-1].kg:75;let goal=S.settings.goal||3;let fig=S.settings.fig||"mix";
@@ -3629,14 +3638,14 @@ function openOnboarding(){let kg=S.body&&S.body.length?S.body[S.body.length-1].k
    <div class="card"><div class="field"><span class="label">Trainings pro Woche</span><div class="seg">${[2,3].map(n=>`<button type="button" data-ogoal="${n}">${n}× pro Woche</button>`).join("")}</div></div>
     <div class="field"><span class="label">Animierte Figur</span><div class="seg">${[["mix","Beide"],["m","Mann"],["f","Frau"]].map(([v,l])=>`<button type="button" data-ofig="${v}">${l}</button>`).join("")}</div></div></div>
    <button class="btn primary block" type="submit" id="onbGo" disabled style="margin-top:auto">Weiter</button>
-   <div class="card" style="gap:8px"><span class="muted" style="font-size:13px">Neues Handy oder App neu installiert? Hol deine Daten aus einer Sicherung zurück.</span><button type="button" class="btn block" id="onbRestore">Backup wiederherstellen</button></div>
+   <div class="card" style="gap:8px"><span class="muted" style="font-size:13px">Neues Handy oder App neu installiert? Hol deine Daten aus einer Sicherung zurück.</span>${badRaw()?"</div>"+badCard()+`<div class="card" style="gap:8px">`:""}<button type="button" class="btn block" id="onbRestore">Backup wiederherstellen</button></div>
    <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></form>`;
   $("#onb").hidden=false;segs();
   const nm=$("#onbName"),go_=$("#onbGo");const upd=()=>{go_.disabled=!nm.value.trim()};nm.oninput=upd;upd();
   $("#onbM").onclick=()=>{kg=Math.max(30,Math.round((kg-.5)*10)/10);$("#onbKg").textContent=fmtKg(kg)};$("#onbP").onclick=()=>{kg=Math.min(250,Math.round((kg+.5)*10)/10);$("#onbKg").textContent=fmtKg(kg)};
   for(const b of document.querySelectorAll("[data-ogoal]"))b.onclick=()=>{goal=+b.dataset.ogoal;segs()};
   for(const b of document.querySelectorAll("[data-ofig]"))b.onclick=()=>{fig=b.dataset.ofig;segs()};
-  $("#onbRestore").onclick=importBackup;bindBkFile();
+  $("#onbRestore").onclick=importBackup;bindBkFile();badBind();
   $("#onbForm").onsubmit=e=>{e.preventDefault();const n=nm.value.trim().slice(0,24);if(!n)return;onbGear({n,kg,goal,fig})}}
 function onbGear(a){const isJ=/^(joschy|yoshi)$/i.test(a.n);const sel=isJ?[...JOSCHYGEAR]:(S.profile&&Array.isArray(S.profile.gear)?[...S.profile.gear]:[]);sel._picked=isJ?"joschy":null;
   $("#onbInner").innerHTML=`<form id="onbGearForm" style="display:flex;flex-direction:column;gap:16px;flex:1">
@@ -4031,15 +4040,22 @@ function importBackupText(t){let r;try{r=parseBackup(t)}catch(e){openSheet(`<h2 
   confirmSheet("Backup wiederherstellen?",`${r.n} Einheit${r.n===1?"":"en"}${r.name?" von "+r.name:""}${when?", gesichert am "+when:""}. Alle aktuellen Daten auf diesem Gerät werden ersetzt.`,"Wiederherstellen",()=>applyBackup(r.st))}
 function applyBackup(st){if(!$("#onb").hidden&&!(st.profile&&st.profile.name))st.profile={...(st.profile||{}),name:"Sportler"};/* restore from onboarding: go straight into the app */
   for(const f of["bkLast","bkSnooze"]){if(S&&typeof S[f]==="string")st[f]=S[f];else delete st[f]}/* 3.25 A8: Datum des letzten Backups gehört zum Gerät, nicht zur Datei */
-  try{localStorage.removeItem(KEY);localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast("Speichern fehlgeschlagen");return}
+  try{putState(JSON.stringify(st))}catch(e){toast("Passt nicht in den Speicher. Deine bisherigen Daten sind noch da.");return}/* 3.34: nie erst löschen, setItem ersetzt den alten Stand selbst */
   window.__hgLock=true;stopTimers();toast("Backup wiederhergestellt");setTimeout(()=>location.reload(),350)}
 function openBackup(){openSheet(`<div class="row between"><h2 style="font-size:24px">Backup</h2><button class="iconbtn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="muted" style="margin:0;font-size:13.5px">Sichert alle Daten als Datei <b>'homegym-backup…json'</b> im Ordner Downloads. Zum Wiederherstellen wählst du diese Datei aus, zum Beispiel nach einem Handywechsel.</p>
+  <p class="muted" style="margin:0;font-size:13.5px">Sichert alle Daten als Datei <b>'homegym-backup…json'</b> im Ordner Downloads. Zum Wiederherstellen wählst du diese Datei aus, zum Beispiel nach einem Handywechsel. Genauso gehen die Dateien <b>'homegym-auto-…json'</b> aus dem Ordner für das automatische Backup. Auf einem neuen Handy wählst du diesen Ordner danach neu.</p>
   <button class="btn primary block" id="bkExport">Backup erstellen</button>
   <button class="btn block" id="bkImport">Backup wiederherstellen</button>
   <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
-  <p class="muted" style="font-size:12px;margin:0">Stand jetzt: ${S.history.length} Einheiten · ${S.body.length} Gewichtseinträge</p>`);
+  <p class="muted" style="font-size:12px;margin:0">Stand jetzt: ${S.history.length} Einheiten · ${S.body.length} Gewichtseinträge</p>${badRaw()?badCard(true):""}`);badBind();
   $("#bkExport").onclick=exportBackup;$("#bkImport").onclick=importBackup;bindBkFile()}
+/* 3.34: Kopie unlesbarer Daten anbieten (Rohtext als Datei, damit nichts verloren ist) */
+function badCard(del){return`<div class="card" id="badBox" role="alert" style="gap:8px"><div class="label">Daten waren nicht lesbar</div><span class="muted" style="font-size:13px">Die App konnte ${del?"einen gespeicherten Stand oder einzelne Einträge":"deine gespeicherten Daten"} nicht lesen. Eine Kopie ist noch da. Sichere sie als Datei und hol deine Daten dann aus dem letzten Backup zurück.</span>
+   <button type="button" class="btn block" id="badSave">Rohdaten sichern</button>${del?`<button type="button" class="btn small ghost" id="badDel">Kopie löschen</button>`:""}</div>`}
+function badBind(){const s=$("#badSave"),d=$("#badDel");if(s)s.onclick=()=>{const t=badRaw(),n="homegym-rohdaten-"+todayKey()+".txt";const A=window.Android;
+    if(A&&typeof A.saveFile==="function"){try{window.__badSave=true;A.saveFile(t,n,"text/plain");return}catch(e){window.__badSave=false;hgErr("Rohdaten sichern",e)}}
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Gespeichert: "+n)};
+  if(d)d.onclick=()=>confirmSheet("Kopie löschen?","Der unlesbare alte Stand wird entfernt. Deine jetzigen Daten bleiben.","Löschen",()=>{badDrop();toast("Kopie gelöscht")})}
 function bindBkFile(){$("#bkFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>30e6){toast("Die Datei ist zu groß");return}
     const rd=new FileReader();rd.onload=()=>importBackupText(String(rd.result||""));rd.onerror=()=>toast("Datei konnte nicht gelesen werden");rd.readAsText(f)}}
 /* ================= 3.2 · MEHR ÜBUNGEN OHNE GERÄTE (@ Joschy) =================
