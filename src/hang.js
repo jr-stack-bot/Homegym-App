@@ -237,7 +237,7 @@ function hgTick(){const r=HGR;const t=$("#hgT"),lbl=$("#hgLbl");if(!r||!t){clear
 function hgCd(s){if(jaiOn()&&JAI_IDS.has("cd_"+s)&&!nativeBg())jaiPlay(["cd_"+s]);else beep(660,.08)}
 function hgPauseEnd(){const r=HGR;clearInterval(holdT);if(!r)return;if(r.done>0)announce((r.rel?"Und loslassen. ":"")+"Hang-Pause erledigt",[...(r.rel?["hg_release"]:[]),"hg_pause_done"]);if(r.done>0){const H=hgS();const d=todayKey();const o=H.pauses.find(x=>x.d===d);if(o)o.n=Math.min(20,o.n+r.done);else H.pauses.push({d,n:r.done});H.pauses.sort((a,b)=>a.d<b.d?-1:1);save()}
   if(r.done>0){r.ph="done";hgRunRender()}else{HGR=null;closeSheet();toast("Hang-Pause abgebrochen")}}
-function hgRefresh(){if(S.session&&!$("#train").hidden){renderTrain();return}if(TAB==="home")renderHome();else if(TAB==="hist")renderHist()}
+function hgRefresh(){if(S.session&&!$("#train").hidden&&!miniOn()){renderTrain();return}if(TAB==="home")renderHome();else if(TAB==="hist")renderHist()}
 
 /* ---------- home card ---------- */
 function hgWeekPauses(){const ws=dkey(weekStart(new Date()).getTime());return hgS().pauses.filter(x=>x.d>=ws).reduce((a,x)=>a+x.n,0)}

@@ -68,7 +68,7 @@ async def main():
         print('1b',r['p'])
         chk(await pg.evaluate("T.same()"),'1b no data loss')
         chk(r['p']['block']==2 and r['p']['done']==['A','B'] and r['keep'] and r['unit'] is True,'1b running session intact, position from its own week')
-        chk('Training läuft'.upper() in r['txt'].upper() and 'Block 2 von 4 · Einheit 3 von 3' in r['txt'] and r['btn']=='Training fortsetzen','1b home shows running C')
+        chk('Training läuft'.upper() in r['txt'].upper() and 'Block 2 von 4 · Einheit 3 von 3' in r['txt'] and r['btn']=='Weiter trainieren','1b home shows running C')
         await pg.click('#startBtn');await pg.wait_for_timeout(250)
         r=await pg.evaluate("[S.session.ei,S.session.si,S.session.log[0].sets.every(s=>s.done),S.session.log[1].sets[0].done]");chk(r==[1,1,True,True],'1b resumed at the same set '+str(r))
         await pg.evaluate("T.finish()");await pg.click('#saveS');await pg.wait_for_timeout(300)

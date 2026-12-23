@@ -401,7 +401,7 @@ function coStore(now){now=now||Date.now();if(!coOn()||S.session)return null;cons
 /* 3.31 (@ Joschy): Der Rückblick wird nie beim Zeichnen der Startseite gerechnet, sondern danach in Häppchen (je Aufruf eine Woche, dazwischen kommen
    Tippen und Zeichnen dran) und nur, wenn seit dem letzten Mal etwas gespeichert wurde. Danach erscheint die Karte. */
 let CO_SV=0;const CO_JOB={k:"",t:0};
-function coJobKey(now){const ws=coOn()&&!S.session?coDue(now):null;return ws?[ws,dkey(now||Date.now()),CO_SV].join("|"):""}
+function coJobKey(now){const ws=coOn()&&!S.session&&!miniOn()?coDue(now):null;return ws?[ws,dkey(now||Date.now()),CO_SV].join("|"):""}
 function coLater(){if(CO_JOB.t)return;const k=coJobKey();if(!k||k===CO_JOB.k)return;
   const step=()=>{CO_JOB.t=0;try{if(document.hidden||$("#splash")){CO_JOB.t=setTimeout(step,500);return}const ws=coOn()&&!S.session?coDue():null;if(!ws)return;
       if(coWeek(ws,null,true)){CO_JOB.t=setTimeout(step,30);return}
@@ -427,7 +427,7 @@ function coSheet(ws){const last=coDue()||dkShift(coWs(Date.now()),-7);CO_VIEW=ws
    → ab automatisches Backup gestört → bk Backup fällig → plat Plateau-Vorschlag (nur Hauptübungen).
    wait = der Rückblick wird gerade gerechnet (kein Hinweis, damit keine Karte unter dem Finger wechselt).
    d2, dl, ab und bk zeichnen ihre eigenen Karten; coHome sagt nur, wer dran ist. */
-function coHome(now){if(S.session||!(S.profile&&S.profile.name))return null;if(d2Info().show)return{k:"d2"};if(!S.settings.deload&&S.settings.autoDeload===false&&prog().units-(prog().dlAt||0)>=21)return{k:"dl"};
+function coHome(now){if(S.session||miniOn()||!(S.profile&&S.profile.name))return null;if(d2Info().show)return{k:"d2"};if(!S.settings.deload&&S.settings.autoDeload===false&&prog().units-(prog().dlAt||0)>=21)return{k:"dl"};
   const on=coOn();if(on){const ws=coDue(now);const w=ws&&co().w[ws];if(w&&w.L&&!w.r)return{k:"week",ws,w:coDec(w)};if(ws&&!(w&&w.L)&&coJobKey(now)!==CO_JOB.k)return{k:"wait"};const r=coResult();if(r)return{k:"res",r}}
   if(AB.st&&AB.st.set&&AB.st.err)return{k:"ab"};if(bkDue())return{k:"bk"};
   if(on&&gapDays()<14&&!doneUnits().length)for(const g in CO_G){const p=coPropose(g,now);if(p)return{k:"plat",p}}return null}

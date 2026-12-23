@@ -38,7 +38,7 @@ function abBind(){const b=(id,f)=>{const e=$(id);if(e)e.onclick=f};b("#abPick",(
   b("#abOff",()=>confirmSheet("Automatisches Backup aus?","Die vorhandenen Dateien im Ordner bleiben.","Ausschalten",()=>{lkCall("bkForget");abRead();abDraw()}))}
 function abDraw(){if(lkCard("abBox",abRow))abBind();const t=$("#bkLastTag");if(t&&bkT(S.bkLast))t.textContent="zuletzt "+fDs(bkT(S.bkLast));if(TAB==="home"&&!S.session&&($("#bkHint")||$("#abHint")||(AB.st&&AB.st.err)))lkHome()}
 /* Startseite nur neu zeichnen, wenn gerade nichts eingegeben wird */
-function lkHome(){if(TAB==="home"&&$("#sheetBg").hidden&&$("#train").hidden&&$("#fight").hidden&&!(DLY_FORM&&document.contains(DLY_FORM.root)))renderHome()}
+function lkHome(){if(TAB==="home"&&$("#sheetBg").hidden&&(miniOn()||$("#train").hidden&&$("#fight").hidden)&&!(DLY_FORM&&document.contains(DLY_FORM.root)))renderHome()}
 LK_ON.bk=()=>{const s=abRead();if(AB.say){AB.say=false;toast(s&&s.err?"Backup hat nicht geklappt":"Backup gesichert ✓")}abDraw()};
 LK_ON.bkFolder=()=>{const s=abRead();if(s&&s.set&&!s.err){AB.say=true;if(!abSave("hand")){AB.say=false;toast("Ordner gemerkt ✓")}}abDraw()};
 {const _h=bkHomeHtml;bkHomeHtml=function(){const s=AB.st;if(!(s&&s.set&&s.err)||S.session)return _h();

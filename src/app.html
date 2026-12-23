@@ -2267,7 +2267,7 @@ function attachAnim(canvas,key,opts={}){const def=AN[key];if(!def)return;canvas.
    Mindestabstand 10,5 ms: 60- und 90-Hz-Displays zeichnen jedes Bild, 120 Hz jedes zweite (gleichmäßig 60/s). Das Tempo hängt nur an der Zeit. */
 const ANIM_MS=10.5,ANIM_GAP=400,ANIM_LAYERS=["splash","sheetBg","onb","fight","yoga","rest","train"];let animT=-1e9;
 const ANIM_IO=typeof IntersectionObserver==="function"?new IntersectionObserver(es=>{for(const e of es){const c=e.target;c._in=e.isIntersecting;if(!c.isConnected){RUN.delete(c);ANIM_IO.unobserve(c)}}animKick()},{rootMargin:"240px 0px"}):null;
-function animTop(){for(const id of ANIM_LAYERS){const e=document.getElementById(id);if(e&&!e.hidden)return e}return null}/* oberste Ebene, die alles darunter verdeckt */
+function animTop(){const m=miniOn();for(const id of ANIM_LAYERS){if(m&&MI_L.includes(id))continue;const e=document.getElementById(id);if(e&&!e.hidden)return e}return null}/* oberste Ebene, die alles darunter verdeckt */
 function animKick(){if(rafOn||!RUN.size||document.hidden)return;rafOn=true;requestAnimationFrame(loop)}
 function loop(now){if(document.hidden||document.body.classList.contains("pip")){rafOn=false;return}
   if(now-animT<ANIM_MS&&now>=animT){requestAnimationFrame(loop);return}animT=now;
@@ -2362,7 +2362,7 @@ function renderHome(){const p=prog();const ss=S.session;const cw=ss?(ss.week||1)
       ${man?`<div class="lwline" id="dlBanner"><b>Entlastung aktiv</b> · ${p.dlLeft>0?`noch ${p.dlLeft}× mit 60 %`:"ca. 60 % Gewicht"}</div>`:lw?`<div class="lwline" id="lwBanner"><b>Leichte Woche (60 %)</b></div>`:""}</div><div class="plan-letter">${nextKey}</div></div>
     ${ampBox(ss)}
     ${ss?`<div class="nowline" id="nowLine">${nowLine(ss)}</div>`:""}
-    <button class="btn${!ss&&doneN?"":" primary"} block" id="startBtn">${ss?"Training fortsetzen":doneN?`Heute noch ${nextKey} starten`:"Training starten"}</button>
+    <button class="btn${!ss&&doneN?"":" primary"} block" id="startBtn">${ss?"Weiter trainieren":doneN?`Heute noch ${nextKey} starten`:"Training starten"}</button>
     ${gap>=14?`<div class="hint" id="gapHint"><b>Lange Pause (${gap} Tage):</b> Beim Start schlägt dir die App einen leichten Wiedereinstieg vor.</div>`:""}
     ${ss?"":`<div class="seg"><button data-quick="0" aria-pressed="${!quick}">Komplett · ${estDisp(nextKey,false,cw).m} Min.</button><button data-quick="1" aria-pressed="${quick}">Kurz · ${estDisp(nextKey,true,cw).m} Min.</button></div>`}
     ${!ss&&quick?`<div class="muted" style="font-size:12.5px">Kurz-Training zählt nicht als Plan-Einheit: Danach bleibt ${nextKey} die nächste komplette Einheit.</div>`:""}
@@ -2475,7 +2475,7 @@ function nativeBg(){const A=nat();try{return !!(A&&A.isVisible&&!A.isVisible())}
    nur im laufenden Training auf dem Satz-Bildschirm – keine Pause, kein Blatt/Menü offen, Einstellung an. Sonst regeln beide Tasten wie immer die Lautstärke.
    Belegung: Lauter = „Satz erledigt“, beim letzten Satz (drei Bewertungsknöpfe) = „Passend“. Leiser = immer Lautstärke leiser.
    hgVolKey gibt true zurück, wenn der Tastendruck verbraucht wurde; sonst stellt die Android-Seite die Lautstärke wie gewohnt lauter. */
-function volArmed(){const ss=S.session;return S.settings.volKey!==false&&!!ss&&ss.phase==="work"&&!$("#train").hidden&&$("#rest").hidden&&$("#sheetBg").hidden&&!document.hidden&&!!$("#doneSet")}
+function volArmed(){const ss=S.session;return S.settings.volKey!==false&&!miniOn()&&!!ss&&ss.phase==="work"&&!$("#train").hidden&&$("#rest").hidden&&$("#sheetBg").hidden&&!document.hidden&&!!$("#doneSet")}
 let VOLK=null;
 function volSync(){let A=null;try{A=window.Android&&typeof window.Android.setVolKey==="function"?window.Android:null}catch(e){}if(!A)return;const v=volArmed();if(v===VOLK)return;VOLK=v;try{A.setVolKey(v)}catch(e){}}
 window.hgVolKey=function(dir){if(dir!=="up"||!volArmed()){volSync();return false}if(wuLocked())return true;/* verbraucht, ohne Wirkung */const eff=$('[data-effdone="ok"]');const wn=$("#wuNext");const b=wn||eff||$("#doneSet");if(!b)return false;
@@ -2506,28 +2506,28 @@ function pipRender(){const v=$("#pipView");if(!v)return;const ss=S.session;if(!s
 window.appPip=function(on){document.body.classList.toggle("pip",!!on);clearInterval(pipT);if(on){pipRender();pipT=setInterval(pipRender,250)}};
 window.appResume=function(){const A=nat();const ss=S.session;
   if(A&&ss&&ss.restEnd&&!$("#rest").hidden){try{const re=+A.restEnd();if(re>ss.restEnd+500){ss.restTotal+=Math.round((re-ss.restEnd)/1000);ss.restEnd=re;save()}}catch(e){hgErr("Pausenende übernehmen",e)}}
-  nativeState(true);if(TAB==="home"&&$("#sheetBg").hidden&&$("#train").hidden&&!(DLY_OPEN&&DLY_DRAFT&&DLY_DRAFT.dk===todayKey()))renderHome();if(remNat()){const a=JSON.stringify(REM.st);remSync();if(TAB==="set"&&JSON.stringify(REM.st)!==a)renderSet()}};/* 3.24: neuer Tag → Morgen-Check; Erlaubnis-Status nach Rückkehr aus den Systemeinstellungen */
+  nativeState(true);if(TAB==="home"&&$("#sheetBg").hidden&&($("#train").hidden||miniOn())&&!(DLY_OPEN&&DLY_DRAFT&&DLY_DRAFT.dk===todayKey()))renderHome();if(remNat()){const a=JSON.stringify(REM.st);remSync();if(TAB==="set"&&JSON.stringify(REM.st)!==a)renderSet()}};/* 3.24: neuer Tag → Morgen-Check; Erlaubnis-Status nach Rückkehr aus den Systemeinstellungen */
 
 
 /* warm-up */
-function warmView(){const ss=S.session;const w=ss.warm[ss.wi];const remain=ss.warmEnd?Math.max(0,(ss.warmEnd-Date.now())/1000):w.sec;
+function warmView(){const ss=S.session;const w=ss.warm[ss.wi];const remain=ss.warmEnd?Math.max(0,(ss.warmEnd-Date.now())/1000):ss._pausedLeft||w.sec;/* 3.31: angehalten zeigt die Restzeit */
   return`<div class="stage"><canvas id="cv"></canvas><span class="phase" id="ph"></span><span class="tempo">${ss.wi+1} / ${ss.warm.length}</span><span class="readout">AUFWÄRM-PROTOKOLL</span></div>
   <div><div class="label">Aufwärmen</div><h1 class="exname">${esc(w.n)}</h1>${w.s||w.dos?`<div class="tagline" style="margin-top:6px">${w.s?`<span class="tag wtag">Dehnen</span>`:""}${w.dos?`<span class="tag">${esc(w.dos)}</span>`:""}</div>`:""}<p class="muted" style="margin:6px 0 0">${esc(w.t)}</p>${w.b?`<p class="muted" style="margin:4px 0 0;font-size:13.5px"><b>Atmung:</b> ${esc(w.b)}</p>`:""}${w.x?`<p class="muted" style="margin:4px 0 0;font-size:13.5px"><b>Achtung:</b> ${esc(w.x)}</p>`:""}</div>
   ${w.sec?`<div class="card" style="align-items:center"><div class="num" id="wTime" style="font-size:64px;line-height:1">${mmss(remain)}</div>
-    <button class="btn ${ss.warmEnd?"ghost":"primary"} block" id="wStart">${ss.warmEnd?"Timer läuft · Pause":"Timer starten"}</button></div>`
+    <button class="btn ${ss.warmEnd?"ghost":"primary"} block" id="wStart">${ss.warmEnd?"Timer läuft · Pause":ss._pausedLeft?"Timer fortsetzen":"Timer starten"}</button></div>`
    :`<div class="card" style="align-items:center"><div class="num" style="font-size:56px;line-height:1">${esc(w.reps)}</div><div class="muted">Wiederholungen, in deinem Tempo</div></div>`}
   <div class="row" style="margin-top:auto"><button class="btn ghost" id="wSkipAll">Aufwärmen überspringen</button><button class="btn primary" style="flex:1" id="wNext">${ss.wi<ss.warm.length-1?"Weiter":"Los geht's"}</button></div>`}
-let warmT=null;
+let warmT=null,warmL=null;
 function bindWarm(){const ss=S.session;const w=ss.warm[ss.wi];attachAnim($("#cv"),w.anim,{phaseEl:$("#ph")});
   if(ss.annW!==ss.wi){ss.annW=ss.wi;const intro=!ss.annIntro;ss.annIntro=1;save();
     const pre=intro?[jaiGreet(),"plan_"+(ss.plan||"a").toLowerCase(),...(ss.week?["week_"+ss.week]:[]),...(dlOn(ss.week)?["deload"]:[]),...(ss.quick?["quick"]:[]),...rgJai(),"warm_start"]:[];/* 3.22: Riege – Name des aktiven Charakters (nur mit Charakter/Zufällig) */
     const last=ss.warm.length>1&&ss.wi===ss.warm.length-1?["warm_last"]:[];/* 3.17: „Letzte Aufwärmübung“ */
     setTimeout(()=>announce((last.length?"Letzte Aufwärmübung. ":"")+w.n+(w.reps?", "+w.reps.replace("×"," mal"):""),[...pre,...last,...jaiWarmSeq(w)],{pling:intro,protect:intro}),300)}
   /* 3.17: beim Wechsel ins Training „Aufwärmen beendet“ bzw. „Aufwärmen übersprungen“, vor der ersten Übung in derselben Ansage (nichts schneidet sich ab) */
-  const next=()=>{clearInterval(warmT);ss.warmEnd=null;if(ss.wi<ss.warm.length-1){ss.wi++}else{ss.phase="work";ss.wDone="warm_done"}save();renderTrain()};
-  $("#wNext").onclick=next;$("#wSkipAll").onclick=()=>{clearInterval(warmT);ss.warmEnd=null;ss.phase="work";ss.wDone="skip_warm";save();renderTrain()};
+  const next=()=>{clearInterval(warmT);ss.warmEnd=null;ss._pausedLeft=null;if(ss.wi<ss.warm.length-1){ss.wi++}else{ss.phase="work";ss.wDone="warm_done"}save();renderTrain()};
+  $("#wNext").onclick=next;$("#wSkipAll").onclick=()=>{clearInterval(warmT);ss.warmEnd=null;ss._pausedLeft=null;ss.phase="work";ss.wDone="skip_warm";save();renderTrain()};
   const b=$("#wStart");if(b){b.onclick=()=>{audio();if(ss.warmEnd){ss._pausedLeft=(ss.warmEnd-Date.now())/1000;ss.warmEnd=null;clearInterval(warmT);save();renderTrain()}else{const left=ss._pausedLeft||w.sec;ss._pausedLeft=null;ss.warmEnd=Date.now()+left*1000;save();renderTrain()}}}
-  clearInterval(warmT);if(ss.warmEnd){warmT=setInterval(()=>{const left=(ss.warmEnd-Date.now())/1000;const t=$("#wTime");if(t)t.textContent=mmss(left);if(left<=3.05&&left>0&&Math.ceil(left)!==warmT._l){warmT._l=Math.ceil(left);beep(660,.1)}warmNext(ss,left);if(left<=0){clearInterval(warmT);beep(990,.35);vib(500);ss._pausedLeft=null;next()}},250)}}
+  clearInterval(warmT);if(ss.warmEnd){warmT=setInterval(()=>{const left=(ss.warmEnd-Date.now())/1000;const t=$("#wTime");if(t)t.textContent=mmss(left);if(left<=3.05&&left>0&&Math.ceil(left)!==warmL){warmL=Math.ceil(left);beep(660,.1)}warmNext(ss,left);if(left<=0){clearInterval(warmT);beep(990,.35);vib(500);ss._pausedLeft=null;next()}},250)}}
 /* 3.14 (@ Joschy): 10 s vor Ende einer Aufwärmübung einmal „Als Nächstes“ + Name der nächsten (nur mit Clip, sonst still wie bisher) */
 function warmNext(ss,left){if(left>10||left<=1||ss.annNx===ss.wi||ss.wi>=ss.warm.length-1)return;ss.annNx=ss.wi;const nw=ss.warm[ss.wi+1];const id=jaiWarmId(nw);if(id&&/^(warm|fight)_/.test(id))announce("Als Nächstes: "+nw.n,["u_als_naechstes",id])}/* 3.17: auch Fighter-Mobility (fight_*) */
 function openWarmInfo(){openSheet(`<h2 style="font-size:26px">Warum aufwärmen?</h2><p class="muted" style="margin:0">Ab 40 lohnt es sich besonders: Gelenke werden geschmiert, Muskeln durchblutet, die Verletzungsgefahr sinkt. Dazu kommen vor der ersten schweren Übung noch Aufwärmsätze, die dir die App anzeigt.</p><button class="btn block" data-close>Verstanden</button>`)}
@@ -3035,11 +3035,17 @@ function adaptSession(){const ss=S.session;if(!ss||!Array.isArray(ss.items)||!Ar
     if(i===ss.ei){ss.si=0;ss.annEi=null}if(i===0)wuSync(ss);ch=true}
   return ch}
 function nextExercise(){const ss=S.session;if(ss.ei>=ss.items.length-1){ss.phase="done"}else{ss.ei++;ss.si=0}save();renderTrain()}
-function startHold(sec,keep){audio();announce("Halten",["hold"],{urgent:true});
-  openSheet(`<div class="label">Halten${keep?" · eine Wiederholung":""}</div><div class="num" id="hT" style="font-size:96px;text-align:center;line-height:1">${sec}</div><button class="btn block" id="hStop">Stopp</button>`);
-  const t0=Date.now();let lastS=sec;clearInterval(holdT);holdT=setInterval(()=>{const left=sec-(Date.now()-t0)/1000;const el=$("#hT");if(!el){clearInterval(holdT);return}el.textContent=Math.max(0,Math.ceil(left));
-    if(Math.ceil(left)!==lastS){lastS=Math.ceil(left);if(lastS<=3&&lastS>0){if(jaiOn())jaiPlay(["cd_"+lastS]);else beep(660,.1)}if(lastS===10&&sec>15)announce("Noch zehn Sekunden",["ten_left"],{urgent:true})}if(left<=0){clearInterval(holdT);beep(990,.4);vib(400);announce("Geschafft",["done_hold"]);const s=S.session.log[S.session.ei].sets[S.session.si];if(s&&!keep){s.r=sec;save()}closeSheet();renderTrain()}},200);
-  $("#hStop").onclick=()=>{clearInterval(holdT);const done=Math.round((Date.now()-t0)/1000);const s=S.session.log[S.session.ei].sets[S.session.si];if(s&&!keep){s.r=done;save()}closeSheet();renderTrain()}}
+/* 3.31: Halten lässt sich anhalten (Minimieren) und danach fortsetzen. HOLD = {sec, keep, left, end|null} */
+let HOLD=null;
+function startHold(sec,keep){audio();announce("Halten",["hold"],{urgent:true});HOLD={sec,keep,left:sec,end:Date.now()+sec*1000};holdView()}
+const holdLeft=()=>HOLD.end?(HOLD.end-Date.now())/1000:HOLD.left;
+function holdPause(){const h=HOLD;h.left=Math.max(0,holdLeft());h.end=null;closeSheet();HOLD=h}
+function holdView(){const h=HOLD,run=!!h.end;openSheet(`<div class="row between"><div class="label">Halten${h.keep?" · eine Wiederholung":""}${run?"":" · angehalten"}</div><button class="iconbtn miniBtn" id="hMini" aria-label="Training minimieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div><div class="num" id="hT" style="font-size:96px;text-align:center;line-height:1">${Math.max(0,Math.ceil(holdLeft()))}</div>${run?"":`<button class="btn primary block" id="hGo">Weiter halten</button>`}<button class="btn block" id="hStop">Stopp</button>`);
+  const fin=r=>{const s=S.session.log[S.session.ei].sets[S.session.si];if(s&&!h.keep){s.r=r;save()}closeSheet();renderTrain()};
+  let lastS=Math.ceil(holdLeft());clearInterval(holdT);if(run)holdT=setInterval(()=>{const el=$("#hT");if(!el||HOLD!==h){clearInterval(holdT);return}const left=holdLeft();el.textContent=Math.max(0,Math.ceil(left));
+    if(Math.ceil(left)!==lastS){lastS=Math.ceil(left);if(lastS<=3&&lastS>0){if(jaiOn())jaiPlay(["cd_"+lastS]);else beep(660,.1)}if(lastS===10&&h.sec>15)announce("Noch zehn Sekunden",["ten_left"],{urgent:true})}if(left<=0){clearInterval(holdT);beep(990,.4);vib(400);announce("Geschafft",["done_hold"]);fin(h.sec)}},200);
+  $("#hMini").onclick=()=>miniGo();const g=$("#hGo");if(g)g.onclick=()=>{audio();h.end=Date.now()+h.left*1000;announce("Weiter",["resume"]);holdView()};
+  $("#hStop").onclick=()=>{clearInterval(holdT);fin(Math.round(h.sec-Math.max(0,holdLeft())))}}
 
 /* ---- 3.0 · warm-up set card (inside the first exercise; the work set button stays "Satz erledigt") ---- */
 function wuCard(ss){const rows=wuRows(ss);const e=EX[ss.wu.ex];const left=ss.wuEnd?Math.max(0,(ss.wuEnd-Date.now())/1000):0;const all=rows.every(r=>r.done);
@@ -3137,11 +3143,12 @@ function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{
   if(rec.log.length)window.__hgShine=Date.now();/* 3.7: Gold-Glanz im Kopf */
   S.pick=null;S.session=null;save();closeTrain();toast(rec.log.length?msg?"Gespeichert · "+msg:"Training gespeichert":"Nichts zu speichern")};
   $("#backS").onclick=()=>{const ss=S.session;ss.phase="work";ss.ei=ss.items.length-1;const lg=ss.log[ss.ei];const i=lg.sets.findIndex(s=>!s.done);ss.si=i<0?lg.sets.length-1:i;if(i<0)lg.sets[ss.si].done=false;save();renderTrain()}}
-function askPause(){confirmSheet("Training unterbrechen?","Dein Fortschritt bleibt erhalten. Du kannst später auf „Training fortsetzen“ tippen.","Unterbrechen",()=>{closeTrain()},`<button class="btn ghost block" id="discard">Training verwerfen</button>`,()=>{$("#discard").onclick=()=>{closeSheet();confirmSheet("Wirklich verwerfen?","Alle Sätze dieser Einheit gehen verloren.","Verwerfen",()=>{S.session=null;save();closeTrain()})}})}
+function askPause(){confirmSheet("Training unterbrechen?","Dein Fortschritt bleibt erhalten. Du kannst später auf „Weiter trainieren“ tippen. Nur kurz ins Menü? Dann nimm den Pfeil nach unten.","Unterbrechen",()=>{closeTrain()},`<button class="btn ghost block" id="discard">Training verwerfen</button>`,()=>{$("#discard").onclick=()=>{closeSheet();confirmSheet("Wirklich verwerfen?","Alle Sätze dieser Einheit gehen verloren.","Verwerfen",()=>{S.session=null;save();closeTrain()})}})}
 
 /* ================= SHEETS ================= */
 function openSheet(html){$("#sheet").innerHTML=html;$("#sheetBg").hidden=false;for(const b of document.querySelectorAll("[data-close]"))b.onclick=closeSheet;volSync()}
-function closeSheet(){$("#sheetBg").hidden=true;$("#sheet").innerHTML="";clearInterval(holdT);volSync()}
+function closeSheet(){$("#sheetBg").hidden=true;$("#sheet").innerHTML="";clearInterval(holdT);if(!miniOn())HOLD=null;volSync()}
+function miniOn(){return document.body.classList.contains("mini")}/* 3.31: Training minimiert (src/mini.js) */
 $("#sheetBg").addEventListener("click",e=>{if(e.target.id==="sheetBg")closeSheet()});
 function confirmSheet(title,text,ok,fn,extra="",after){openSheet(`<h2 style="font-size:26px">${esc(title)}</h2><p class="muted" style="margin:0">${esc(text)}</p><button class="btn primary block" id="cOk">${esc(ok)}</button>${extra}<button class="btn block" data-close>Abbrechen</button>`);$("#cOk").onclick=()=>{closeSheet();fn()};if(after)after()}
 function openExSheet(key){const e=EX[key];const usedIn=usedInCodes(key);
@@ -3559,7 +3566,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   <p class="muted" style="font-size:12px;text-align:center;margin:0" id="verLine">Homegym · Version ${APP_VER} · @ Joschy${hgErr.l.length?` · <button class="btn small ghost" id="errBtn">${hgErr.l.length} interne${hgErr.l.length>1?" Fehler":"r Fehler"}</button>`:""}</p>`;
   {const b=$("#errBtn");if(b)b.onclick=()=>openSheet(`<h2 style="font-size:24px">Interne Fehler</h2><p class="muted" style="margin:0;font-size:13.5px">Seit dem Start der App aufgezeichnet, nur auf diesem Gerät.</p><ul class="cues bad">${hgErr.l.map(x=>`<li>${new Date(x.t).toLocaleTimeString("de-DE")} · ${esc(x.w)}: ${esc(x.e)}</li>`).join("")}</ul><button class="btn block" data-close>Schließen</button>`)}
   const wDraft=weightsDraft();bindGear("s",gearDraft,()=>{if(gearDraft._picked==="joschy"&&!(wDraft.db||[]).length)wDraft.db=JOSCHY_DB.slice();renderWEd(gearDraft,wDraft)});
-  $("#gearSave").onclick=()=>{S.profile={...(S.profile||{}),gear:[...gearDraft],gearV:2,preset:gearDraft._picked||presetOf(gearDraft),weights:normWeights(wDraft),kbMix:wDraft._kbMix!==false,db37:1,db318:1};const ch=adaptSession();save();toast(ch?"Plan an neue Geräte angepasst":"Geräte gespeichert");renderSet()};
+  $("#gearSave").onclick=()=>{S.profile={...(S.profile||{}),gear:[...gearDraft],gearV:2,preset:gearDraft._picked||presetOf(gearDraft),weights:normWeights(wDraft),kbMix:wDraft._kbMix!==false,db37:1,db318:1};const ch=adaptSession();save();toast(ch?"Plan an neue Geräte angepasst":miniOn()?"Gespeichert, gilt ab dem nächsten Training":"Geräte gespeichert");renderSet()};
   $("#bkBtn").onclick=openBackup;bindExtras();dlySetBind();bindSetSecs();
   for(const b of document.querySelectorAll("[data-th]"))b.onclick=()=>{st.theme=b.dataset.th;save();applyTheme(st.theme);for(const t of document.querySelectorAll("[data-th]"))t.setAttribute("aria-checked",t.dataset.th===st.theme)};
   for(const b of document.querySelectorAll("[data-goal]"))b.onclick=()=>{st.goal=+b.dataset.goal;save();renderSet()};
@@ -4203,7 +4210,7 @@ function fxHoles(now,h){if(!FX.hd&&now-FX.ht<400)return FX.holes;FX.hd=false;FX.
 addEventListener("scroll",()=>{FX.hd=true},{passive:true});addEventListener("resize",()=>{FX.hd=true});
 const FXN={ironman:16,toxic:12,cyber:5,sunset:16,ice:14};
 function fxBlocked(){if(document.hidden||FX_REDUCE.matches||document.body.classList.contains("pip"))return true;
-  for(const id of["train","rest","yoga","fight","splash"]){const e=document.getElementById(id);if(e&&!e.hidden)return true}return false}
+  for(const id of miniOn()?["splash"]:["train","rest","yoga","fight","splash"]){const e=document.getElementById(id);if(e&&!e.hidden)return true}return false}
 function fxSet(k){FX.k=FXN[k]?k:"";FX.p=[];if(!FX.k){fxStop();if(FX.c)FX.c.hidden=true;return}
   if(!FX.c){FX.c=document.createElement("canvas");FX.c.id="fxl";FX.c.setAttribute("aria-hidden","true");document.body.insertBefore(FX.c,document.body.firstChild);FX.x=FX.c.getContext("2d")}
   FX.c.hidden=false;fxKick()}
@@ -4593,6 +4600,7 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
 /*PLUS*/
 /*LINK*/
 /*COACH*/
+/*MINI*/
 /* ================= BOOT ================= */
 motion319();bench330();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
@@ -4614,6 +4622,7 @@ applyTheme(curTheme());
 go("home");
 if(!(S.profile&&S.profile.name))openOnboarding();
 if(S.session&&S.session.restEnd&&S.session.restEnd>Date.now()){openTrain();$("#rest").hidden=false;renderRest()}
+miniBoot();/* 3.31: war das Training minimiert, ist der Balken wieder da */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TAB==="hist")drawChart();if(!document.hidden&&window.appResume)window.appResume();volSync()});
 nativeState(true);
 splashRun();

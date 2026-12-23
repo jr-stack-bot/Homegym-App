@@ -546,7 +546,7 @@ function ftEnd(){const T=ftS();const r=T.run;if(!r||r.fired)return;r.fired=true;
   toast("Timer abgelaufen");ftRender();setTimeout(()=>{const T2=ftS();if(T2.run&&T2.run.fired&&Date.now()-FT.blink>=7900){T2.run=null;save();ftRender();nativeState(true)}},8000)}
 /* sichtbar: in jeder aktiven Trainings-Ansicht; läuft ein Timer, auch sonst (damit er nie verloren geht) */
 function ftCtx(){const vis=id=>{const e=$(id);return!!e&&!e.hidden};if(vis("#onb")||!$("#ftimer"))return null;
-  if(vis("#train")||vis("#rest")||vis("#yoga")||vis("#fight"))return"ov";if(vis("#sheetBg")&&document.querySelector("#sheet .stage"))return"sheet";
+  if(!miniOn()&&(vis("#train")||vis("#rest")||vis("#yoga")||vis("#fight")))return"ov";if(vis("#sheetBg")&&document.querySelector("#sheet .stage"))return"sheet";
   return null}/* Startbildschirm & Co.: Timer läuft unsichtbar weiter, Ende mit Ton, Vibration und Hinweis */
 /* 3.30 (@ Joschy): Takt nur, solange der freie Timer läuft; Ansichtswechsel meldet der Beobachter unten (sofort statt alle 250 ms abfragen) */
 function ftSync(){const r=ftS().run;const on=!!r&&!r.paused&&!r.fired;if(on&&!FT.iv)FT.iv=setInterval(ftTick,250);else if(!on&&FT.iv){clearInterval(FT.iv);FT.iv=null}}
