@@ -232,7 +232,7 @@ Diese Regeln hat Joschy festgelegt. Nur auf seinen ausdrücklichen Wunsch änder
 - **Zeitgrenze** inklusive Aufwärmen, Komplett-Version: A und C höchstens **59 min**, B höchstens **62 min** (`fhLimit`, `FH_DAYLIM`). Ist es länger, kürzt `fitHour` Sätze von Nebenübungen. Am B-Tag bleiben 4 Sätze Curls und 2 Sätze Hip Thrust geschützt (`FH_KEEP`), zuerst gibt das Rudern nach.
 - **Bis zum Muskelversagen** ist die Regel. Ausnahme **Technikbruch**: Kreuzheben und schwere Kniebeuge ohne Sicherung enden, wenn die Technik nachlässt (`TECH_BREAK`), mit Hinweis im Training.
 - **Block 4** = Block 3 mit rund 60 % Gewicht (leichte Woche). Leichte Einheiten zählen bei der Steigerung nicht als Rückschritt.
-- **Steigerung** (`suggest`): Maßstab sind die Sätze, die letztes Mal geplant waren (`setsNeed`; bei der Zeitwahl die gekürzten). erst Wiederholungen, dann Gewicht, gerundet auf Scheiben und Hanteln, die im Profil stehen. „Hart“ blockiert sie nicht, wenn alle Sätze oben im Ziel sind. Verglichen wird mit den Sätzen, die letztes Mal geplant waren, höchstens mit denen von heute (`setsNeed`). Ausgelassene Sätze gelten als nicht geschafft.
+- **Steigerung** (`suggest`): Maßstab sind die Sätze, die letztes Mal geplant waren (`setsNeed`; bei der Zeitwahl die gekürzten). Erst Wiederholungen, dann Gewicht, gerundet auf Scheiben und Hanteln, die im Profil stehen. „Hart“ blockiert sie nicht, wenn alle Sätze oben im Ziel sind. Stehen heute weniger Sätze an, ändert das nichts am Maßstab. Ausgelassene Sätze gelten als nicht geschafft.
 - **Ampel, Coach und leichte Woche schlagen nur vor.** Ohne Joschys Tipp ändert sich nichts. Auf der Startseite steht höchstens ein Vorschlag.
 - Yoga und Kampf-Einheit sind Zusatz und ändern den Kraftplan nicht.
 
