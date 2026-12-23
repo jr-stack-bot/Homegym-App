@@ -3076,7 +3076,7 @@ function holdView(){const h=HOLD,run=!!h.end;openSheet(`<div class="row between"
   let lastS=Math.ceil(holdLeft());clearInterval(holdT);if(run)holdT=setInterval(()=>{const el=$("#hT");if(!el||HOLD!==h){clearInterval(holdT);return}const left=holdLeft();el.textContent=Math.max(0,Math.ceil(left));
     if(Math.ceil(left)!==lastS){lastS=Math.ceil(left);if(lastS<=3&&lastS>0){if(jaiOn())jaiPlay(["cd_"+lastS]);else beep(660,.1)}if(lastS===10&&h.sec>15)announce("Noch zehn Sekunden",["ten_left"],{urgent:true})}if(left<=0){clearInterval(holdT);beep(990,.4);vib(400);announce("Geschafft",["done_hold"]);fin(h.sec)}},200);
   $("#hMini").onclick=()=>miniGo();const g=$("#hGo");if(g)g.onclick=()=>{audio();h.end=Date.now()+h.left*1000;announce("Weiter",["resume"]);holdView()};
-  $("#hStop").onclick=()=>{clearInterval(holdT);fin(Math.round(h.sec-Math.max(0,holdLeft())))}}
+  $("#hStop").onclick=()=>{if(HOLD!==h)return;/* 3.34: Doppeltipp */clearInterval(holdT);fin(Math.round(h.sec-Math.max(0,holdLeft())))}}
 
 /* ---- 3.0 · warm-up set card (inside the first exercise; the work set button stays "Satz erledigt") ---- */
 function wuCard(ss){const rows=wuRows(ss);const e=EX[ss.wu.ex];const left=ss.wuEnd?Math.max(0,(ss.wuEnd-Date.now())/1000):0;const all=rows.every(r=>r.done);
