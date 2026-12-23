@@ -75,7 +75,7 @@ async def main():
         chk(r[0]=='deload' and r[1]<15,f'Entlastung von Hand bleibt für alle Übungen leicht (auch Block-4-Übungen ~60 %) {r}')
 
         # ---------- A3: Anstrengung bei Training bis zum Versagen ----------
-        r=await pg.evaluate("""()=>{const mk=(ex,eff,reps,w,lite)=>({date:new Date().toISOString(),plan:'A',week:1,log:[{ex,eff,sets:reps.map(x=>({w,r:x,done:true}))}]});const H=S.history;const save0=H.slice();
+        r=await pg.evaluate("""()=>{const mk=(ex,eff,reps,w,lite)=>({date:new Date().toISOString(),plan:'A',week:1,log:[{ex,eff,n:3/* 3.33: 3 Sätze waren geplant */,sets:reps.map(x=>({w,r:x,done:true}))}]});const H=S.history;const save0=H.slice();
           const run=(arr,it)=>{S.history=arr;const r=suggestRaw(it);return r.mode};
           const it={ex:'bench',sets:3,lo:6,hi:8};const band={ex:'pushdown',sets:3,lo:10,hi:15};
           const o={hardTop:run([mk('bench','hard',[8,8,8],60)],it),hardMiss:run([mk('bench','hard',[8,6,5],60)],it),hard2:run([mk('bench','hard',[7,5,5],60),mk('bench','hard',[7,6,5],60)],it),
