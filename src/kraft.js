@@ -750,7 +750,7 @@ Object.assign(AN,{
   inclinecurl:{anchor:"hip",A:{torso:135,thigh:-5,shin:-95,upper:-96,fore:-94},B:{torso:135,thigh:-5,shin:-95,upper:-96,fore:62},K:[{t:.6,fore:10}],eq:[{t:"bench"},DB()],tempo:[1.2,.4,2,.4],ph:["Beugen","Ablassen"]},
   spidercurl:kxA("chestrow",{A:{hand:undefined,upper:-90,fore:-90},B:{hand:undefined,upper:-90,fore:70},K:[{t:.6,fore:12}],eq:[{t:"benchF"},DB()],tempo:[1.2,.4,2,.4],ph:["Beugen","Ablassen"]}),
   revcurl:kxA("bbcurl",{tempo:[1.2,.5,2.2,.4]}),
-  dragcurl:{anchor:"foot",A:{...STAND,hand:[6,-60],bend:1},B:{...STAND,hand:[9,-16],bend:1},K:[{t:.5,hand:[9,-38]}],eq:[{t:"plate",at:"hand",c:"--p10",r:16}],floor:0,tempo:[1.2,.4,1.8,.4],ph:["Hochziehen","Ablassen"]},
+  dragcurl:{anchor:"foot",A:{...STAND,hand:[6,-60],bend:-1},B:{...STAND,hand:[9,-16],bend:-1},K:[{t:.5,hand:[9,-38]}],eq:[{t:"plate",at:"hand",c:"--p10",r:16}],floor:0,tempo:[1.2,.4,1.8,.4],ph:["Hochziehen","Ablassen"]},
   /* ---- Rücken ---- */
   pendlay:{anchor:"foot",A:{shin:-100,thigh:-42,torso:9,hand:[0,-60],bend:-1},B:{shin:-100,thigh:-42,torso:9,hand:[-18,-24],bend:-1},eq:[{t:"plate",at:"hand",c:"--p20",r:21}],floor:0,tempo:[.7,.3,1.4,.6],ph:["Ziehen","Ablegen"]},
   dbbentrow:kxA("row",{A:{shin:-100,thigh:-50,torso:38,hand:[-4,-58]},B:{shin:-100,thigh:-50,torso:38,hand:[-26,-28]},eq:[DB()]}),
@@ -759,7 +759,7 @@ Object.assign(AN,{
   straightarm:{anchor:"foot",A:{...STAND,torso:76,upper:32,fore:36},B:{...STAND,torso:76,upper:-78,fore:-76},eq:[{t:"post",x:150,w:7,h:205},{t:"band",from:[147,190]}],floor:0,tempo:[1.1,.5,1.7,.4],ph:["Runterziehen","Zurück"]},
   scappull:kxA("scaphang",{tempo:[.9,.6,1.3,.5],hseg:undefined,ph:["Schultern runter","Lösen"]}),
   kbgorilla:{anchor:"foot",A:{shin:-105,thigh:-30,torso:4,hand:[1,-55],bend:-1,hand2:[-2,-55],bend2:-1},B:{shin:-105,thigh:-30,torso:4,hand:[-22,-20],bend:-1,hand2:[-2,-55],bend2:-1},eq:[{t:"kb",at:"hand"},{t:"kb",at:"hand2"}],floor:0,tempo:[1,.4,1.6,.4],ph:["Ziehen","Absetzen"]},
-  invrowfeet:{anchor:"foot",at:[0,44],A:{shin:-5,thigh:-5,torso:175,handAt:[-149,117],bend:1,foot:75},B:{shin:-19,thigh:-19,torso:161,handAt:[-149,117],bend:1,foot:62},eq:[{t:"rackbar",at:[-149,117]},{t:"box",x:-14,w:46,y:40}],floor:0,tempo:[1.1,.5,1.8,.4],ph:["Ziehen","Ablassen"]},
+  invrowfeet:{anchor:"foot",at:[0,44],A:{shin:-3,thigh:-3,torso:177,handAt:[-122.8,108.5],bend:-1,foot:75},B:{shin:-21.9,thigh:-21.9,torso:158.1,handAt:[-122.8,108.5],bend:-1,foot:62},eq:[{t:"rackbar",at:[-122.8,108.5]},{t:"box",x:-14,w:46,y:40}],floor:0,tempo:[1.1,.5,1.8,.4],ph:["Ziehen","Ablassen"]},
   assistpull:kxA("hangsupp",{A:{thigh:40,shin:-95,foot:0},B:{upper:-48.6,fore:102.9,torso:92,thigh:40,shin:-95,foot:0,scap:0},K:[{t:.13,upper:86,fore:90}],fixFeet:1,floor:-210,eq:[{t:"bar"},{t:"box",x:14,w:44,y:-134.1},{t:"chairback",x:56,y:-134.1,side:"r",h:40,lean:3}],tempo:[1.4,.4,1.8,.5],ph:["Hochziehen","Ablassen"]}),
   /* ---- Beine ---- */
   zercher:kxA("frontsquat",{path:{pt:"elbow",via:"torso",dx:5},A:{upper:-166,fore:-88},B:{upper:-160,fore:-72},eq:[{t:"plate",at:"elbow",c:"--p20",r:19}]}),/* 3.4: Stange in den Armbeugen (Bauch/untere Brust), Oberarme nach unten, Unterarme waagerecht */
