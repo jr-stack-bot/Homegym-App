@@ -153,7 +153,7 @@ function coBindPlat(p,after){const y=$(`[data-coyes="${p.g}"]`),n=$(`[data-cono=
 /* laufende Einheit: Vorschlag direkt vor dem ersten Satz der Übung, Annehmen wirkt sofort */
 function coTrainProp(ss,i){if(!coOn()||!ss||ss.phase!=="work"||ss.deload||ss.lite||ss.reentry||ss.quick)return null;const it=ss.items[i],lg=ss.log[i];if(!it||it.fin||!EX[it.ex]||lg.sets.some(x=>x.done))return null;const g=coG(it.ex);return g?coPropose(g):null}
 function coApplyNow(ss,i,p){const it=ss.items[i];const a=coAct(p.g);if(!a)return false;let ni=coItem(it,a);if(p.m==="setp"){const L=ss.items.map((x,j)=>j===i?ni:x);if(estSecs(L,false)>coLim(ss.plan,false))return false}
-  if(p.m==="sleep")return false;ss.items[i]=ni;ss.log[i]={ex:ni.ex,sets:initSets(ni,suggest(ni))};if(i===0)wuSync(ss);ss.si=0;save();return true}
+  if(p.m==="sleep")return false;if(ni.ex!==it.ex)ni={...ni,pl:plKeep(ss,i)};/* 3.35: auch nach einer angenommenen Variante bleibt die geplante Übung in der Tauschliste */ss.items[i]=ni;ss.log[i]={ex:ni.ex,sets:initSets(ni,suggest(ni))};if(i===0)wuSync(ss);ss.si=0;save();return true}
 
 /* ================= 3 · HÄNGE-ZIEL ================= */
 /* Weg zu 60 und 120 s frei hängen: [Übung, Sätze, Sekunden]. Erst Füße gestützt, dann mehrere kurze freie Hänge, dann länger.

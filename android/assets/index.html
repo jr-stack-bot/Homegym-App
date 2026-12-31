@@ -162,6 +162,8 @@ details.tip strong{color:var(--fg)}
 select,input[type=number],input[type=text],input[type=password],textarea{background:rgba(var(--ac),.05);color:var(--fg);border:1px solid var(--line2);border-radius:var(--rb);padding:10px 12px;font:inherit;width:100%}
 select option{background:var(--opt)}
 textarea{min-height:110px;font-size:12px;font-family:ui-monospace,monospace}
+textarea.note{display:block;min-height:46px;font:inherit;resize:none;overflow:hidden;overflow-wrap:anywhere}/* 3.35 */
+.swst{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;color:var(--muted)}/* 3.35: „aktuell“, „geplant“ */
 .seg{display:flex;border:1px solid var(--line2);border-radius:var(--rb);padding:3px;gap:3px}
 .seg button{flex:1;min-height:44px;padding:9px 6px;border-radius:calc(var(--rb)*.6);font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--accent-ink)}
@@ -427,7 +429,8 @@ details.hfold[open]>summary .chev,.foldhead[aria-expanded="true"] .chev{transfor
 .lwline{font-size:13.5px;color:var(--muted);margin-top:2px}.lwline b{color:var(--arc)}
 .ampc{padding:8px 10px;gap:6px}.ampc .dot{width:11px;height:11px;margin:0 6px 0 0;vertical-align:-1px}.ampc>div.fine{line-height:1.35}
 .wurow{min-height:44px}.wulock{animation:wulock 1.8s ease-in}@keyframes wulock{from{opacity:.45}80%{opacity:.55}to{opacity:1}}
-@media (max-width:400px){.seg.wd7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* 3.35: Mo–So in einer Reihe; auf schmalen Handys reicht sie fast bis an den Kartenrand, damit jeder Tag 44 px breit bleibt */
+.seg.wd7 button{padding-inline:0;letter-spacing:.02em}@media (max-width:400px){.seg.wd7{gap:0;padding:1px;margin-inline:-12px}}
 .exname.long{font-size:28px}details.hfold small{font-size:12px}
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.wrow>span{display:flex;flex-direction:column;gap:2px;min-width:0}.wrow .chip{flex:none}.wrow .label{letter-spacing:.1em}.wfold{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:44px;text-align:left;flex:1}.wfold .wtd{white-space:nowrap}@media(max-width:379px){.wfold .wtd{letter-spacing:.04em}}/* 3.30: Pfeil bleibt in der Zeile */.wfold .chev{display:inline-block;width:7px;height:7px;margin:0 0 3px 6px}.wfold[aria-expanded="true"] .chev{transform:rotate(-135deg);margin-bottom:-1px}.dsum.w4{font-size:12.5px;gap:4px 8px}.dsum.w4 b{font-size:14px}.wrow .fine{font-family:var(--body)}.effdock>.label{letter-spacing:.1em}
 @media (max-height:800px){#trainInner .stage.lastset canvas{height:218px}}.wdock .steppers{grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr)}
@@ -2849,7 +2852,7 @@ function workView(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   <div class="setchips">${lg.sets.map((s,i)=>`<button class="setchip ${s.done?"done":""} ${i===ss.si?"cur":""}" data-set="${i}"><small>Satz ${i+1}</small>${s.done?(bw&&!+s.w?"":fmtKg(s.w)+"×")+s.r+(isTime?"s":""):"–"}</button>`).join("")}</div>
   ${lastLine(it)}
   ${hint}
-  <div class="row" style="flex-wrap:wrap;gap:8px">${e.type==="bar"?`<button class="btn small ghost" id="plateBtn">Scheiben</button>`:""}${isTime?`<button class="btn small ghost" id="holdBtn">${CAT[it.ex]==="cardio"?"Runden":"Halte"}-Timer ${it.hi}s</button>`:e.hold?`<button class="btn small ghost" id="holdBtn">Halte-Timer ${e.hold}s</button>`:""}<button class="btn small ghost" id="cueBtn">Technik</button>${!lg.sets.some(x=>x.done)&&swapPool(it).length>1?`<button class="btn small ghost" id="swapBtn">Tauschen</button>`:""}<span style="flex:1"></span><button class="btn small ghost" id="skipEx">Übung überspringen</button></div>
+  <div class="row" style="flex-wrap:wrap;gap:8px">${e.type==="bar"?`<button class="btn small ghost" id="plateBtn">Scheiben</button>`:""}${isTime?`<button class="btn small ghost" id="holdBtn">${CAT[it.ex]==="cardio"?"Runden":"Halte"}-Timer ${it.hi}s</button>`:e.hold?`<button class="btn small ghost" id="holdBtn">Halte-Timer ${e.hold}s</button>`:""}<button class="btn small ghost" id="cueBtn">Technik</button>${!lg.sets.some(x=>x.done)&&swapList(it).length>1?`<button class="btn small ghost" id="swapBtn">Tauschen</button>`:""}<span style="flex:1"></span><button class="btn small ghost" id="skipEx">Übung überspringen</button></div>
   <div class="wdock" id="wDock">
   <div class="steppers">
     <div class="stepper"><span class="label">${wLabel}</span><div class="ctl"><button data-w="-1" aria-label="weniger Gewicht">−</button><span class="val${valLong(fmtKg(st.w))}" id="wVal">${fmtKg(st.w)}</span><button data-w="1" aria-label="mehr Gewicht">+</button></div></div>
@@ -3287,7 +3290,21 @@ function bindGear(prefix,sel,onChange){const sync=()=>{for(const b of document.q
   sync()}
 
 
-function swapPool(it,day){day=day||(S.session&&S.session.plan)||"A";const isT=k=>EX[k].type==="time";const used=new Set((S.session&&S.session.items||[]).map(x=>x.ex));
+/* 3.35 (@ Joschy): Die geplante Übung bleibt beim Tauschen erhalten. Verlässt man sie, merkt sich der Platz sie samt Sätzen, Ziel und Gewicht:
+   item.pl={it: Übung im Plan, lg: ihre Sätze, wu: ihre Aufwärmsätze (nur erste Übung)}. Nur im laufenden Training, nie im Verlauf; fehlt = es läuft die geplante Übung. */
+function wuOk(w){return!!w&&typeof w==="object"&&!!EX[w.ex]&&Array.isArray(w.sets)&&w.sets.length===WU.length&&w.sets.every(x=>!!x&&typeof x==="object"&&!Array.isArray(x))}
+function plOf(it){const ob=v=>!!v&&typeof v==="object"&&!Array.isArray(v),num=v=>typeof v==="number"&&isFinite(v);const p=it&&it.pl;if(!ob(p)||!ob(p.it)||!ob(p.lg))return null;const x=p.it,l=p.lg;
+  return EX[x.ex]&&x.ex!==it.ex&&l.ex===x.ex&&Number.isInteger(x.sets)&&x.sets>0&&num(x.lo)&&num(x.hi)&&Array.isArray(l.sets)&&l.sets.length>0&&l.sets.every(s=>ob(s)&&num(+s.w)&&num(+s.r)&&!s.done)?p:null}
+function plKeep(ss,i){const it=ss.items[i],old=plOf(it);if(old)return old;const{pl:_p,...x}=it;return JSON.parse(JSON.stringify({it:x,lg:ss.log[i],...(i===0&&ss.wu&&ss.wu.ex===it.ex?{wu:ss.wu}:{})}))}
+/* zurück zur geplanten Übung, genau wie sie verlassen wurde; schon abgehakte Aufwärmsätze stehen wieder da und zählen nur einmal */
+function plBack(ss,i){const p=plOf(ss.items[i]);if(!p)return false;ss.items[i]=p.it;ss.log[i]=p.lg;
+  if(i===0&&wuSync(ss)&&ss.wu&&wuOk(p.wu)&&p.wu.ex===ss.wu.ex){ss.wu={...p.wu,skip:!!(p.wu.skip||ss.wu.skip)};const L=ss.wuPrev;if(Array.isArray(L)&&p.wu.sets.some(x=>x.done)){const j=L.map(x=>x.ex).lastIndexOf(p.wu.ex);if(j>=0)L.splice(j,1);if(!L.length)delete ss.wuPrev}}
+  return true}
+/* Übungen dieser Einheit: auch weggetauschte geplante sind vergeben, sonst stünde eine nach dem Zurücktauschen doppelt drin */
+function sesUsed(){return new Set((S.session&&S.session.items||[]).flatMap(x=>{const p=plOf(x);return p?[x.ex,p.it.ex]:[x.ex]}))}
+/* Tauschliste: aktuelle Übung, dann immer die geplante, dann die Vorschläge */
+function swapList(it){const L=swapPool(it),p=plOf(it);return p?[it.ex,p.it.ex,...L.filter(k=>k!==it.ex&&k!==p.it.ex)]:L}
+function swapPool(it,day){day=day||(S.session&&S.session.plan)||"A";const isT=k=>EX[k].type==="time";const used=sesUsed();
   let c,h=[];if(it.hfin)c=(DAYHOLD[day]||DAYHOLD.A).filter(k=>!used.has(k)&&EX[k]&&k!==it.ex);
   else if(it.fin)c=(DAYFIN[day]||DAYFIN.A).filter(k=>!used.has(k)&&EX[k]&&k!==it.ex);
   else{const allowed=DAYEX[day]||[];const sub=SUB[it.ex];const rear=it.ex==="facepull"||sub==="rear";
@@ -3302,12 +3319,14 @@ function swapPool(it,day){day=day||(S.session&&S.session.plan)||"A";const isT=k=
   const n=4-h.length,gC=c.filter(k=>TRANK[EX[k].type]<3),lv=k=>EX[k].lvl||2,l0=lv(it.ex),bC=c.filter(k=>TRANK[EX[k].type]>=3).sort((a,b)=>(lv(a)>l0)-(lv(b)>l0)||Math.abs(lv(a)-l0)-Math.abs(lv(b)-l0)||(!EX[a].bwx)-(!EX[b].bwx));const g=gC.slice(0,n);
   const bx=bC.find(k=>EX[k].bwx&&k!==bC[0]);const bS=[...new Set([bC[0],bx,...bC.slice(1)].filter(Boolean))];/* closest level first, then at least one of the new bodyweight exercises */
   return[it.ex,...g,...bS.slice(0,Math.max(2,n-g.length)),...h]}
-function openSwap(){const ss=S.session;const it=curItem();const pool=swapPool(it);
+function openSwap(){const ss=S.session;const it=curItem();const pool=swapList(it),pl=plOf(it),pk=pl?pl.it.ex:it.ex;
   openSheet(`<div class="row between"><h2 style="font-size:24px">Übung tauschen</h2><button class="iconbtn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
    <p class="muted" style="margin:0;font-size:13.5px">Gleiche Muskelgruppe, andere Übung. Zum Beispiel wenn etwas zwickt oder du Lust auf Abwechslung hast.</p>
-   ${pool.map(k=>`<button class="libitem" data-swap="${k}" ${k===it.ex?'style="border-color:var(--arc)"':""}><canvas data-mini="${k}"></canvas><span><b>${esc(EX[k].n)}</b><small>${it.sets} × ${repLabel({ex:k,...(it.hfin?holdReps(k):it.fin?{lo:it.lo,hi:it.hi}:repsFor(it,k))})}${isHoldEx(k)?" · Halte-Variante":""}</small></span><span class="sr">${k===it.ex?"aktuell":""}</span></button>`).join("")}`);
+   ${pool.map(k=>`<button class="libitem" data-swap="${k}" ${k===it.ex?'style="border-color:var(--arc)"':""}><canvas data-mini="${k}"></canvas><span><b>${esc(EX[k].n)}</b><small>${pl&&k===pk?pl.it.sets:it.sets} × ${repLabel(pl&&k===pk?pl.it:{ex:k,...(it.hfin?holdReps(k):it.fin?{lo:it.lo,hi:it.hi}:repsFor(it,k))})}${isHoldEx(k)?" · Halte-Variante":""}${pl&&k===pk&&!canDo(k)?" · Gerät fehlt laut Einstellungen":""}</small></span><span class="swst">${k===it.ex?"<span>aktuell</span>":""}${k===pk?'<span class="tag">geplant</span>':""}</span></button>`).join("")}`);
   for(const c of document.querySelectorAll("#sheet [data-mini]"))attachAnim(c,animOf(c.dataset.mini),{still:1,ex:c.dataset.mini});
-  for(const b of document.querySelectorAll("[data-swap]"))b.onclick=()=>{const k=b.dataset.swap;if(k===it.ex){closeSheet();return}const ni={...it,ex:k,...(it.fin?(it.hfin?holdReps(k):convReps(it,k)):repsFor(it,k))};const sg=suggest(ni);const e=EX[ni.ex];ss.items[ss.ei]=ni;
+  for(const b of document.querySelectorAll("[data-swap]"))b.onclick=()=>{const k=b.dataset.swap;if(k===it.ex){closeSheet();return}
+    if(pl&&k===pk){if(!plBack(ss,ss.ei))return;ss.si=0;ss.annEi=null;save();closeSheet();renderTrain();toast("Wieder wie geplant: "+EX[k].n);return}
+    const ni={...it,pl:plKeep(ss,ss.ei),ex:k,...(it.fin?(it.hfin?holdReps(k):convReps(it,k)):repsFor(it,k))};const sg=suggest(ni);const e=EX[ni.ex];ss.items[ss.ei]=ni;
     ss.log[ss.ei]={ex:ni.ex,sets:initSets(ni,sg),...(sg.own4?{own4:1}:{})};
     if(ss.ei===0)wuSync(ss);ss.si=0;ss.annEi=null;save();closeSheet();renderTrain();toast("Getauscht: "+e.n)}}
 /* gear changed during a running session: replace exercises that are no longer possible and have no finished set yet; finished sets are never touched */
@@ -3315,10 +3334,11 @@ function adaptSession(){const ss=S.session;if(!ss||!Array.isArray(ss.items)||!Ar
   for(let i=0;i<ss.items.length;i++){const it=ss.items[i];const lg=ss.log[i];if(!it||!EX[it.ex])continue;
     if(canDo(it.ex)){if(it.noGear){delete it.noGear;ch=true}continue}
     if(lg&&Array.isArray(lg.sets)&&lg.sets.some(x=>x&&x.done))continue;
+    const p=plOf(it);if(p&&canDo(p.it.ex)&&plBack(ss,i)){delete ss.items[i].noGear;if(i===ss.ei){ss.si=0;ss.annEi=null}ch=true;continue}/* 3.35: die geplante Übung geht (wieder) */
     let k=swapPool(it).slice(1).find(k=>canDo(k));
-    if(!k){const used=new Set(ss.items.map(x=>x.ex));const a=adaptItems(ss.plan||"A",[it])[0];if(a&&a.ex!==it.ex&&!used.has(a.ex)&&canDo(a.ex))k=a.ex}
+    if(!k){const used=sesUsed();const a=adaptItems(ss.plan||"A",[it])[0];if(a&&a.ex!==it.ex&&!used.has(a.ex)&&canDo(a.ex))k=a.ex}
     if(!k){if(!it.noGear){it.noGear=true;ch=true}continue}
-    const ni={...it,ex:k,...(it.fin?(it.hfin?holdReps(k):convReps(it,k)):repsFor(it,k)),adapted:true,orig:it.orig||it.ex};delete ni.noGear;const sg=suggest(ni);ss.items[i]=ni;
+    const ni={...it,pl:plKeep(ss,i),ex:k,...(it.fin?(it.hfin?holdReps(k):convReps(it,k)):repsFor(it,k)),adapted:true,orig:it.orig||it.ex};delete ni.noGear;const sg=suggest(ni);ss.items[i]=ni;
     ss.log[i]={ex:ni.ex,sets:initSets(ni,sg)};
     if(i===ss.ei){ss.si=0;ss.annEi=null}if(i===0)wuSync(ss);ch=true}
   return ch}
@@ -3358,7 +3378,7 @@ function plateauOf(ex){if(dlOn(curWeek()))return null;const P=(S.plat&&S.plat[ex
   const seq=occ.slice(0,4).reverse().map(o=>perfOf(o.l));let best=seq[0];for(let i=1;i<4;i++){if(better(seq[i],best))return null;if(seq[i].w>best.w)best=seq[i]}
   return{n:3,best,last:occ[0]}}
 function altRange(it){const isT=EX[it.ex].type==="time";if(isT)return{lo:Math.max(10,it.lo-10),hi:Math.max(15,it.hi-10)};return it.hi<=8?{lo:8,hi:12}:it.hi<=12?{lo:12,hi:15}:{lo:8,hi:12}}
-function platCard(it,pl){const e=EX[it.ex];const isT=e.type==="time";const ar=altRange(it);const w=+(S.session.log[S.session.ei].sets[0]||{}).w||0;const pool=swapPool(it).length>1;
+function platCard(it,pl){const e=EX[it.ex];const isT=e.type==="time";const ar=altRange(it);const w=+(S.session.log[S.session.ei].sets[0]||{}).w||0;const pool=swapList(it).length>1;
   return`<div class="card plat" id="platCard"><div class="label">Plateau erkannt</div><div style="font-size:14.5px"><b>${esc(e.n)}:</b> ${pl.n} Einheiten in Folge ohne Fortschritt (bestes Ergebnis ${pl.best.w>0?fmtKg(pl.best.w)+" kg × ":""}${pl.best.r}${isT?" s":" Wdh."} gesamt). Was möchtest du ändern?</div>
    <div class="row"><button class="btn small" data-plat="a">${w>0?`Gewicht −10 % (${fmtKg(wFloor(it.ex,w*.9))} kg) & neu aufbauen`:isT?"Zeit −10 % & neu aufbauen":"Wdh. −10 % & neu aufbauen"}</button>
    <button class="btn small" data-plat="b">Neues Ziel ${ar.lo}–${ar.hi}${isT?" s":" Wdh."}</button>${pool?`<button class="btn small" data-plat="c">Variante wählen</button>`:""}<button class="btn small ghost" data-plat="later">Später</button></div></div>`}
@@ -3411,7 +3431,7 @@ function doneView(){const ss=S.session;const sum=summary(ss);if(!ss.annDone){ss.
   <div class="stats">${statTile(mmss((sesEnd(ss)-ss.start)/1000),"Dauer")}${statTile(sum.sets,"Sätze")}${statTile(fmtKg(Math.round(sum.vol)),"kg bewegt")}</div>
   ${sum.prs.length?`<div class="card"><div class="label">Neue Bestwerte</div>${sum.prs.map(p=>`<div class="row between"><span>${esc(EX[p.ex].n)}</span><span class="num" style="font-size:20px;color:var(--good)">${fmtKg(p.w)} kg × ${p.r}</span></div>`).join("")}</div>`:""}
   ${effCard(ss)}
-  <label class="field card" for="sNote" id="sNoteBox"><span class="label">Notiz zum Training <small class="opt">optional</small></span><input type="text" id="sNote" maxlength="${NOTE_MAX}" value="${esc(ss.note||"")}" placeholder="z. B. Schulter zwickt, wenig geschlafen, neues Band"></label>
+  <label class="field card" for="sNote" id="sNoteBox"><span class="label">Notiz zum Training <small class="opt">optional</small></span><textarea class="note" rows="1" enterkeyhint="done" id="sNote" maxlength="${NOTE_MAX}" placeholder="z. B. Schulter zwickt, wenig geschlafen, neues Band">${esc(ss.note||"")}</textarea></label>
   <div class="hint"><b>Cool-down (optional, 5 Min.):</b> ${coolDownText()}<br><b>Danach essen:</b> ordentlich Eiweiß, z. B. Linsen-Dal mit Joghurt, Eier, Hähnchen oder Fisch-Curry.</div>
   <button class="btn ghost block" id="backS">Zurück zur letzten Übung</button>
   <div class="wdock"><button class="btn primary block" id="saveS">Speichern & beenden</button></div>`}
@@ -3424,7 +3444,11 @@ const e1=s=>(+s.w)*(1+(+s.r)/30);
 function sesEnd(ss){const n=Date.now();let a=0;for(const l of(ss&&ss.log)||[])for(const s of(l&&l.sets)||[])if(s&&s.done&&typeof s.at==="number"&&s.at<=n&&s.at>a)a=s.at;return a&&n-a>108e5?a+3e5:n}
 /* Tag der Einheit = Tag des letzten Satzes (23:57 bleibt heute), der Zuschlag von 5 min zählt nur zur Dauer */
 function sesDay(ss){const e=sesEnd(ss);return e<Date.now()-6e4?e-3e5:e}
-function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n)n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()}}$("#saveS").onclick=()=>{const ss=S.session;const end=sesEnd(ss),day=sesDay(ss),late=day<Date.now()-6e4;const rec={date:new Date(day).toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.max(0,Math.round((end-ss.start)/1000)),
+/* 3.35 (@ Joschy): Das Notizfeld wächst mit dem Text, damit eine lange Notiz ganz zu lesen ist. Enter schließt die Eingabe (die Notiz bleibt ein Absatz). */
+function noteGrow(n){if(!n.clientWidth)return;n.style.height="auto";n.style.height=n.scrollHeight+n.offsetHeight-n.clientHeight+"px"}
+function noteBind(n){n.addEventListener("input",()=>noteGrow(n));n.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();n.blur()}};noteGrow(n)}
+addEventListener("resize",()=>{for(const n of document.querySelectorAll("textarea.note"))noteGrow(n)});
+function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n){n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()};noteBind(n)}}$("#saveS").onclick=()=>{const ss=S.session;const end=sesEnd(ss),day=sesDay(ss),late=day<Date.now()-6e4;const rec={date:new Date(day).toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.max(0,Math.round((end-ss.start)/1000)),
     unit:!ss.quick&&ss.unit!==false,cyc:ss.cyc||(S.prog&&S.prog.cycle)||1,
     log:ss.log.map((l,i)=>{const o={ex:l.ex,sets:l.sets.filter(s=>s.done).map(s=>{const x={w:+s.w,r:+s.r,done:true};if(typeof s.at==="number")x.at=s.at;if(typeof s.rp==="number")x.rp=s.rp;return x})};if(EFF[l.eff])o.eff=l.eff;if(l.own4===1)o.own4=1;
       const it=ss.items[i];if(it&&isFinite(+it.lo)&&isFinite(+it.hi))o.z=[+it.lo,+it.hi];/* 3.26 B2: Ziel dieser Einheit */if(it&&Number.isInteger(it.sets)&&it.sets>0)o.n=it.sets;/* 3.32: geplante Sätze */return o}).filter(l=>l.sets.length)};
@@ -3517,9 +3541,9 @@ function openHist(i){const h=S.history[i];const d=new Date(h.date);
    <div class="muted">Dauer ${Math.max(1,Math.round(h.dur/60))} Min.</div>
    ${(h.warmup||[]).filter(x=>x&&EX[x.ex]&&Array.isArray(x.sets)).map(x=>`<div class="muted" style="font-size:13px">Aufwärmsätze ${esc(EX[x.ex].n)}: ${x.sets.map(s=>fmtKg(s.w)+"×"+s.r).join(" · ")}</div>`).join("")}
    ${h.log.map(l=>`<div><b>${esc(EX[l.ex].n)}</b>${EFF[l.eff]?` <span class="tag">${EFF[l.eff]}</span>`:""}<div class="muted num" style="font-size:17px">${l.sets.map(s=>(+s.w?fmtKg(s.w)+"×":"")+s.r+(EX[l.ex].type==="time"?"s":"")).join("  ·  ")}</div></div>`).join("")}
-   <label class="field" for="hNote" id="hNoteBox"><span class="label">Notiz zum Training <small class="opt">optional</small></span><input type="text" id="hNote" maxlength="${NOTE_MAX}" value="${esc(typeof h.note==="string"?h.note:"")}" placeholder="z. B. Schulter zwickt"></label>
+   <label class="field" for="hNote" id="hNoteBox"><span class="label">Notiz zum Training <small class="opt">optional</small></span><textarea class="note" rows="1" enterkeyhint="done" id="hNote" maxlength="${NOTE_MAX}" placeholder="z. B. Schulter zwickt">${esc(typeof h.note==="string"?h.note:"")}</textarea></label>
    <button class="btn ghost block" id="delH">Diese Einheit löschen</button>`);
-  {const n=$("#hNote");if(n){n.oninput=()=>{const v=noteNorm(n.value);if(v)h.note=v;else delete h.note;save()};n.onchange=()=>{toast(h.note?"Notiz gespeichert":"Notiz entfernt");if(TAB==="hist"&&HSUB==="alltag")renderHsub()}}}
+  {const n=$("#hNote");if(n){n.oninput=()=>{const v=noteNorm(n.value);if(v)h.note=v;else delete h.note;save()};n.onchange=()=>{toast(h.note?"Notiz gespeichert":"Notiz entfernt");if(TAB==="hist"&&HSUB==="alltag")renderHsub()};noteBind(n)}}
   $("#delH").onclick=()=>{closeSheet();confirmSheet("Einheit löschen?","Das lässt sich nicht rückgängig machen.","Löschen",()=>{S.history.splice(i,1);save();renderHist()})}}
 
 /* ================= 3.0 AUSWERTUNG (@ Joschy): Kraft · Muskeln · Kalender · Körper · Bericht =================
@@ -4008,7 +4032,7 @@ function bench330(){for(const k of["ezskull","ezcurl"])AN[k].eq=AN[k].eq.map(e=>
     const h=BENCH_B[k];if(h){d.B={...d.B,hand:h[0]};d.K=[{t:.5,hand:h[1]}]}}}
 const BENCH_B={bench:[[26,12],[12,37]],benchpause:[[26,12],[12,37]],dbbench:[[26,11],[11,36]],dbbenchuni:[[26,11],[11,36]],squeezepress:[[24,14],[10,37]],incline:[[25,11],[12,36]],bbincline:[[25,11],[12,36]]};
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.34",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.35",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",
@@ -4282,7 +4306,7 @@ function sanitize3(st){const obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
   if(st.settings&&typeof st.settings.warmSets!=="boolean")delete st.settings.warmSets;if(st.settings&&st.settings.volKey!=null&&typeof st.settings.volKey!=="boolean")delete st.settings.volKey;/* 3.26 B9 */
   if(st.plat!=null){if(!obj(st.plat))delete st.plat;else for(const k of Object.keys(st.plat)){const v=st.plat[k];if(!EX[k]||!obj(v))delete st.plat[k];else for(const f of["reset","later"])if(v[f]!=null&&(typeof v[f]!=="string"||isNaN(new Date(v[f]))))delete v[f]}}
   if(st.rr!=null){if(!obj(st.rr))delete st.rr;else for(const k of Object.keys(st.rr)){const v=st.rr[k];if(!EX[k]||!Array.isArray(v)||v.length!==2||!v.every(x=>Number.isInteger(x)&&x>0&&x<=300)||v[0]>v[1])delete st.rr[k]}}
-  const ss=st.session;if(ss){if(ss.wu!=null&&!(obj(ss.wu)&&EX[ss.wu.ex]&&Array.isArray(ss.wu.sets)&&ss.wu.sets.length===WU.length&&ss.wu.sets.every(obj)))delete ss.wu;
+  const ss=st.session;if(ss){for(const it of ss.items||[])if(it&&it.pl!=null&&!plOf(it))delete it.pl;/* 3.35 */if(ss.wu!=null&&!(obj(ss.wu)&&EX[ss.wu.ex]&&Array.isArray(ss.wu.sets)&&ss.wu.sets.length===WU.length&&ss.wu.sets.every(obj)))delete ss.wu;
     if(ss.wuPrev!=null){ss.wuPrev=Array.isArray(ss.wuPrev)?ss.wuPrev.filter(x=>obj(x)&&EX[x.ex]&&Array.isArray(x.sets)).map(x=>({ex:x.ex,sets:x.sets.filter(s=>obj(s)&&fin(+s.w)&&fin(+s.r))})).filter(x=>x.sets.length):[];if(!ss.wuPrev.length)delete ss.wuPrev}
     for(const l of ss.log)if(l.eff!=null&&!EFF[l.eff])delete l.eff;if(ss.note!=null&&typeof ss.note!=="string")delete ss.note;if(ss.restStart!=null&&!fin(ss.restStart))delete ss.restStart;if(ss.effFor!=null&&!(Number.isInteger(ss.effFor)&&ss.effFor>=0&&ss.effFor<ss.log.length))delete ss.effFor;if(ss.unit==null)ss.unit=!ss.quick}
   st.extras=exNorm(st.extras);/* 3.5 Extras: tolerant, alte Backups ohne Feld = gesperrt */
@@ -6916,7 +6940,7 @@ function kxMix(day,items,week){const r=kxRound();if(!r||!week)return items;const
 
 /* ---------- Tauschen: zusätzlich bis zu 2 passende neue Übungen ---------- */
 {const _sp=swapPool;swapPool=function(it,day){const base=_sp(it,day);if(it.hfin||it.blk||it.fin)return base;day=day||(S.session&&S.session.plan)||"A";
-  const used=new Set((S.session&&S.session.items||[]).map(x=>x.ex));const isT=k=>EX[k].type==="time";const sub=SUB[it.ex];const rear=it.ex==="facepull"||sub==="rear";
+  const used=sesUsed();const isT=k=>EX[k].type==="time";const sub=SUB[it.ex];const rear=it.ex==="facepull"||sub==="rear";
   const have=base.filter(k=>EX[k].kx).length;if(have>=2)return base;const lv=k=>EX[k].lvl||2,l0=lv(it.ex);
   const add_=KX_KEYS.filter(k=>!base.includes(k)&&!used.has(k)&&k!==it.ex&&(DAYEX[day]||[]).includes(k)&&(rear?["rear","rowp"].includes(SUB[k]):SUB[k]===sub)&&isT(k)===isT(it.ex)&&canDo(k)&&AN[animOf(k)])
     .sort((a,b)=>(!!EX[a].jr)-(!!EX[b].jr)||Math.abs(lv(a)-l0)-Math.abs(lv(b)-l0));
@@ -7155,7 +7179,7 @@ for(const D of DAYS)DAYFIN[D]=DAYFIN[D].filter(k=>!KX321.has(k));
 /* 3.21: Tauschen bietet zusätzlich bis zu 2 der neuen Übungen an (gleicher Tag, gleiches Muster, Geräte vorhanden). Nur der Dialog,
    Wechselzyklus/Finisher/Pläne bleiben unverändert; die Auswahl wechselt je nach Ausgangsübung und Kalenderwoche (fester Hash, keine Zufallszahl). */
 {const _sp=swapPool;swapPool=function(it,day){const base=_sp(it,day);if(!it||it.hfin||it.blk||it.fin||!EX[it.ex])return base;day=day||(S.session&&S.session.plan)||"A";
-  const have=base.filter(k=>KX321.has(k)).length;if(have>=2)return base;const used=new Set((S.session&&S.session.items||[]).map(x=>x.ex));
+  const have=base.filter(k=>KX321.has(k)).length;if(have>=2)return base;const used=sesUsed();
   const isT=k=>EX[k].type==="time";const sub=SUB[it.ex];const rear=it.ex==="facepull"||sub==="rear";const lv=k=>EX[k].lvl||2,l0=lv(it.ex);
   const wk=(S.session&&S.session.week)||0;const hs=k=>{let h=7;for(const ch of it.ex+"|"+k+"|"+wk)h=(h*31+ch.charCodeAt(0))%1000003;return h};
   const add_=[...KX321].filter(k=>EX[k]&&!base.includes(k)&&!used.has(k)&&k!==it.ex&&(DAYEX[day]||[]).includes(k)&&(rear?["rear","rowp"].includes(SUB[k]):SUB[k]===sub)&&isT(k)===isT(it.ex)&&!isHoldEx(k)&&canDo(k)&&AN[animOf(k)])
@@ -9097,12 +9121,12 @@ function wChart(cv,now){now=now||Date.now();const c=dlyCfg();const dpr=Math.min(
   /* Plan: ab dem ersten Wert +rate kg/Monat bis in den Zielbereich */
   const plan=t=>Math.min(c.gLo+(c.gHi-c.gLo)/2,p0.v<c.gLo?p0.v+c.rate*(t-p0.t)/(30.44*DAYMS):p0.v);
   let lo=Math.min(...pts.map(p=>p.v),c.gLo),hi=Math.max(...pts.map(p=>p.v),c.gHi);const pad=Math.max(.6,(hi-lo)*.12);lo-=pad;hi+=pad;
-  x.font="12px "+ff;const labs=[0,1,2,3].map(g=>f1(lo+(hi-lo)*g/3));const L0=Math.ceil(Math.max(...labs.map(s=>x.measureText(s).width)))+10,R0=12,T0=10,B0=20;
+  x.font="12px "+ff;const labs=[0,1,2,3].map(g=>f1(lo+(hi-lo)*g/3));const L0=Math.ceil(Math.max(...labs.map(s=>x.measureText(s).width)))+10,R0=12,T0=26,B0=20;/* 3.35: oben eine eigene Zeile für „Ziel …“, dort läuft keine Linie */
   const X=t=>L0+(W-L0-R0)*(t-tA)/Math.max(1,tB-tA),Y=v=>T0+(Hh-T0-B0)*(1-(v-lo)/(hi-lo));
   x.strokeStyle=col("--line");x.lineWidth=1;x.fillStyle=col("--faint");x.textAlign="right";for(let g=0;g<=3;g++){const y=Y(lo+(hi-lo)*g/3);x.beginPath();x.moveTo(L0,y);x.lineTo(W-R0,y);x.stroke();x.fillText(labs[g],L0-6,y+4)}
   const good=col("--good")||"#3ee6a0";x.globalAlpha=.16;x.fillStyle=good;x.fillRect(L0,Y(c.gHi),W-L0-R0,Math.max(2,Y(c.gLo)-Y(c.gHi)));x.globalAlpha=1;
   x.setLineDash([4,4]);x.strokeStyle=good;x.lineWidth=1;for(const v of[c.gLo,c.gHi]){x.beginPath();x.moveTo(L0,Y(v));x.lineTo(W-R0,Y(v));x.stroke()}
-  x.fillStyle=good;x.textAlign="left";x.fillText(`Ziel ${f1(c.gLo)}–${f1(c.gHi)}`,L0+4,Y(c.gHi)-4);
+  x.fillStyle=good;x.textAlign="left";x.fillText(`Ziel ${f1(c.gLo)}–${f1(c.gHi)}`,L0,14);
   x.strokeStyle=col("--muted");x.lineWidth=1.4;x.beginPath();x.moveTo(X(p0.t),Y(plan(p0.t)));for(let t=p0.t;t<=tB;t+=3*DAYMS)x.lineTo(X(t),Y(plan(t)));x.lineTo(X(tB),Y(plan(tB)));x.stroke();x.setLineDash([]);
   x.fillStyle=col("--muted");x.textAlign="left";x.fillText(fDs(tA),L0,Hh-5);x.textAlign="right";x.fillText(fDs(tB),W-R0,Hh-5);
   const acc=col("--accent");if(pts.length>1){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p.v)):x.moveTo(X(p.t),Y(p.v)));x.strokeStyle=acc;x.lineWidth=2.2;x.lineJoin="round";x.stroke()}
@@ -10153,7 +10177,7 @@ function coBindPlat(p,after){const y=$(`[data-coyes="${p.g}"]`),n=$(`[data-cono=
 /* laufende Einheit: Vorschlag direkt vor dem ersten Satz der Übung, Annehmen wirkt sofort */
 function coTrainProp(ss,i){if(!coOn()||!ss||ss.phase!=="work"||ss.deload||ss.lite||ss.reentry||ss.quick)return null;const it=ss.items[i],lg=ss.log[i];if(!it||it.fin||!EX[it.ex]||lg.sets.some(x=>x.done))return null;const g=coG(it.ex);return g?coPropose(g):null}
 function coApplyNow(ss,i,p){const it=ss.items[i];const a=coAct(p.g);if(!a)return false;let ni=coItem(it,a);if(p.m==="setp"){const L=ss.items.map((x,j)=>j===i?ni:x);if(estSecs(L,false)>coLim(ss.plan,false))return false}
-  if(p.m==="sleep")return false;ss.items[i]=ni;ss.log[i]={ex:ni.ex,sets:initSets(ni,suggest(ni))};if(i===0)wuSync(ss);ss.si=0;save();return true}
+  if(p.m==="sleep")return false;if(ni.ex!==it.ex)ni={...ni,pl:plKeep(ss,i)};/* 3.35: auch nach einer angenommenen Variante bleibt die geplante Übung in der Tauschliste */ss.items[i]=ni;ss.log[i]={ex:ni.ex,sets:initSets(ni,suggest(ni))};if(i===0)wuSync(ss);ss.si=0;save();return true}
 
 /* ================= 3 · HÄNGE-ZIEL ================= */
 /* Weg zu 60 und 120 s frei hängen: [Übung, Sätze, Sekunden]. Erst Füße gestützt, dann mehrere kurze freie Hänge, dann länger.

@@ -241,12 +241,12 @@ function wChart(cv,now){now=now||Date.now();const c=dlyCfg();const dpr=Math.min(
   /* Plan: ab dem ersten Wert +rate kg/Monat bis in den Zielbereich */
   const plan=t=>Math.min(c.gLo+(c.gHi-c.gLo)/2,p0.v<c.gLo?p0.v+c.rate*(t-p0.t)/(30.44*DAYMS):p0.v);
   let lo=Math.min(...pts.map(p=>p.v),c.gLo),hi=Math.max(...pts.map(p=>p.v),c.gHi);const pad=Math.max(.6,(hi-lo)*.12);lo-=pad;hi+=pad;
-  x.font="12px "+ff;const labs=[0,1,2,3].map(g=>f1(lo+(hi-lo)*g/3));const L0=Math.ceil(Math.max(...labs.map(s=>x.measureText(s).width)))+10,R0=12,T0=10,B0=20;
+  x.font="12px "+ff;const labs=[0,1,2,3].map(g=>f1(lo+(hi-lo)*g/3));const L0=Math.ceil(Math.max(...labs.map(s=>x.measureText(s).width)))+10,R0=12,T0=26,B0=20;/* 3.35: oben eine eigene Zeile für „Ziel …“, dort läuft keine Linie */
   const X=t=>L0+(W-L0-R0)*(t-tA)/Math.max(1,tB-tA),Y=v=>T0+(Hh-T0-B0)*(1-(v-lo)/(hi-lo));
   x.strokeStyle=col("--line");x.lineWidth=1;x.fillStyle=col("--faint");x.textAlign="right";for(let g=0;g<=3;g++){const y=Y(lo+(hi-lo)*g/3);x.beginPath();x.moveTo(L0,y);x.lineTo(W-R0,y);x.stroke();x.fillText(labs[g],L0-6,y+4)}
   const good=col("--good")||"#3ee6a0";x.globalAlpha=.16;x.fillStyle=good;x.fillRect(L0,Y(c.gHi),W-L0-R0,Math.max(2,Y(c.gLo)-Y(c.gHi)));x.globalAlpha=1;
   x.setLineDash([4,4]);x.strokeStyle=good;x.lineWidth=1;for(const v of[c.gLo,c.gHi]){x.beginPath();x.moveTo(L0,Y(v));x.lineTo(W-R0,Y(v));x.stroke()}
-  x.fillStyle=good;x.textAlign="left";x.fillText(`Ziel ${f1(c.gLo)}–${f1(c.gHi)}`,L0+4,Y(c.gHi)-4);
+  x.fillStyle=good;x.textAlign="left";x.fillText(`Ziel ${f1(c.gLo)}–${f1(c.gHi)}`,L0,14);
   x.strokeStyle=col("--muted");x.lineWidth=1.4;x.beginPath();x.moveTo(X(p0.t),Y(plan(p0.t)));for(let t=p0.t;t<=tB;t+=3*DAYMS)x.lineTo(X(t),Y(plan(t)));x.lineTo(X(tB),Y(plan(tB)));x.stroke();x.setLineDash([]);
   x.fillStyle=col("--muted");x.textAlign="left";x.fillText(fDs(tA),L0,Hh-5);x.textAlign="right";x.fillText(fDs(tB),W-R0,Hh-5);
   const acc=col("--accent");if(pts.length>1){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p.v)):x.moveTo(X(p.t),Y(p.v)));x.strokeStyle=acc;x.lineWidth=2.2;x.lineJoin="round";x.stroke()}

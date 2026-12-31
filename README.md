@@ -8,11 +8,11 @@
 <p align="center">Android-App für das Training zu Hause: animierte Übungen, passende Gewichte, Pausen-Timer und Sprachansagen. Läuft komplett ohne Internet.</p>
 
 <p align="center">
-  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.34.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.34 für Android herunterladen (APK, 11 MB)"></a>
+  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.35.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.35 für Android herunterladen (APK, 11 MB)"></a>
 </p>
 
 <p align="center">
-  <img src="docs/grafik/badge-version.svg" alt="Version 3.34">
+  <img src="docs/grafik/badge-version.svg" alt="Version 3.35">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
   <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="44 Testdateien"></a>
@@ -164,7 +164,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 <details>
 <summary><b>Geräte und Gewichte</b></summary>
 
-- **Anpassung an die eigenen Geräte** (28 Geräte, Presets inkl. „Joschys Homegym“): Trainings passen sich automatisch an, „Tauschen“ bietet nur machbare Übungen derselben Muskelfunktion.
+- **Anpassung an die eigenen Geräte** (28 Geräte, Presets inkl. „Joschys Homegym“): Trainings passen sich automatisch an, „Tauschen“ bietet machbare Übungen derselben Muskelfunktion. Die geplante Übung bleibt immer in der Liste und kommt mit Ziel, Sätzen und Gewicht wie vorher zurück (seit 3.35).
 - **Geräte-Editor**: Geräte jederzeit ändern, Gewichtslisten je Gerät (Kurzhanteln, Kettlebells, Bänder) für passende Gewichtsvorschläge, Kettlebells wahlweise in den Plan einmischen oder nur als Ersatz. Bei festen Kurzhantel-Paaren erst mehr Wiederholungen, dann das nächste Paar; das schwerste Paar ist die Obergrenze.
 - **41 Übungen ohne Geräte** in den Stufen leicht / mittel / schwer, teils mit Alltagsgegenständen (Wand, Stuhl, Tisch, Handtuch, Rucksack, Wasserflaschen); die Steigerung schlägt die nächst schwerere Variante vor, das Preset „Ohne Geräte“ bietet 12 abwechslungsreiche Einheiten.
 
@@ -289,7 +289,7 @@ Nur Knopf, Badges, Icons und Schaubild: `python3 tools/make_screenshots.py --gra
 Die Tests brauchen Python-Playwright mit Chromium und einen fertigen Build in `out/`.
 
 ```bash
-tools/run_tests.sh             # t17g bis t63
+tools/run_tests.sh             # t17g bis t64
 python3 -I tests/t53.py        # ein einzelner Test
 ```
 
@@ -337,6 +337,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t61`: Tägliche Häkchen: Einrichten, Abhaken, wöchentlich, Erinnerung, Wochenübersicht, Export, Backup
 - `t62`: Daten sicher: plötzliches Beenden, kaputte und widersprüchliche Stände, voller Speicher, Notbildschirm, spät gespeichertes Training, Aufbewahrung der Backups
 - `t63`: Feinschliff 3.34: Einstellungen in Gruppen, Dauer im laufenden Training, Meldungen, Häkchen-Namen, richtige Geräte an den Figuren, Rekorde im Monatsbericht
+- `t64`: Tauschen behält die geplante Übung (alle Einheiten, Minimieren, Neustart, Geräte, Backup), lange Notiz, Wochentage in einer Reihe, Schrift im Gewichtsziel
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
 
@@ -355,8 +356,9 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 ## Versionen
 
-Aktuell: **3.34**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
+Aktuell: **3.35**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
+- **3.35**: Die geplante Übung bleibt beim Tauschen immer in der Liste und kommt genau so zurück, lange Notizen ganz lesbar, Wochentage in einer Reihe
 - **3.34**: Daten besser geschützt (Stand zusätzlich als Datei, Notbildschirm, mehr aufbewahrte Backups), Einstellungen in Gruppen, richtige Geräte bei fünf Figuren, viel Feinschliff
 - **3.33**: Zeitwahl vor dem Training (30, 45, 60 Minuten oder alles), eigene Liste mit täglichen Häkchen im Morgen-Check
 - **3.32**: Fehlerbehebungen: Steigerung vergleicht mit den damals geplanten Sätzen, ganze Langhantel bei Kniebeuge, Kreuzheben und 25 weiteren Übungen, Rudern im Rack und weitere Figuren berichtigt, Texte besser lesbar
