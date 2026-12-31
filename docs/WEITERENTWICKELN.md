@@ -1,7 +1,7 @@
 # Homegym weiterentwickeln
 
 Diese Anleitung ist für zwei Leser: **Teil 1** für Joschy, ohne Technik. **Teil 2** für die Person oder KI, die an der App weiterarbeitet.
-Stand: Version 3.36 (versionCode 51). @ Joschy
+Stand: Version 3.37 (versionCode 52). @ Joschy
 
 - [Teil 1: Für Joschy](#teil-1-für-joschy)
   - [Einer neuen KI den Auftrag geben](#einer-neuen-ki-den-auftrag-geben) · [Neue Version installieren](#neue-version-installieren) · [Zurück zu einer alten Version](#zurück-zu-einer-alten-version)
@@ -66,7 +66,7 @@ Alle Versionen liegen im Ordner [`releases/`](../releases/). Android erlaubt abe
 4. Die alte APK aus `releases/` laden (Datei antippen, dann „Download raw file“) und installieren.
 5. Beim ersten Start das Backup wiederherstellen. Erinnerungen, Widget, Backup-Ordner und Pulsmesser neu einrichten.
 
-Eine ältere Version kennt neuere Funktionen nicht und lässt deren Daten beim Einlesen weg. Hebe die Backup-Datei deshalb auf, bis du wieder auf der neuen Version bist. Geprüft ist der Weg zwischen 3.36, 3.35, 3.34, 3.33, 3.31, 3.30 und 3.29.
+Eine ältere Version kennt neuere Funktionen nicht und lässt deren Daten beim Einlesen weg. Hebe die Backup-Datei deshalb auf, bis du wieder auf der neuen Version bist. Geprüft ist der Weg zwischen 3.37, 3.36, 3.35, 3.34, 3.33, 3.31, 3.30 und 3.29.
 
 Leichter ist oft: der KI sagen „Mach die Änderung X rückgängig und gib mir eine neue Version“. Dann bleibt alles installiert.
 
@@ -310,7 +310,7 @@ Das Skript nutzt **nur erfundene Daten**, ein festes Datum und Port 9300. Gestal
 ## Neue Version herausgeben
 
 1. Eigener Branch, Änderung, passende Tests.
-2. **Versionsnummer** an allen Stellen: `APP_VER` in `src/app.html`; `versionName` und `versionCode` (**immer +1**) in `android/apktool.yml`; die Versionsprüfungen in den Tests (`grep -n "3\.36\|'51'" tests/*.py`; nur Prüfzeilen ändern, keine historischen Kommentare). Versionen sind **Text**: 3.10 kommt nach 3.9.
+2. **Versionsnummer** an allen Stellen: `APP_VER` in `src/app.html`; `versionName` und `versionCode` (**immer +1**) in `android/apktool.yml`; die Versionsprüfungen in den Tests (`grep -n "3\.37\|'52'" tests/*.py`; nur Prüfzeilen ändern, keine historischen Kommentare). Versionen sind **Text**: 3.10 kommt nach 3.9.
 3. `CHANGELOG.md`: oben neuer Abschnitt `## Version X.YZ` und Sprungmarke in der Liste. Einfach und ehrlich schreiben.
 4. `tools/build.sh`, dann `cp dist/Homegym.apk releases/Homegym-X.YZ.apk`.
 5. `README.md`: Versionsnummer, Download-Link, alt-Text des Knopfs, Versionsliste, Zahlen.
@@ -329,6 +329,8 @@ Das Skript nutzt **nur erfundene Daten**, ein festes Datum und Port 9300. Gestal
 
 **Code**
 - Module umhüllen Funktionen und suchen feste Element-IDs (`#nextCard`, `#doneSet`, `#clock` …). Wird etwas umbenannt, fehlt oft nur still eine Anzeige. Vorher mit `grep` in **allen** Modulen suchen.
+- **Bildschirm anlassen** (ab 3.37): nur `wakeWant()` in `mini.js` entscheidet, gemeldet über `Bridge.keepOn`. Eine neue Trainings-Ansicht dort eintragen, sonst geht mitten im Training das Licht aus. Der Wechsel wird bei `hidden`, neuem Blatt und `nativeState()` bemerkt; ändert sich nur der Inhalt (wie beim Hängen), selbst `wakeSync()` aufrufen.
+- **Bewegungen** (ab 3.37): Ellbogen mit `bend:-1` beugen (gespiegelt, also `flip`: `+1`), in Anfang und Ende gleich, sonst klappt der Arm um. Ohne Angabe gilt bei `handAt`/`handTo` `+1`, das ist fast immer falsch. Beine müssen auch **zwischen** Anfang und Ende neben der Bank bleiben (Zwischenposen in `K`). Berichtigungen stehen in `moves337()`, `t67` prüft beides.
 - `S.session`, `yrun`, `frun` überleben einen Neustart. Neue Abläufe auch mitten im Training und nach dem Neuladen prüfen.
 - „Heute“ ist heikel: Ein Training, das bis 03:59 endet, zählt zum Vortag, dazu Zeitumstellung und Mitternacht. Die Datums-Helfer (`todayKey`, `dkShift`) benutzen, nicht selbst rechnen.
 - Von Hand geänderte Werte gehen vor. Den Schlaf vom Band darf die App nur nachtragen, solange Joschy ihn nicht geändert hat.

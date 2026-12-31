@@ -1059,7 +1059,8 @@ function solve(p){
     else if(p.hand){[o.elbow,o.hand]=ik(sh,add(sh,p.hand),p.bend||-1,1)}
     else{const[u,f]=armAng(p.upper,p.fore);o.elbow=add(sh,V(u,L.ua));o.hand=add(o.elbow,V(f,L.fa))}
   }
-  if(p.hand2){[o.elbow2,o.hand2]=ik(sh,add(sh,p.hand2),p.bend2||-1,1)}
+  if(p.hand2At){[o.elbow2,o.hand2]=ik(sh,p.hand2At,p.bend2||-1,1)}/* 3.37: ferne Hand hält einen festen Punkt */
+  else if(p.hand2){[o.elbow2,o.hand2]=ik(sh,add(sh,p.hand2),p.bend2||-1,1)}
   else if(p.upper2!=null){o.elbow2=add(sh,V(p.upper2,L.ua));o.hand2=add(o.elbow2,V(p.fore2,L.fa))}
   else{o.elbow2=add(o.elbow,[-3,1.5]);o.hand2=add(o.hand,[-3,1.5])}
   if(p.thigh2!=null){const[k,a]=legsFrom(hip,p.thigh2,p.shin2);o.knee2=k;o.ankle2=a}
@@ -3871,9 +3872,76 @@ function bench330(){for(const k of["ezskull","ezcurl"])AN[k].eq=AN[k].eq.map(e=>
     const y=L.th*Math.sin(rad(-d.A.thigh))+L.sh*Math.sin(rad(-d.A.shin)),q=(y-L.th*Math.sin(rad(-t2)))/L.sh,s2=-180+Math.asin(Math.min(1,q))*180/Math.PI;for(const X of[d.A,d.B]){X.thigh2=t2;X.shin2=s2}
     d.eq=d.eq.map(e=>e.t==="plate"&&e.at==="hand"?{...e,ax:17}:e);
     const h=BENCH_B[k];if(h){d.B={...d.B,hand:h[0]};d.K=[{t:.5,hand:h[1]}]}}}
+/* 3.37 (@ Joschy): berichtigte Bewegungen. 1) Körperteile gehen nicht mehr durch Bank, Kasten, Stuhl, Pfosten oder Wand,
+   2) Ellbogen beugen in die natürliche Richtung (bend -1 = Unterarm geht nach vorn, bei flip +1) und klappen nicht mehr um. */
+function moves337(){
+  const has=k=>AN[k]&&AN[k].A,cl=x=>JSON.parse(JSON.stringify(x));
+  /* c = gemeinsame Felder für Anfang und Ende, x = {A,B,K,K2,…}; null löscht ein Feld */
+  const M=(ks,c,x)=>{for(const k of ks.split(" ")){if(!has(k))continue;const d=AN[k];d.A={...d.A};d.B={...d.B};
+      for(const P of[d.A,d.B])for(const f in c||{})if(c[f]===null)delete P[f];else P[f]=cl(c[f]);
+      for(const f in x||{}){if(f==="A"||f==="B")Object.assign(d[f],cl(x[f]));else if(x[f]===null)delete d[f];else d[f]=cl(x[f])}}};
+  /* Kasten/Lehne/Wand/Pfosten verschieben: nur die genannten Felder, dy = Fläche tiefer */
+  const E=(ks,t,f)=>{for(const k of ks.split(" "))if(has(k))AN[k].eq=AN[k].eq.map(e=>{if(e.t!==t)return e;const n={...e,...f};if(f.dy!=null){n.y=e.y+f.dy;delete n.dy;if(e.dy!=null)n.dy=e.dy}return n})};
+  const seat=(ks,dy)=>{E(ks,"box",{dy});E(ks,"chairback",{dy})};
+  /* --- Sitzen: Sitzfläche liegt unter Gesäß und Oberschenkeln statt darin --- */
+  seat("ohpdb arnold seatcalf",-6);seat("bbseatpress cablerow seatedtuck",-5.5);seat("latpull wristcurl revwrist",-6.5);seat("chairsit",-6);seat("concentration",-5);seat("boxsquat pistolbox",-4);
+  M("seatedtuck",{handAt:[2,45],bend:-1});
+  E("w_fusspumpe","box",{y:35,w:46});M("w_fusspumpe",{handAt:[-14,45],bend:-1});
+  /* --- Bulgarische Kniebeuge: nur der Fußrücken liegt auf der Kante, Schienbein und Knie bleiben davor --- */
+  E("bss","box",{x:-113,w:50,y:35});E("bsschair","box",{x:-113,w:50,y:35});E("bsschair","chairback",{x:-111,y:35});M("bss bsschair",{foot2:-166});M("bsschair",{bend:-1});
+  /* --- Aufsteiger: das hintere Bein geht hinter dem Kasten hoch und dann darüber --- */
+  const up=[{t:.25,thigh2:-80,shin2:-138,foot2:-40},{t:.5,thigh2:-58,shin2:-152,foot2:-45},{t:.75,thigh2:-32,shin2:-122,foot2:-20}];
+  M("stepup boxstep",{foot2:0},{A:{thigh:-15,thigh2:-98,shin2:-102,foot2:-14},K:up});
+  M("chairstep",{foot2:0,bend:-1},{A:{thigh:-11,thigh2:-98,shin2:-102,foot2:-14},B:{shin2:-122,foot2:-8},K:[up[0],{t:.5,thigh2:-52,shin2:-154,foot2:-45},{t:.75,thigh2:-26,shin2:-138,foot2:-25}]});
+  E("stepdown","box",{x:-64,w:75});M("stepdown",{hand:null,bend:null,upper:-86,fore:-78},{B:{thigh:-15,thigh2:-50,shin2:-82,foot2:-14,upper:-24,fore:-8}});
+  M("boxjump",null,{K:[{t:.5,at:[34,50],shin:-108,thigh:-34}]});
+  /* --- Hip Thrust, Beine auf dem Stuhl --- */
+  E("hipthrust sglhipthrust","box",{x:-38,y:34.5});E("bridgechair","box",{y:36});E("bridgechair","chairback",{y:36});
+  /* --- Brücken: Arme liegen lang neben dem Körper, mit Stange an der Hüfte --- */
+  M("glutebridge bridgehold sglbridge frogpump bridgewalk bridgemarch bridgechair y_bruecke y_bruecke1",{hand:[59,-5],bend:1});M("bbbridge",{hand:null,handTo:"hip",bend:1});
+  /* --- Rudern und Kickback auf der Bank: die Stützhand liegt auf der Bank, die Hantel hängt frei davor --- */
+  E("dbrow kbrow kickback","box",{x:51,w:54,y:41});M("dbrow kbrow kickback",{upper2:-62,fore2:-72});
+  M("meadows",{upper2:null,fore2:null,hand2:[-17,-55],bend2:-1});
+  /* --- Liegestütze und Dips an Bank und Stuhl --- */
+  E("feetpush","box",{x:-185,y:39});E("pikeelev","box",{y:33});E("pikeelev","chairback",{y:33});E("pushincl","box",{y:41});E("pushincl","chairback",{y:41});
+  M("chairdip",null,{A:{torso:100},B:{torso:90}});M("chairdipx",null,{A:{at:[10,49.5]},B:{at:[3,14.6]}});
+  E("cyclistsq","box",{y:3.5});
+  /* --- Rücken/Bauch auf der Bank --- */
+  E("jeffcurl","box",{x:-26,w:37});M("jeffcurl",null,{B:{upper:-72,fore:-76}});
+  E("dragonflag","box",{x:-33,w:83,y:36});M("dragonflag",{handAt:[-31,38],bend:-1},{A:{neck:-38}});
+  E("reversehyper","box",{x:2,w:52,y:38});M("reversehyper",{hand:null,handAt:[55,37],bend:-1},{A:{foot:-60}});if(has("reversehyper"))delete AN.reversehyper.flip;/* lag vorher auf dem Rücken */
+  E("legcurl","box",{y:42});M("legcurl",{upper:-62,fore:-128});
+  E("w_bwsbank","box",{x:69,w:48,y:37});
+  /* --- Pfosten und Wand --- */
+  E("doorrow doorrowuni","post",{x:19});M("doorrow doorrowuni",{handAt:[15,124]},{A:{shin:-75,thigh:-75,torso:105},B:{shin:-86,thigh:-86,torso:94}});M("doorrowuni",{upper2:-98,fore2:-78});
+  E("sissy","post",{x:12});M("sissy",{handAt:null,handTo:"hip",bend:-1,hand2At:[10,108],bend2:-1});
+  E("tibraise","wall",{x:-48});E("wallhs","wall",{x:-100});E("lhspu","wall",{x:-97});E("wallsit wallsitsgl","wall",{x:-61});E("sglcalf","wall",{x:78});E("wallpush walltri","wall",{x:121});E("bottleuni","wall",{x:-80});E("w_brustwand","wall",{x:-51});E("y_wandhund","wall",{x:AN.y_wandhund?AN.y_wandhund.eq.find(e=>e.t==="wall").x+6:0});
+  /* Beinpendel und Hüftkreise am Pfosten: das nahe Bein schwingt frei, der Pfosten steht auf der anderen Seite */
+  for(const k of["w_beinpendel","f_hueftkreis"])if(has(k)){const d=AN[k],sw=P=>{const q={...P};for(const f of["thigh","shin","foot"]){const a=P[f],b=P[f+"2"];delete q[f];delete q[f+"2"];if(b!=null)q[f]=b;if(a!=null)q[f+"2"]=a}return q};
+    for(const f of["A","B"]){d[f]=sw(d[f]);d[f].at=[1,92];if(d[f].foot2==null)d[f].foot2=0}if(d.K)d.K=d.K.map(sw);if(d.K2)d.K2=d.K2.map(sw);d.anchor="hip"}
+  M("f_hueftkreis",{hand2:[-27,-45],bend2:-1});
+  /* --- Arme: Ellbogen in natürlicher Richtung, kein Umklappen --- */
+  M("bandrow bbtriext wallsit wallsitsgl legext kneepike f_handvf y_katzenkreise y_sonnenvogel y_eidechse y_kamel y_kamelflow y_heldensitz y_zehensitz y_loewe y_drehsitz y_marichi3 y_tiefausfall y_ausfallfuss y_oberschenkel y_drehhocke y_kniebrust y_figur4 y_windloeser y_knieschaukel y_beingurt y_happybaby y_fisch y_malasana y_liegschmetterling y_bauchatmung y_zehenhocke",{bend:-1});
+  M("y_vorbeuge y_zehgriff y_drehvorbeuge y_kreuzvorbeuge y_halbsonne y_taenzer y_drehhalbmond",{bend:-1});M("y_vorbeuge",{handAt:[36,5]},{A:{torso:-50},B:{torso:-53}});M("y_halbsonne",null,{B:{handAt:[36,5],torso:-51}});
+  M("y_koenigstaube y_rueckgebet y_drehhoherausfall",{bend:-1});M("y_drehhoherausfall",{hand:[20,-12],bend2:-1});
+  M("y_bogen y_bogenvoll",{bend:1});M("y_ausfallfuss w_pendel w_fersepo ohpuni",{bend2:-1});
+  M("y_fisch",{handAt:[-14,7]});M("y_liegschmetterling",{handAt:[-4,22]});M("y_bauchatmung",{handAt:[-4,23]});M("y_malasana",{handAt:[26,72]});M("y_zehenhocke",{hand:[22,-12]});
+  M("y_kind",{handAt:[119,6]});M("y_welpe",{handAt:[108,5]});M("y_faden",{handAt:[105,4]});
+  M("y_sonnenvogel",null,{B:{torso:-4}});
+  M("concentration",{hand2:[14,-44],bend2:-1});
+  M("plankupdown",{bend:-1},{A:{shin:189.5,thigh:189.5,torso:11,handAt:[180,5]}});
+  M("kneepike",{handAt:[62,0]},{A:{torso:2},B:{torso:-14}});
+  M("lhspu",null,{B:{upper:-133.7,fore:-42.5}});
+  M("situp",{hand:null,bend:null,rel:1,upper:-158,fore:0});
+  M("pronepull",null,{B:{upper:35,fore:195},K:[{t:.5,upper:138,fore:192}]});
+  /* Goblet: Hantel vor der Brust, Ellbogen zeigen nach unten */
+  M("goblet gobletpause kbgoblet cyclistsq",{upper:-153,fore:-23});for(const k of["goblet","gobletpause"])if(has(k))AN[k].path={...AN[k].path,dx:20};
+  /* Kampf: Haken und technisches Aufstehen ohne Sprung im Ellbogen */
+  M("f_combo3 f_padcombo f_techstand",{bend:-1});M("f_combo3 f_padcombo",{bend2:-1},{B:{hand2:[33,7]}});
+}
 const BENCH_B={bench:[[26,12],[12,37]],benchpause:[[26,12],[12,37]],dbbench:[[26,11],[11,36]],dbbenchuni:[[26,11],[11,36]],squeezepress:[[24,14],[10,37]],incline:[[25,11],[12,36]],bbincline:[[25,11],[12,36]]};
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.36",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.37",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",
@@ -4828,7 +4896,7 @@ function healState(st){const ob=v=>!!v&&typeof v==="object"&&!Array.isArray(v),o
   return out}
 {const was=JSON.stringify(S),out=healState(S);if(out.length){/* zuerst den ganzen Stand aufheben, nur ohne Platz die entfernten Teile */hgErr("Kaputte Einträge entfernt",out.length);const put=t=>{try{return badPut(".teile",t)}catch(e){return false}};
   if(!put(was)&&!put(JSON.stringify(out))&&!put(JSON.stringify(out).slice(0,4e5)))hgErr("Kaputte Einträge aufheben","kein Platz");save()}}
-motion319();bench330();normTempo();
+motion319();bench330();moves337();normTempo();
 if(S.session&&typeof S.session==="object"&&!Array.isArray(S.session.items)){S.session.items=planItems(S.session.plan||"A",false,S.session.week||1);S.session.warm=warmList(false,false,S.session.plan||"A")}/* very old running session */
 {const e=exNorm(S.extras);if(JSON.stringify(e)!==JSON.stringify(S.extras)){S.extras=e;save()}}/* 3.5 Extras (idempotent) */
 {const r=rgNorm(S.riege);if(JSON.stringify(r)!==JSON.stringify(S.riege)){S.riege=r;save()}}/* Riege: Charakter-Wahl (idempotent, fehlt = kein Charakter) */

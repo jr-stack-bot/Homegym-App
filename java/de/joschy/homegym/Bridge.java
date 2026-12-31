@@ -26,6 +26,18 @@ public class Bridge {
         if (t != null) try { t.shutdown(); } catch (Throwable e) { }
     }
 
+    /** 3.37: Bildschirm anlassen, solange trainiert wird (FLAG_KEEP_SCREEN_ON), sonst gilt die Zeit aus den Handy-Einstellungen. */
+    @JavascriptInterface
+    public void keepOn(final boolean on) {
+        a.runOnUiThread(new Runnable() {
+            @Override public void run() {
+                try {
+                    if (on) a.getWindow().addFlags(0x80); else a.getWindow().clearFlags(0x80);
+                } catch (Throwable t) { }
+            }
+        });
+    }
+
     @JavascriptInterface
     public void exit() { a.finish(); }
 

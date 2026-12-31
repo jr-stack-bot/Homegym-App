@@ -224,6 +224,7 @@ function hgRunRender(){const r=HGR;if(!r||!$("#hgBtns"))return;const test=r.kind
   on("hgSave",()=>{const H=hgS();const d=todayKey();H.tests=H.tests.filter(x=>x.d!==d);H.tests.push({d,s:r.res});H.tests.sort((a,b)=>a.d<b.d?-1:1);save();HGR=null;closeSheet();hgRefresh();toast(`Hang-Test gespeichert: ${r.res} s`)});
   on("hgDrop",()=>{HGR=null;closeSheet();toast("Test verworfen")});
   on("hgOk",()=>{HGR=null;closeSheet();hgRefresh()});
+  if(typeof wakeSync==="function")wakeSync();/* 3.37: Ergebnis und „Geschafft“ lassen den Bildschirm wieder ausgehen */
   hgTick()}
 function hgTick(){const r=HGR;const t=$("#hgT"),lbl=$("#hgLbl");if(!r||!t){clearInterval(holdT);return}const now=Date.now();const test=r.kind==="test";
   if(r.ph==="prep"){if(r.wait){lbl.textContent=test?"Greif die Stange":"Gleich: "+EX[r.ak].n;t.textContent=test?3:HG_PAUSE.prep;return}

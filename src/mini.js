@@ -75,3 +75,12 @@ body.mini main{padding-bottom:172px}.miniBtn svg{width:22px;height:22px;stroke:c
   const f=()=>{const h=$(".tabs").offsetHeight;if(h)document.body.style.setProperty("--tabh",h+"px")};f();window.addEventListener("resize",f);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f)}
 /* App-Neustart durch Android, während minimiert war: Balken und Training sind wieder da */
 function miniBoot(){const ss=S.session;if(!ss||!ss.min)return;delete ss.min;const late=ss.restEnd&&ss.restEnd<=Date.now();if(!miVis("train"))openTrain();miniGo();if(late){ss.restEnd=null;delete ss.restStart;save();MI.over=true;miDraw()}}
+/* 3.37 (@ Joschy): Bildschirm nur im Training anlassen (Akku). Training = Kraft (auch Pause und Aufwärmen), Yoga, Kampf, Hängen, freier Timer, auch minimiert.
+   Fertig-Ansichten zählen nicht mehr. Gemeldet wird nur ein Wechsel; ohne Takt, der Beobachter und nativeState geben Bescheid. */
+let WAKE=null;
+function wakeWant(){const r=S.timer&&S.timer.run;if(r&&!r.paused&&!r.fired)return true;
+  if(S.session&&S.session.phase!=="done"&&(miVis("train")||miVis("rest")))return true;
+  if(S.yrun&&S.yrun.ph!=="done"&&miVis("yoga")||S.frun&&S.frun.ph!=="done"&&miVis("fight"))return true;
+  return miVis("sheetBg")&&!!$("#hgBtns")&&!(HGR&&(HGR.ph==="result"||HGR.ph==="done"))}
+function wakeSync(){const on=wakeWant();if(on===WAKE)return;WAKE=on;try{if(window.Android&&Android.keepOn)Android.keepOn(on)}catch(e){hgErr("Bildschirm anlassen",e)}}
+{const _n=nativeState;nativeState=function(f){_n(f);wakeSync()};const mo=new MutationObserver(wakeSync);mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});mo.observe($("#sheet"),{childList:true});setTimeout(wakeSync,0)}

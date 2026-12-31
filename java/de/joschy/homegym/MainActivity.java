@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
         try { Reminder.ensureDefaults(this); Reminder.schedule(this); } catch (Throwable t) { } // 3.25 C7: planen, bevor die Web-App läuft
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         Window w = getWindow();
-        w.addFlags(0x80); // FLAG_KEEP_SCREEN_ON
+        // 3.37: Bildschirm bleibt nur im Training an, die Web-App meldet das (Bridge.keepOn)
         // last design colours (saved by setSystemBars) -> no dark flash when the light design "Tag" is active
         SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
         int status = sp.getInt("barStatus", DEF_BAR), nav = sp.getInt("barNav", DEF_BAR);

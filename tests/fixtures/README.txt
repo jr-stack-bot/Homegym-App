@@ -79,3 +79,12 @@ v334/index.html eingefrorener Stand zu Version 3.34, nach Sichtprüfung bei Mann
 
 Neu erzeugen:   python3 tools/build_html.py tests/fixtures/v334/index.html   (nur nach gewollten Änderungen und Sichtprüfung)
 Anderer Ordner: Umgebungsvariable HOMEGYM_V334=<ordner mit index.html>
+
+Testdaten für tests/t29.py (3.37)
+
+v337/index.html eingefrorener Stand zu Version 3.37, nach Sichtprüfung bei Mann und Frau: Bewegungen berichtigt in moves337()
+                (Beine nicht mehr durch Bank, Kasten und Stuhl, Ellbogen in natürlicher Richtung). t29 prüft, dass gegen v334
+                genau diese Bewegungen abweichen (Liste NEU337).
+
+Neu erzeugen:   python3 tools/build_html.py tests/fixtures/v337/index.html   (nur nach gewollten Änderungen und Sichtprüfung)
+Anderer Ordner: Umgebungsvariable HOMEGYM_V337=<ordner mit index.html>
