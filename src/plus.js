@@ -194,8 +194,8 @@ function repShare(mk){const r=repPng(mk);const A=window.Android;const b64=r.url.
   openSheet(`<div class="row between"><h2 style="font-size:24px">Bericht als Bild</h2><button class="iconbtn" data-close aria-label="Schließen">${xIco}</button></div>
    <img id="repImg" src="${r.url}" alt="Monatsbericht als Bild" style="width:100%;border-radius:12px;border:1px solid var(--line)">
    <div class="muted fine">Datei: <b>${esc(r.name)}</b> · ohne Namen, mit „@ Joschy“. Fotos sind nie enthalten.</div>
-   ${A&&typeof A.shareFileB64==="function"?`<button class="btn primary block" id="repDoShare">Teilen</button>`:""}<button class="btn${A&&typeof A.shareFileB64==="function"?"":" primary"} block" id="repDoSave">Herunterladen</button>`);
-  const sh=$("#repDoShare");if(sh)sh.onclick=()=>{let ok=false;try{ok=!!A.shareFileB64(b64,r.name,"image/png")}catch(e){hgErr("Bericht teilen",e)}if(ok)closeSheet();else toast("Teilen nicht möglich – bitte herunterladen")};
+   ${A&&typeof A.shareFileB64==="function"?`<button class="btn primary block" id="repDoShare">Teilen</button>`:""}<button class="btn${A&&typeof A.shareFileB64==="function"?"":" primary"} block" id="repDoSave"${A&&typeof A.shareFileB64==="function"?" hidden":""}>Herunterladen</button>`);/* 3.36: In der App speichert ein Download-Link nichts, dort nur „Teilen“ */
+  const sh=$("#repDoShare");if(sh)sh.onclick=()=>{let ok=false;try{ok=!!A.shareFileB64(b64,r.name,"image/png")}catch(e){hgErr("Bericht teilen",e)}if(ok)closeSheet();else toast("Teilen nicht möglich")};
   $("#repDoSave").onclick=()=>{try{const a=document.createElement("a");a.href=r.url;a.download=r.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1500);toast("Gespeichert: "+r.name)}catch(e){toast("Speichern fehlgeschlagen")}};return r}
 {const _rv=repView;repView=function(){const h=_rv();if(!h.includes('id="repCard"')||h.includes('id="repEmpty"'))return h;const i=h.lastIndexOf("</div>");
     return h.slice(0,i)+goalCard("rep")+`<button class="btn small block" id="repShareBtn">Als Bild teilen</button>`+h.slice(i)}}
@@ -274,7 +274,7 @@ function lateCard(){const I=lateInfo();
 
 /* ================= D7 · Kalender-Export (ICS) der geplanten Trainingstage ================= */
 /* Joschy wählt Wochentage, Uhrzeit (Standard 17:30) und Zeitraum (4 oder 12 Wochen). Die Einheiten folgen der Rotation ab der nächsten Einheit
-   (A → B → C, nach 3 Einheiten nächster Block, nach Block 4 neuer Zyklus). Dauer 60 min, B-Tag 62 min. Zeitzone Europe/Berlin mit VTIMEZONE.
+   (A → B → C, nach 3 Einheiten nächster Block, nach Block 4 neuer Zyklus). Dauer wie auf der Startseite. Zeitzone Europe/Berlin mit VTIMEZONE.
    UID = Datum (eine Einheit pro Tag): ein neuer Export aktualisiert vorhandene Termine statt sie doppelt anzulegen. */
 function calCfg(){const c=plus().cal;return{days:c.days||((S.settings.goal||3)===2?[2,5]:[1,3,5]),t:c.t,wk:c.wk}}
 function calUnits(n){const p=prog();const ss=S.session;const rem=DAYS.filter(k=>!p.done.includes(k));let first=ss?ss.plan:(S.pick&&rem.includes(S.pick.day)?S.pick.day:rem[0]||"A");
@@ -308,7 +308,7 @@ function calCardHtml(){const c=calCfg();const r=icsBuild(Date.now(),true);const 
    <div class="field"><span class="label" style="font-size:12px">Trainingstage</span><div class="seg wd7">${WD2.map((d,i)=>`<button data-cald="${i+1}" aria-pressed="${c.days.includes(i+1)}">${d}</button>`).join("")}</div></div>
    <div class="row" style="align-items:flex-end"><label class="field" for="calT" style="flex:1;min-width:0"><span class="muted fine">Uhrzeit</span><input type="time" id="calT" value="${c.t}" step="300"></label><span style="flex:1"></span></div>
    <div class="field"><span class="muted fine">Zeitraum</span><div class="seg">${[4,12].map(w=>`<button data-calw="${w}" aria-pressed="${c.wk===w}">${w} Wochen</button>`).join("")}</div></div>
-   <span class="muted fine" id="calInfo">${r.ev.length?`${r.ev.length} Termine von ${fd(f.d)} bis ${fd(l.d)} · zuerst „${esc(f.title)}“. Dauer ${paceInfo()?`ca. ${f.dur} Min. (dein Tempo)`:"60 min, B-Tag 62 min"}, Zeitzone Europe/Berlin.`:"Keine Termine im Zeitraum."}</span>
+   <span class="muted fine" id="calInfo">${r.ev.length?`${r.ev.length} Termine von ${fd(f.d)} bis ${fd(l.d)} · zuerst „${esc(f.title)}“. Dauer ca. ${f.dur} Min.${paceInfo()?" (dein Tempo)":""}, Zeitzone Europe/Berlin.`:"Keine Termine im Zeitraum."}</span>
    <button class="btn small" id="calShare">${expNat()?"Kalender teilen (.ics)":"Kalender herunterladen (.ics)"}</button>
    <span class="muted fine">Die Einheiten folgen der Rotation ab der nächsten Einheit. Ein neuer Export aktualisiert die Termine an denselben Tagen.</span></div>`}
 function calBind(){const P=plus();const re=()=>{save();const el=$("#calCard");if(el){el.outerHTML=calCardHtml();calBind()}};
@@ -339,15 +339,15 @@ function paceReal(h){const d=+h.dur;if(!(d>0))return 0;const end=new Date(h.date
 function paceInfo(){const key=paceKey();if(PACE.k===key)return PACE.v;const r=[];
   for(let i=S.history.length-1,g=0;i>=0&&r.length<PACE.n&&g<40;i--,g++){const h=S.history[i];if(!hOk(h)||h.quick||h.unit===false||h.deload||h.lite||h.reentry||!DAYS.includes(h.plan))continue;
     const its=h.log.filter(l=>l&&EX[l.ex]&&Array.isArray(l.sets)&&l.sets.length).map(l=>({ex:l.ex,sets:l.sets.length,hi:Array.isArray(l.z)&&+l.z[1]>0?+l.z[1]:Math.max(...l.sets.map(s=>+s.r||0))}));if(!its.length)continue;
-    let est,plan;try{est=estSecs(its,false);plan=estSecs(planItems(h.plan,false,+h.week||1),false)}catch(e){continue}
+    let est,plan;const E=h.rm===REST_MIN?estReal:estSecs;/* 3.36: ältere Einheiten hatten kürzere Pausen */try{est=E(its,false);plan=E(planItems(h.plan,false,+h.week||1),false)}catch(e){continue}
     const q=paceReal(h)/est;if(est<plan*PACE.full||!(q>=PACE.lo&&q<=PACE.hi))continue;r.push(q)}
   let v=null;if(r.length>=PACE.min){const a=r.slice().sort((x,y)=>x-y),m=a.length>>1;const md=a.length%2?a[m]:(a[m-1]+a[m])/2;v={f:Math.min(PACE.cHi,Math.max(PACE.cLo,md)),n:a.length}}
   PACE.k=key;PACE.v=v;return v}
 /* angezeigte Dauer: mit eigenem Tempo die ganze Einheit inkl. Bonus, sonst wie bisher estMin */
-function estDisp(plan,quick,week){const P=paceInfo();if(!P)return{m:estMin(plan,quick,week),own:false};return{m:Math.round(estSecs(planItems(plan,quick,week),quick)*P.f/300)*5,own:true}}
+function estDisp(plan,quick,week){const P=paceInfo();if(!P)return{m:estMin(plan,quick,week),own:false};return{m:Math.round(estReal(planItems(plan,quick,week),quick)*P.f/300)*5,own:true}}
 function estLine(plan,quick,week){const E=estDisp(plan,quick,week);const b=quick?0:bonusMin(plan,week);
   return E.own?`ca. ${E.m} Min. (dein Tempo)${b>0?" inkl. Bonus":""}`:`ca. ${E.m} Min. inkl. Aufwärmen${b>0?` · Bonus +${b} Min.`:""}`}
-function calDur(u){return paceInfo()?estDisp(u.d,false,u.w).m:u.d==="B"?62:60}
+function calDur(u){return paceInfo()?estDisp(u.d,false,u.w).m:Math.round(estReal(planItems(u.d,false,u.w),false)/300)*5}
 /* ---- Startseite ---- */
 const REC_TOP=8;
 function uiOpen(k){const o=plus().open;return!!(o&&o[k])}
@@ -377,6 +377,7 @@ function valLong(t){return String(t).length>3?" long":""}
 /* Sperre gegen Doppeltipp (Knopf und Lauter-Taste): 1 s zwischen Aufwärmsätzen, 1,8 s nach dem letzten – sonst wäre der zweite Druck schon Arbeitssatz 1 */
 const WU_LOCK={ms:1000,last:1800,at:0,len:0};
 function wuLock(ss){WU_LOCK.at=Date.now();WU_LOCK.len=wuNow(ss)?WU_LOCK.ms:WU_LOCK.last}
+function wuLockW(){WU_LOCK.at=Date.now();WU_LOCK.len=600}/* 3.36: Ende des Aufwärmens, nur gegen den Doppeltipp */
 function wuLocked(){const d=Date.now()-WU_LOCK.at;return d>=0&&d<WU_LOCK.len}
 function wuNow(ss){return wuActive(ss)&&wuRows(ss).some(r=>!r.done)}
 function wuDockTxt(ss){const r=wuRows(ss).find(x=>!x.done);if(!r)return"";const left=ss.wuEnd?(ss.wuEnd-Date.now())/1000:0;const e=EX[ss.wu.ex];return left>0?`Kurze Pause ${mmss(left)}, dann abhaken`:e.type==="bar"?plateText(r.w)||"abhaken, wenn geschafft":"abhaken, wenn geschafft"}

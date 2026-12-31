@@ -18,7 +18,7 @@ const ZT={m:0,dk:""};const ZT_M=[30,45,60];
 function ztSel(){return ZT.m&&ZT.dk===todayKey()&&!S.session?ZT.m:0}
 function ztSet(m){ZT.m=ZT_M.includes(m)?m:0;ZT.dk=todayKey()}
 function ztF(){const P=paceInfo();return P?P.f:1}
-function ztSec(items){return estSecs(items,false)*ztF()}
+function ztSec(items){return estReal(items,false)*ztF()}/* 3.36: mit den echten Pausen (mindestens 2 min) */
 function ztSmall(x){return EX[x.ex].type==="time"||ISO.includes(SUB[x.ex])||ISOX.has(x.ex)||SUB[x.ex]==="core"||CAT[x.ex]==="rumpf"||["bi","tri","raise","rear","calf"].includes(SUB[x.orig])}
 function ztKind(x,i){return i===0?0:x.fin?(x.blk?2:1):ztSmall(x)?3:4}/* 0 Hauptübung, 1 Bonus, 2 Griffkraft, 3 klein, 4 Nebenübung */
 function ztCut(items,m){const LIM=m*60;const L=items.map((x,i)=>({x:{...x},k:ztKind(x,i),n:x.sets,on:true}));const list=()=>L.filter(o=>o.on).map(o=>o.x);const fits=()=>ztSec(list())<=LIM;let last=null;

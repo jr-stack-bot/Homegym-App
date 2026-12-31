@@ -400,6 +400,7 @@ function kfTick(){const r=S.frun;if(!r||$("#fight").hidden)return;if(r.ph==="don
   const left=r.paused?r.left:(r.end-now)/1000;const st=kfCur();const s=Math.ceil(left);
   /* Ansagen: 10 s vor Rundenende Klopfzeichen, 3-2-1 vor jedem Start */
   if(!r.paused){const cue=r.i+":"+r.ph+":"+s;if(r.cue!==cue){r.cue=cue;if(r.ph==="work"&&st.part==="rounds"&&!st.rest&&s===10&&st.sec>15){beep(1200,.06,.2);setTimeout(()=>beep(1200,.06,.2),180);setTimeout(()=>announce("Noch zehn Sekunden",["ten_left"],{urgent:true}),420)}
+    if(r.ph==="work"&&!st.rest&&s===Math.round(st.sec/2)&&KF[st.k]){const k=sideCue((KF[st.k].dos||"")+" · "+(KF[st.k].t||""));if(k)sideSay(k)}/* 3.36 */
     if(((r.ph==="prep")||(st.rest))&&s>=1&&s<=3)beep(s===1?988:740,.1,.22)}}
   const t=$("#kfTm");if(t)t.textContent=mmss(left);const c=$("#kfClock");if(c)c.textContent=mmss((now-r.start)/1000);
   const tot=r.ph==="prep"?KF_PREP:st.sec;const ring=$("#kfRing");if(ring)ring.style.strokeDashoffset=String(KF_C*(1-Math.max(0,Math.min(1,left/tot))))}
@@ -439,7 +440,7 @@ function kfRender(){const r=S.frun;const el=$("#fightInner");if(!r||!el)return;
    <div class="stage ystage">${showAn||nxAn?`<canvas id="kfcv"></canvas>`:`<div class="kfrest">Durchatmen</div>`}<span class="phase" id="kfph"></span><span class="readout">${esc((f?f.z:st.part==="warm"?"Puls hoch":"Erholung").toUpperCase())}</span></div>
    <div class="row between" style="align-items:center;gap:12px">
      <div style="min-width:0"><div class="label" id="kfLbl">${esc(lbl)}</div><h1 class="exname" style="font-size:26px;margin:2px 0 0">${esc(st.rest&&nx?"Gleich: "+nx.n:st.n)}</h1>
-       ${st.txt?`<div class="kfcombo" id="kfCombo"><b>Diese Runde:</b> ${esc(st.txt)}</div>`:""}${!st.rest&&(st.t||f)?`<p class="muted" style="margin:4px 0 0;font-size:13px">${esc(st.t||f.t)}</p>`:""}</div>
+       ${st.txt?`<div class="kfcombo" id="kfCombo"><b>Diese Runde:</b> ${esc(st.txt)}</div>`:""}${!st.rest&&(st.t||f)?`<p class="muted" style="margin:4px 0 0;font-size:13px">${esc(st.sec===60?st.t||f.t:(st.t||f.t).replace(/Nach 30 s /g,"Nach der Hälfte "))}</p>`:""}</div>
      <div class="kfdial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="kfbg"/><circle cx="50" cy="50" r="44" id="kfRing" class="kffg" style="stroke-dasharray:${KF_C};stroke-dashoffset:${KF_C*(1-Math.min(1,left/(prep?KF_PREP:st.sec)))}"/></svg><span class="num" id="kfTm">${mmss(left)}</span></div></div>
    <div class="row kfbtns" style="gap:8px"><button class="btn${r.paused?" primary":""}" id="kfP" style="flex:1">${r.paused?"Weiter":"Pause"}</button><button class="btn" id="kfN" style="flex:1">Überspringen</button></div>`;
   $("#kfX").onclick=kfAskClose;$("#kfP").onclick=()=>{audio();kfPause()};$("#kfN").onclick=kfSkip;const ib=$("#kfInfo");if(ib&&f)ib.onclick=()=>openFightSheet(st.k);
@@ -513,7 +514,7 @@ function kfNative(force){const A=nat();if(!A||!S.frun||$("#fight").hidden)return
   const _back=window.appBack;window.appBack=function(){if(!$("#fight").hidden&&$("#sheetBg").hidden&&$("#onb").hidden){kfAskClose();return}return _back()};
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.frun&&!$("#fight").hidden)kfTick()})}
 /* laufende Einheit nach Neustart der App wieder öffnen */
-if(S.frun){if(!kfRunOk(S.frun)){S.frun=null;save()}else if(S.frun.ph==="done"){S.frun=null;save()}else setTimeout(()=>{if(S.frun&&$("#fight").hidden)kfOpen()},0)}
+if(S.frun){if(!kfRunOk(S.frun)){S.frun=null;save()}else if(S.frun.ph==="done"){S.frun=null;save()}else{const r=S.frun;if(!r.paused){/* 3.36: App war beendet: angehalten beim aktuellen Schritt weiter, wie beim Yoga. Vorher lief die Zeit durch und die Einheit galt als geschafft */const n=Date.now();if(r.end>0&&n>r.end)r.start+=n-r.end;const st=r.steps[Math.min(r.i,r.steps.length-1)];r.paused=true;r.wait=0;r.left=r.ph==="prep"?KF_PREP:st.sec;save()}setTimeout(()=>{if(S.frun&&$("#fight").hidden)kfOpen()},0)}}
 /* ================= 3.15 · FREIER TIMER (@ Joschy) =================
    Schwebender Knopf unten rechts in allen aktiven Trainings-Ansichten (Kraft inkl. Aufwärmen und Pause, Yoga/Dehnen, Hang, Kampf,
    Übungsblätter). Auswahl 0:30 bis 5:00 in 30-s-Schritten, Start sofort; Pille mit Restzeit und Ring: Tippen = Pause/Weiter,

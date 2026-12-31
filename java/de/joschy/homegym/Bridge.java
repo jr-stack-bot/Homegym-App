@@ -33,7 +33,10 @@ public class Bridge {
     public void vibrate(int ms) {
         try {
             Vibrator v = (Vibrator) a.getSystemService(Context.VIBRATOR_SERVICE);
-            if (v != null) v.vibrate((long) ms);
+            if (v == null) return;
+            // 3.36: lange Vibration = Zeit abgelaufen. Als Wecker gekennzeichnet, sonst schaltet „Vibration bei Berührung aus“ sie mit ab
+            if (ms >= 300) v.vibrate(new long[]{0, ms}, -1, new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build());
+            else v.vibrate((long) ms);
         } catch (Throwable t) { }
     }
 

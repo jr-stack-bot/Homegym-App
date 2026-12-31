@@ -162,6 +162,7 @@ details.tip strong{color:var(--fg)}
 select,input[type=number],input[type=text],input[type=password],textarea{background:rgba(var(--ac),.05);color:var(--fg);border:1px solid var(--line2);border-radius:var(--rb);padding:10px 12px;font:inherit;width:100%}
 select option{background:var(--opt)}
 textarea{min-height:110px;font-size:12px;font-family:ui-monospace,monospace}
+.tag.wside{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
 textarea.note{display:block;min-height:46px;font:inherit;resize:none;overflow:hidden;overflow-wrap:anywhere}/* 3.35 */
 .swst{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;color:var(--muted)}/* 3.35: „aktuell“, „geplant“ */
 .seg{display:flex;border:1px solid var(--line2);border-radius:var(--rb);padding:3px;gap:3px}
@@ -1005,7 +1006,11 @@ const fmtKg=w=>NF.format(Math.round(w*100)/100);
 const TS=new Map();function tOf(d){if(typeof d!=="string"||d.charCodeAt(d.length-1)!==90)return new Date(d).getTime();let t=TS.get(d);if(t===undefined){if(TS.size>5000)TS.clear();t=new Date(d).getTime();TS.set(d,t)}return t}
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,2200)}
-function restOf(item){return Math.round(EX[item.ex].rest*S.settings.restF/5)*5}
+/* 3.36 (@ Joschy: „mindestens 2 min Pause nach jeder Übung“, Pause geht vor Zeitgrenze): restOf = Pause im Training, nie unter REST_MIN.
+   planRest = Pausenansatz wie bis 3.35. Nur damit rechnen Kürzung und Zeitgrenzen (estSecs, itemSecs): Übungen und Sätze des Plans bleiben so genau gleich, die Einheit dauert länger. */
+const REST_MIN=120;
+function planRest(item){return Math.round(EX[item.ex].rest*S.settings.restF/5)*5}
+function restOf(item){return Math.max(REST_MIN,planRest(item))}
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function bodyKg(){return S.body.length?S.body[S.body.length-1].kg:70}
 function proteinGoal(){return Math.round(bodyKg()*1.8/5)*5}
@@ -1100,7 +1105,7 @@ function plateText(w){if(+w<=+S.settings.bar)return w>0?"Nur die Stange":"";cons
 function estMin(plan,quick,week){const its=planItems(plan,quick,week);let s=estBase(its,quick);for(const it of its){if(it.fin&&!it.blk)continue;const e=EX[it.ex];const work=e.type==="time"?it.hi+10:(e.uni?75:40);s+=it.sets*work+(it.sets)*restOf(it)}return Math.round(s/60/5)*5}
 function repLabel(it){const e=EX[it.ex];const r=it.lo===it.hi?it.lo:it.lo+"–"+it.hi;return e.type==="time"?r+" s":r+(e.uni?" je S.":"")}
 function weekStart(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setHours(0,0,0,0);x.setDate(x.getDate()-day);return x}
-function vib(ms){if(!S.settings.vib)return;if(typeof nativeBg==="function"&&nativeBg())return;try{if(window.Android&&Android.vibrate){Android.vibrate(ms);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function vib(ms){if(!S.settings.vib)return;if(typeof nativeBg==="function"&&nativeBg())return;try{if(window.Android&&Android.vibrate){if(Array.isArray(ms)){let t=0;ms.forEach((d,i)=>{if(i%2===0)setTimeout(()=>{try{Android.vibrate(d)}catch(e){}},t);t+=d});return}/* 3.36: Android nimmt nur eine Zahl, Muster blieben bisher still */Android.vibrate(ms);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 let AC=null;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
 function beep(f=880,d=.12,v=.25){if(!S.settings.sound)return;if(typeof nativeBg==="function"&&nativeBg())return;if(typeof JAI!=="undefined"&&JAI.speaking)v*=.45;const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d+.02)}
@@ -2739,17 +2744,24 @@ function startSession(plan,opt){opt=opt||{};const quick=!!S.settings.quick;const
     log:items.map(it=>{const sg=suggest(it);const sets=initSets(it,sg);if(opt.re)for(const x of sets)if(+x.w>0)x.w=Math.max(EX[it.ex].type==="bar"?(+S.settings.bar||20):0,wFloor(it.ex,x.w*.9));if(lite&&!it.fin)for(const x of sets)x.w=liteW(it.ex,x.w,lite,week);return{ex:it.ex,sets,...(sg.own4?{own4:1}:{})}})};
   if(ws)S.session.wu={ex:items[0].ex,sets:WU.map(()=>({w:null,done:false})),skip:false};
   save();openTrain()}
-function openTrain(){if(S.session&&S.session.wu&&Array.isArray(S.session.items)&&S.session.items[0]&&S.session.wu.ex!==S.session.items[0].ex&&wuSync(S.session))save();if(S.session&&jaiOn()){const ss=S.session;jaiPreload([jaiGreet(),"plan_"+String(ss.plan||"a").toLowerCase(),...rgJai(),"warm_start","go","u_satz","u_kilo","u_saetze","u_bis","u_wiederholungen","ten_left","cd_3","cd_2","cd_1","last_set","u_als_naechstes",...(ss.items||[]).flatMap(it=>jaiEx(it.ex))])}$("#train").hidden=false;renderTrain.k=null;renderTrain()}
-function closeTrain(){$("#train").hidden=true;$("#rest").hidden=true;stopTimers();if(typeof nativeState==="function")nativeState(true);go("home")}
+function openTrain(){if(S.session)sesGap(S.session);if(S.session&&S.session.wu&&Array.isArray(S.session.items)&&S.session.items[0]&&S.session.wu.ex!==S.session.items[0].ex&&wuSync(S.session))save();if(S.session&&jaiOn()){const ss=S.session;jaiPreload([jaiGreet(),"plan_"+String(ss.plan||"a").toLowerCase(),...rgJai(),"warm_start","go","u_satz","u_kilo","u_saetze","u_bis","u_wiederholungen","ten_left","cd_3","cd_2","cd_1","last_set","u_als_naechstes",...(ss.items||[]).flatMap(it=>jaiEx(it.ex))])}$("#train").hidden=false;renderTrain.k=null;renderTrain()}
+/* 3.36: Lücken von mehr als 1 h ohne Satz (unterbrochen, minimiert, Handy weggelegt) zählen nicht zur Dauer. ss.off = [[von, bis], …] (optional, nur im laufenden Training).
+   sesOff rechnet nur den Teil vor t an, darum stimmt auch ein Ende vor der letzten Lücke (sesEnd). */
+function sesOffL(ss){return(ss&&Array.isArray(ss.off)?ss.off:[]).filter(o=>Array.isArray(o)&&Number.isFinite(o[0])&&Number.isFinite(o[1])&&o[0]>=ss.start&&o[1]>o[0])}
+function sesOff(ss,t){return sesOffL(ss).reduce((a,o)=>a+Math.max(0,Math.min(o[1],t)-o[0]),0)}
+function sesSecs(ss,t){return Math.max(0,(t-ss.start-sesOff(ss,t))/1000)}
+function sesGap(ss){if(!ss)return;const n=Date.now(),L=sesOffL(ss);let a=Math.max(+ss.start||0,...L.map(o=>o[1]));if(+ss.offAt>a&&+ss.offAt<=n)a=+ss.offAt;for(const l of ss.log||[])for(const s of(l&&l.sets)||[])if(s&&typeof s.at==="number"&&s.at>a&&s.at<=n)a=s.at;
+  delete ss.offAt;if(a>0&&n-a>36e5)ss.off=[...L,[a,n]].slice(-50)}
+function closeTrain(){if(S.session){const ss=S.session;if(ss.phase==="warm"&&ss.warmEnd){ss._pausedLeft=Math.max(1,(ss.warmEnd-Date.now())/1000);ss.warmEnd=null}ss.offAt=Date.now();save()}$("#train").hidden=true;$("#rest").hidden=true;stopTimers();if(typeof nativeState==="function")nativeState(true);go("home")}
 let clockT=null,holdT=null;
-function stopTimers(){clearInterval(clockT);clearInterval(holdT);clearInterval(restT);clearInterval(wuT);holdT=null}
+function stopTimers(){clearInterval(clockT);clearInterval(holdT);clearInterval(restT);clearInterval(wuT);clearInterval(warmT);holdT=null}/* 3.36: auch der Aufwärm-Timer */
 let wuT=null;
 function curItem(){const ss=S.session;return ss.items[ss.ei]}
 function renderTrain(){const ss=S.session;if(!ss)return;const el=$("#trainInner");const posK=[ss.start,ss.phase,ss.phase==="warm"?ss.wi:ss.phase==="work"?ss.ei:0].join("|");/* 3.29: neue Übung beginnt oben */clearInterval(clockT);clearInterval(wuT);
   const items=ss.items;const totalSets=items.reduce((a,b)=>a+b.sets,0);const doneSets=ss.log.reduce((a,l)=>a+l.sets.filter(s=>s.done).length,0);
   const pct=ss.phase==="warm"?(ss.wi/ss.warm.length)*8:8+92*doneSets/totalSets;
   const head=`<div class="tbar"><button class="iconbtn" id="tClose" aria-label="Training pausieren"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div style="text-align:center"><div class="label">${ss.quick?"Kurz":"Block "+(ss.week||1)} · ${ss.plan} · ${ss.phase==="warm"?"Aufwärmen":ss.phase==="done"?"Fertig":"Übung "+(ss.ei+1)+" von "+items.length}</div><div class="num" id="clock" style="font-size:20px">${mmss((Date.now()-ss.start)/1000)}</div></div>
+    <div style="text-align:center"><div class="label">${ss.quick?"Kurz":"Block "+(ss.week||1)} · ${ss.plan} · ${ss.phase==="warm"?"Aufwärmen":ss.phase==="done"?"Fertig":"Übung "+(ss.ei+1)+" von "+items.length}</div><div class="num" id="clock" style="font-size:20px">${mmss(sesSecs(ss,Date.now()))}</div></div>
     <button class="iconbtn" id="tInfo" aria-label="Technik-Hinweise"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
     <div class="progress"><span style="width:${pct}%"></span></div>`;
   if(ss.phase==="warm")el.innerHTML=head+warmView();
@@ -2757,7 +2769,7 @@ function renderTrain(){const ss=S.session;if(!ss)return;const el=$("#trainInner"
   else el.innerHTML=head+workView();
   $("#tClose").onclick=askPause;
   $("#tInfo").onclick=()=>{if(ss.phase==="work")openExSheet(curItem().ex);else if(ss.phase==="warm")openWarmInfo()};
-  clockT=setInterval(()=>{const c=$("#clock");if(c&&S.session)c.textContent=mmss((Date.now()-S.session.start)/1000)},1000);
+  clockT=setInterval(()=>{const c=$("#clock");if(c&&S.session)c.textContent=mmss(sesSecs(S.session,Date.now()))},1000);
   if(ss.phase==="warm")bindWarm();else if(ss.phase==="work")bindWork();else bindDone();if(renderTrain.k!==posK){renderTrain.k=posK;$("#train").scrollTop=0}nativeState()}
 /* ================= ANDROID: Hintergrund-Timer & Mini-Fenster ================= */
 function nat(){try{return window.Android&&typeof window.Android.trainingState==="function"?window.Android:null}catch(e){return null}}
@@ -2776,7 +2788,7 @@ function nativeState(force){volSync();const A=nat();if(!A)return;const ss=S.sess
   else{const it=ss.items&&ss.items[ss.ei];const e=it&&EX[it.ex];const lg=ss.log&&ss.log[ss.ei];const st=lg&&(lg.sets[ss.si]||lg.sets[lg.sets.length-1]);
     const w=st?+st.w:0;const kg=w>0&&e&&e.type!=="band"?` · ${fmtKg(w)} kg`:"";
     const setTxt=it&&e?`Satz ${Math.min(ss.si+1,it.sets)} von ${it.sets} · ${e.n}${kg}`:"";
-    o={active:true,pip:S.settings.pip!==false,notif:S.settings.notif!==false,jai:jaiOn(),sound:S.settings.sound!==false,start:ss.start};
+    o={active:true,pip:S.settings.pip!==false,notif:S.settings.notif!==false,jai:jaiOn(),sound:S.settings.sound!==false,start:ss.start+sesOff(ss,Date.now())};
     if(ss.restEnd&&!$("#rest").hidden&&it&&e){o.phase="rest";o.endTime=ss.restEnd;o.title=ss.restNewEx?"Pause · gleich: "+e.n:"Pause";o.text=setTxt;o.alert=`Satz ${ss.si+1} · ${e.n}${kg}`;
       o.endSeq=jaiOn()?(ss.restNewEx?jaiExSeq(it,ss.log[ss.ei]):jaiSetSeq(ss,it,st)).filter(id=>JAI_IDS.has(id)):[]}/* 3.7: Pausenende im Hintergrund wie der Start: Name + Sätze */
     else if(ss.phase==="warm"){o.phase="warm";o.title="Aufwärmen";o.text=(ss.warm&&ss.warm[ss.wi]&&ss.warm[ss.wi].n)||""}
@@ -2803,22 +2815,31 @@ window.appResume=function(){const A=nat();const ss=S.session;
 /* warm-up */
 function warmView(){const ss=S.session;const w=ss.warm[ss.wi];const remain=ss.warmEnd?Math.max(0,(ss.warmEnd-Date.now())/1000):ss._pausedLeft||w.sec;/* 3.31: angehalten zeigt die Restzeit */
   return`<div class="stage"><canvas id="cv"></canvas><span class="phase" id="ph"></span><span class="tempo">${ss.wi+1} / ${ss.warm.length}</span><span class="readout">AUFWÄRM-PROTOKOLL</span></div>
-  <div><div class="label">Aufwärmen</div><h1 class="exname">${esc(w.n)}</h1>${w.s||w.dos?`<div class="tagline" style="margin-top:6px">${w.s?`<span class="tag wtag">Dehnen</span>`:""}${w.dos?`<span class="tag">${esc(w.dos)}</span>`:""}</div>`:""}<p class="muted" style="margin:6px 0 0">${esc(w.t)}</p>${w.b?`<p class="muted" style="margin:4px 0 0;font-size:13.5px"><b>Atmung:</b> ${esc(w.b)}</p>`:""}${w.x?`<p class="muted" style="margin:4px 0 0;font-size:13.5px"><b>Achtung:</b> ${esc(w.x)}</p>`:""}</div>
+  <div><div class="label">Aufwärmen</div><h1 class="exname">${esc(w.n)}</h1>${w.s||w.dos||warmSide(w)?`<div class="tagline" style="margin-top:6px">${w.s?`<span class="tag wtag">Dehnen</span>`:""}${w.dos?`<span class="tag">${esc(w.dos)}</span>`:""}${warmSide(w)?`<span class="tag wside" id="wSide">${sideLine(warmSide(w),w.sec,remain)}</span>`:""}</div>`:""}<p class="muted" style="margin:6px 0 0">${esc(w.t)}</p>${w.b?`<p class="muted" style="margin:4px 0 0;font-size:13.5px"><b>Atmung:</b> ${esc(w.b)}</p>`:""}${w.x?`<p class="muted" style="margin:4px 0 0;font-size:13.5px"><b>Achtung:</b> ${esc(w.x)}</p>`:""}</div>
   ${w.sec?`<div class="card" style="align-items:center"><div class="num" id="wTime" style="font-size:64px;line-height:1">${mmss(remain)}</div>
     <button class="btn ${ss.warmEnd?"ghost":"primary"} block" id="wStart">${ss.warmEnd?"Timer läuft · Pause":ss._pausedLeft?"Timer fortsetzen":"Timer starten"}</button></div>`
    :`<div class="card" style="align-items:center"><div class="num" style="font-size:56px;line-height:1">${esc(w.reps)}</div><div class="muted">Wiederholungen, in deinem Tempo</div></div>`}
   <div class="row" style="margin-top:auto"><button class="btn ghost" id="wSkipAll">Aufwärmen überspringen</button><button class="btn primary" style="flex:1" id="wNext">${ss.wi<ss.warm.length-1?"Weiter":"Los geht's"}</button></div>`}
 let warmT=null,warmL=null;
+/* 3.36 (@ Joschy): Ansage „Seite wechseln“ zur Halbzeit bei allen Übungen, die in einer Zeit beide Seiten verlangen. Erkannt am Text der Übung:
+   "side" = Seite, Arm oder Bein, "dir" = nur die Richtung, "" = kein Wechsel (z. B. „im Wechsel“ alle 2 s) */
+function sideCue(t){t=String(t||"");return/2 × 1 min · je (Seite|Bein) \d|je (Seite|Arm|Bein) (30 s|3 Durchg|3 langs|5 Kreise|15 Schw)|Je Seite 30 Sek|Nach 30 s (Seite|Arm|Bein) |Nach der Hälfte (der Zeit )?(Seite|Arm|Bein) /i.test(t)?"side":/30 s rückwärts|je Richtung 30 s|Nach der Hälfte (der Zeit )?(die )?Richtung/i.test(t)?"dir":""}
+function warmSide(w){return w&&w.sec?sideCue((w.dos||"")+" · "+(w.t||"")):""}
+const SIDE_T={side:"Seite wechseln",dir:"Richtung wechseln"};
+function sideSay(k){beep(880,.14);setTimeout(()=>beep(1175,.2),170);vib([120,80,120]);const t=SIDE_T[k];if(k==="side"||voiceMode()==="phone")announce(t,k==="side"?["y_side"]:[],{urgent:true})}
+function sideLine(k,sec,left){return(left>sec/2?"1. ":"2. ")+(k==="side"?"Seite":"Richtung")}
+function warmSwitch(ss,w,left){const k=warmSide(w);if(!k)return;const el=$("#wSide");if(el){const t=sideLine(k,w.sec,left);if(el.textContent!==t)el.textContent=t}
+  if(left>w.sec/2||ss.annSw===ss.wi)return;ss.annSw=ss.wi;save();if(left>w.sec/2-4&&left>1)sideSay(k)}
 function bindWarm(){const ss=S.session;const w=ss.warm[ss.wi];attachAnim($("#cv"),w.anim,{phaseEl:$("#ph")});
   if(ss.annW!==ss.wi){ss.annW=ss.wi;const intro=!ss.annIntro;ss.annIntro=1;save();
     const pre=intro?[jaiGreet(),"plan_"+(ss.plan||"a").toLowerCase(),...(ss.week?["week_"+ss.week]:[]),...(dlOn(ss.week)?["deload"]:[]),...(ss.quick?["quick"]:[]),...rgJai(),"warm_start"]:[];/* 3.22: Riege – Name des aktiven Charakters (nur mit Charakter/Zufällig) */
     const last=ss.warm.length>1&&ss.wi===ss.warm.length-1?["warm_last"]:[];/* 3.17: „Letzte Aufwärmübung“ */
     setTimeout(()=>announce((last.length?"Letzte Aufwärmübung. ":"")+w.n+(w.reps?", "+w.reps.replace("×"," mal"):""),[...pre,...last,...jaiWarmSeq(w)],{pling:intro,protect:intro}),300)}
   /* 3.17: beim Wechsel ins Training „Aufwärmen beendet“ bzw. „Aufwärmen übersprungen“, vor der ersten Übung in derselben Ansage (nichts schneidet sich ab) */
-  const next=()=>{clearInterval(warmT);ss.warmEnd=null;ss._pausedLeft=null;if(ss.wi<ss.warm.length-1){ss.wi++}else{ss.phase="work";ss.wDone="warm_done"}save();renderTrain()};
-  $("#wNext").onclick=next;$("#wSkipAll").onclick=()=>{clearInterval(warmT);ss.warmEnd=null;ss._pausedLeft=null;ss.phase="work";ss.wDone="skip_warm";save();renderTrain()};
+  const next=()=>{clearInterval(warmT);ss.warmEnd=null;ss._pausedLeft=null;if(ss.wi<ss.warm.length-1){ss.wi++}else{ss.phase="work";ss.wDone="warm_done";wuLockW()}save();renderTrain()};/* 3.36: Sperre, ein Doppeltipp war sonst schon Arbeitssatz 1 */
+  $("#wNext").onclick=next;$("#wSkipAll").onclick=()=>{clearInterval(warmT);ss.warmEnd=null;ss._pausedLeft=null;ss.phase="work";ss.wDone="skip_warm";wuLockW();save();renderTrain()};
   const b=$("#wStart");if(b){b.onclick=()=>{audio();if(ss.warmEnd){ss._pausedLeft=(ss.warmEnd-Date.now())/1000;ss.warmEnd=null;clearInterval(warmT);save();renderTrain()}else{const left=ss._pausedLeft||w.sec;ss._pausedLeft=null;ss.warmEnd=Date.now()+left*1000;save();renderTrain()}}}
-  clearInterval(warmT);if(ss.warmEnd){warmT=setInterval(()=>{const left=(ss.warmEnd-Date.now())/1000;const t=$("#wTime");if(t)t.textContent=mmss(left);if(left<=3.05&&left>0&&Math.ceil(left)!==warmL){warmL=Math.ceil(left);beep(660,.1)}warmNext(ss,left);if(left<=0){clearInterval(warmT);beep(990,.35);vib(500);ss._pausedLeft=null;next()}},250)}}
+  clearInterval(warmT);if(ss.warmEnd){warmT=setInterval(()=>{const left=(ss.warmEnd-Date.now())/1000;const t=$("#wTime");if(t)t.textContent=mmss(left);if(left<=3.05&&left>0&&Math.ceil(left)!==warmL){warmL=Math.ceil(left);beep(660,.1)}warmSwitch(ss,w,left);warmNext(ss,left);if(left<=0){clearInterval(warmT);beep(990,.35);vib(500);ss._pausedLeft=null;next()}},250)}}
 /* 3.14 (@ Joschy): 10 s vor Ende einer Aufwärmübung einmal „Als Nächstes“ + Name der nächsten (nur mit Clip, sonst still wie bisher) */
 function warmNext(ss,left){if(left>10||left<=1||ss.annNx===ss.wi||ss.wi>=ss.warm.length-1)return;ss.annNx=ss.wi;const nw=ss.warm[ss.wi+1];const id=jaiWarmId(nw);if(id&&/^(warm|fight)_/.test(id))announce("Als Nächstes: "+nw.n,["u_als_naechstes",id])}/* 3.17: auch Fighter-Mobility (fight_*) */
 function openWarmInfo(){openSheet(`<h2 style="font-size:26px">Warum aufwärmen?</h2><p class="muted" style="margin:0">Ab 40 lohnt es sich besonders: Gelenke werden geschmiert, Muskeln durchblutet, die Verletzungsgefahr sinkt. Dazu kommen vor der ersten schweren Übung noch Aufwärmsätze, die dir die App anzeigt.</p><button class="btn block" data-close>Verstanden</button>`)}
@@ -2890,13 +2911,13 @@ function bindWork(){const ss=S.session;const it=curItem();const e=EX[it.ex];cons
   $("#cueBtn").onclick=()=>openExSheet(it.ex);
   bindWu(ss);bindPlat(it);
   const pb=$("#plateBtn");if(pb)pb.onclick=()=>openPlates(+st().w);
-  const hb=$("#holdBtn");if(hb)hb.onclick=()=>e.type==="time"?startHold(it.hi):startHold(e.hold,true);
-  $("#skipEx").onclick=()=>confirmSheet("Übung überspringen?","Nicht erledigte Sätze werden nicht gespeichert.","Überspringen",()=>{nextExercise()});
+  const hb=$("#holdBtn");if(hb)hb.onclick=()=>e.type==="time"?startHold(it.hi,false,holdMode(it.ex)):startHold(e.hold,true);
+  $("#skipEx").onclick=()=>confirmSheet("Übung überspringen?",lg.sets.some(x=>x.re&&!x.done)?"Der Satz, den du vorhin gemacht hast, bleibt gespeichert.":"Nicht erledigte Sätze werden nicht gespeichert.","Überspringen",()=>{for(const x of lg.sets)if(x.re&&!x.done)x.done=true;/* 3.36: nach „Zurück zur letzten Übung“ war dieser Satz schon gemacht */nextExercise()});
   for(const b of document.querySelectorAll("[data-effdone]"))b.onclick=()=>{if(wuLocked())return;lg.eff=b.dataset.effdone;doneSet(true)};
-  const doneSet=rated=>{if(wuLocked())return;/* 3.29: Doppeltipp nach dem Aufwärmsatz speichert keinen Arbeitssatz */audio();const s=st();if(!s){nextExercise();return}s.done=true;s.at=Date.now();/* 3.26 B2: Zeitpunkt für Abstände/Pausen im Export */vib(rated?[40,60,40]:40);
+  const doneSet=rated=>{if(wuLocked())return;/* 3.29: Doppeltipp nach dem Aufwärmsatz speichert keinen Arbeitssatz */audio();const s=st();if(!s){nextExercise();return}sesGap(ss);/* 3.36 */s.done=true;s.at=Date.now();/* 3.26 B2: Zeitpunkt für Abstände/Pausen im Export */vib(rated?[40,60,40]:40);
     const nextIdx=lg.sets.findIndex(x=>!x.done);const lastOfEx=nextIdx<0;const lastOverall=lastOfEx&&ss.ei>=ss.items.length-1;if(lastOfEx)ss.effFor=ss.ei;
     if(lastOverall){ss.phase="done";save();renderTrain();return}
-    let restSec=restOf(it);if(e.uni)restSec=Math.max(45,restSec-15);
+    let restSec=restOf(it);if(e.uni)restSec=Math.max(REST_MIN,restSec-15);
     if(lastOfEx){ss.ei++;ss.si=0}else ss.si=nextIdx;startRest(restSec,lastOfEx)};/* 3.30: startRest speichert sofort – nicht doppelt */
   $("#doneSet").onclick=()=>doneSet(false)}
 const DAYEX={A:["bench","dbbench","incline","closegrip","pushup","feetpush","diamondpush","ohp","ohpdb","arnold","lateral","frontraise","pikepush","pushdown","ohext","skull"],
@@ -3023,7 +3044,7 @@ DAYFIN.A=["run","boxing","jumpjack"];DAYFIN.B=["run","farmer","jumpjack"];DAYFIN
 
 /* ---- automatic adaptation ---- */
 const TRANK={bar:0,db:1,band:2,bw:3,time:3};
-function itemSecs(it){const e=EX[it.ex];const work=e.type==="time"?it.hi+10:(e.uni?75:40);let r=restOf(it);if(e.uni)r=Math.max(45,r-15);return it.sets*(work+r)}
+function itemSecs(it){const e=EX[it.ex];const work=e.type==="time"?it.hi+10:(e.uni?75:40);let r=planRest(it);if(e.uni)r=Math.max(45,r-15);return it.sets*(work+r)}
 function convReps(it,k){const a=EX[it.ex].type,b=EX[k].type;const tA=a==="time",tB=b==="time";if(tA!==tB)return tB?{lo:30,hi:45}:{lo:10,hi:15};if(tB)return{lo:it.lo,hi:it.hi};const light=t=>t==="bw"||t==="band";if(light(b)&&!light(a))return{lo:Math.max(8,it.lo),hi:Math.max(15,it.hi)};return{lo:it.lo,hi:it.hi}}
 const PREFER={
   pullup:["chestrow","dbrow","bandrow","towelrow","doorrow"],chinup:["chestrow","dbrow","bandrow","towelrow","doorrow"],negpull:["chestrow","dbrow","bandrow","towelrow","doorrow"],
@@ -3345,15 +3366,22 @@ function adaptSession(){const ss=S.session;if(!ss||!Array.isArray(ss.items)||!Ar
 function nextExercise(){const ss=S.session;if(ss.ei>=ss.items.length-1){ss.phase="done"}else{ss.ei++;ss.si=0}save();renderTrain()}
 /* 3.31: Halten lässt sich anhalten (Minimieren) und danach fortsetzen. HOLD = {sec, keep, left, end|null} */
 let HOLD=null;
-function startHold(sec,keep){audio();announce("Halten",["hold"],{urgent:true});HOLD={sec,keep,left:sec,end:Date.now()+sec*1000};holdView()}
+/* 3.36: mode "two" = Zeit gilt je Seite: 1. Seite, 8 s zum Wechseln, 2. Seite (gezählt wird die kürzere). "dir" = zur Halbzeit die Richtung wechseln.
+   HOLD.ph: "" (beidseitig) · "1" · "sw" · "2", HOLD.r1 = Sekunden der ersten Seite */
+const HOLD_SW=8;
+function holdMode(ex){const e=EX[ex];if(!e||e.type!=="time")return"";if(e.uni||ex==="sideplank")return"two";if(ex==="dbsnatch")return"side";/* einarmig, auf Zeit */return sideCue((e.cues||[]).join(" · ")+" ")}
+function startHold(sec,keep,mode){audio();announce("Halten",["hold"],{urgent:true});HOLD={sec,keep,left:sec,end:Date.now()+sec*1000,ph:mode==="two"?"1":"",half:mode==="dir"||mode==="side"?mode:""};holdView()}
 const holdLeft=()=>HOLD.end?(HOLD.end-Date.now())/1000:HOLD.left;
 function holdPause(){const h=HOLD;h.left=Math.max(0,holdLeft());h.end=null;closeSheet();HOLD=h}
-function holdView(){const h=HOLD,run=!!h.end;openSheet(`<div class="row between"><div class="label">Halten${h.keep?" · eine Wiederholung":""}${run?"":" · angehalten"}</div><button class="iconbtn miniBtn" id="hMini" aria-label="Training minimieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div><div class="num" id="hT" style="font-size:96px;text-align:center;line-height:1">${Math.max(0,Math.ceil(holdLeft()))}</div>${run?"":`<button class="btn primary block" id="hGo">Weiter halten</button>`}<button class="btn block" id="hStop">Stopp</button>`);
+function holdView(){const h=HOLD,run=!!h.end;openSheet(`<div class="row between"><div class="label" id="hLbl">${h.ph==="sw"?"Seite wechseln":"Halten"}${h.ph==="1"?" · 1. Seite":h.ph==="2"?" · 2. Seite":""}${h.keep?" · eine Wiederholung":""}${run?"":" · angehalten"}</div><button class="iconbtn miniBtn" id="hMini" aria-label="Training minimieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div><div class="num" id="hT" style="font-size:96px;text-align:center;line-height:1">${Math.max(0,Math.ceil(holdLeft()))}</div>${run?"":`<button class="btn primary block" id="hGo">${h.ph==="sw"?"Weiter":"Weiter halten"}</button>`}${h.ph==="1"&&run?`<button class="btn primary block" id="hSide">Seite wechseln</button>`:""}<button class="btn block" id="hStop">Stopp</button>`);
+  const side=(r,late)=>{clearInterval(holdT);h.r1=Math.max(0,Math.min(h.sec,Math.round(r)));h.ph="sw";h.left=HOLD_SW;h.end=Date.now()+HOLD_SW*1000;sideSay("side");holdView()};const sb=$("#hSide");if(sb)sb.onclick=()=>{if(HOLD===h&&h.ph==="1")side(h.sec-Math.max(0,holdLeft()))};
   const fin=r=>{const s=S.session.log[S.session.ei].sets[S.session.si];if(s&&!h.keep){s.r=r;save()}closeSheet();renderTrain()};
   let lastS=Math.ceil(holdLeft());clearInterval(holdT);if(run)holdT=setInterval(()=>{const el=$("#hT");if(!el||HOLD!==h){clearInterval(holdT);return}const left=holdLeft();el.textContent=Math.max(0,Math.ceil(left));
-    if(Math.ceil(left)!==lastS){lastS=Math.ceil(left);if(lastS<=3&&lastS>0){if(jaiOn())jaiPlay(["cd_"+lastS]);else beep(660,.1)}if(lastS===10&&h.sec>15)announce("Noch zehn Sekunden",["ten_left"],{urgent:true})}if(left<=0){clearInterval(holdT);beep(990,.4);vib(400);announce("Geschafft",["done_hold"]);fin(h.sec)}},200);
+    if(Math.ceil(left)!==lastS){lastS=Math.ceil(left);if(lastS<=3&&lastS>0){if(jaiOn())jaiPlay(["cd_"+lastS]);else beep(660,.1)}if(lastS===10&&h.sec>15&&h.ph!=="sw")announce("Noch zehn Sekunden",["ten_left"],{urgent:true})}if(h.half&&!h.hd&&left<=h.sec/2){h.hd=1;if(left>h.sec/2-4)sideSay(h.half)}
+    if(left<=0){if(h.ph==="1"){side(h.sec);return}if(h.ph==="sw"){clearInterval(holdT);h.ph="2";h.left=h.sec;h.end=Date.now()+h.sec*1000;beep(990,.3);announce("Halten",["hold"],{urgent:true});holdView();return}
+      clearInterval(holdT);beep(990,.4);vib(400);announce("Geschafft",["done_hold"]);fin(h.ph==="2"?Math.min(h.r1,h.sec):h.sec)}},200);
   $("#hMini").onclick=()=>miniGo();const g=$("#hGo");if(g)g.onclick=()=>{audio();h.end=Date.now()+h.left*1000;announce("Weiter",["resume"]);holdView()};
-  $("#hStop").onclick=()=>{if(HOLD!==h)return;/* 3.34: Doppeltipp */clearInterval(holdT);fin(Math.round(h.sec-Math.max(0,holdLeft())))}}
+  $("#hStop").onclick=()=>{if(HOLD!==h)return;/* 3.34: Doppeltipp */clearInterval(holdT);if(h.ph==="sw"){fin(h.r1);return}const r=Math.round(h.sec-Math.max(0,holdLeft()));fin(h.ph==="2"?Math.min(h.r1,r):r)}}
 
 /* ---- 3.0 · warm-up set card (inside the first exercise; the work set button stays "Satz erledigt") ---- */
 function wuCard(ss){const rows=wuRows(ss);const e=EX[ss.wu.ex];const left=ss.wuEnd?Math.max(0,(ss.wuEnd-Date.now())/1000):0;const all=rows.every(r=>r.done);
@@ -3428,7 +3456,7 @@ function endRest(){clearInterval(restT);const ss=S.session;if(ss){/* 3.26 B2e: t
 /* done */
 function doneView(){const ss=S.session;const sum=summary(ss);if(!ss.annDone){ss.annDone=1;save();setTimeout(()=>announce("Training geschafft. Stark, "+userName()+"!",[...(sum.prs.length?["pr"]:[]),jaiNamed("session_done")],{pling:true}),300)}
   return`<div style="text-align:center;padding:10px 0"><div class="donecheck">✓</div><h1 style="font-size:36px;margin-top:10px">Stark, ${esc(userName())}!</h1><p class="muted" style="margin:6px 0 0">Training ${ss.plan} geschafft.</p></div>
-  <div class="stats">${statTile(mmss((sesEnd(ss)-ss.start)/1000),"Dauer")}${statTile(sum.sets,"Sätze")}${statTile(fmtKg(Math.round(sum.vol)),"kg bewegt")}</div>
+  <div class="stats">${statTile(mmss(sesSecs(ss,sesEnd(ss))),"Dauer")}${statTile(sum.sets,"Sätze")}${statTile(fmtKg(Math.round(sum.vol)),"kg bewegt")}</div>
   ${sum.prs.length?`<div class="card"><div class="label">Neue Bestwerte</div>${sum.prs.map(p=>`<div class="row between"><span>${esc(EX[p.ex].n)}</span><span class="num" style="font-size:20px;color:var(--good)">${fmtKg(p.w)} kg × ${p.r}</span></div>`).join("")}</div>`:""}
   ${effCard(ss)}
   <label class="field card" for="sNote" id="sNoteBox"><span class="label">Notiz zum Training <small class="opt">optional</small></span><textarea class="note" rows="1" enterkeyhint="done" id="sNote" maxlength="${NOTE_MAX}" placeholder="z. B. Schulter zwickt, wenig geschlafen, neues Band">${esc(ss.note||"")}</textarea></label>
@@ -3448,7 +3476,7 @@ function sesDay(ss){const e=sesEnd(ss);return e<Date.now()-6e4?e-3e5:e}
 function noteGrow(n){if(!n.clientWidth)return;n.style.height="auto";n.style.height=n.scrollHeight+n.offsetHeight-n.clientHeight+"px"}
 function noteBind(n){n.addEventListener("input",()=>noteGrow(n));n.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();n.blur()}};noteGrow(n)}
 addEventListener("resize",()=>{for(const n of document.querySelectorAll("textarea.note"))noteGrow(n)});
-function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n){n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()};noteBind(n)}}$("#saveS").onclick=()=>{const ss=S.session;const end=sesEnd(ss),day=sesDay(ss),late=day<Date.now()-6e4;const rec={date:new Date(day).toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.max(0,Math.round((end-ss.start)/1000)),
+function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n){n.oninput=()=>{S.session.note=n.value.slice(0,NOTE_MAX);save()};noteBind(n)}}$("#saveS").onclick=()=>{const ss=S.session;const end=sesEnd(ss),day=sesDay(ss),late=day<Date.now()-6e4;const rec={date:new Date(day).toISOString(),plan:ss.plan,day:ss.plan,week:ss.week||1,dur:Math.round(sesSecs(ss,end)),rm:REST_MIN,/* 3.36: Mindestpause dieser Einheit, für „dein Tempo“ */
     unit:!ss.quick&&ss.unit!==false,cyc:ss.cyc||(S.prog&&S.prog.cycle)||1,
     log:ss.log.map((l,i)=>{const o={ex:l.ex,sets:l.sets.filter(s=>s.done).map(s=>{const x={w:+s.w,r:+s.r,done:true};if(typeof s.at==="number")x.at=s.at;if(typeof s.rp==="number")x.rp=s.rp;return x})};if(EFF[l.eff])o.eff=l.eff;if(l.own4===1)o.own4=1;
       const it=ss.items[i];if(it&&isFinite(+it.lo)&&isFinite(+it.hi))o.z=[+it.lo,+it.hi];/* 3.26 B2: Ziel dieser Einheit */if(it&&Number.isInteger(it.sets)&&it.sets>0)o.n=it.sets;/* 3.32: geplante Sätze */return o}).filter(l=>l.sets.length)};
@@ -3459,7 +3487,7 @@ function bindDone(){bindEff(S.session);{const n=$("#sNote");if(n){n.oninput=()=>
   let msg=null;if(rec.log.length){S.history.push(rec);msg=rec.unit?progAdvance(ss):null}
   if(rec.log.length)window.__hgShine=Date.now();/* 3.7: Gold-Glanz im Kopf */
   S.pick=null;S.session=null;save();closeTrain();toast(rec.log.length?(late?`Gespeichert für ${fDs(day)}`:msg?"Gespeichert":"Training gespeichert")+(msg?" · "+msg:""):"Nichts zu speichern")};
-  $("#backS").onclick=()=>{const ss=S.session;ss.phase="work";ss.ei=ss.items.length-1;const lg=ss.log[ss.ei];const i=lg.sets.findIndex(s=>!s.done);ss.si=i<0?lg.sets.length-1:i;if(i<0)lg.sets[ss.si].done=false;save();renderTrain()}}
+  $("#backS").onclick=()=>{const ss=S.session;ss.phase="work";ss.ei=ss.items.length-1;const lg=ss.log[ss.ei];const i=lg.sets.findIndex(s=>!s.done);ss.si=i<0?lg.sets.length-1:i;if(i<0){lg.sets[ss.si].done=false;lg.sets[ss.si].re=1}save();renderTrain()}}
 function askPause(){confirmSheet("Training unterbrechen?","Dein Fortschritt bleibt erhalten. Du kannst später auf „Weiter trainieren“ tippen. Nur kurz ins Menü? Dann nimm den Pfeil nach unten.","Unterbrechen",()=>{closeTrain()},`<button class="btn ghost block" id="discard">Training verwerfen</button>`,()=>{$("#discard").onclick=()=>{closeSheet();confirmSheet("Wirklich verwerfen?","Alle Sätze dieser Einheit gehen verloren.","Verwerfen",()=>{S.session=null;save();closeTrain()})}})}
 
 /* ================= SHEETS ================= */
@@ -3505,8 +3533,8 @@ function renderLib(){
 
 /* ================= HISTORY ================= */
 let chartEx=null;
-let bodyDraft=null;
-function bodyCard(){if(bodyDraft==null)bodyDraft=bodyKg();const pts=S.body.map(b=>({d:new Date(b.d),v:b.kg}));const first=S.body[0],last=S.body[S.body.length-1];
+let bodyDraft=null,bodyRef="";
+function bodyCard(){{const l=S.body[S.body.length-1],k=l?l.d+"|"+l.kg:"";if(k!==bodyRef){bodyRef=k;bodyDraft=null}}/* 3.36: anderswo neu gewogen (Morgen-Check, Import): neuer Wert statt altem Entwurf */if(bodyDraft==null)bodyDraft=bodyKg();const pts=S.body.map(b=>({d:new Date(b.d),v:b.kg}));const first=S.body[0],last=S.body[S.body.length-1];
   const diff=first&&last&&S.body.length>1?Math.round((last.kg-first.kg)*10)/10:null;
   return`<div class="card"><div class="row between"><div class="label">Körpergewicht</div>${diff!=null?`<span class="muted num" style="font-size:12px">${diff>0?"+":""}${fmtKg(diff)} kg seit ${fDk(first.d)}</span>`:""}</div>
    <div class="row"><div class="stepper" style="flex:1.6 1 0;min-width:0"><div class="ctl"><button data-bw="-1" aria-label="weniger">−</button><span class="val sm" id="bwVal">${fmtKg(bodyDraft)}</span><button data-bw="1" aria-label="mehr">+</button></div></div><button class="btn" id="bwSave" style="min-height:66px;flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px">Heute<br>speichern</button></div>
@@ -3866,7 +3894,7 @@ function renderSet(){const st=S.settings;const gearDraft=[...myGear()];gearDraft
   <form class="card" id="profForm"><div class="label">Profil</div><label class="field" for="profName"><span class="muted" style="font-size:13px">Dein Name</span><input type="text" id="profName" maxlength="24" autocomplete="given-name" value="${esc(userName())}"></label><button class="btn small" type="submit" id="profSave">Name speichern</button></form>
   ${setSecOpen("gear",gearTitle())}<div class="card" id="gearCard"><div class="label">${esc(gearTitle())}</div><p class="muted" style="margin:0;font-size:13px">Tippe an, was du zu Hause hast, und trag ein, welche Gewichte es gibt. Übungen ohne passendes Gerät werden automatisch ersetzt, Gewichtsvorschläge nutzen nur deine Gewichte.</p>${gearTiles(gearDraft,"s")}<div id="wEd"></div><button class="btn small" id="gearSave">Geräte speichern</button>${joschyGymList()}</div></details>
   <div class="card"><div class="field"><span class="label">Trainings pro Woche</span><div class="seg">${[2,3].map(n=>`<button data-goal="${n}" aria-pressed="${st.goal===n}">${n}× pro Woche</button>`).join("")}</div></div>
-   <div class="field"><span class="label">Pausenlänge</span><div class="seg">${[[.8,"Kürzer"],[1,"Normal"],[1.2,"Länger"]].map(([f,l])=>`<button data-rf="${f}" aria-pressed="${st.restF===f}">${l}</button>`).join("")}</div></div>
+   <div class="field"><span class="label">Pausenlänge</span><div class="seg">${[[.8,"Kürzer"],[1,"Normal"],[1.2,"Länger"]].map(([f,l])=>`<button data-rf="${f}" aria-pressed="${st.restF===f}">${l}</button>`).join("")}</div><span class="muted fine">Immer mindestens 2 Minuten. Schwere Übungen haben mehr, dort wirkt die Auswahl.</span></div>
    <div class="field"><span class="label">Signal am Ende der Pause</span><div class="seg"><button id="tSound" aria-pressed="${st.sound}">Ton ${st.sound?"an":"aus"}</button><button id="tVib" aria-pressed="${st.vib}">Vibration ${st.vib?"an":"aus"}</button></div></div>
    <div class="field" id="volKeyField"><span class="label">Lauter-Taste = Satz erledigt</span><div class="seg"><button data-volk="1" aria-pressed="${st.volKey!==false}">An</button><button data-volk="0" aria-pressed="${st.volKey===false}">Aus</button></div><span class="muted" style="font-size:12.5px">Im laufenden Training auf dem Satz-Bildschirm: Lauter-Taste = „Satz erledigt“, beim letzten Satz = „Passend“ (für Leicht/Hart tippen). Kurze Vibration und Meldung als Bestätigung. Leiser-Taste, Pause, Menüs und außerhalb des Trainings: Lautstärke wie immer. Nur in der Android-App.</span></div>
    <div class="field"><span class="label">Sprachassistent</span><div class="seg">${[["jai","JAI"],["phone","Handy-Stimme"],["off","Aus"]].map(([v,l])=>`<button data-vm="${v}" aria-pressed="${voiceMode()===v}">${l}</button>`).join("")}</div><span class="muted" style="font-size:12.5px">JAI ist dein KI-Trainer mit eigener Stimme. Funktioniert offline.</span></div>
@@ -4032,7 +4060,7 @@ function bench330(){for(const k of["ezskull","ezcurl"])AN[k].eq=AN[k].eq.map(e=>
     const h=BENCH_B[k];if(h){d.B={...d.B,hand:h[0]};d.K=[{t:.5,hand:h[1]}]}}}
 const BENCH_B={bench:[[26,12],[12,37]],benchpause:[[26,12],[12,37]],dbbench:[[26,11],[11,36]],dbbenchuni:[[26,11],[11,36]],squeezepress:[[24,14],[10,37]],incline:[[25,11],[12,36]],bbincline:[[25,11],[12,36]]};
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.35",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.36",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",
@@ -4129,9 +4157,11 @@ function kbMix(day,items){if(!kbOn())return items;const out=items.map(x=>({...x}
     const it=out[i];out[i]={...it,ex:to,...repsFor({...it,ex:it.orig||it.ex},to),adapted:true,kb:true,orig:it.orig||it.ex};used.add(to);n++}
   return out}
 /* ---- time budget: the existing estimate, now including the bonus items ---- */
-function estSecs(items,quick){let s=estBase(items,quick);for(const it of items){const e=EX[it.ex];const work=e.type==="time"?it.hi+10:(e.uni?75:40);s+=it.sets*(work+restOf(it))}return s}
+function estSecs(items,quick){let s=estBase(items,quick);for(const it of items){const e=EX[it.ex];const work=e.type==="time"?it.hi+10:(e.uni?75:40);s+=it.sets*(work+planRest(it))}return s}
+/* 3.36: echte Dauer mit den Pausen im Training: Anzeige, Kalender, „dein Tempo“ und Zeitwahl */
+function estReal(items,quick){return estSecs(items,quick)+items.reduce((a,x)=>a+x.sets*(restOf(x)-planRest(x)),0)}
 function estMinFull(plan,quick,week){return estSecs(planItems(plan,quick,week),quick)/60}
-function bonusMin(plan,week){const its=planItems(plan,false,week).filter(x=>x.fin&&!x.blk);return Math.round((estSecs(its,false)-estBase(its,false))/60)}
+function bonusMin(plan,week){const its=planItems(plan,false,week).filter(x=>x.fin&&!x.blk);return Math.round((estReal(its,false)-estBase(its,false))/60)}
 /* 3.13 (@ Joschy): das Aufwärmen ist länger (WARM_SECS). Hauptübungen und ihre Progression bleiben genau wie in 3.12:
    Geschützt sind Slot 0–2, alle Übungen mit Block-Steigerung und die Grundübungen (MAIN_RE) (Sätze/Wdh. ändern sich am selben Tag über die Blöcke); sie
    bekommen genau die Sätze, die 3.12 mit dem alten Aufwärm-Zeitansatz (360 s bzw. 480 s + Aufwärmsätze) hatte.
@@ -8248,6 +8278,7 @@ function kfTick(){const r=S.frun;if(!r||$("#fight").hidden)return;if(r.ph==="don
   const left=r.paused?r.left:(r.end-now)/1000;const st=kfCur();const s=Math.ceil(left);
   /* Ansagen: 10 s vor Rundenende Klopfzeichen, 3-2-1 vor jedem Start */
   if(!r.paused){const cue=r.i+":"+r.ph+":"+s;if(r.cue!==cue){r.cue=cue;if(r.ph==="work"&&st.part==="rounds"&&!st.rest&&s===10&&st.sec>15){beep(1200,.06,.2);setTimeout(()=>beep(1200,.06,.2),180);setTimeout(()=>announce("Noch zehn Sekunden",["ten_left"],{urgent:true}),420)}
+    if(r.ph==="work"&&!st.rest&&s===Math.round(st.sec/2)&&KF[st.k]){const k=sideCue((KF[st.k].dos||"")+" · "+(KF[st.k].t||""));if(k)sideSay(k)}/* 3.36 */
     if(((r.ph==="prep")||(st.rest))&&s>=1&&s<=3)beep(s===1?988:740,.1,.22)}}
   const t=$("#kfTm");if(t)t.textContent=mmss(left);const c=$("#kfClock");if(c)c.textContent=mmss((now-r.start)/1000);
   const tot=r.ph==="prep"?KF_PREP:st.sec;const ring=$("#kfRing");if(ring)ring.style.strokeDashoffset=String(KF_C*(1-Math.max(0,Math.min(1,left/tot))))}
@@ -8287,7 +8318,7 @@ function kfRender(){const r=S.frun;const el=$("#fightInner");if(!r||!el)return;
    <div class="stage ystage">${showAn||nxAn?`<canvas id="kfcv"></canvas>`:`<div class="kfrest">Durchatmen</div>`}<span class="phase" id="kfph"></span><span class="readout">${esc((f?f.z:st.part==="warm"?"Puls hoch":"Erholung").toUpperCase())}</span></div>
    <div class="row between" style="align-items:center;gap:12px">
      <div style="min-width:0"><div class="label" id="kfLbl">${esc(lbl)}</div><h1 class="exname" style="font-size:26px;margin:2px 0 0">${esc(st.rest&&nx?"Gleich: "+nx.n:st.n)}</h1>
-       ${st.txt?`<div class="kfcombo" id="kfCombo"><b>Diese Runde:</b> ${esc(st.txt)}</div>`:""}${!st.rest&&(st.t||f)?`<p class="muted" style="margin:4px 0 0;font-size:13px">${esc(st.t||f.t)}</p>`:""}</div>
+       ${st.txt?`<div class="kfcombo" id="kfCombo"><b>Diese Runde:</b> ${esc(st.txt)}</div>`:""}${!st.rest&&(st.t||f)?`<p class="muted" style="margin:4px 0 0;font-size:13px">${esc(st.sec===60?st.t||f.t:(st.t||f.t).replace(/Nach 30 s /g,"Nach der Hälfte "))}</p>`:""}</div>
      <div class="kfdial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="kfbg"/><circle cx="50" cy="50" r="44" id="kfRing" class="kffg" style="stroke-dasharray:${KF_C};stroke-dashoffset:${KF_C*(1-Math.min(1,left/(prep?KF_PREP:st.sec)))}"/></svg><span class="num" id="kfTm">${mmss(left)}</span></div></div>
    <div class="row kfbtns" style="gap:8px"><button class="btn${r.paused?" primary":""}" id="kfP" style="flex:1">${r.paused?"Weiter":"Pause"}</button><button class="btn" id="kfN" style="flex:1">Überspringen</button></div>`;
   $("#kfX").onclick=kfAskClose;$("#kfP").onclick=()=>{audio();kfPause()};$("#kfN").onclick=kfSkip;const ib=$("#kfInfo");if(ib&&f)ib.onclick=()=>openFightSheet(st.k);
@@ -8361,7 +8392,7 @@ function kfNative(force){const A=nat();if(!A||!S.frun||$("#fight").hidden)return
   const _back=window.appBack;window.appBack=function(){if(!$("#fight").hidden&&$("#sheetBg").hidden&&$("#onb").hidden){kfAskClose();return}return _back()};
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.frun&&!$("#fight").hidden)kfTick()})}
 /* laufende Einheit nach Neustart der App wieder öffnen */
-if(S.frun){if(!kfRunOk(S.frun)){S.frun=null;save()}else if(S.frun.ph==="done"){S.frun=null;save()}else setTimeout(()=>{if(S.frun&&$("#fight").hidden)kfOpen()},0)}
+if(S.frun){if(!kfRunOk(S.frun)){S.frun=null;save()}else if(S.frun.ph==="done"){S.frun=null;save()}else{const r=S.frun;if(!r.paused){/* 3.36: App war beendet: angehalten beim aktuellen Schritt weiter, wie beim Yoga. Vorher lief die Zeit durch und die Einheit galt als geschafft */const n=Date.now();if(r.end>0&&n>r.end)r.start+=n-r.end;const st=r.steps[Math.min(r.i,r.steps.length-1)];r.paused=true;r.wait=0;r.left=r.ph==="prep"?KF_PREP:st.sec;save()}setTimeout(()=>{if(S.frun&&$("#fight").hidden)kfOpen()},0)}}
 /* ================= 3.15 · FREIER TIMER (@ Joschy) =================
    Schwebender Knopf unten rechts in allen aktiven Trainings-Ansichten (Kraft inkl. Aufwärmen und Pause, Yoga/Dehnen, Hang, Kampf,
    Übungsblätter). Auswahl 0:30 bis 5:00 in 30-s-Schritten, Start sofort; Pille mit Restzeit und Ring: Tippen = Pause/Weiter,
@@ -9608,8 +9639,8 @@ function repShare(mk){const r=repPng(mk);const A=window.Android;const b64=r.url.
   openSheet(`<div class="row between"><h2 style="font-size:24px">Bericht als Bild</h2><button class="iconbtn" data-close aria-label="Schließen">${xIco}</button></div>
    <img id="repImg" src="${r.url}" alt="Monatsbericht als Bild" style="width:100%;border-radius:12px;border:1px solid var(--line)">
    <div class="muted fine">Datei: <b>${esc(r.name)}</b> · ohne Namen, mit „@ Joschy“. Fotos sind nie enthalten.</div>
-   ${A&&typeof A.shareFileB64==="function"?`<button class="btn primary block" id="repDoShare">Teilen</button>`:""}<button class="btn${A&&typeof A.shareFileB64==="function"?"":" primary"} block" id="repDoSave">Herunterladen</button>`);
-  const sh=$("#repDoShare");if(sh)sh.onclick=()=>{let ok=false;try{ok=!!A.shareFileB64(b64,r.name,"image/png")}catch(e){hgErr("Bericht teilen",e)}if(ok)closeSheet();else toast("Teilen nicht möglich – bitte herunterladen")};
+   ${A&&typeof A.shareFileB64==="function"?`<button class="btn primary block" id="repDoShare">Teilen</button>`:""}<button class="btn${A&&typeof A.shareFileB64==="function"?"":" primary"} block" id="repDoSave"${A&&typeof A.shareFileB64==="function"?" hidden":""}>Herunterladen</button>`);/* 3.36: In der App speichert ein Download-Link nichts, dort nur „Teilen“ */
+  const sh=$("#repDoShare");if(sh)sh.onclick=()=>{let ok=false;try{ok=!!A.shareFileB64(b64,r.name,"image/png")}catch(e){hgErr("Bericht teilen",e)}if(ok)closeSheet();else toast("Teilen nicht möglich")};
   $("#repDoSave").onclick=()=>{try{const a=document.createElement("a");a.href=r.url;a.download=r.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1500);toast("Gespeichert: "+r.name)}catch(e){toast("Speichern fehlgeschlagen")}};return r}
 {const _rv=repView;repView=function(){const h=_rv();if(!h.includes('id="repCard"')||h.includes('id="repEmpty"'))return h;const i=h.lastIndexOf("</div>");
     return h.slice(0,i)+goalCard("rep")+`<button class="btn small block" id="repShareBtn">Als Bild teilen</button>`+h.slice(i)}}
@@ -9688,7 +9719,7 @@ function lateCard(){const I=lateInfo();
 
 /* ================= D7 · Kalender-Export (ICS) der geplanten Trainingstage ================= */
 /* Joschy wählt Wochentage, Uhrzeit (Standard 17:30) und Zeitraum (4 oder 12 Wochen). Die Einheiten folgen der Rotation ab der nächsten Einheit
-   (A → B → C, nach 3 Einheiten nächster Block, nach Block 4 neuer Zyklus). Dauer 60 min, B-Tag 62 min. Zeitzone Europe/Berlin mit VTIMEZONE.
+   (A → B → C, nach 3 Einheiten nächster Block, nach Block 4 neuer Zyklus). Dauer wie auf der Startseite. Zeitzone Europe/Berlin mit VTIMEZONE.
    UID = Datum (eine Einheit pro Tag): ein neuer Export aktualisiert vorhandene Termine statt sie doppelt anzulegen. */
 function calCfg(){const c=plus().cal;return{days:c.days||((S.settings.goal||3)===2?[2,5]:[1,3,5]),t:c.t,wk:c.wk}}
 function calUnits(n){const p=prog();const ss=S.session;const rem=DAYS.filter(k=>!p.done.includes(k));let first=ss?ss.plan:(S.pick&&rem.includes(S.pick.day)?S.pick.day:rem[0]||"A");
@@ -9722,7 +9753,7 @@ function calCardHtml(){const c=calCfg();const r=icsBuild(Date.now(),true);const 
    <div class="field"><span class="label" style="font-size:12px">Trainingstage</span><div class="seg wd7">${WD2.map((d,i)=>`<button data-cald="${i+1}" aria-pressed="${c.days.includes(i+1)}">${d}</button>`).join("")}</div></div>
    <div class="row" style="align-items:flex-end"><label class="field" for="calT" style="flex:1;min-width:0"><span class="muted fine">Uhrzeit</span><input type="time" id="calT" value="${c.t}" step="300"></label><span style="flex:1"></span></div>
    <div class="field"><span class="muted fine">Zeitraum</span><div class="seg">${[4,12].map(w=>`<button data-calw="${w}" aria-pressed="${c.wk===w}">${w} Wochen</button>`).join("")}</div></div>
-   <span class="muted fine" id="calInfo">${r.ev.length?`${r.ev.length} Termine von ${fd(f.d)} bis ${fd(l.d)} · zuerst „${esc(f.title)}“. Dauer ${paceInfo()?`ca. ${f.dur} Min. (dein Tempo)`:"60 min, B-Tag 62 min"}, Zeitzone Europe/Berlin.`:"Keine Termine im Zeitraum."}</span>
+   <span class="muted fine" id="calInfo">${r.ev.length?`${r.ev.length} Termine von ${fd(f.d)} bis ${fd(l.d)} · zuerst „${esc(f.title)}“. Dauer ca. ${f.dur} Min.${paceInfo()?" (dein Tempo)":""}, Zeitzone Europe/Berlin.`:"Keine Termine im Zeitraum."}</span>
    <button class="btn small" id="calShare">${expNat()?"Kalender teilen (.ics)":"Kalender herunterladen (.ics)"}</button>
    <span class="muted fine">Die Einheiten folgen der Rotation ab der nächsten Einheit. Ein neuer Export aktualisiert die Termine an denselben Tagen.</span></div>`}
 function calBind(){const P=plus();const re=()=>{save();const el=$("#calCard");if(el){el.outerHTML=calCardHtml();calBind()}};
@@ -9753,15 +9784,15 @@ function paceReal(h){const d=+h.dur;if(!(d>0))return 0;const end=new Date(h.date
 function paceInfo(){const key=paceKey();if(PACE.k===key)return PACE.v;const r=[];
   for(let i=S.history.length-1,g=0;i>=0&&r.length<PACE.n&&g<40;i--,g++){const h=S.history[i];if(!hOk(h)||h.quick||h.unit===false||h.deload||h.lite||h.reentry||!DAYS.includes(h.plan))continue;
     const its=h.log.filter(l=>l&&EX[l.ex]&&Array.isArray(l.sets)&&l.sets.length).map(l=>({ex:l.ex,sets:l.sets.length,hi:Array.isArray(l.z)&&+l.z[1]>0?+l.z[1]:Math.max(...l.sets.map(s=>+s.r||0))}));if(!its.length)continue;
-    let est,plan;try{est=estSecs(its,false);plan=estSecs(planItems(h.plan,false,+h.week||1),false)}catch(e){continue}
+    let est,plan;const E=h.rm===REST_MIN?estReal:estSecs;/* 3.36: ältere Einheiten hatten kürzere Pausen */try{est=E(its,false);plan=E(planItems(h.plan,false,+h.week||1),false)}catch(e){continue}
     const q=paceReal(h)/est;if(est<plan*PACE.full||!(q>=PACE.lo&&q<=PACE.hi))continue;r.push(q)}
   let v=null;if(r.length>=PACE.min){const a=r.slice().sort((x,y)=>x-y),m=a.length>>1;const md=a.length%2?a[m]:(a[m-1]+a[m])/2;v={f:Math.min(PACE.cHi,Math.max(PACE.cLo,md)),n:a.length}}
   PACE.k=key;PACE.v=v;return v}
 /* angezeigte Dauer: mit eigenem Tempo die ganze Einheit inkl. Bonus, sonst wie bisher estMin */
-function estDisp(plan,quick,week){const P=paceInfo();if(!P)return{m:estMin(plan,quick,week),own:false};return{m:Math.round(estSecs(planItems(plan,quick,week),quick)*P.f/300)*5,own:true}}
+function estDisp(plan,quick,week){const P=paceInfo();if(!P)return{m:estMin(plan,quick,week),own:false};return{m:Math.round(estReal(planItems(plan,quick,week),quick)*P.f/300)*5,own:true}}
 function estLine(plan,quick,week){const E=estDisp(plan,quick,week);const b=quick?0:bonusMin(plan,week);
   return E.own?`ca. ${E.m} Min. (dein Tempo)${b>0?" inkl. Bonus":""}`:`ca. ${E.m} Min. inkl. Aufwärmen${b>0?` · Bonus +${b} Min.`:""}`}
-function calDur(u){return paceInfo()?estDisp(u.d,false,u.w).m:u.d==="B"?62:60}
+function calDur(u){return paceInfo()?estDisp(u.d,false,u.w).m:Math.round(estReal(planItems(u.d,false,u.w),false)/300)*5}
 /* ---- Startseite ---- */
 const REC_TOP=8;
 function uiOpen(k){const o=plus().open;return!!(o&&o[k])}
@@ -9791,6 +9822,7 @@ function valLong(t){return String(t).length>3?" long":""}
 /* Sperre gegen Doppeltipp (Knopf und Lauter-Taste): 1 s zwischen Aufwärmsätzen, 1,8 s nach dem letzten – sonst wäre der zweite Druck schon Arbeitssatz 1 */
 const WU_LOCK={ms:1000,last:1800,at:0,len:0};
 function wuLock(ss){WU_LOCK.at=Date.now();WU_LOCK.len=wuNow(ss)?WU_LOCK.ms:WU_LOCK.last}
+function wuLockW(){WU_LOCK.at=Date.now();WU_LOCK.len=600}/* 3.36: Ende des Aufwärmens, nur gegen den Doppeltipp */
 function wuLocked(){const d=Date.now()-WU_LOCK.at;return d>=0&&d<WU_LOCK.len}
 function wuNow(ss){return wuActive(ss)&&wuRows(ss).some(r=>!r.done)}
 function wuDockTxt(ss){const r=wuRows(ss).find(x=>!x.done);if(!r)return"";const left=ss.wuEnd?(ss.wuEnd-Date.now())/1000:0;const e=EX[ss.wu.ex];return left>0?`Kurze Pause ${mmss(left)}, dann abhaken`:e.type==="bar"?plateText(r.w)||"abhaken, wenn geschafft":"abhaken, wenn geschafft"}
@@ -9959,7 +9991,7 @@ function hrMount(root,big){if(!root||!HR.key||!hrReady()||root.querySelector(".h
 {const _r=renderTrain;renderTrain=function(){_r();const ss=S.session;if(!ss||ss.phase==="done")return;const it=ss.phase==="work"&&ss.items[ss.ei];hrMount($("#trainInner"),ss.phase==="warm"||(it&&CAT[it.ex]==="cardio"))};Object.assign(renderTrain,_r)}
 {const _r=renderRest;renderRest=function(){_r();hrMount($("#restInner"),false)}}
 {const _r=kfRender;kfRender=function(){_r();if(S.frun&&S.frun.ph!=="done")hrMount($("#fightInner"),true)}}
-{const _o=openTrain;openTrain=function(){if(S.session&&S.session.phase!=="done")hrStart("t"+S.session.start);_o()}}
+{const _o=openTrain;openTrain=function(){if(S.session)sesGap(S.session);if(S.session&&S.session.phase!=="done")hrStart("t"+S.session.start);_o()}}
 {const _c=closeTrain;closeTrain=function(){hrStop(!S.session);_c()}}
 {const _o=kfOpen;kfOpen=function(){if(S.frun&&S.frun.ph!=="done")hrStart("k"+S.frun.start);_o()}}
 {const _c=kfClose;kfClose=function(){hrStop(!S.frun);_c()}}
@@ -10369,7 +10401,7 @@ const CO_TIPS=[
   {id:"t_yoga",mx:3,th:"erholung",p:c=>c.started&&c.yo3===0?46:0,t:c=>"Mach an einem freien Tag eine Yoga-Einheit aus der App. Das bringt Abwechslung und hält Hüfte und Schultern beweglich.",k:"Yoga am freien Tag",m:"yo"},
   {id:"t_leichtw",th:"plan",cd:11,p:c=>c.nx&&c.nx.b===4&&dlAuto(4)&&!c.anyLight?71:0,t:c=>"Als Nächstes kommt die leichte Woche. Bleib bei den 60 %, auch wenn es sich zu leicht anfühlt – danach geht es wieder schwer weiter.",k:"leichte Woche wirklich leicht"},
   {id:"t_nachleicht",th:"plan",cd:11,p:c=>c.light&&c.anyLight&&c.nx&&c.nx.b!==4?64:0,t:c=>`Steig bei ${c.nx.d} (${c.nx.name}) wieder mit dem normalen vorgeschlagenen Gewicht ein. Die leichte Woche ändert daran nichts.`,k:"normal weiter nach der leichten Woche"},
-  {id:"t_dauer",th:"zeit",p:c=>c.du!=null&&c.du>=80?54:0,t:c=>"Lass den Bonus am Ende weg, wenn du nach 65 Minuten noch nicht fertig bist. Hauptübungen und Armsätze gehen vor.",k:"Einheit kürzer halten",m:"du"},
+  {id:"t_dauer",th:"zeit",p:c=>c.du!=null&&c.du>=90?54:0,t:c=>"Deine Einheiten dauern recht lange. Lass die Pausen, wie sie sind, und leg dafür in der Pause schon Gewicht und Gerät für die nächste Übung bereit.",k:"in der Pause vorbereiten",m:"du"},
   {id:"t_nah",th:"kraft",p:c=>coNear(c)?57:0,t:c=>{const x=coNear(c);return`Dir fehlen nur noch ${coKg(x.goal-x.v)} bis zum Kraftziel ${coBei(x.g)}. Geh ausgeruht in diese Einheit und plane davor eine lange Nacht ein.`},k:"Kraftziel in Reichweite"},
   {id:"t_ziele",th:"kraft",mx:2,p:c=>c.cur&&c.H.length>=8&&!PLUS_LIFTS.some(k=>plus().goals[k])?43:0,t:c=>"Setz dir ein Kraftziel für eine Hauptübung (Verlauf → Kraft). Dann siehst du, ob du auf Kurs bist.",k:"Kraftziel setzen"},
   {id:"t_neu",th:"abwechslung",p:c=>c.n>=2&&c.H.length>=12&&!c.newEx&&!c.light?42:0,t:c=>"Tausche in der nächsten Einheit eine Nebenübung über „Tauschen“. Das bringt Abwechslung, die Hauptübung bleibt.",k:"eine Nebenübung tauschen",m:"vr"},
@@ -10532,7 +10564,7 @@ function miniGo(){const k=miWhich();if(miniOn()||!k)return false;if(HOLD)holdPau
 /* ---- zurück an dieselbe Stelle; neu gezeichnet, damit Figur, Kostüm, Design und Einstellungen sofort gelten ---- */
 function miniBack(){if(!miniOn())return false;const k=miWhich();miniOff();if(!k){RENDER[TAB]();return false}
   if(HR.test)hrTestEnd();else hrResume();
-  if(k==="train"){delete S.session.min;save();if(miVis("rest")){const p=$("#restInner p.muted"),t=p&&p.textContent;renderRest();const q=$("#restInner p.muted");if(q&&t)q.textContent=t}else renderTrain()}
+  if(k==="train"){delete S.session.min;sesGap(S.session);/* 3.36 */save();if(miVis("rest")){const p=$("#restInner p.muted"),t=p&&p.textContent;renderRest();const q=$("#restInner p.muted");if(q&&t)q.textContent=t}else renderTrain()}
   else if(k==="yoga"){yRender();clearInterval(yT);yT=setInterval(yTick,250)}else{kfRender();clearInterval(kfT);kfT=setInterval(kfTick,250)}
   for(const id of MI_L){const e=$("#"+id);if(e&&!e.hidden)e.scrollTop=MI.sc[id]||0}if(k==="train"&&HOLD)holdView();nativeState(true);ftRender();animKick();return true}
 function miniOff(){document.body.classList.remove("mini");const b=$("#miniBar");if(b)b.hidden=true;clearInterval(MI.t);MI.t=null;MI.over=false}
@@ -10605,7 +10637,7 @@ const ZT={m:0,dk:""};const ZT_M=[30,45,60];
 function ztSel(){return ZT.m&&ZT.dk===todayKey()&&!S.session?ZT.m:0}
 function ztSet(m){ZT.m=ZT_M.includes(m)?m:0;ZT.dk=todayKey()}
 function ztF(){const P=paceInfo();return P?P.f:1}
-function ztSec(items){return estSecs(items,false)*ztF()}
+function ztSec(items){return estReal(items,false)*ztF()}/* 3.36: mit den echten Pausen (mindestens 2 min) */
 function ztSmall(x){return EX[x.ex].type==="time"||ISO.includes(SUB[x.ex])||ISOX.has(x.ex)||SUB[x.ex]==="core"||CAT[x.ex]==="rumpf"||["bi","tri","raise","rear","calf"].includes(SUB[x.orig])}
 function ztKind(x,i){return i===0?0:x.fin?(x.blk?2:1):ztSmall(x)?3:4}/* 0 Hauptübung, 1 Bonus, 2 Griffkraft, 3 klein, 4 Nebenübung */
 function ztCut(items,m){const LIM=m*60;const L=items.map((x,i)=>({x:{...x},k:ztKind(x,i),n:x.sets,on:true}));const list=()=>L.filter(o=>o.on).map(o=>o.x);const fits=()=>ztSec(list())<=LIM;let last=null;
@@ -10697,7 +10729,8 @@ function hkCnt(dk){const L=hkItems(dk);const n=L.filter(it=>hkDone(it.id,dk)).le
 /* Startseite: eigene kleine Karte unter der nächsten Einheit (der Start-Knopf bleibt oben); solange der Morgen-Check offen ist, stehen die Häkchen dort */
 function hkHomeHtml(){if(typeof CO_X!=="undefined"&&CO_X&&CO_X.k==="hk")return hkTipHtml();const dk=todayKey();if(!(S.profile&&S.profile.name)||!hkItems(dk).length)return"";const e=dlyDay(dk);if(DLY_OPEN||(!dlyFull(e)&&!(e&&e.skip)))return"";
   return`<div class="card" id="hkCard"><div class="row between"><div class="label">Täglich</div><span class="muted fine" id="hkCnt">${hkCnt(dk)}</span></div>${hkGrid(dk)}</div>`}
-function hkHomeBind(){const g=$("#hkTipGo"),no=$("#hkTipNo");if(g)g.onclick=hkSetup;if(no)no.onclick=()=>{const h=S.hk=hkNorm(S.hk);h.tip=1;save();renderHome();toast("Geht jederzeit in den Einstellungen")};const c=$("#hkCard");if(c)hkBind(c,()=>{const n=$("#hkCnt");if(n)n.textContent=hkCnt(todayKey())})}
+/* 3.36: Startseite über Mitternacht offen: der erste Tipp gilt noch für den angezeigten Tag, danach steht der neue Tag da */
+function hkHomeBind(){const g=$("#hkTipGo"),no=$("#hkTipNo");if(g)g.onclick=hkSetup;if(no)no.onclick=()=>{const h=S.hk=hkNorm(S.hk);h.tip=1;save();renderHome();toast("Geht jederzeit in den Einstellungen")};const c=$("#hkCard");if(c)hkBind(c,()=>{const g=c.querySelector(".hkg"),dk=g?g.dataset.hkd:todayKey();const n=$("#hkCnt");if(n)n.textContent=hkCnt(dk);if(dk!==todayKey()){toast("Zählt noch für gestern");setTimeout(()=>{if(TAB==="home"&&$("#sheetBg").hidden&&c.isConnected)renderHome()},900)}})}
 /* ---- Verlauf → Alltag: eine Woche Mo–So ---- */
 let HK_W=0;
 function hkWeekCard(){const h=hk();if(!h.on||!h.list.length)return"";const t=todayKey();const mo=dkShift(t,1-wdOf(t)-7*HK_W);const D=[0,1,2,3,4,5,6].map(i=>dkShift(mo,i));

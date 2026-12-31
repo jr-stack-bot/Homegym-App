@@ -52,10 +52,10 @@ async def main():
         chk(sum(r[:3])>=25 and r[3]==sum(r[:3]) and r[4],f'Regeln: {r[0]} gut, {r[1]} stockt, {r[2]} Tipps, alle eindeutig');chk(await pg.evaluate("S.coach===undefined||Object.keys(S.coach.act).length===0"),'frischer Start: nichts aktiv')
         chk(not re.search(r'shake|protein ?pulver|eiwei(ß|ss)pulver',src,re.I),'keine Shakes empfohlen')
         # ---------- 1) exakt wie 3.29 ----------
-        PLN="""(gs)=>{const o=[];const g0=S.profile.gear;for(const g of gs){S.profile.gear=g||g0;for(const c of[1,2]){S.prog.cycle=c;for(let w=1;w<=4;w++)for(const d of['A','B','C'])for(const q of[false,true]){const i=planItems(d,q,w);o.push([i,Math.round(estSecs(i,q)),estMin(d,q,w),fhLimit(d),i.map(x=>{const s=suggest(x);return[s.w,s.mode,s.why,s.dr]})])}}}S.profile.gear=g0;return JSON.stringify(o)}"""
+        PLN="""(gs)=>{const o=[];const g0=S.profile.gear;for(const g of gs){S.profile.gear=g||g0;for(const c of[1,2]){S.prog.cycle=c;for(let w=1;w<=4;w++)for(const d of['A','B','C'])for(const q of[false,true]){const i=planItems(d,q,w);o.push([i,Math.round(estSecs(i,q)),fhLimit(d),i.map(x=>{const s=suggest(x);return[s.w,s.mode,s.why,s.dr]})])}}}S.profile.gear=g0;return JSON.stringify(o)}"""
         gs=[None,[],['db','bench','band'],['barbell','rack','bench','pullbar'],['barbell','rack','bench','pullbar','db','kb','band']];o29=await page(O)
         for days in (56,150):
-            st=await pg.evaluate(DATA,{'block':2,'today':CHECK,'days':days});await put(o29,st);await put(pg,st);A=await pg.evaluate(PLN,gs);B=await o29.evaluate(PLN,gs);chk(A==B and len(json.loads(A))==240,f'{days} Tage Verlauf: Übungen, Sätze, Wdh., Dauer, Gewicht, Begründung in 240 Einheiten exakt wie 3.29')
+            st=await pg.evaluate(DATA,{'block':2,'today':CHECK,'days':days});await put(o29,st);await put(pg,st);A=await pg.evaluate(PLN,gs);B=await o29.evaluate(PLN,gs);chk(A==B and len(json.loads(A))==240,f'{days} Tage Verlauf: Übungen, Sätze, Wdh., Rechenzeit, Gewicht, Begründung in 240 Einheiten exakt wie 3.29')
         # ---------- 2) Rückblick ----------
         q=await page(U,now=SO);st=await q.evaluate(DATA,{'today':CHECK,'days':120});await q.context.close()
         for now,want in ((SA,None),(SO0,None),(SO,'2026-12-14'),(DI,'2026-12-14'),(MI,None)):

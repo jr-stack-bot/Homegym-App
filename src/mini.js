@@ -23,7 +23,7 @@ function miniGo(){const k=miWhich();if(miniOn()||!k)return false;if(HOLD)holdPau
 /* ---- zurück an dieselbe Stelle; neu gezeichnet, damit Figur, Kostüm, Design und Einstellungen sofort gelten ---- */
 function miniBack(){if(!miniOn())return false;const k=miWhich();miniOff();if(!k){RENDER[TAB]();return false}
   if(HR.test)hrTestEnd();else hrResume();
-  if(k==="train"){delete S.session.min;save();if(miVis("rest")){const p=$("#restInner p.muted"),t=p&&p.textContent;renderRest();const q=$("#restInner p.muted");if(q&&t)q.textContent=t}else renderTrain()}
+  if(k==="train"){delete S.session.min;sesGap(S.session);/* 3.36 */save();if(miVis("rest")){const p=$("#restInner p.muted"),t=p&&p.textContent;renderRest();const q=$("#restInner p.muted");if(q&&t)q.textContent=t}else renderTrain()}
   else if(k==="yoga"){yRender();clearInterval(yT);yT=setInterval(yTick,250)}else{kfRender();clearInterval(kfT);kfT=setInterval(kfTick,250)}
   for(const id of MI_L){const e=$("#"+id);if(e&&!e.hidden)e.scrollTop=MI.sc[id]||0}if(k==="train"&&HOLD)holdView();nativeState(true);ftRender();animKick();return true}
 function miniOff(){document.body.classList.remove("mini");const b=$("#miniBar");if(b)b.hidden=true;clearInterval(MI.t);MI.t=null;MI.over=false}

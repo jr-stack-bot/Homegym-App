@@ -158,7 +158,7 @@ function hrMount(root,big){if(!root||!HR.key||!hrReady()||root.querySelector(".h
 {const _r=renderTrain;renderTrain=function(){_r();const ss=S.session;if(!ss||ss.phase==="done")return;const it=ss.phase==="work"&&ss.items[ss.ei];hrMount($("#trainInner"),ss.phase==="warm"||(it&&CAT[it.ex]==="cardio"))};Object.assign(renderTrain,_r)}
 {const _r=renderRest;renderRest=function(){_r();hrMount($("#restInner"),false)}}
 {const _r=kfRender;kfRender=function(){_r();if(S.frun&&S.frun.ph!=="done")hrMount($("#fightInner"),true)}}
-{const _o=openTrain;openTrain=function(){if(S.session&&S.session.phase!=="done")hrStart("t"+S.session.start);_o()}}
+{const _o=openTrain;openTrain=function(){if(S.session)sesGap(S.session);if(S.session&&S.session.phase!=="done")hrStart("t"+S.session.start);_o()}}
 {const _c=closeTrain;closeTrain=function(){hrStop(!S.session);_c()}}
 {const _o=kfOpen;kfOpen=function(){if(S.frun&&S.frun.ph!=="done")hrStart("k"+S.frun.start);_o()}}
 {const _c=kfClose;kfClose=function(){hrStop(!S.frun);_c()}}

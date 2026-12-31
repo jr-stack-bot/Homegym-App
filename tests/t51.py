@@ -1,7 +1,7 @@
 # Homegym 3.28 @ Joschy – t51: Widget-Datenaustausch (Bridge-Mock), leichte Woche bei Bedarf, Kraftziele, Monatsbericht als Bild,
 # 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 # Fortschrittsfotos privat, Abend-Hinweis (späte Trainings ↔ Schlaf), Kalender-Export (ICS), Technikbruch-Zeile, Migration/Backup.
-# 0) Version 3.35 / versionCode 50, Backup-Format 5
+# 0) Version 3.36 / versionCode 51, Backup-Format 5
 # 1) D1 Widget: Stand an Android (Datum, Gläser, Ziel, Ampel, nächste Einheit, ack), Tipps aus dem Widget genau einmal übernommen
 #    (zweimal holen, Neustart, Kennung neu, anderer Tag, Obergrenze 30), offene Entwürfe (Startseite, Blatt) zählen nicht doppelt,
 #    wg gehört zum Gerät (nicht in der Backup-Datei, bleibt beim Einspielen), Push nach Änderungen; nativ: Whitelist, nicht exportierter Tipp-Empfänger
@@ -49,7 +49,7 @@ async def main():
         await pg.goto(U);await pg.wait_for_timeout(500)
         # ---------- 0) Version ----------
         v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");yml=open(_os.path.join(_REPO,'android','apktool.yml'),encoding='utf-8').read()
-        chk(v==['3.35','string',5] and "versionCode: '50'" in yml and "versionName: '3.35'" in yml,f'Version 3.35 (Text), versionCode 50, Backup-Format 5 {v}')
+        chk(v==['3.36','string',5] and "versionCode: '51'" in yml and "versionName: '3.36'" in yml,f'Version 3.36 (Text), versionCode 51, Backup-Format 5 {v}')
         # ---------- 9a) Migration ----------
         st=await pg.evaluate(DATA,{})
         await put(pg,st)
@@ -213,7 +213,7 @@ async def main():
         uids=[e['uid'] for e in r['ev']];days=[e['day'] for e in r['ev']]
         chk(lines[0]=='BEGIN:VCALENDAR' and lines[-2]=='END:VCALENDAR' and lines[-1]=='' and 'VERSION:2.0' in lines and okLen and not bareLF and 'TZID:Europe/Berlin' in lines and 'BEGIN:VTIMEZONE' in lines and t.count('BEGIN:VEVENT')==len(r['ev'])==t.count('END:VEVENT'),f'ICS gültig: CRLF, Zeilen ≤ 75 Oktette, VTIMEZONE Europe/Berlin, {len(r["ev"])} Termine')
         chk(len(set(uids))==len(uids) and all(re.match(r'homegym-\d{8}@joschy\.homegym$',u) for u in uids) and all(e['start'].endswith('T173000') for e in r['ev']) and all(f"DTSTART;TZID=Europe/Berlin:{e['start']}" in t for e in r['ev']),f'eindeutige UIDs, Start 17:30 mit TZID {uids[:2]}')
-        chk(days[:6]==['A','B','C','A','B','C'] and r['ev'][0]['title']=='Homegym – A: Pause-Bankdrücken' and all((e['dur']==62)==(e['day']=='B') for e in r['ev']) and any(e['end'].endswith('T183200') for e in r['ev'] if e['day']=='B') and len(r['ev']) in (11,12,13),f'Rotation ab nächster Einheit, Titel, B-Tag 62 min, 4 Wochen × 3 Tage {[e["title"] for e in r["ev"][:3]]}')
+        chk(days[:6]==['A','B','C','A','B','C'] and r['ev'][0]['title']=='Homegym – A: Pause-Bankdrücken' and all(65<=e['dur']<=75 and int(e['end'][-6:-4])*60+int(e['end'][-4:-2])==17*60+30+e['dur'] for e in r['ev']) and len(r['ev']) in (11,12,13),f'Rotation ab nächster Einheit, Titel, Dauer mit 2 min Pause (3.36) 65 bis 75 min, 4 Wochen × 3 Tage {[e["title"] for e in r["ev"][:3]]}')
         await pg.evaluate("go('set');setOpenAll()");await pg.wait_for_timeout(300)
         await pg.click('[data-cald="1"]');await pg.click('[data-cald="2"]');await pg.click('[data-calw="12"]');await pg.wait_for_timeout(100)
         await pg.fill('#calT','18:15');await pg.dispatch_event('#calT','change');await pg.wait_for_timeout(150)

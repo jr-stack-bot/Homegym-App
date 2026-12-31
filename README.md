@@ -8,14 +8,14 @@
 <p align="center">Android-App für das Training zu Hause: animierte Übungen, passende Gewichte, Pausen-Timer und Sprachansagen. Läuft komplett ohne Internet.</p>
 
 <p align="center">
-  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.35.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.35 für Android herunterladen (APK, 11 MB)"></a>
+  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.36.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.36 für Android herunterladen (APK, 11 MB)"></a>
 </p>
 
 <p align="center">
-  <img src="docs/grafik/badge-version.svg" alt="Version 3.35">
+  <img src="docs/grafik/badge-version.svg" alt="Version 3.36">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
-  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="44 Testdateien"></a>
+  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="46 Testdateien"></a>
 </p>
 
 ## Schnellstart am Handy
@@ -147,13 +147,15 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 <details>
 <summary><b>Training und Plan</b></summary>
 
-- **Trainingsplan mit 4 Blöcken** mit 12 Einheiten, der **nach erledigten Einheiten** weiterläuft (keine Einheit fällt aus, leichter Wiedereinstieg nach 14 Tagen Pause), als Push/Pull/Beine-Split (A Drücken · B Ziehen · C Beine), jede Muskelgruppe mit einer Woche Erholung. Vor dem Start wählbar: 30, 45, 60 Minuten oder alles (seit 3.33); gekürzt wird bei Bonus und Nebenübungen, nie bei Hauptübung und Aufwärmen. Die komplette Einheit ist auf höchstens 59 Minuten inkl. Aufwärmen gerechnet, am B-Tag auf 62.
+- **Trainingsplan mit 4 Blöcken** mit 12 Einheiten, der **nach erledigten Einheiten** weiterläuft (keine Einheit fällt aus, leichter Wiedereinstieg nach 14 Tagen Pause), als Push/Pull/Beine-Split (A Drücken · B Ziehen · C Beine), jede Muskelgruppe mit einer Woche Erholung. Vor dem Start wählbar: 30, 45, 60 Minuten oder alles (seit 3.33); gekürzt wird bei Bonus und Nebenübungen, nie bei Hauptübung und Aufwärmen. Für die längeren Pausen fällt keine Übung weg: Die komplette Einheit dauert mit mindestens 2 Minuten Pause etwa 65 bis 75 Minuten (seit 3.36).
 - **319 animierte Kraft-Übungen** mit Technik-Hinweisen; Figuren abwechselnd Mann/Frau mit menschlichen Bewegungsabläufen: weiches Tempo (1 s hoch, 2 s runter), Atmung, Gewichtsverlagerung, Hände mit Fingern und abrollende Füße.
 - **Halte-Übungen und Bonus-Finisher**: jede Einheit endet mit einer Halte-Übung als Bonus.
 - **Klügere Steigerung** (Arbeitssätze bis zum Muskelversagen): beim letzten Satz direkt „leicht / passend / hart“ tippen (ein Tipp, „hart“ blockiert die Steigerung nicht, wenn alle Sätze oben sind), die nächsten Vorschläge kommen mit Begründung; nach 3 Einheiten ohne Fortschritt ein Plateau-Vorschlag (Gewicht −10 %, neues Ziel oder Variante).
 - **Aufwärmsätze** vor der ersten Hauptübung mit Scheibenanzeige pro Seite.
 - **Aufwärmen ca. 10 Minuten**: zuerst 5 Minuten Crosstrainer (oder das vorhandene Cardio-Gerät), danach ca. 5 Minuten wechselnde Übungen passend zum Tag (Drücken: Schultern, Brust, Brustwirbelsäule · Ziehen: Schulterblätter, Lat, Griff · Beine: Hüfte, Knie, Sprunggelenk, Gesäß), jedes Training anders zusammengestellt, immer mit mindestens einer dynamischen Dehnung.
 - **Kategorie „Aufwärmen“** in der Übungsbibliothek (Reiter neben Kraft und Yoga & Dehnen): **51 eigene Aufwärmübungen** (Oberkörper Push 12 · Pull 10 · Beine 18 · Rumpf & Ganzkörper 11), davon **19 dynamische Dehnungen** von Nacken bis Waden; sanft, ohne Sprünge, schulter- und hüftfreundlich, mit Animation, Anleitung, Atmung, Achtung-Hinweis und Dauer.
+- **Pause mindestens 2 Minuten** nach jedem Satz und jeder Übung, bei schweren Übungen mehr (seit 3.36). Die Einheiten dauern damit etwa 65 bis 75 Minuten.
+- **„Seite wechseln“ als Ansage** beim Aufwärmen, bei Halte-Übungen für eine Seite, bei Kampf-Beweglichkeit, Kicks, Knie und Ellbogen und beim Yoga (seit 3.36).
 - **Pausen-Timer** mit Benachrichtigung und Bild-in-Bild-Mini-Fenster, auch wenn die App im Hintergrund ist.
 - **Freier Timer** (feste Leiste unten rechts) in allen aktiven Trainings-Ansichten (Kraft, Aufwärmen, Pause, Yoga, Dehnen, Hang, Kampf, Übungsblätter): 0:30 bis 5:00 in 30-s-Schritten, Pause/Weiter, Abbruch, Neustart, „Nochmal“; läuft über Ansichtswechsel und kurzen Hintergrund weiter, Gong und Vibration am Ende.
 - **Sprachassistent JAI**: sagt Übungen, Sätze, Gewichte, Countdown und Bestwerte an.
@@ -289,7 +291,7 @@ Nur Knopf, Badges, Icons und Schaubild: `python3 tools/make_screenshots.py --gra
 Die Tests brauchen Python-Playwright mit Chromium und einen fertigen Build in `out/`.
 
 ```bash
-tools/run_tests.sh             # t17g bis t64
+tools/run_tests.sh             # t17g bis t65
 python3 -I tests/t53.py        # ein einzelner Test
 ```
 
@@ -338,6 +340,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t62`: Daten sicher: plötzliches Beenden, kaputte und widersprüchliche Stände, voller Speicher, Notbildschirm, spät gespeichertes Training, Aufbewahrung der Backups
 - `t63`: Feinschliff 3.34: Einstellungen in Gruppen, Dauer im laufenden Training, Meldungen, Häkchen-Namen, richtige Geräte an den Figuren, Rekorde im Monatsbericht
 - `t64`: Tauschen behält die geplante Übung (alle Einheiten, Minimieren, Neustart, Geräte, Backup), lange Notiz, Wochentage in einer Reihe, Schrift im Gewichtsziel
+- `t65`: Pausen mindestens 2 Minuten bei gleichem Plan, Dauer, Ansage „Seite wechseln“, Doppeltipp nach dem Aufwärmen, Unterbrechen, beendete Kampf-Einheit, Häkchen über Mitternacht
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
 
@@ -356,8 +359,9 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 ## Versionen
 
-Aktuell: **3.35**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
+Aktuell: **3.36**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
+- **3.36**: Mindestens 2 Minuten Pause nach jedem Satz, Ansage „Seite wechseln“ beim Aufwärmen und bei einseitigen Halte-Übungen, dazu Fehlerkorrekturen
 - **3.35**: Die geplante Übung bleibt beim Tauschen immer in der Liste und kommt genau so zurück, lange Notizen ganz lesbar, Wochentage in einer Reihe
 - **3.34**: Daten besser geschützt (Stand zusätzlich als Datei, Notbildschirm, mehr aufbewahrte Backups), Einstellungen in Gruppen, richtige Geräte bei fünf Figuren, viel Feinschliff
 - **3.33**: Zeitwahl vor dem Training (30, 45, 60 Minuten oder alles), eigene Liste mit täglichen Häkchen im Morgen-Check

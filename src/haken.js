@@ -45,7 +45,8 @@ function hkCnt(dk){const L=hkItems(dk);const n=L.filter(it=>hkDone(it.id,dk)).le
 /* Startseite: eigene kleine Karte unter der nächsten Einheit (der Start-Knopf bleibt oben); solange der Morgen-Check offen ist, stehen die Häkchen dort */
 function hkHomeHtml(){if(typeof CO_X!=="undefined"&&CO_X&&CO_X.k==="hk")return hkTipHtml();const dk=todayKey();if(!(S.profile&&S.profile.name)||!hkItems(dk).length)return"";const e=dlyDay(dk);if(DLY_OPEN||(!dlyFull(e)&&!(e&&e.skip)))return"";
   return`<div class="card" id="hkCard"><div class="row between"><div class="label">Täglich</div><span class="muted fine" id="hkCnt">${hkCnt(dk)}</span></div>${hkGrid(dk)}</div>`}
-function hkHomeBind(){const g=$("#hkTipGo"),no=$("#hkTipNo");if(g)g.onclick=hkSetup;if(no)no.onclick=()=>{const h=S.hk=hkNorm(S.hk);h.tip=1;save();renderHome();toast("Geht jederzeit in den Einstellungen")};const c=$("#hkCard");if(c)hkBind(c,()=>{const n=$("#hkCnt");if(n)n.textContent=hkCnt(todayKey())})}
+/* 3.36: Startseite über Mitternacht offen: der erste Tipp gilt noch für den angezeigten Tag, danach steht der neue Tag da */
+function hkHomeBind(){const g=$("#hkTipGo"),no=$("#hkTipNo");if(g)g.onclick=hkSetup;if(no)no.onclick=()=>{const h=S.hk=hkNorm(S.hk);h.tip=1;save();renderHome();toast("Geht jederzeit in den Einstellungen")};const c=$("#hkCard");if(c)hkBind(c,()=>{const g=c.querySelector(".hkg"),dk=g?g.dataset.hkd:todayKey();const n=$("#hkCnt");if(n)n.textContent=hkCnt(dk);if(dk!==todayKey()){toast("Zählt noch für gestern");setTimeout(()=>{if(TAB==="home"&&$("#sheetBg").hidden&&c.isConnected)renderHome()},900)}})}
 /* ---- Verlauf → Alltag: eine Woche Mo–So ---- */
 let HK_W=0;
 function hkWeekCard(){const h=hk();if(!h.on||!h.list.length)return"";const t=todayKey();const mo=dkShift(t,1-wdOf(t)-7*HK_W);const D=[0,1,2,3,4,5,6].map(i=>dkShift(mo,i));

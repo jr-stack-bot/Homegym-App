@@ -1,10 +1,11 @@
 # Homegym 3.29 @ Joschy – t52: Qualitätsrunde (dein Tempo, Startseite aufgeräumt, Trainingsablauf) und Reste aus der Abnahme 3.28
 # 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
-# 0) Version 3.35 / versionCode 50, Backup-Format 5
+# 3.36: 0,7 s warten nach dem Aufwärmen (neue Sperre gegen den Doppeltipp); eigene Dauer mit 2 min Pause
+# 0) Version 3.36 / versionCode 51, Backup-Format 5
 # 1) Nativ: Kamera-Abbruch und App-Start löschen cache/capture/capture.jpg; keine neue Berechtigung
 # 2) Kalender: angenommene leichte Woche (D2) als „(leicht)“ – genau die nächsten 3 bzw. übrigen Einheiten
 # 3) Spät-Statistik: Ende nach Mitternacht zählt zum Vortag (Schlaf aus dem Check am Morgen danach)
-# 4) Dein Tempo: Median, Ausreißer, zu wenig/unvollständige Einheiten, Grenzen, Startseite/Widget/Kalender gleich; Plan, estSecs und estMin exakt wie 3.28
+# 4) Dein Tempo: Median, Ausreißer, zu wenig/unvollständige Einheiten, Grenzen, Startseite/Widget/Kalender gleich; Plan und estSecs exakt wie 3.28
 # 5) Startseite: Start-Knopf ohne Scrollen (360×780, 412×800), eingeklappte Bereiche (merken, auto am Kampftag/Hang-Test), nur ein Vorschlag, „Heute geschafft“, laufendes Training
 # 6) Morgen-Check: 3 Pflichtfelder + Speichern ohne Scrollen, Rest unter „Mehr“, Wiegetag sichtbar
 # 7) Training: Aufwärmsatz im Dock (auch Lauter-Taste), neue Übung oben, Satz/Ziel nie verdeckt, 112,5 kg passt, Pause mit Gewicht × Ziel, „Weiter“ und „Speichern“ sichtbar
@@ -51,7 +52,7 @@ async def main():
         async def seed(pg,o):st=await pg.evaluate(DATA,o);await put(pg,st);return st
         # ---------- 0/1) Version, nativ ----------
         pg=await page(U);v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read()
-        yml=rd('android','apktool.yml');chk(v==['3.35','string',5] and "versionCode: '50'" in yml and "versionName: '3.35'" in yml,f'Version 3.35 (Text), versionCode 50, Backup-Format 5 {v}')
+        yml=rd('android','apktool.yml');chk(v==['3.36','string',5] and "versionCode: '51'" in yml and "versionName: '3.36'" in yml,f'Version 3.36 (Text), versionCode 51, Backup-Format 5 {v}')
         J=rd('java','de','joschy','homegym','MainActivity.java');pr=J[J.index('private void photoResult('):];canc=pr[pr.index('res != RESULT_OK'):pr.index('new Thread')]
         chk('clearCapture()' in canc and 'REQ_CAM' in canc and canc.index('clearCapture()')<canc.index('return'),'Kamera-Abbruch löscht capture.jpg vor dem Rücksprung')
         oc=J[J.index('void onCreate('):J.index('loadUrl(')];chk('if (b == null) clearCapture();' in oc,'App-Start räumt auf – nicht bei Wiederherstellung, solange das Kamera-Ergebnis noch aussteht')
@@ -78,7 +79,7 @@ async def main():
         P=await pg.evaluate("paceInfo()");dur=await pg.evaluate("S.history.slice(-6).map(h=>Math.round(h.dur/60))");chk(P and P['n']==6 and 1.05<P['f']<1.3,f'Tempo aus 6 Einheiten ({dur} min): Faktor {P}')
         r=await pg.evaluate("()=>{const e=estDisp('B',false,1);return{m:e.m,own:e.own,line:$('#estLine').textContent,seg:$('[data-zt=\"0\"]').getAttribute('aria-pressed'),wg:wgNext().sub,ev:icsBuild().ev.filter(x=>x.day==='B'&&x.w===1)[0],info:$('#estLine')&&calCardHtml()}}")
         ev=r['ev'];mins=(int(ev['end'][9:11])*60+int(ev['end'][11:13]))-(int(ev['start'][9:11])*60+int(ev['start'][11:13]))
-        chk(r['own'] and 65<=r['m']<=75 and f"ca. {r['m']} Min. (dein Tempo)" in r['line'] and r['seg']=='true' and f"ca. {r['m']} Min." in r['wg'] and ev['dur']==r['m']==mins and '(dein Tempo)' in ev['desc'] and '(dein Tempo)' in r['info'],f"gleiche Dauer auf Startseite, Widget, Kalender: {r['m']} – {r['line']}")
+        chk(r['own'] and 75<=r['m']<=90 and abs(r['m']-72*P['f'])<=4 and f"ca. {r['m']} Min. (dein Tempo)" in r['line'] and r['seg']=='true' and f"ca. {r['m']} Min." in r['wg'] and ev['dur']==r['m']==mins and '(dein Tempo)' in ev['desc'] and '(dein Tempo)' in r['info'],f"gleiche Dauer auf Startseite, Widget, Kalender: {r['m']} – {r['line']}")
         r=await pg.evaluate("""()=>{const H=S.history;const cp=()=>JSON.parse(JSON.stringify(H));const run=f=>{const h=cp();const x=f(h)||h;S.history=x;PACE.k=null;return paceInfo()};const L=h=>h.filter(x=>!x.deload);const o={};o.base=run(h=>h);
           o.out=run(h=>{L(h).slice(-1)[0].dur=9*3600});o.two=run(h=>L(h).slice(-2));o.quick=run(h=>{h.forEach(x=>{x.quick=true})});o.lite=run(h=>{h.forEach(x=>{x.lite='y'})});o.part=run(h=>{h.forEach(x=>{x.log=x.log.slice(0,3)})});
           o.slow=run(h=>{h.forEach(x=>{x.dur=Math.round(x.dur*1.35)})});o.fast=run(h=>{h.forEach(x=>{x.dur=Math.round(x.dur*.7)})});o.bad=run(h=>[null,{},{date:'x',log:3},...h]);
@@ -89,9 +90,9 @@ async def main():
         chk(r['slow']['f']==1.35 and r['fast']['f']==.85 and r['bad']==r['base'],f"Grenzen 0,85–1,35, kaputte Einträge egal {r['slow']} {r['fast']}")
         chk(abs(r['save']['f']-b0)<.01 and r['old']==r['base'],f"spät gespeichert zählt bis zum letzten Satz; nur die letzten 6 zählen {r['save']}")
         # Plan, Kürzung und Schätzung exakt wie 3.28 – mit und ohne Verlauf, mehrere Geräte-Sets
-        PL="""(gs)=>{const o=[];const g0=S.profile.gear;for(const g of gs){S.profile.gear=g||g0;for(const c of[1,2]){S.prog.cycle=c;for(let w=1;w<=4;w++)for(const d of['A','B','C'])for(const q of[false,true]){const i=planItems(d,q,w);o.push([i,Math.round(estSecs(i,q)),estMin(d,q,w),fhLimit(d),i.map(x=>{const s=suggest(x);return[s.w,s.mode]})])}}}return JSON.stringify(o)}"""
+        PL="""(gs)=>{const o=[];const g0=S.profile.gear;for(const g of gs){S.profile.gear=g||g0;for(const c of[1,2]){S.prog.cycle=c;for(let w=1;w<=4;w++)for(const d of['A','B','C'])for(const q of[false,true]){const i=planItems(d,q,w);o.push([i,Math.round(estSecs(i,q)),fhLimit(d),i.map(x=>{const s=suggest(x);return[s.w,s.mode]})])}}}return JSON.stringify(o)}"""
         gs=[None,[],['db','bench','band'],['barbell','rack','bench','pullbar']];st=await pg.evaluate(DATA,{'block':2,'today':CHECK})
-        o28=await page(O('3.28'));await put(o28,st);await put(pg,st);A=await pg.evaluate(PL,gs);B=await o28.evaluate(PL,gs);chk(A==B and len(json.loads(A))==192,'Übungen, Sätze, Wdh., Zeitgrenzen, Gewichtsvorschläge und estMin in 192 Einheiten exakt wie 3.28')
+        o28=await page(O('3.28'));await put(o28,st);await put(pg,st);A=await pg.evaluate(PL,gs);B=await o28.evaluate(PL,gs);chk(A==B and len(json.loads(A))==192,'Übungen, Sätze, Wdh., Zeitgrenzen, Gewichtsvorschläge in 192 Einheiten exakt wie 3.28 (estMin seit 3.36 mit 2 min Pause)')
         # ---------- 9) Backups ----------
         await seed(pg,{'block':1,'done':['A'],'today':CHECK});await pg.evaluate("uiSet('kf',true)");raw=await pg.evaluate("localStorage.getItem(KEY)")
         async with pg.expect_navigation():await pg.evaluate("location.reload()")
@@ -126,7 +127,7 @@ async def main():
             a=await q.evaluate(AUD,'#v-home');chk(a=={'small':[],'tap':[],'over':[]},f'{w}×{h} Startseite: Schrift ≥ 12, Tippflächen ≥ 44, kein Überstand {a}');await q.screenshot(path=_SHOTS+f't52_{w}x{h}_home.png')
             # ---------- 7) Training ----------
             await q.click('#startBtn');await q.evaluate("$('#train').scrollTop=400");await q.click('#wNext');chk(await q.evaluate("$('#train').scrollTop")==0,f'{w}×{h}: nächster Schritt beginnt oben')
-            await q.click('#wSkipAll');await q.wait_for_timeout(100);V=[await q.evaluate(VIS,s) for s in ['.exname','.setline','#wuNext','#doneSet','[data-w="1"]','[data-r="1"]']];a=await q.evaluate(AUD,'#trainInner');chk(all(V) and not a['small'] and not a['over'],f'{w}×{h}: Name, Satz/Ziel, Aufwärmsatz und Stepper sichtbar {V} {a}')
+            await q.click('#wSkipAll');await q.wait_for_timeout(700);V=[await q.evaluate(VIS,s) for s in ['.exname','.setline','#wuNext','#doneSet','[data-w="1"]','[data-r="1"]']];a=await q.evaluate(AUD,'#trainInner');chk(all(V) and not a['small'] and not a['over'],f'{w}×{h}: Name, Satz/Ziel, Aufwärmsatz und Stepper sichtbar {V} {a}')
             n=await q.evaluate("wuRows(S.session).length");await q.screenshot(path=_SHOTS+f't52_{w}x{h}_aufwaermsatz.png');await q.click('#wuNext');r=await q.evaluate("[wuRows(S.session).filter(x=>x.done).length,S.session.log[0].sets.some(x=>x.done),$('#wuNextS').textContent]");chk(r[0]==1 and not r[1] and 'Pause' in r[2],f'{w}×{h}: Dock-Knopf hakt nur den Aufwärmsatz ab {r}')
             await q.clock.run_for(1100);await q.evaluate("hgVolKey('up')");chk(await q.evaluate("[wuRows(S.session).filter(x=>x.done).length,S.session.log[0].sets.some(x=>x.done)]")==[2,False],f'{w}×{h}: Lauter-Taste hakt beim Aufwärmen den Aufwärmsatz ab')
             for _ in range(n-2):await q.clock.run_for(1100);await q.click('#wuNext')
@@ -148,7 +149,7 @@ async def main():
             await q.evaluate("go('hist')");await q.evaluate("HSUB='alltag';renderHist()");await q.wait_for_timeout(80);r=await q.evaluate("(()=>{const d=$('.dtab');return d.scrollWidth-d.clientWidth})()");chk(r<=1,f'{w}×{h}: Wochen-Tabelle nicht abgeschnitten ({r})')
             await q.evaluate("HSUB='kraft';renderHist()");await q.wait_for_timeout(80);r=await q.evaluate("[document.querySelectorAll('#recCard .rec').length,[...document.querySelectorAll('#recCard .rec')].filter(e=>e.getBoundingClientRect().height&&!e.closest('details')).length]");chk(r[1]==8<r[0],f'{w}×{h}: 8 Bestleistungen, Rest ausklappbar {r}');await q.context.close()
         # laufendes Training auf der Startseite
-        await seed(pg,{'block':1,'done':['A'],'today':CHECK});await pg.click('#startBtn');await pg.click('#wSkipAll');await pg.evaluate("$('#wuSkip')&&$('#wuSkip').click()");await pg.click('#doneSet');await pg.click('#rs');await pg.click('#tClose');await pg.click('#cOk')
+        await seed(pg,{'block':1,'done':['A'],'today':CHECK});await pg.click('#startBtn');await pg.click('#wSkipAll');await pg.wait_for_timeout(700);await pg.evaluate("$('#wuSkip')&&$('#wuSkip').click()");await pg.click('#doneSet');await pg.click('#rs');await pg.click('#tClose');await pg.click('#cOk')
         r=await pg.inner_text('#nowLine');chk('Kreuzheben' in r and 'Satz 2 von 3' in r,f'unterbrochen: „{r}“');await pg.click('#startBtn');chk(await pg.evaluate("[S.session.ei,S.session.si,$('#train').scrollTop]")==[0,1,0],'Fortsetzen am richtigen Satz')
         # Wiegetag: Gewicht direkt sichtbar
         q=await page(U,now=MO);await seed(q,{'block':4,'done':[]});chk(await q.is_visible('[data-dkg="1"]') and not await q.evaluate("$('#dMore').open"),'Wiegetag: Gewicht direkt sichtbar, nicht unter „Mehr“');chk(await q.evaluate("document.querySelectorAll('#dKgBox').length")==1,'Gewicht nur einmal im Formular')
@@ -175,7 +176,7 @@ async def main():
         # 10b) Doppeldruck beim Aufwärmen: Lauter-Taste, Dock-Knopf, gemischt – nie Arbeitssatz 1
         ST="()=>[S.session.wu.sets.filter(x=>x.done).length,S.session.log[0].sets.filter(x=>x.done).length]"
         for how in ['taste','knopf','gemischt']:
-            q=await page(U);await seed(q,{'block':1,'done':['A'],'today':CHECK});await q.click('#startBtn');await q.click('#wSkipAll');hh=await q.evaluate("[...document.querySelectorAll('.wurow')].map(e=>e.getBoundingClientRect().height)")
+            q=await page(U);await seed(q,{'block':1,'done':['A'],'today':CHECK});await q.click('#startBtn');await q.click('#wSkipAll');await q.wait_for_timeout(700);hh=await q.evaluate("[...document.querySelectorAll('.wurow')].map(e=>e.getBoundingClientRect().height)")
             if how=='taste':chk(len(hh)==3 and min(hh)>=43.5,f'Aufwärm-Zeilen ≥ 44 px {hh}')
             PR={'taste':"()=>{hgVolKey('up');hgVolKey('up');hgVolKey('up')}",'knopf':"()=>{for(let i=0;i<3;i++)($('#wuNext')||$('#doneSet')).click();$('#doneSet').click()}",'gemischt':"()=>{$('#wuNext').click();hgVolKey('up');$('#doneSet').click()}"}[how];seq=[]
             await q.clock.pause_at(datetime.datetime.fromisoformat('2026-12-22T17:45:00+01:00'))  # 3.31: Uhr steht, nur run_for bewegt sie – Last des Testrechners zählt nicht als Zeit zwischen zwei Drücken

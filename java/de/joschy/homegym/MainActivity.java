@@ -238,9 +238,10 @@ public class MainActivity extends Activity {
                 public void run() {
                     try {
                         if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0) {
+                            pickerOpen = true; // 3.36: die Frage selbst darf nicht das Mini-Fenster öffnen
                             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
                         }
-                    } catch (Throwable t) { }
+                    } catch (Throwable t) { pickerOpen = false; }
                 }
             });
         }
@@ -537,6 +538,7 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
         super.onRequestPermissionsResult(req, perms, res);
+        if (req == 7) pickerOpen = false;
         if (req == LinkBridge.ASK_HC || req == LinkBridge.ASK_BLE) { pickerOpen = false; LinkBridge.onAsked(this, req); }
     }
 

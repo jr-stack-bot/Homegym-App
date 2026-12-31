@@ -205,6 +205,9 @@ public class TimerService extends Service {
         h.postDelayed(endR, Math.max(0, d));
         if (wl != null) { try { wl.acquire(d + 20000); } catch (Throwable t) { } }
         notifyMain();
+        // 3.36: offene App übernimmt die längere Pause sofort, nicht erst beim Zurückkehren
+        MainActivity m = MainActivity.inst;
+        if (m != null) m.js("window.appResume&&window.appResume()");
     }
 
     void notifyMain() {
@@ -307,14 +310,19 @@ public class TimerService extends Service {
             Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             if (v == null) return;
             long[] p = new long[]{0, 400, 150, 400};
-            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(p, -1));
-            else v.vibrate(p, -1);
+            // 3.36: als Wecker gekennzeichnet, sonst bleibt sie im Energiesparmodus aus
+            AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build();
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(p, -1), aa);
+            else v.vibrate(p, -1, aa);
         } catch (Throwable t) { }
     }
 
+    /** Im Feld gehalten, sonst kann der Ton beim Aufräumen des Speichers abreißen. */
+    Ringtone tone;
+
     void systemSound() {
         try {
-            Ringtone r = RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
+            Ringtone r = tone = RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
             if (r != null) r.play();
         } catch (Throwable t) { }
     }
