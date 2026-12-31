@@ -15,7 +15,7 @@
   <img src="docs/grafik/badge-version.svg" alt="Version 3.37">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
-  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="47 Testdateien"></a>
+  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="48 Testdateien"></a>
 </p>
 
 ## Schnellstart am Handy

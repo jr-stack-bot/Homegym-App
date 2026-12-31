@@ -3891,7 +3891,7 @@ function moves337(){
   E("bss","box",{x:-113,w:50,y:35});E("bsschair","box",{x:-113,w:50,y:35});E("bsschair","chairback",{x:-111,y:35});M("bss bsschair",{foot2:-166});M("bsschair",{bend:-1});
   /* --- Aufsteiger: das hintere Bein geht hinter dem Kasten hoch und dann darüber --- */
   const up=[{t:.25,thigh2:-80,shin2:-138,foot2:-40},{t:.5,thigh2:-58,shin2:-152,foot2:-45},{t:.75,thigh2:-32,shin2:-122,foot2:-20}];
-  M("stepup boxstep",{foot2:0},{A:{thigh:-15,thigh2:-98,shin2:-102,foot2:-14},K:up});
+  M("stepup boxstep",{foot2:0},{A:{thigh:-15,thigh2:-98,shin2:-102,foot2:-14},B:{thigh2:-8.5,shin2:-101.5},K:[{t:.26,thigh2:-73,shin2:-133,foot2:-40},{t:.39,thigh2:-60,shin2:-138,foot2:-45},{t:.785,thigh2:-25,shin2:-111,foot2:-20}]});
   M("chairstep",{foot2:0,bend:-1},{A:{thigh:-11,thigh2:-98,shin2:-102,foot2:-14},B:{shin2:-122,foot2:-8},K:[up[0],{t:.5,thigh2:-52,shin2:-154,foot2:-45},{t:.75,thigh2:-26,shin2:-138,foot2:-25}]});
   E("stepdown","box",{x:-64,w:75});M("stepdown",{hand:null,bend:null,upper:-86,fore:-78},{B:{thigh:-15,thigh2:-50,shin2:-82,foot2:-14,upper:-24,fore:-8}});
   M("boxjump",null,{K:[{t:.5,at:[34,50],shin:-108,thigh:-34}]});
@@ -3904,7 +3904,7 @@ function moves337(){
   M("meadows",{upper2:null,fore2:null,hand2:[-17,-55],bend2:-1});
   /* --- Liegestütze und Dips an Bank und Stuhl --- */
   E("feetpush","box",{x:-185,y:39});E("pikeelev","box",{y:33});E("pikeelev","chairback",{y:33});E("pushincl","box",{y:41});E("pushincl","chairback",{y:41});
-  M("chairdip",null,{A:{torso:100},B:{torso:90}});M("chairdipx",null,{A:{at:[10,49.5]},B:{at:[3,14.6]}});
+  M("chairdip",null,{A:{torso:100},B:{torso:90}});M("chairdipx",null,{A:{at:[7,49.5]},B:{at:[1,14.6]}});
   E("cyclistsq","box",{y:3.5});
   /* --- Rücken/Bauch auf der Bank --- */
   E("jeffcurl","box",{x:-26,w:37});M("jeffcurl",null,{B:{upper:-72,fore:-76}});
@@ -3919,6 +3919,7 @@ function moves337(){
   /* Beinpendel und Hüftkreise am Pfosten: das nahe Bein schwingt frei, der Pfosten steht auf der anderen Seite */
   for(const k of["w_beinpendel","f_hueftkreis"])if(has(k)){const d=AN[k],sw=P=>{const q={...P};for(const f of["thigh","shin","foot"]){const a=P[f],b=P[f+"2"];delete q[f];delete q[f+"2"];if(b!=null)q[f]=b;if(a!=null)q[f+"2"]=a}return q};
     for(const f of["A","B"]){d[f]=sw(d[f]);d[f].at=[1,92];if(d[f].foot2==null)d[f].foot2=0}if(d.K)d.K=d.K.map(sw);if(d.K2)d.K2=d.K2.map(sw);d.anchor="hip"}
+  M("w_beinpendel",null,{B:{shin:-130},K:[{t:.5,thigh:-83,shin:-116,foot:-12}]});/* Knie nie überstreckt */
   M("f_hueftkreis",{hand2:[-27,-45],bend2:-1});
   /* --- Arme: Ellbogen in natürlicher Richtung, kein Umklappen --- */
   M("bandrow bbtriext wallsit wallsitsgl legext kneepike f_handvf y_katzenkreise y_sonnenvogel y_eidechse y_kamel y_kamelflow y_heldensitz y_zehensitz y_loewe y_drehsitz y_marichi3 y_tiefausfall y_ausfallfuss y_oberschenkel y_drehhocke y_kniebrust y_figur4 y_windloeser y_knieschaukel y_beingurt y_happybaby y_fisch y_malasana y_liegschmetterling y_bauchatmung y_zehenhocke",{bend:-1});
