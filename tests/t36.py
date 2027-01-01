@@ -26,7 +26,7 @@ PROFILE="()=>{S.profile={name:'Joschy',gear:[...JOSCHYGEAR],preset:'joschy'};S.s
 async def page(b):
     ctx=await b.new_context(viewport={'width':390,'height':844});await ctx.add_init_script(FAKE);pg=await ctx.new_page()
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
-    await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(700);return pg,errs
+    await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(700);await pg.evaluate("()=>{dly().rem=todayKey()}");return pg,errs # Abend-Erinnerung gilt als gezeigt, sonst stört ihr Fenster bei einem Lauf um diese Uhrzeit
 # 3.25 (C5): feste Wartebedingungen statt reiner Zeit – „ruhig“ = keine Ansage läuft und keine wartet, 3 Abfragen in Folge
 async def settle(pg):
     calm=0
