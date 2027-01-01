@@ -14,7 +14,8 @@ float h=smoothstep(1.5,1.63,p.y)*.16*sin(uT*.43),ch=cos(h),sh=sin(h);p.xz=vec2(p
 p.x+=.010*sin(uT*.6)*smoothstep(.1,1.2,p.y);p.y*=uF.y;n.y*=uF.y;vA=vec3(l,aA.y/255.,aA.z/255.);vF=vec3((aF.x-128.)*.00126,aF.y/255.,aF.z/255.);
 vec3 q=vec3(p.x*uR.x+p.z*uR.y,p.y,p.z*uR.x-p.x*uR.y);vN=vec3(n.x*uR.x+n.z*uR.y,n.y,n.z*uR.x-n.x*uR.y);vW=q;gl_Position=uP*vec4(q,1.);}`;
 /* Licht: Hauptlicht links oben, Gegenlicht, zwei Studio-Leuchten als Spiegelung, Muskelfasern als feine Rillen, Lichtwelle entlang der aktiven Muskeln */
-const K3_F=`precision highp float;varying vec3 vN,vW,vA,vF,vO;uniform vec3 uE,uB,uC,uC2;uniform float uT,uI,uS,uD,uM,uK,uZm;
+const K3_F=`#extension GL_OES_standard_derivatives : enable
+precision highp float;varying vec3 vN,vW,vA,vF,vO;uniform vec3 uE,uB,uC,uC2;uniform float uT,uI,uS,uD,uM,uK,uZm;
 /* Haaransatz, gleiche Formel wie hairline() in tools/koerper_mesh.py */
 float hl(vec3 o){return o.y-1.634-.121*smoothstep(-.035,.05,o.z)-.007*smoothstep(.02,.05,o.x)*smoothstep(0.,.05,o.z);}
 float st(float d,float w){return smoothstep(-w,w,d);}
@@ -32,7 +33,12 @@ float br=head*step(.035,O.z)*st(.0029*(1.1-.5*smoothstep(.03,.054,O.x))-abs(O.y-
 vec2 m2=vec2(O.x/.0240,(O.y-1.6280)/.0078);float lip=head*step(.055,O.z)*st(1.-length(m2),.14);
 float stoff=max(hose,schuh),haut=(1.-stoff)*(1.-hair)*(1.-auge);
 float fs=vF.x*571.+sin(vF.y*17.)*.5,fw=vF.z*vA.y*uK*mix(.20,1.,l)*(1.-.6*hose*(1.-l));vec3 T=normalize(cross(N,vec3(.02,1.,.03)));
-float rill=cos(fs)+.45*cos(fs*2.3+1.3);N=normalize(N+T*rill*.15*fw);
+float rill=cos(fs)+.45*cos(fs*2.3+1.3);
+#ifdef GL_OES_standard_derivatives
+/* an der Grenze zweier Muskeln springt die Faserrichtung: dort glatt statt zackig */
+rill*=1.-smoothstep(1.25,2.1,length(vec2(dFdx(fs),dFdy(fs)))/(571.*sqrt(dot(dFdx(O),dFdx(O))+dot(dFdy(O),dFdy(O)))+.001));
+#endif
+N=normalize(N+T*rill*.15*fw);
 if(hair>.5){float h=sin(O.x*900.+sin(O.z*70.)*2.5+O.y*260.)+.6*sin(O.x*1700.-O.z*420.);N=normalize(N+T*h*.13*min(uZm-.2,1.));}
 float nv=clamp(dot(N,V),0.,1.);float ao=mix(mix(.32,.62,smoothstep(1.53,1.62,O.y)),1.,smoothstep(.40,1.,vA.z));
 vec3 L1=normalize(vec3(-.55,.75,.75));float kr=dot(N,L1),k=clamp(kr,0.,1.),f=clamp(dot(N,normalize(vec3(.85,.1,.4))),0.,1.),up=.5+.5*N.y;
@@ -52,7 +58,7 @@ vec3 hot=mix(uC2*.8,uC,clamp(.08+k*1.1,0.,1.))*(.16+.1*up+.8*k+.24*f)*mix(.3,1.,
 float wv=pow(.5+.5*sin(6.2832*(vF.y*.9-uT*.34)),10.);hot+=uC*(.10+.04*sin(uT*2.2)+.42*wv*mix(.5,1.,vF.z))+vec3(.10)*wv;
 hot=hot*.9+mix(skin,tuch,stoff)*lit*.16;/* die Haut schimmert durch das Leuchten */
 float lh=l*mix(1.,.86,hose);/* schwach = Haut mit glimmenden Fasern (hilft mit), voll = leuchtender Muskel */
-vec3 c=mix(mix(base,uC*(.38+.80*k)*ao,smoothstep(.04,.34,lh)*(.30+.55*smoothstep(-.2,1.,rill))),hot,smoothstep(.45,.95,lh))+(pow(nh,26.)*mix(.13*haut+.10*hair+.03*stoff,.34,l)+env*mix(.05+.05*hair,.18,l)*(.35+fr*3.))*ao*(1.-auge)+uC*rim*mix(.36,.16,uD)*(.35+.65*ao)*smoothstep(-.6,.5,N.y+.3);
+vec3 c=mix(mix(base,uC*(.38+.80*k)*ao,smoothstep(.04,.34,lh)*(.20+.50*smoothstep(-.2,1.,rill))),hot,smoothstep(.40,.72,lh))+(pow(nh,26.)*mix(.13*haut+.10*hair+.03*stoff,.34,l)+env*mix(.05+.05*hair,.18,l)*(.35+fr*3.))*ao*(1.-auge)+uC*rim*mix(.36,.16,uD)*(.35+.65*ao)*smoothstep(-.6,.5,N.y+.3);
 float s=abs(vW.y-uS);c+=uC*(exp(-s*42.)*.9+exp(-s*9.)*.16);
 float a=1.;if(uM<0.)a=.3*smoothstep(-.42,0.,vW.y);gl_FragColor=vec4(c*a,a);}`;
 /* Lichtpunkte, die um die Figur aufsteigen */
@@ -74,7 +80,7 @@ function k3Init(){const cv=document.createElement("canvas");cv.className="k3cv";
 /* 3D-Umgebung weg: 4 s sichtbar warten, dann die gezeichnete Karte; kommt sie später zurück, kehrt die Figur wieder */
 function k3Wait(){clearTimeout(K3.wt);K3.wt=setTimeout(()=>{if(K3.r||K3.off||document.hidden)return;k3Fail(new Error("3D-Umgebung verloren"));K3.lost=true},4000)}
 /* Modell und Programme in die Grafikkarte laden (auch nach einem Kontextverlust) */
-function k3Res(){const gl=K3.gl,s=atob(K3_DATA),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);const[nv,ni]=new Uint32Array(u.buffer,0,2);
+function k3Res(){const gl=K3.gl;gl.getExtension("OES_standard_derivatives");const s=atob(K3_DATA),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);const[nv,ni]=new Uint32Array(u.buffer,0,2);
   const prog=(a,b)=>{const p=gl.createProgram();for(const[t,c]of[[gl.VERTEX_SHADER,a],[gl.FRAGMENT_SHADER,b]]){const h=gl.createShader(t);gl.shaderSource(h,c);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error("3D-Shader: "+gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error("3D-Programm: "+gl.getProgramInfoLog(p));return p};
   const buf=(t,d)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};let o=8;const cut=n=>{const x=u.subarray(o,o+n);o+=n;return x};
   const r={ni,p:prog(K3_V,K3_F),g:prog(K3_GV,K3_GF),u:{}};r.pos=buf(gl.ARRAY_BUFFER,cut(nv*6));r.idx=buf(gl.ELEMENT_ARRAY_BUFFER,cut(ni*2));r.nor=buf(gl.ARRAY_BUFFER,cut(nv*3));r.att=buf(gl.ARRAY_BUFFER,cut(nv*3));r.fib=buf(gl.ARRAY_BUFFER,cut(nv*3));r.q=prog(K3_PV,K3_PF);r.dot=buf(gl.ARRAY_BUFFER,new Float32Array(Array.from({length:84},(_,i)=>i%2?0:(i/2+.5)/42)));r.quad=buf(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]));
