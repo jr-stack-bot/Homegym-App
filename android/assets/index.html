@@ -9942,12 +9942,12 @@ function abRow(){const s=AB.st;if(!s)return"";
    :`<span class="muted fine">Einmal einen Ordner wählen, dann sichert die App nach jedem Training und einmal täglich nach dem Morgen-Check von selbst. Tipp: ein Ordner, den dein NAS oder deine Cloud mitsichert.</span><button class="btn small" id="abPick" style="align-self:flex-start">Ordner wählen</button>`}</div>`}
 function abBind(){const b=(id,f)=>{const e=$(id);if(e)e.onclick=f};b("#abPick",()=>lkCall("bkChoose"));
   b("#abNow",()=>{if(abEmpty()){openSheet(`<h2 style="font-size:24px">Noch nichts zu sichern</h2><p class="muted" style="margin:0" id="abNone">Die App hat noch keine Trainings und keine Einträge. Damit ein leerer Stand keine guten Backups verdrängt, wird jetzt nichts geschrieben. Willst du alte Daten zurückholen: Backup erstellen / wiederherstellen.</p><button class="btn block" data-close>OK</button>`);return}lkCall("bkWrite",backupText(),"hand");AB.say=true;toast("Sichere …")});
-  b("#abOff",()=>confirmSheet("Automatisches Backup aus?","Die vorhandenen Dateien im Ordner bleiben.","Ausschalten",()=>{lkCall("bkForget");abRead();abDraw()}))}
+  b("#abOff",()=>confirmSheet("Automatisches Backup aus?","Die vorhandenen Dateien im Ordner bleiben.","Ausschalten",()=>{AB.say=false;lkCall("bkForget");abRead();abDraw()}))}
 function abDraw(){if(lkCard("abBox",abRow))abBind();const t=$("#bkLastTag");if(t&&bkT(S.bkLast))t.textContent="zuletzt "+fDs(bkT(S.bkLast));if(TAB==="home"&&!S.session&&($("#bkHint")||$("#abHint")||(AB.st&&AB.st.err)))lkHome()}
 /* Startseite nur neu zeichnen, wenn gerade nichts eingegeben wird */
 function lkHome(){if(TAB==="home"&&$("#sheetBg").hidden&&(miniOn()||$("#train").hidden&&$("#fight").hidden)&&!(DLY_FORM&&document.contains(DLY_FORM.root)))renderHome()}
 LK_ON.bk=()=>{const s=abRead();if(AB.say){AB.say=false;toast(s&&s.err?"Backup hat nicht geklappt":"Backup gesichert ✓")}abDraw()};
-LK_ON.bkCancel=()=>{abRead();abDraw()};
+LK_ON.bkPick=LK_ON.bkCancel=()=>{abRead();abDraw()};
 LK_ON.bkFolder=()=>{const s=abRead();if(s&&s.set&&!s.err){AB.say=true;if(!abSave("hand")){AB.say=false;toast("Ordner gemerkt ✓")}}abDraw()};
 {const _h=bkHomeHtml;bkHomeHtml=function(){const s=AB.st;if(!(s&&s.set&&s.err)||S.session)return _h();
   return`<div class="card" id="abHint"><div class="row between"><span class="fine"><b>Automatisches Backup pausiert.</b> ${esc(AB_ERR[s.err]||AB_ERR.io)}</span><button class="btn small ghost" id="abGo">Ansehen</button></div>${bkDue()?`<button class="btn small" id="bkNow">Backup von Hand machen</button>`:""}</div>`}}
@@ -10984,7 +10984,7 @@ details.setsec>.card{background:none;box-shadow:none}
 .tabs button[aria-current="page"]::before{top:3px;left:50%;right:auto;width:54px;height:30px;margin-left:-27px;border-radius:calc(var(--rs)*1.4);background:rgba(var(--ac),.17);box-shadow:none}
 /* Startseite: Figur der nächsten Übung */
 .nexthead{display:flow-root;overflow-wrap:anywhere}
-.hero{position:relative;float:right;margin:0 0 4px 16px;width:118px;height:102px;border-radius:var(--rb);border:1px solid var(--line);background:radial-gradient(ellipse at 50% 92%,rgba(var(--ac),.3),transparent 62%),var(--stage)}
+.hero{position:relative;float:right;margin:0 0 4px 14px;width:112px;height:102px;border-radius:var(--rb);border:1px solid var(--line);background:radial-gradient(ellipse at 50% 92%,rgba(var(--ac),.3),transparent 62%),var(--stage)}
 .hero canvas{position:absolute;left:-9%;top:-14%;width:118%;height:118%;clip-path:inset(11.9% 7.6% 3.4% 7.6% round var(--rb))}/* Kachel schneidet nur die Figur ab, der Buchstabe ragt über die Ecke und verdeckt sie nicht */
 .hero .plan-letter{position:absolute;left:-10px;top:-8px;box-shadow:0 0 0 3px var(--bg);min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;border-radius:calc(var(--rs)*.7);background:var(--arc);color:var(--accent-ink);font-family:var(--hud);font-weight:700;font-size:18px;line-height:1;text-shadow:none}
 #nextCard{border-color:var(--line2)}

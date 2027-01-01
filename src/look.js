@@ -56,7 +56,7 @@ details.setsec>.card{background:none;box-shadow:none}
 .tabs button[aria-current="page"]::before{top:3px;left:50%;right:auto;width:54px;height:30px;margin-left:-27px;border-radius:calc(var(--rs)*1.4);background:rgba(var(--ac),.17);box-shadow:none}
 /* Startseite: Figur der nächsten Übung */
 .nexthead{display:flow-root;overflow-wrap:anywhere}
-.hero{position:relative;float:right;margin:0 0 4px 16px;width:118px;height:102px;border-radius:var(--rb);border:1px solid var(--line);background:radial-gradient(ellipse at 50% 92%,rgba(var(--ac),.3),transparent 62%),var(--stage)}
+.hero{position:relative;float:right;margin:0 0 4px 14px;width:112px;height:102px;border-radius:var(--rb);border:1px solid var(--line);background:radial-gradient(ellipse at 50% 92%,rgba(var(--ac),.3),transparent 62%),var(--stage)}
 .hero canvas{position:absolute;left:-9%;top:-14%;width:118%;height:118%;clip-path:inset(11.9% 7.6% 3.4% 7.6% round var(--rb))}/* Kachel schneidet nur die Figur ab, der Buchstabe ragt über die Ecke und verdeckt sie nicht */
 .hero .plan-letter{position:absolute;left:-10px;top:-8px;box-shadow:0 0 0 3px var(--bg);min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;border-radius:calc(var(--rs)*.7);background:var(--arc);color:var(--accent-ink);font-family:var(--hud);font-weight:700;font-size:18px;line-height:1;text-shadow:none}
 #nextCard{border-color:var(--line2)}

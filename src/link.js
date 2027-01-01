@@ -37,12 +37,12 @@ function abRow(){const s=AB.st;if(!s)return"";
    :`<span class="muted fine">Einmal einen Ordner wählen, dann sichert die App nach jedem Training und einmal täglich nach dem Morgen-Check von selbst. Tipp: ein Ordner, den dein NAS oder deine Cloud mitsichert.</span><button class="btn small" id="abPick" style="align-self:flex-start">Ordner wählen</button>`}</div>`}
 function abBind(){const b=(id,f)=>{const e=$(id);if(e)e.onclick=f};b("#abPick",()=>lkCall("bkChoose"));
   b("#abNow",()=>{if(abEmpty()){openSheet(`<h2 style="font-size:24px">Noch nichts zu sichern</h2><p class="muted" style="margin:0" id="abNone">Die App hat noch keine Trainings und keine Einträge. Damit ein leerer Stand keine guten Backups verdrängt, wird jetzt nichts geschrieben. Willst du alte Daten zurückholen: Backup erstellen / wiederherstellen.</p><button class="btn block" data-close>OK</button>`);return}lkCall("bkWrite",backupText(),"hand");AB.say=true;toast("Sichere …")});
-  b("#abOff",()=>confirmSheet("Automatisches Backup aus?","Die vorhandenen Dateien im Ordner bleiben.","Ausschalten",()=>{lkCall("bkForget");abRead();abDraw()}))}
+  b("#abOff",()=>confirmSheet("Automatisches Backup aus?","Die vorhandenen Dateien im Ordner bleiben.","Ausschalten",()=>{AB.say=false;lkCall("bkForget");abRead();abDraw()}))}
 function abDraw(){if(lkCard("abBox",abRow))abBind();const t=$("#bkLastTag");if(t&&bkT(S.bkLast))t.textContent="zuletzt "+fDs(bkT(S.bkLast));if(TAB==="home"&&!S.session&&($("#bkHint")||$("#abHint")||(AB.st&&AB.st.err)))lkHome()}
 /* Startseite nur neu zeichnen, wenn gerade nichts eingegeben wird */
 function lkHome(){if(TAB==="home"&&$("#sheetBg").hidden&&(miniOn()||$("#train").hidden&&$("#fight").hidden)&&!(DLY_FORM&&document.contains(DLY_FORM.root)))renderHome()}
 LK_ON.bk=()=>{const s=abRead();if(AB.say){AB.say=false;toast(s&&s.err?"Backup hat nicht geklappt":"Backup gesichert ✓")}abDraw()};
-LK_ON.bkCancel=()=>{abRead();abDraw()};
+LK_ON.bkPick=LK_ON.bkCancel=()=>{abRead();abDraw()};
 LK_ON.bkFolder=()=>{const s=abRead();if(s&&s.set&&!s.err){AB.say=true;if(!abSave("hand")){AB.say=false;toast("Ordner gemerkt ✓")}}abDraw()};
 {const _h=bkHomeHtml;bkHomeHtml=function(){const s=AB.st;if(!(s&&s.set&&s.err)||S.session)return _h();
   return`<div class="card" id="abHint"><div class="row between"><span class="fine"><b>Automatisches Backup pausiert.</b> ${esc(AB_ERR[s.err]||AB_ERR.io)}</span><button class="btn small ghost" id="abGo">Ansehen</button></div>${bkDue()?`<button class="btn small" id="bkNow">Backup von Hand machen</button>`:""}</div>`}}

@@ -56,7 +56,7 @@ final class AutoBackup {
                 LinkBridge.emit("bkFolder", status(c));
             } catch (Throwable t) { // 3.38: eigener Fehler, ein schon gesetzter Ordner bleibt und sichert weiter
                 prefs(c).edit().putString("bkPick", LinkLogic.errorCode(t)).commit();
-                LinkBridge.emit("bk", status(c));
+                LinkBridge.emit("bkPick", status(c));
             }
         } });
     }

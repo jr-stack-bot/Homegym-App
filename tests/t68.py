@@ -35,6 +35,8 @@ async def main():
         chk(await q.evaluate("document.fonts.load('700 20px \"HG Zahl\"','0123456789').then(f=>f.length>0)") and await q.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hud').includes('HG Zahl')"),'4: gut lesbare Ziffern geladen')
         r=await q.evaluate("()=>{const o=[];for(const st of[{set:false,pick:'io'},{set:true,name:'X',last:0,pick:'io'},{set:false}]){AB.st=st;const d=document.createElement('div');d.innerHTML=abRow();const e=d.querySelector('#abPickErr');o.push(e?e.textContent.includes('bisherigen'):null)}AB.st=null;return o}")
         chk(r==[False,True,None],f'5: gescheiterte Ordnerwahl steht in den Einstellungen, der bisherige Ordner bleibt {r}')
+        r=await q.evaluate("()=>{const t=[],_t=toast,_c=lkCall;toast=x=>t.push(x);lkCall=()=>({set:false});AB.say=true;AB.st={set:true,name:'X',last:0};const d=document.createElement('div');d.id='abBox';d.innerHTML='<button id=abOff></button>';document.body.append(d);d.querySelector('button').onclick=null;const _f=confirmSheet;confirmSheet=(a,b,c,f)=>f();abBind();document.querySelector('#abOff').click();LK_ON.bk();LK_ON.bkPick();toast=_t;lkCall=_c;confirmSheet=_f;const e=document.querySelector('#abBox');if(e)e.remove();AB.st=null;return t}")
+        chk(r==[],f'5: nach „Aus“ keine falsche Meldung „Backup gesichert“ {r}')
         await q.context.close()
         for w,h in((360,640),(360,780),(412,915)):
             q=await page(w,h);bad=[]
