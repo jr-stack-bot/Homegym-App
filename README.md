@@ -8,14 +8,14 @@
 <p align="center">Android-App für das Training zu Hause: animierte Übungen, passende Gewichte, Pausen-Timer und Sprachansagen. Läuft komplett ohne Internet.</p>
 
 <p align="center">
-  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.37.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.37 für Android herunterladen (APK, 11 MB)"></a>
+  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.38.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.38 für Android herunterladen (APK, 11 MB)"></a>
 </p>
 
 <p align="center">
-  <img src="docs/grafik/badge-version.svg" alt="Version 3.37">
+  <img src="docs/grafik/badge-version.svg" alt="Version 3.38">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
-  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="48 Testdateien"></a>
+  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="49 Testdateien"></a>
 </p>
 
 ## Schnellstart am Handy
@@ -292,7 +292,7 @@ Nur Knopf, Badges, Icons und Schaubild: `python3 tools/make_screenshots.py --gra
 Die Tests brauchen Python-Playwright mit Chromium und einen fertigen Build in `out/`.
 
 ```bash
-tools/run_tests.sh             # t17g bis t67
+tools/run_tests.sh             # t17g bis t68
 python3 -I tests/t53.py        # ein einzelner Test
 ```
 
@@ -344,6 +344,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t65`: Pausen mindestens 2 Minuten bei gleichem Plan, Dauer, Ansage „Seite wechseln“, Doppeltipp nach dem Aufwärmen, Unterbrechen, beendete Kampf-Einheit, Häkchen über Mitternacht
 - `t66`: Bildschirm bleibt nur im Training an
 - `t67`: Bewegungen: nichts geht durch Bank oder Wand, Ellbogen beugen natürlich
+- `t68`: Aussehen: Figur auf der Startseite, 8 Designs auf 3 Handygrößen (Überlauf, Schriftgröße, Kontrast), Symbole, Ziffern
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
 
@@ -362,8 +363,9 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 ## Versionen
 
-Aktuell: **3.37**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
+Aktuell: **3.38**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
+- **3.38**: Neues Aussehen in allen 8 Designs: bewegte Figur auf der Startseite, mehr Tiefe, klarere Auswahl, besser lesbare Zahlen und Symbole
 - **3.37**: Alle Übungsfiguren berichtigt (Beine nicht mehr durch die Bank, natürliche Arme), Bildschirm bleibt nur noch im Training an und spart Akku
 - **3.36**: Mindestens 2 Minuten Pause nach jedem Satz, Ansage „Seite wechseln“ beim Aufwärmen und bei einseitigen Halte-Übungen, dazu Fehlerkorrekturen
 - **3.35**: Die geplante Übung bleibt beim Tauschen immer in der Liste und kommt genau so zurück, lange Notizen ganz lesbar, Wochentage in einer Reihe

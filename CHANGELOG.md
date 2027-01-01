@@ -2,11 +2,26 @@
 
 Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 
-**3.x** &nbsp; [3.37](#version-337) · [3.36](#version-336) · [3.35](#version-335) · [3.34](#version-334) · [3.33](#version-333) · [3.32](#version-332) · [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
+**3.x** &nbsp; [3.38](#version-338) · [3.37](#version-337) · [3.36](#version-336) · [3.35](#version-335) · [3.34](#version-334) · [3.33](#version-333) · [3.32](#version-332) · [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
 
 **2.x** &nbsp; [2.3](#version-23) · [2.2](#version-22) · [2.1](#version-21) · [2.0](#version-20)
 
 **1.x** &nbsp; [1.9](#version-19) · [1.8](#version-18) · [1.7](#version-17) · [1.6](#version-16) · [1.5](#version-15) · [1.4](#version-14) · [1.3](#version-13) · [1.2](#version-12) · [1.1](#version-11) · [1.0](#version-10)
+
+---
+
+## Version 3.38
+Neues Aussehen für die ganze App, in allen 8 Designs. Plan, Gewichte, Steigerung und Backup sind unverändert.
+- **Startseite**: Die Übung, mit der es losgeht, siehst du jetzt als bewegte Figur neben „Nächste Einheit“. Nach 30 Sekunden ruht sie und spart Akku. Läuft ein Training, steht dort die Übung, bei der du bist.
+- **Mehr Tiefe und weichere Formen**: Karten mit Lichtkante und Schatten, rundere Knöpfe und Blätter. Der Hauptknopf leuchtet leicht.
+- **Auswahl klarer**: Was gewählt ist, hat Farbe und Rahmen statt eines hellen Blocks. Der aktive Bereich unten ist farbig hinterlegt.
+- **Zahlen besser lesbar**: neue, ruhigere Ziffern bei Gewicht, Timer und Statistik.
+- **Symbole** vor Yoga, Kämpfen, Griffkraft und jeder Gruppe in den Einstellungen.
+- **Kleine Handys**: „Training starten“ liegt weiter oben als bisher.
+- **Fehler behoben**:
+  - Startete eine neue Pause, während die alte Ansage noch lief, sprach die alte weiter. Jetzt verstummt sie.
+  - Ließ sich der gewählte Ordner für das automatische Backup nicht nutzen, blieb das ohne Meldung. Jetzt steht es in den Einstellungen.
+- Für Neugierige: neues Modul `look.js`, keine neue Berechtigung, Backup-Format bleibt 5. Neuer Test t68 (Aussehen).
 
 ---
 

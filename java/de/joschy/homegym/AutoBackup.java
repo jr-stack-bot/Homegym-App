@@ -78,7 +78,7 @@ final class AutoBackup {
             String tree = sp.getString("bkTree", null), err = sp.getString("bkErr", null);
             JSONObject o = new JSONObject().put("set", tree != null).put("name", sp.getString("bkName", "")).put("last", sp.getLong("bkLast", 0)).put("check", sp.getString("bkCheck", ""));
             if (tree != null && !granted(c, tree)) err = "perm";
-            if (tree != null && err != null) o.put("err", err);
+            if (err != null) o.put("err", err); // 3.38: auch wenn schon die Wahl des Ordners scheiterte
             return o.toString();
         } catch (Throwable t) { return "{}"; }
     }

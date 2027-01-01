@@ -11,15 +11,16 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.environ.get('FONTS_DIR', os.path.join(REPO, 'tools', '.cache'))
 
 
-def face(fam, pkg, w):
+def face(fam, pkg, w, extra=''):
     hits = glob.glob(os.path.join(FONTS, f'fontsource-{pkg}-*', 'package', 'files', f'{pkg}-latin-{w}-normal.woff2'))
     if not hits:
         sys.exit(f'Schrift fehlt: {pkg} {w}. Erst tools/build.sh fonts ausführen oder FONTS_DIR setzen.')
     b = base64.b64encode(open(hits[0], 'rb').read()).decode()
-    return f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{b}) format('woff2')}}"
+    return f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{b}) format('woff2'){extra}}}"
 
 
 fonts = [face('Rajdhani', 'rajdhani', w) for w in (600, 700)]
+fonts += [face('HG Zahl', 'rajdhani', w, ';size-adjust:114%') for w in (600, 700)]  # 3.38: gut lesbare Ziffern, etwas größer als Rajdhani
 fonts += [face('Orbitron', 'orbitron', w) for w in (600, 700, 800)]
 fonts += [face('Instrument Sans', 'instrument-sans', w) for w in (400, 600)]
 
@@ -60,7 +61,7 @@ src = src.replace('/*COACH*/', coach_js)  # COACH-HAKEN: Sonntags-Rückblick, Pl
 mini_js = open(os.path.join(REPO, 'src', 'mini.js'), encoding='utf-8').read()
 assert src.count('/*MINI*/') == 1, 'Marker /*MINI*/ fehlt in app.html'
 src = src.replace('/*MINI*/', mini_js)  # 3.31: Training minimieren
-for _m, _f in (('/*ZEIT*/', 'zeit.js'), ('/*HAKEN*/', 'haken.js'), ('/*GRUPPEN*/', 'gruppen.js')):  # 3.33: Zeitwahl beim Start, tägliche Häkchen · 3.34: Einstellungen in Gruppen
+for _m, _f in (('/*ZEIT*/', 'zeit.js'), ('/*HAKEN*/', 'haken.js'), ('/*GRUPPEN*/', 'gruppen.js'), ('/*LOOK*/', 'look.js')):  # 3.33: Zeitwahl beim Start, tägliche Häkchen · 3.34: Einstellungen in Gruppen
     assert src.count(_m) == 1, 'Marker ' + _m + ' fehlt in app.html'
     src = src.replace(_m, open(os.path.join(REPO, 'src', _f), encoding='utf-8').read())
 # 3.21 (@ Joschy): neue JAI-Clips (manifest.json Gruppe "neu321") nur aktivieren, wenn die Datei schon in android/assets/jai liegt

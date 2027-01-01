@@ -1,7 +1,7 @@
 # Homegym 3.28 @ Joschy – t51: Widget-Datenaustausch (Bridge-Mock), leichte Woche bei Bedarf, Kraftziele, Monatsbericht als Bild,
 # 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 # Fortschrittsfotos privat, Abend-Hinweis (späte Trainings ↔ Schlaf), Kalender-Export (ICS), Technikbruch-Zeile, Migration/Backup.
-# 0) Version 3.37 / versionCode 52, Backup-Format 5
+# 0) Version 3.38 / versionCode 53, Backup-Format 5
 # 1) D1 Widget: Stand an Android (Datum, Gläser, Ziel, Ampel, nächste Einheit, ack), Tipps aus dem Widget genau einmal übernommen
 #    (zweimal holen, Neustart, Kennung neu, anderer Tag, Obergrenze 30), offene Entwürfe (Startseite, Blatt) zählen nicht doppelt,
 #    wg gehört zum Gerät (nicht in der Backup-Datei, bleibt beim Einspielen), Push nach Änderungen; nativ: Whitelist, nicht exportierter Tipp-Empfänger
@@ -49,7 +49,7 @@ async def main():
         await pg.goto(U);await pg.wait_for_timeout(500)
         # ---------- 0) Version ----------
         v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");yml=open(_os.path.join(_REPO,'android','apktool.yml'),encoding='utf-8').read()
-        chk(v==['3.37','string',5] and "versionCode: '52'" in yml and "versionName: '3.37'" in yml,f'Version 3.37 (Text), versionCode 52, Backup-Format 5 {v}')
+        chk(v==['3.38','string',5] and "versionCode: '53'" in yml and "versionName: '3.38'" in yml,f'Version 3.38 (Text), versionCode 53, Backup-Format 5 {v}')
         # ---------- 9a) Migration ----------
         st=await pg.evaluate(DATA,{})
         await put(pg,st)
@@ -151,7 +151,7 @@ async def main():
           o.few=goalInfo('bench').why;S.history=H;S.plus.goals.bench=50;o.done=goalInfo('bench').why;S.plus.goals.bench=90;
           S.history.push({date:new Date().toISOString(),plan:'A',day:'A',week:4,dur:3000,deload:true,log:[{ex:'bench',sets:[{w:200,r:5,done:true}]}]});o.dl=goalInfo('bench').cur<200;S.history.pop();return o}""")
         chk('ab 3 Trainingswochen' in r['few'] and r['done']=='Ziel erreicht.' and r['dl'],f'zu wenig Wochen → keine Prognose, Ziel erreicht, leichte Woche zählt nicht {r}')
-        await pg.evaluate("()=>{HSUB='bericht';renderHist()}");await pg.wait_for_timeout(300)
+        await pg.evaluate("()=>{HSUB='bericht';renderHist();if($('#repEmpty')){const d=new Date();repM=new Date(d.getFullYear(),d.getMonth()-1,1).getTime();renderHist()}}");await pg.wait_for_timeout(300)  # am Monatsanfang: Vormonat
         r=await pg.evaluate("()=>[!!$('#repGoals'),$('#repGoals')?$('#repGoals').innerText:'',!!$('#repShareBtn')]")
         chk(r[0] and 'Bankdrücken' in r[1] and r[2],f'Bericht: Abschnitt Kraftziele und „Als Bild teilen“ {r[1][:80]}')
         await pg.evaluate("go('set');setOpenAll()");await pg.wait_for_timeout(300)

@@ -185,6 +185,8 @@ public class TimerService extends Service {
         ended = false;
         long now = System.currentTimeMillis();
         if (e > now) {
+            seqNo++; // 3.38: neue Pause läuft, Rest der alten Ansage verstummt
+            releasePlayer();
             h.postDelayed(endR, e - now);
             try {
                 PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
@@ -371,9 +373,13 @@ public class TimerService extends Service {
         if (!ok) playSeq(seq, idx + 1);
     }
 
+    /** Zählt neue Pausen: eine alte Ansage spielt danach nicht weiter. */
+    int seqNo;
+
     void next(final JSONArray seq, final int idx) {
+        final int no = seqNo;
         h.postDelayed(new Runnable() {
-            public void run() { playSeq(seq, idx + 1); }
+            public void run() { if (no == seqNo) playSeq(seq, idx + 1); }
         }, 90);
     }
 
