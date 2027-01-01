@@ -52,15 +52,21 @@ final class AutoBackup {
                 String name = null;
                 try { name = field(cr, root, Document.COLUMN_DISPLAY_NAME); } catch (Throwable t) { }
                 if (name == null || name.length() == 0) { String id = DocumentsContract.getTreeDocumentId(tree); name = id.substring(id.lastIndexOf(':') + 1); }
-                prefs(c).edit().putString("bkTree", tree.toString()).putString("bkName", name).remove("bkErr").remove("bkErrT").commit();
+                prefs(c).edit().putString("bkTree", tree.toString()).putString("bkName", name).remove("bkErr").remove("bkErrT").remove("bkPick").commit();
                 LinkBridge.emit("bkFolder", status(c));
-            } catch (Throwable t) { fail(c, t); }
+            } catch (Throwable t) { // 3.38: eigener Fehler, ein schon gesetzter Ordner bleibt und sichert weiter
+                prefs(c).edit().putString("bkPick", LinkLogic.errorCode(t)).commit();
+                LinkBridge.emit("bk", status(c));
+            }
         } });
     }
 
+    /** Neue Wahl: der alte Hinweis ist erledigt. */
+    static Intent choose(Context c) { prefs(c).edit().remove("bkPick").commit(); return chooser(); }
+
     static void forget(final Context c) {
         final String old = prefs(c).getString("bkTree", null);
-        prefs(c).edit().remove("bkTree").remove("bkName").remove("bkErr").remove("bkErrT").commit();
+        prefs(c).edit().remove("bkTree").remove("bkName").remove("bkErr").remove("bkErrT").remove("bkPick").commit();
         if (old != null) EX.execute(new Runnable() { public void run() { release(c.getContentResolver(), old); } });
     }
     private static void release(ContentResolver cr, String uri) { try { cr.releasePersistableUriPermission(Uri.parse(uri), RW); } catch (Throwable t) { } }
@@ -71,14 +77,16 @@ final class AutoBackup {
         return false;
     }
 
-    /** {"set","name","last","check","err"} – err: perm | dir | full | io */
+    /** {"set","name","last","check","err"} – err: perm | dir | full | io; "pick" = Fehler bei der Ordnerwahl (gleiche Codes) */
     static String status(Context c) {
         try {
             SharedPreferences sp = prefs(c);
             String tree = sp.getString("bkTree", null), err = sp.getString("bkErr", null);
             JSONObject o = new JSONObject().put("set", tree != null).put("name", sp.getString("bkName", "")).put("last", sp.getLong("bkLast", 0)).put("check", sp.getString("bkCheck", ""));
             if (tree != null && !granted(c, tree)) err = "perm";
-            if (err != null) o.put("err", err); // 3.38: auch wenn schon die Wahl des Ordners scheiterte
+            if (tree != null && err != null) o.put("err", err);
+            String pick = sp.getString("bkPick", null);
+            if (pick != null) o.put("pick", pick); // 3.38: die letzte Wahl eines Ordners scheiterte
             return o.toString();
         } catch (Throwable t) { return "{}"; }
     }

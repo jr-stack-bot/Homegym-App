@@ -5,12 +5,12 @@
 /* Figur der ersten (bzw. laufenden) Übung neben „Nächste Einheit“. Der Kennbuchstabe bleibt als Marke darauf. */
 function heroFig(ss,items,key){const i=ss?Math.min(ss.ei||0,items.length-1):0,it=items[Math.max(0,i)];
   return`<div class="hero"${it&&EX[it.ex]?` data-hero="${it.ex}"`:""}><canvas aria-hidden="true"></canvas><div class="plan-letter">${key}</div></div>`}
-const HERO_S=30;/* danach bleibt die Figur stehen (Akku), der nächste Tipp weckt sie wieder */
+const HERO_S=30;/* danach bleibt die Figur stehen (Akku), beim nächsten Neuzeichnen der Startseite bewegt sie sich wieder */
 let HERO_OFF=0,HERO_T=null;/* Startzeit der Bewegung: bleibt beim Neuzeichnen der Startseite gleich, sonst spränge die Figur bei jedem Tipp */
 function heroDraw(){const h=$("#v-home .hero[data-hero]"),c=h&&h.querySelector("canvas");if(!c||c._def)return;const ex=h.dataset.hero,a=animOf(ex);if(!AN[a])return;const m=S.settings.barCol,ss=S.session;
   const barCol=m==="silver"||m==="gold"?m:ss&&ss.barCol||(S.history.length%2?"gold":"silver");/* wie barColOf(), aber ohne ins laufende Training zu schreiben */
-  attachAnim(c,a,{ex,barCol,still:!!ss});if(ss)return;/* im Training ruht sie: bewegt wird nur die große Figur */
-  if(HERO_T&&HERO_T.ex===ex)c._t0=HERO_T.t;else HERO_T={ex,t:c._t0};
+  attachAnim(c,a,{ex,barCol,still:!!ss});if(ss){renderCanvas(c,c._t0);return}/* im Training ruht sie: bewegt wird nur die große Figur */
+  if(HERO_T&&HERO_T.ex===ex)c._t0=HERO_T.t;else HERO_T={ex,t:c._t0};renderCanvas(c,performance.now());/* sofort zeichnen, sonst blitzt beim Neuzeichnen ein leeres Feld auf */
   clearTimeout(HERO_OFF);HERO_OFF=setTimeout(()=>{RUN.delete(c)},HERO_S*1000)}
 {const _h=renderHome;renderHome=function(){_h();try{heroDraw()}catch(e){hgErr("Startseite: Figur",e)}};RENDER.home=renderHome}
 /* Symbole: eine Zeichnung je Bereich, eingefärbt über die Designfarbe (CSS-Maske) */
@@ -56,9 +56,9 @@ details.setsec>.card{background:none;box-shadow:none}
 .tabs button[aria-current="page"]::before{top:3px;left:50%;right:auto;width:54px;height:30px;margin-left:-27px;border-radius:calc(var(--rs)*1.4);background:rgba(var(--ac),.17);box-shadow:none}
 /* Startseite: Figur der nächsten Übung */
 .nexthead{display:flow-root;overflow-wrap:anywhere}
-.hero{position:relative;float:right;margin:0 0 4px 12px;width:118px;height:102px;border-radius:var(--rb);overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 92%,rgba(var(--ac),.3),transparent 62%),var(--stage)}
-.hero canvas{position:absolute;left:-13%;top:-20%;width:126%;height:126%}
-.hero .plan-letter{position:absolute;right:6px;top:6px;min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;border-radius:calc(var(--rs)*.7);background:var(--arc);color:var(--accent-ink);font-family:var(--hud);font-weight:700;font-size:18px;line-height:1;text-shadow:none}
+.hero{position:relative;float:right;margin:0 0 4px 16px;width:118px;height:102px;border-radius:var(--rb);border:1px solid var(--line);background:radial-gradient(ellipse at 50% 92%,rgba(var(--ac),.3),transparent 62%),var(--stage)}
+.hero canvas{position:absolute;left:-9%;top:-14%;width:118%;height:118%;clip-path:inset(11.9% 7.6% 3.4% 7.6% round var(--rb))}/* Kachel schneidet nur die Figur ab, der Buchstabe ragt über die Ecke und verdeckt sie nicht */
+.hero .plan-letter{position:absolute;left:-10px;top:-8px;box-shadow:0 0 0 3px var(--bg);min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;border-radius:calc(var(--rs)*.7);background:var(--arc);color:var(--accent-ink);font-family:var(--hud);font-weight:700;font-size:18px;line-height:1;text-shadow:none}
 #nextCard{border-color:var(--line2)}
 .pbar,.progress{height:9px;border-radius:9px}.progress{height:5px}.pbar span,.progress span{border-radius:inherit;background:linear-gradient(90deg,var(--arc2),var(--arc))}
 .week i{width:34px;height:34px}.week i.on{box-shadow:0 0 14px -2px rgba(var(--ac),.7)}.week i.today{border-color:var(--arc);border-width:2px}
@@ -75,7 +75,7 @@ details.setsec>.card{background:none;box-shadow:none}
 .iconbtn{border-color:var(--line)}
 .sheet{border-radius:calc(var(--r)*1.2) calc(var(--r)*1.2) 0 0;border-top-color:var(--line2)}
 /* Symbole vor den einklappbaren Bereichen */
-.foldhead,details.setsec>summary{position:relative}.foldhead{padding-left:54px}details.setsec>summary{padding-left:70px}
+.foldhead,details.setsec>summary{position:relative}.foldhead{padding-left:54px}details.setsec>summary{padding-left:70px;gap:12px}
 .foldhead::before,details.setsec>summary::before{content:"";position:absolute;left:0;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:calc(var(--rs)*1.1);background:rgba(var(--ac),.12)}
 .foldhead::after,details.setsec>summary::after{content:"";position:absolute;left:10px;top:50%;width:22px;height:22px;margin-top:-11px;background:var(--arc);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 details.setsec>summary::before{left:14px}details.setsec>summary::after{left:24px}
@@ -83,7 +83,7 @@ ${Object.keys(LK_I).map(k=>`#fh_${k},details.setsec[data-sec="${k}"]>summary{--i
 /* Wechsel zwischen den Bereichen weich einblenden */
 main>section:not([hidden]),.overlay:not([hidden])>.inner,.sheet-bg:not([hidden]){animation:lkIn .2s ease-out}
 @keyframes lkIn{from{opacity:.25}}
-@media(max-width:379px){.hero{width:100px;height:96px}.row:has(>#pgFood){gap:5px}.row:has(>#pgFood)>.chip{font-size:13px}.hello h1{font-size:33px}.hgMark{width:56px}}
-@media(max-height:700px){.hero{width:92px;height:88px}.btn.primary{min-height:48px}}
+@media(max-width:379px){.hero{width:80px;height:78px;margin-left:14px}.hero canvas{left:-5%;top:-8%;width:110%;height:110%;clip-path:inset(7.3% 4.5% 1.8% 4.5% round var(--rb))}.hero .plan-letter{left:-9px;top:-7px;min-width:22px;height:22px;padding:0 4px;font-size:15px}#nextCard{gap:9px}#nextCard>.nexthead{margin-top:-2px}#nextCard .nexthead h2{font-size:20px!important}.row:has(>#pgFood){gap:5px}.row:has(>#pgFood)>.chip{font-size:13px}.hello h1{font-size:33px}.hgMark{width:56px}}
+@media(max-height:700px){.progress{height:3px}.hero{width:80px;height:74px}.btn.primary{min-height:48px}}
 @media (prefers-reduced-motion:reduce){main>section,.overlay>.inner,.sheet-bg{animation:none!important}}
 `;document.body.appendChild(st)}/* ans Ende von <body>: das Grund-CSS steht dort auch, nur so gilt dieses hier zuletzt */

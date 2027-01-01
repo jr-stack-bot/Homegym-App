@@ -41,7 +41,7 @@ public class LinkBridge {
 
     /* ---- Auto-Backup ---- */
     @JavascriptInterface public String bkStatus() { return AutoBackup.status(c); }
-    @JavascriptInterface public void bkChoose() { a.linkStart(REQ_TREE, AutoBackup.chooser()); }
+    @JavascriptInterface public void bkChoose() { a.linkStart(REQ_TREE, AutoBackup.choose(c)); }
     @JavascriptInterface public void bkForget() { AutoBackup.forget(c); }
     @JavascriptInterface public void bkWrite(String json, String reason) { AutoBackup.write(c, json, reason); }
 

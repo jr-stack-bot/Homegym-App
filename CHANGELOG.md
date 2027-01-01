@@ -20,7 +20,7 @@ Neues Aussehen für die ganze App, in allen 8 Designs. Plan, Gewichte, Steigerun
 - **Kleine Handys**: „Training starten“ liegt weiter oben als bisher.
 - **Fehler behoben**:
   - Startete eine neue Pause, während die alte Ansage noch lief, sprach die alte weiter. Jetzt verstummt sie.
-  - Ließ sich der gewählte Ordner für das automatische Backup nicht nutzen, blieb das ohne Meldung. Jetzt steht es in den Einstellungen.
+  - Ließ sich der gewählte Ordner für das automatische Backup nicht nutzen, blieb das ohne Meldung. Jetzt steht es in den Einstellungen, und ein schon eingerichteter Ordner sichert einfach weiter.
 - Für Neugierige: neues Modul `look.js`, keine neue Berechtigung, Backup-Format bleibt 5. Neuer Test t68 (Aussehen).
 
 ---

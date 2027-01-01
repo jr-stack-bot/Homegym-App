@@ -114,6 +114,8 @@ async def main():
         q=await page();await put(q,await q.evaluate(DATA,{'today':OK}));await q.evaluate(HOOK)
         CNT="async(ms)=>{const n=__c.length,r=__raf;await new Promise(x=>setTimeout(x,ms));const s=new Set(__c.slice(n));return{n:__c.length-n,raf:__raf-r,at:[...s].map(c=>(c.closest('#sheet,#rest,#train,#yoga,#fight,#v-lib')||{}).id||'?')}}"
         for t in('lib','hist','set','home'):await q.evaluate(f"go('{t}')");await q.wait_for_timeout(500)
+        x=await q.evaluate(CNT,800);chk(x['at'] in([],['?']) and await q.evaluate("[...RUN].every(c=>c.closest('.hero')||!c.isConnected||!c.offsetParent)"),f'Startseite: nur die eine Figur bewegt sich {x}')  # 3.38
+        await q.evaluate("RUN.delete(document.querySelector('.hero canvas'))");await q.wait_for_timeout(200)  # so ruht sie nach 30 s von selbst (t68)
         x=await q.evaluate(CNT,800);chk(x['n']==0 and x['raf']==0,f'Startseite nach allen Reitern: keine Zeichenschleife {x}')
         await q.evaluate(WORK);await q.wait_for_timeout(500);x=await q.evaluate(CNT,800);chk(x['n']>3 and x['at']==['train'],f'Satz-Bildschirm: Figur läuft {x}')
         await q.evaluate("openExSheet('bench')");await q.wait_for_timeout(500);x=await q.evaluate(CNT,800);chk(x['n']>3 and x['at']==['sheet'],f'Übungsblatt darüber: nur die Figur im Blatt {x}')

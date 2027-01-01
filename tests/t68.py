@@ -29,10 +29,12 @@ async def main():
         H="()=>{const h=document.querySelector('#v-home .hero'),c=h&&h.querySelector('canvas');return h?{ex:h.dataset.hero,k:c._key===animOf(h.dataset.hero),run:RUN.has(c),still:!!c._still,l:h.querySelector('.plan-letter').textContent}:null}"
         r=await q.evaluate(H);soll=await q.evaluate("planItems('B',false,1)[0].ex");chk(r=={'ex':soll,'k':True,'run':True,'still':False,'l':'B'},f'1: Figur der nächsten Einheit bewegt sich {r}')
         t=await q.evaluate("()=>{const a=document.querySelector('.hero canvas')._t0;renderHome();return a===document.querySelector('.hero canvas')._t0}");chk(t,'1: Neuzeichnen lässt die Bewegung nicht springen')
-        await q.clock.run_for(31000);r=await q.evaluate(H);chk(not r['run'],'1: nach 30 s ruht die Figur (Akku)')
+        await q.clock.run_for(31000);r=await q.evaluate(H);n=await q.evaluate("()=>{window.__n=0;const r=renderCanvas;renderCanvas=function(...a){__n++;return r(...a)}}");await q.clock.run_for(3000);chk(not r['run'] and await q.evaluate('__n')==0,'1: nach 30 s ruht die Figur (Akku)')
         r=await q.evaluate("()=>{startSession('B');const s=S.session;s.phase='work';s.ei=1;miniGo();delete s.barCol;const a=JSON.stringify(s);go('home');const c=document.querySelector('.hero canvas');renderCanvas(c,0);return[a===JSON.stringify(S.session),s.items[1].ex]}");h=await q.evaluate(H)
         chk(r[0] and h['ex']==r[1] and h['still'],f'1: im Training steht die laufende Übung still da, Training unverändert {h}')
         chk(await q.evaluate("document.fonts.load('700 20px \"HG Zahl\"','0123456789').then(f=>f.length>0)") and await q.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hud').includes('HG Zahl')"),'4: gut lesbare Ziffern geladen')
+        r=await q.evaluate("()=>{const o=[];for(const st of[{set:false,pick:'io'},{set:true,name:'X',last:0,pick:'io'},{set:false}]){AB.st=st;const d=document.createElement('div');d.innerHTML=abRow();const e=d.querySelector('#abPickErr');o.push(e?e.textContent.includes('bisherigen'):null)}AB.st=null;return o}")
+        chk(r==[False,True,None],f'5: gescheiterte Ordnerwahl steht in den Einstellungen, der bisherige Ordner bleibt {r}')
         await q.context.close()
         for w,h in((360,640),(360,780),(412,915)):
             q=await page(w,h);bad=[]
@@ -42,6 +44,8 @@ async def main():
                     if tab=='home' and h>700 and await q.evaluate("$('#startBtn').getBoundingClientRect().bottom>$('.tabs').getBoundingClientRect().top"):r.append('Start verdeckt')
                     if r:bad.append((th,tab,r))
             chk(not bad,f'2: {w}×{h}, 8 Designs, 5 Bereiche {bad[:4]}')
+            r=await q.evaluate("()=>{go('home');const h=document.querySelector('.hero'),c=h.querySelector('canvas'),L=h.querySelector('.plan-letter').getBoundingClientRect(),R=c.getBoundingClientRect(),k=c.width/R.width;const bad=[];for(const ex of['bench','deadlift','squat','pushup','ohp','pullup','legraise']){attachAnim(c,animOf(ex),{ex});RUN.delete(c);const T=c._def.tempo.reduce((a,b)=>a+b,0);for(let i=0;i<6;i++){c._t0=0;renderCanvas(c,T*1000*i/6/animSpd());const D=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,z=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(D[(y*c.width+x)*4+3]>150){n++;const X=x/k+R.left,Y=y/k+R.top;if(X<L.right&&X>L.left&&Y<L.bottom&&Y>L.top)z++}if(z/n>.05)bad.push(ex+' '+(z/n).toFixed(2))}}renderHome();return bad}")
+            chk(not r,f'1: {w}×{h}: Kennbuchstabe verdeckt die Figur nicht {r}')
             r=await q.evaluate("()=>{go('home');const A=[...document.querySelectorAll('.foldhead')];go('set');const B=[...document.querySelectorAll('#v-set details.setsec>summary')];const no=[...A,...B].filter(e=>!getComputedStyle(e).getPropertyValue('--ico').includes('svg')).map(e=>e.textContent);return[A.length,B.length,no]}")
             chk(r[0]==3 and r[1]>=9 and not r[2],f'3: Symbole vor allen Bereichen {r}');await q.context.close()
         chk(not err,f'keine JS-Fehler {err[:3]}');await b.close()
