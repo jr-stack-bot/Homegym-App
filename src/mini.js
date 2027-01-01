@@ -78,9 +78,10 @@ function miniBoot(){const ss=S.session;if(!ss||!ss.min)return;delete ss.min;cons
 /* 3.37 (@ Joschy): Bildschirm nur im Training anlassen (Akku). Training = Kraft (auch Pause und Aufwärmen), Yoga, Kampf, Hängen, freier Timer, auch minimiert.
    Fertig-Ansichten zählen nicht mehr. Gemeldet wird nur ein Wechsel; ohne Takt, der Beobachter und nativeState geben Bescheid. */
 let WAKE=null;
+const HG_READY=18e4;
 function wakeWant(){const r=S.timer&&S.timer.run;if(r&&!r.paused&&!r.fired)return true;
   if(S.session&&S.session.phase!=="done"&&(miVis("train")||miVis("rest")))return true;
   if(S.yrun&&S.yrun.ph!=="done"&&miVis("yoga")||S.frun&&S.frun.ph!=="done"&&miVis("fight"))return true;
-  return miVis("sheetBg")&&!!$("#hgBtns")&&!(HGR&&(HGR.ph==="result"||HGR.ph==="done"))}
+  return miVis("sheetBg")&&!!$("#hgBtns")&&!(HGR&&(HGR.ph==="result"||HGR.ph==="done"||HGR.ph==="ready"&&Date.now()-HGR.at>=HG_READY))/* 3.39: „Bereit“ hält das Licht höchstens 3 min an */}
 function wakeSync(){const on=wakeWant();if(on===WAKE)return;WAKE=on;try{if(window.Android&&Android.keepOn)Android.keepOn(on)}catch(e){hgErr("Bildschirm anlassen",e)}}
 {const _n=nativeState;nativeState=function(f){_n(f);wakeSync()};const mo=new MutationObserver(wakeSync);mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});mo.observe($("#sheet"),{childList:true});setTimeout(wakeSync,0)}

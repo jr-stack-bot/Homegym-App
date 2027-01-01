@@ -2,11 +2,23 @@
 
 Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 
-**3.x** &nbsp; [3.38](#version-338) · [3.37](#version-337) · [3.36](#version-336) · [3.35](#version-335) · [3.34](#version-334) · [3.33](#version-333) · [3.32](#version-332) · [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
+**3.x** &nbsp; [3.39](#version-339) · [3.38](#version-338) · [3.37](#version-337) · [3.36](#version-336) · [3.35](#version-335) · [3.34](#version-334) · [3.33](#version-333) · [3.32](#version-332) · [3.31](#version-331) · [3.30](#version-330) · [3.29](#version-329) · [3.28](#version-328) · [3.27](#version-327) · [3.26](#version-326) · [3.25](#version-325) · [3.24](#version-324) · [3.23](#version-323) · [3.22](#version-322) · [3.21](#version-321) · [3.20](#version-320) · [3.19](#version-319) · [3.18](#version-318) · [3.17](#version-317) · [3.16](#version-316) · [3.15](#version-315) · [3.14](#version-314) · [3.13](#version-313) · [3.12](#version-312) · [3.11](#version-311) · [3.10](#version-310) · [3.9](#version-39) · [3.8](#version-38) · [3.7](#version-37) · [3.6](#version-36) · [3.5](#version-35) · [3.4](#version-34) · [3.3](#version-33) · [3.2](#version-32) · [3.1](#version-31) · [3.0](#version-30)
 
 **2.x** &nbsp; [2.3](#version-23) · [2.2](#version-22) · [2.1](#version-21) · [2.0](#version-20)
 
 **1.x** &nbsp; [1.9](#version-19) · [1.8](#version-18) · [1.7](#version-17) · [1.6](#version-16) · [1.5](#version-15) · [1.4](#version-14) · [1.3](#version-13) · [1.2](#version-12) · [1.1](#version-11) · [1.0](#version-10)
+
+---
+
+## Version 3.39
+Du siehst jetzt auf einen Blick, welche Muskeln du trainiert hast. Plan, Gewichte, Steigerung und Backup sind unverändert.
+- **Muskelkarte im Verlauf** (Muskeln): ein Körper von vorn und hinten, eingefärbt nach deinen Sätzen der letzten 7 Tage. Wenig, im Plan oder viel richtet sich nach deinem Trainingsplan. Darunter steht, welche Muskelgruppe noch ohne Satz ist.
+- **Heute trainiert**: Nach dem Training zeigt der Fertig-Bildschirm dieselbe Karte für diese Einheit, mit den Sätzen je Muskelgruppe.
+- **Übungsliste**: Die Figuren nutzen ihr Bildfeld besser aus, vor allem bei Übungen mit der Langhantel.
+- **Weniger Textwände**: Die langen Erklärungen unter „Muskeln“ stecken jetzt hinter „So wird gezählt“.
+- **Besser lesbar**: Das Wort „optional“ neben den Feldern ist kräftiger.
+- **Akku**: Ein offenes Hang-Fenster, das nur auf „Start“ wartet, hält den Bildschirm höchstens 3 Minuten an.
+- Für Neugierige: neues Modul `koerper.js`, keine neue Berechtigung, nichts Neues im Speicher, Backup-Format bleibt 5. Neuer Test t69.
 
 ---
 

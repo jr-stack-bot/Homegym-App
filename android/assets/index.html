@@ -210,7 +210,7 @@ details.setsec{border:1px solid var(--line);border-radius:var(--r);background:va
 details.setsec>summary::-webkit-details-marker{display:none}details.setsec>summary .chev{width:10px;height:10px;border-right:2px solid var(--arc);border-bottom:2px solid var(--arc);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
 details.setsec[open]>summary .chev{transform:rotate(-135deg)}details.setsec>.card{border:0;margin:0 0 2px}
 .tag.shaky{border-color:var(--warn,#e6b73e);color:var(--warn,#e6b73e)}
-.label .opt,.stepper .label .opt{font-size:12px;letter-spacing:.06em;opacity:.75;margin-left:2px}/* 3.3: optional added weight */
+.label .opt,.stepper .label .opt{font-size:12px;letter-spacing:.06em;margin-left:2px}/* 3.3: optional added weight */
 .stepper{padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .stepper .ctl{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;width:100%}
 .wdock .stepper{min-width:0}.wdock .stepper>.label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wdock .stepper .ctl{grid-template-columns:44px minmax(0,1fr) 44px}
@@ -1488,8 +1488,8 @@ function bndR(k){return k==="head"?L.hd+2:/^(hip|sh|back)/.test(k)?13:/^(knee|el
 function boundsOf(def,g,still){const ck=(g||"_")+(still?"s":"");def._bb=def._bb||{};if(def._bb[ck])return{...def._bb[ck]};let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const inc=(p,r=0)=>{if(!p)return;x0=Math.min(x0,p[0]-r);x1=Math.max(x1,p[0]+r);y0=Math.min(y0,p[1]-r);y1=Math.max(y1,p[1]+r)};
   /* 3.3 (@ Joschy): besides the A->B blend, sample the pose the renderer really draws (animPose over one full cycle: lag, circles,
      pauses), so circling arms or a lagging leg are inside the box too; plus dumbbells, pull-up bar, rack upright and bag chain */
-  const poses=[];for(let i=0;i<=8;i++)poses.push(poseAt(def,i/8));
-  if(g&&typeof animPose==="function"&&typeof cycT==="function"){const st=phaseAt.still;if(still){phaseAt.still=true;try{poses.push(animPose(def,def.tempo[0]*.55,g).o)}catch(e){}}/* still preview: just the frame it shows (no lag tables for the library) */
+  const poses=[];if(!(still&&g&&typeof animPose==="function"))for(let i=0;i<=8;i++)poses.push(poseAt(def,i/8));/* 3.39: Vorschaubild passt sich nur an die gezeigte Haltung an, die Figur wird größer */
+  if(g&&typeof animPose==="function"&&typeof cycT==="function"){const st=phaseAt.still;if(still){phaseAt.still=true;try{poses.push(animPose(def,def.tempo[0]*.55,g).o)}catch(e){for(let i=0;i<=8;i++)poses.push(poseAt(def,i/8))}}/* still preview: just the frame it shows (no lag tables for the library) */
     else{const T=cycT(def);phaseAt.still=false;for(let i=0;i<48;i++){try{poses.push(animPose(def,(i+.5)/48*T,g).o)}catch(e){}}}phaseAt.still=st}
   for(const o of poses){for(const k in o)if(Array.isArray(o[k])&&o[k].length===2&&typeof o[k][0]==="number")inc(o[k],bndR(k));
     for(const e of def.eq){if(e.t==="plate"){const p=o[e.at];inc(p?add(p,[0,e.dy||0]):null,(e.r||21)+7)}if(e.t==="db"&&o[e.at]){const X=dbExtent(o,e.at,g,def.view==="front",DB_MAX,e.dir);inc([X[0],X[1]]);inc([X[2],X[3]])}if(axEq(e))for(const k of[-1,1]){const p=o[e.at];if(p)inc(add(p,barAx(k*(e.ax+5),e)),(e.r||21)*.86+1)}if(e.t==="bar"){inc([-44,-4]);inc([44,20])}if(e.t==="box"){inc([e.x,e.y]);inc([e.x+e.w,e.y])}if(e.t==="band")inc(e.from);if(e.t==="rackbar"){inc(e.at,6);inc([e.at[0],0]);inc([e.at[0]+10,e.at[1]+31])}if(e.t==="bag"){inc([e.x,40]);inc([e.x+34,178]);inc([e.x+17,215])}if(e.t==="tread"){inc([-62,0]);inc([66,0])}if(e.t==="wall"){inc([e.x-8,0]);inc([e.x,190])}if(typeof extraBounds==="function")extraBounds(e,o,inc)}}
@@ -3460,6 +3460,7 @@ function endRest(){clearInterval(restT);const ss=S.session;if(ss){/* 3.26 B2e: t
 function doneView(){const ss=S.session;const sum=summary(ss);if(!ss.annDone){ss.annDone=1;save();setTimeout(()=>announce("Training geschafft. Stark, "+userName()+"!",[...(sum.prs.length?["pr"]:[]),jaiNamed("session_done")],{pling:true}),300)}
   return`<div style="text-align:center;padding:10px 0"><div class="donecheck">✓</div><h1 style="font-size:36px;margin-top:10px">Stark, ${esc(userName())}!</h1><p class="muted" style="margin:6px 0 0">Training ${ss.plan} geschafft.</p></div>
   <div class="stats">${statTile(mmss(sesSecs(ss,sesEnd(ss))),"Dauer")}${statTile(sum.sets,"Sätze")}${statTile(fmtKg(Math.round(sum.vol)),"kg bewegt")}</div>
+  ${mkDone(ss)}
   ${sum.prs.length?`<div class="card"><div class="label">Neue Bestwerte</div>${sum.prs.map(p=>`<div class="row between"><span>${esc(EX[p.ex].n)}</span><span class="num" style="font-size:20px;color:var(--good)">${fmtKg(p.w)} kg × ${p.r}</span></div>`).join("")}</div>`:""}
   ${effCard(ss)}
   <label class="field card" for="sNote" id="sNoteBox"><span class="label">Notiz zum Training <small class="opt">optional</small></span><textarea class="note" rows="1" enterkeyhint="done" id="sNote" maxlength="${NOTE_MAX}" placeholder="z. B. Schulter zwickt, wenig geschlafen, neues Band">${esc(ss.note||"")}</textarea></label>
@@ -3680,7 +3681,7 @@ function mgBandCard(){const W=mgBandWeeks(null,null,2);const cur=W[1],prev=W[0];
    <div class="mglist">${MG.map(([k,l])=>{const v=cur.g[k]||0;return`<div class="mgrow" data-mgb="${k}"><span class="mgl">${l}</span><span class="mgbar"><i class="zone band" style="left:${pc(MG_BAND[0])};width:${pc(MG_BAND[1]-MG_BAND[0])}"></i><b class="${lv(v)}" style="width:${pc(v)}"></b></span><span class="num mgv">${f(v)}</span></div>`}).join("")}</div>
    <div class="muted fine" id="mgBandPrev">Vorwoche${prev.light?" (leicht)":""}: ${MG.map(([k,l])=>`${l} ${f(prev.g[k]||0)}`).join(" · ")}</div>
    ${low.length?`<div class="hint" id="mgBandHint"><b>2 Wochen unter ${MG_BAND[0]} Sätzen</b> (Sätze der vorletzten / letzten normalen Woche): ${low.map(x=>`${x.l} (${x.v.map(f).join(" / ")})`).join(", ")}. Mit 3 Einheiten pro Woche oder einem Satz mehr bei einer Übung dieser Gruppe kommst du ins Zielband.${low.some(x=>x.k==="bizeps"||x.k==="trizeps")?" Für die Oberarme zählen auch Klimmzüge/Rudern (Bizeps) und Drücken/Dips (Trizeps) mit.":""}</div>`:""}
-   <div class="muted fine">Volle Arbeitssätze bis zum Muskelversagen, auch ohne Zusatzgewicht. Bizeps beim Ziehen und Trizeps beim Drücken zählen je ½ Satz mit. Sätze der leichten Woche (60 %) zählen nicht – außer Übungen, die nur in Block 4 vorkommen; leichte Wochen geben keinen Hinweis. Griffkraft/Hängen und Finisher zählen nicht.</div></div>`}
+   <details class="wie"><summary>So wird gezählt</summary><div class="muted fine">Volle Arbeitssätze bis zum Muskelversagen, auch ohne Zusatzgewicht. Bizeps beim Ziehen und Trizeps beim Drücken zählen je ½ Satz mit. Sätze der leichten Woche (60 %) zählen nicht – außer Übungen, die nur in Block 4 vorkommen; leichte Wochen geben keinen Hinweis. Griffkraft/Hängen und Finisher zählen nicht.</div></details></div>`}
 function rmSeries(k){const out=[];for(const s of stats().ses){const v=s.rm[k];if(v!=null)out.push({t:s.t,v,i:s.i})}return out}
 function rmCounts(){const n={};for(const s of stats().ses)for(const k in s.rm)n[k]=(n[k]||0)+1;return n}
 /* Veränderung 4 Wochen: bester Wert der letzten 28 Tage gegenüber dem besten Wert der 28 Tage davor (fehlt der, der letzte ältere Wert) */
@@ -3767,7 +3768,7 @@ function mgView(){const st=stats();if(!st.ses.length)return emptyCard("Noch kein
   return`${mgBandCard()}<div class="card" id="mgNow"><div class="row between" style="flex-wrap:wrap"><div class="label">Sätze diese Woche</div><span class="muted fine">${new Date(cur.ws).toLocaleDateString("de-DE",{day:"numeric",month:"short"})} – ${we.toLocaleDateString("de-DE",{day:"numeric",month:"short"})}</span></div>
    <div class="mglist">${MG.map(([k,l])=>{const v=cur.g[k]||0;return`<div class="mgrow" data-mg="${k}"><span class="mgl">${l}</span><span class="mgbar">${soll[k]?`<i class="zone" title="Soll laut Plan: ${soll[k]} Sätze pro Durchgang" style="left:${pc(lo(k))};width:${pc(soll[k]-lo(k))}"></i>`:""}<b class="${lv(v,k)}" style="width:${pc(Math.min(v,mx))}"></b></span><span class="num mgv">${v}</span></div>`}).join("")}</div>
    <div class="muted fine" id="mgSoll"><span class="zkey" aria-hidden="true"></span> Markierung = Soll laut deinem Plan (2–3 Einheiten pro Woche, Block ${progBlock()}, deine Geräte). Sätze pro Durchgang A+B+C: ${sl||"–"}.</div>
-   <div class="muted fine">Gezählt: erledigte Arbeitssätze ohne Aufwärmsätze, je Übung bei der Haupt-Muskelgruppe, Halte-Übungen ja, Ausdauer-Finisher nein. Info: Allgemeiner Richtwert 10–20 Sätze pro Woche; dein Zielband oben (8–12) gilt für Sätze bis zum Muskelversagen.</div>
+   <details class="wie"><summary>So wird gezählt</summary><div class="muted fine">Gezählt: erledigte Arbeitssätze ohne Aufwärmsätze, je Übung bei der Haupt-Muskelgruppe, Halte-Übungen ja, Ausdauer-Finisher nein. Info: Allgemeiner Richtwert 10–20 Sätze pro Woche; dein Zielband oben (8–12) gilt für Sätze bis zum Muskelversagen.</div></details>
    ${low.length?`<div class="hint" id="mgLow"><b>Weniger als im Plan:</b> ${low.map(x=>`${x.l} Ø ${f1(x.avg)} pro Woche (Soll laut Plan: ${x.soll} Sätze pro Durchgang)`).join(", ")}. In den letzten Wochen sind Einheiten ausgefallen – mit 2–3 Einheiten pro Woche passt es wieder.</div>`:""}</div>
   <div class="card" id="mgHist"><div class="label">Letzte 8 Wochen</div>
    <div class="mgtab" role="table" aria-label="Sätze pro Muskelgruppe in den letzten 8 Wochen"><div class="mgr mgh" role="row"><span role="columnheader">KW</span>${W.map((w,i)=>`<span role="columnheader" class="${i===7?"now":""}">${isoWeek(w.ws)}</span>`).join("")}</div>
@@ -4131,7 +4132,7 @@ function moves337(){
 }
 const BENCH_B={bench:[[26,12],[12,37]],benchpause:[[26,12],[12,37]],dbbench:[[26,11],[11,36]],dbbenchuni:[[26,11],[11,36]],squeezepress:[[24,14],[10,37]],incline:[[25,11],[12,36]],bbincline:[[25,11],[12,36]]};
 /* ================= 2.1 · HALTE-ÜBUNGEN · KETTLEBELL · GERÄTE-GEWICHTE · BACKUP (@ Joschy) ================= */
-const APP_VER="3.38",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
+const APP_VER="3.39",BK_VER=5;/* 3.10: Version immer als Text vergleichen („3.10“ ≠ 3.1) *//* 3.0–3.4 keep backup format 5: all new fields are optional, older apps simply ignore them */
 /* ---- hold / tempo variants (strength stays the focus: they are alternatives, never forced) ---- */
 Object.assign(EX,{
   pushpause:{n:"Liegestütze mit Halt in der Mitte",eq:"Matte · Griffe optional",m:"Brust · Trizeps · Schultern",type:"bw",rest:90,inc:0,hold:3,holdAt:"auf halber Höhe",base:"pushup",
@@ -6255,14 +6256,14 @@ function hgHoldLabel(key){if(HG_KEYS.includes(key)){const i=HG_KEYS.indexOf(key)
 /* ---------- mini runner in a sheet: hang test (count up, 1 attempt) and hang pause (3 × 10 s) ---------- */
 let HGR=null;
 function hgRun(kind){audio();const st=hangState();const ak=kind==="test"?"deadhang":hgPauseKey(st.stage);
-  HGR={kind,ak,ph:"ready",i:0,end:0,t0:0,res:null,done:0,cd:null};const test=kind==="test";
+  HGR={kind,ak,ph:"ready",at:Date.now(),i:0,end:0,t0:0,res:null,done:0,cd:null};const test=kind==="test";
   openSheet(`<div class="row between"><div><div class="label">${test?"Alle 4 Wochen · 1 Versuch":"Freier Tag · freiwillig"}</div><h2 style="font-size:26px;margin-top:4px">${test?"Hang-Test":"Hang-Pause"}</h2></div><button class="iconbtn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
    <div class="stage"><canvas id="hgc"></canvas><span class="phase" id="hgph"></span><span class="readout">${test?"FREI HÄNGEN · MAX. ZEIT":esc(EX[ak].n.toUpperCase())}</span></div>
    <div class="hgrun"><div class="label" id="hgLbl"></div><div class="num" id="hgT"></div>${test?"":`<div class="hgdots" id="hgDots"></div>`}</div>
    <p class="muted" id="hgTxt" style="margin:0;font-size:13.5px"></p>
    <div class="ywarn" role="note">${esc(HG_WARN)}</div>
    <div id="hgBtns" class="ybtns"></div>`);
-  attachAnim($("#hgc"),ak,{phaseEl:$("#hgph")});hgRunRender()}
+  attachAnim($("#hgc"),ak,{phaseEl:$("#hgph")});hgRunRender();setTimeout(()=>{if(typeof wakeSync==="function")wakeSync()},18e4+500)}
 function hgRunRender(){const r=HGR;if(!r||!$("#hgBtns"))return;const test=r.kind==="test";const lbl=$("#hgLbl"),tx=$("#hgTxt"),bt=$("#hgBtns");
   const B=(id,t,p)=>`<button class="btn ${p?"primary":""}" id="${id}">${t}</button>`;
   if(r.ph==="ready"){lbl.textContent="Bereit";$("#hgT").textContent=test?"0:00":HG_PAUSE.hold+" s";
@@ -10692,10 +10693,11 @@ function miniBoot(){const ss=S.session;if(!ss||!ss.min)return;delete ss.min;cons
 /* 3.37 (@ Joschy): Bildschirm nur im Training anlassen (Akku). Training = Kraft (auch Pause und Aufwärmen), Yoga, Kampf, Hängen, freier Timer, auch minimiert.
    Fertig-Ansichten zählen nicht mehr. Gemeldet wird nur ein Wechsel; ohne Takt, der Beobachter und nativeState geben Bescheid. */
 let WAKE=null;
+const HG_READY=18e4;
 function wakeWant(){const r=S.timer&&S.timer.run;if(r&&!r.paused&&!r.fired)return true;
   if(S.session&&S.session.phase!=="done"&&(miVis("train")||miVis("rest")))return true;
   if(S.yrun&&S.yrun.ph!=="done"&&miVis("yoga")||S.frun&&S.frun.ph!=="done"&&miVis("fight"))return true;
-  return miVis("sheetBg")&&!!$("#hgBtns")&&!(HGR&&(HGR.ph==="result"||HGR.ph==="done"))}
+  return miVis("sheetBg")&&!!$("#hgBtns")&&!(HGR&&(HGR.ph==="result"||HGR.ph==="done"||HGR.ph==="ready"&&Date.now()-HGR.at>=HG_READY))/* 3.39: „Bereit“ hält das Licht höchstens 3 min an */}
 function wakeSync(){const on=wakeWant();if(on===WAKE)return;WAKE=on;try{if(window.Android&&Android.keepOn)Android.keepOn(on)}catch(e){hgErr("Bildschirm anlassen",e)}}
 {const _n=nativeState;nativeState=function(f){_n(f);wakeSync()};const mo=new MutationObserver(wakeSync);mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});mo.observe($("#sheet"),{childList:true});setTimeout(wakeSync,0)}
 
@@ -10926,6 +10928,34 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 {const st=document.createElement("style");st.textContent=`.gtx{display:flex;flex-direction:column;gap:3px;min-width:0}.gsum{font-size:13px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
 details.setsec[open]>.card+.card{border-top:1px solid var(--line);border-radius:0}.linkbtn.setgo{display:inline;min-height:0;padding:0;font:inherit}`;document.head.appendChild(st)}
 
+/* 3.39 (@ Joschy): Muskelkarte. Ein gezeichneter Körper von vorn und hinten, eingefärbt nach erledigten Arbeitssätzen je Muskelgruppe (MG, mgOf).
+   Verlauf → Muskeln: letzte 7 Tage gegen das Plan-Soll (gleiche Stufen wie „Sätze diese Woche“). Fertig-Bildschirm: diese Einheit.
+   Nur Anzeige: liest S.history bzw. S.session, speichert nichts. Jede Form ist die rechte Körperhälfte um x = 0 und wird gespiegelt. */
+const MK_SIL="M0 23H5C5 29 8 32 14 33.5 21 35 25.5 38.5 26.5 46 27.5 54 28.5 60 30.5 68 33 77 35 85 37 94 38.5 99 39 104 36.5 107 34.5 108 33 105 32.5 101 30 92 27 84 25 77 23 70 21.5 63 20.5 57 20 65 18 72 17 80 16.5 86 18.5 93 20 100 21.5 112 20.5 126 18 138 17.5 144 19 152 18 162 17 174 14.5 184 13.5 194 13.5 199 17 202 16 205H6C5 200 6 194 5.5 188 5 176 4 164 4.5 152 4 140 2.5 124 1 108L0 106Z";
+const MK_ARM="M20.2 53C22 51.5 25.6 51.5 26.6 55 28 61 28.4 66 28.2 70 26 72 24 70.5 23 67.5 21.4 62 20.2 57 20.2 53Z",MK_DELT="M14.5 35.2C21 35.8 25 39.5 25.6 46.5 24.6 50.5 21.4 51.6 19.4 48.8 18.4 44 16.4 40 13.2 37Z";
+const MK={v:{schulter:[MK_DELT],brust:["M.9 38.5C5.5 36.4 10.5 37 13.4 39.4 17 43 18.8 47 18.3 51 14 56.4 5.6 57 .9 54Z"],bizeps:[MK_ARM],
+   rumpf:["M.8 58.6H5.4Q7.6 58.6 7.6 60.6V63Q7.6 65 5.4 65H.8Z","M.8 66.4H5.4Q7.6 66.4 7.6 68.4V70.8Q7.6 72.8 5.4 72.8H.8Z","M.8 74.2H5.4Q7.6 74.2 7.6 76.2V78.6Q7.6 80.6 5.4 80.6H.8Z","M.8 82H7.2C7 89 4.4 95 .8 99Z","M9.4 58.6C13 57.8 16 57 18.6 55.6 18 64 16 72 15.4 80 15 86 12.4 91 9.4 93.4 9.2 82 9.6 70 9.4 58.6Z"],
+   vorn:["M10.4 97.5C14.6 93.6 18 96.6 19 103.6 20.3 116 19 128 16 137.4 12.8 136 11.2 126 10.3 116 9.7 109 9.2 102 10.4 97.5Z","M2.4 108C5.6 103 8 107 8.7 116 9.5 126 10.6 132 12.8 138.4 9.4 143.6 6 140.6 5.2 134 4 125 2.8 116 2.4 108Z"],
+   waden:["M12.8 150C16.4 150 17.6 158 16.6 167 15.6 176 14 182 12.6 186 11.6 175 11.4 162 12.8 150Z","M6 152C8.6 152 9.8 159 9.5 167 9.2 174 8.4 179 7.4 183 6 174 5.2 162 6 152Z"]},
+ h:{schulter:[MK_DELT],trizeps:[MK_ARM],ruecken:["M.9 26.5C3.4 30 8 34 13.4 36.8 12 43 6.4 52 .9 63Z","M15.4 41.5C18.6 45.6 20.2 51 19.6 56 18.6 64 16.4 72 12.4 78 7.4 76 3.4 72.6 1.9 68.4 7 60 12 50.6 15.4 41.5Z"],
+   hinten:["M.9 92C6.6 86.6 16 85.4 18.9 93 20.4 101 18.4 107.6 12.4 109.8 6.4 111 2 108 .9 104Z","M3.6 113C8 112.6 10.2 114 10.6 120 11 130 10 138 8 144.4 5.5 140 4.2 126 3.6 113Z","M12.2 113C16 112 19.4 109.6 19.6 114 19.9 124 18.4 134 16.2 143.4 13.6 140 12.6 126 12.2 113Z"],
+   waden:["M5.6 150C9 146.8 10.6 152 10.6 160 10.6 168 9.2 174 7.6 178.4 5.5 170 4.7 160 5.6 150Z","M12 150C16 146.8 18.4 154 17.4 163 16.4 172 14.2 177 12.7 180.4 11.6 170 11.4 160 12 150Z"]}};
+function mkSide(s,lv){const half=Object.keys(MK[s]).map(k=>`<g class="mk ${lv(k)}" data-mk="${k}">${MK[s][k].map(d=>`<path d="${d}"/>`).join("")}</g>`).join("");
+  const B=`<path class="mksil" d="${MK_SIL}"/>${half}`;return`<svg viewBox="-42 0 84 208" aria-hidden="true"><ellipse class="mksil" cx="0" cy="13.5" rx="8.2" ry="10.8"/><g>${B}</g><g transform="scale(-1 1)">${B}</g></svg>`}
+const mkMap=lv=>`<div class="mkmap"><figure>${mkSide("v",lv)}<figcaption>vorn</figcaption></figure><figure>${mkSide("h",lv)}<figcaption>hinten</figcaption></figure></div>`;
+const mkCount=(logs,ok)=>{const g={};for(const log of logs)for(const l of log||[]){const m=l&&EX[l.ex]&&mgOf(l.ex);if(!m||!Array.isArray(l.sets))continue;const n=l.sets.filter(ok).length;if(n)g[m]=(g[m]||0)+n}return g};
+/* Verlauf → Muskeln */
+function mkWeek(){const now=Date.now(),a=now-7*DAYMS;const H=S.history.filter(h=>{const t=h&&new Date(h.date).getTime();return t>a&&t<=now});return mkCount(H.map(h=>h.log),sDone)}
+function mkCard(){const g=mkWeek(),soll=mgSoll();const lv=k=>{const v=g[k]||0;return!v?"lv0":!soll[k]||v<Math.round(soll[k]*MG_PLAN_MIN)?"lv1":v<=soll[k]?"lv2":"lv3"};
+  const off=MG.filter(([k])=>!g[k]&&soll[k]).map(x=>x[1]);const all=!Object.keys(g).length;
+  return`<div class="card" id="mkCard"><div class="row between"><div class="label">Deine Muskeln</div><span class="muted fine">letzte 7 Tage</span></div>${mkMap(lv)}
+   <div class="mkleg"><span><i class="lv0"></i>frei</span><span><i class="lv1"></i>wenig</span><span><i class="lv2"></i>im Plan</span><span><i class="lv3"></i>viel</span></div>
+   <div class="muted fine" id="mkTxt">${all?"In den letzten 7 Tagen kein Krafttraining.":off.length?`Noch ohne Satz: ${off.join(", ")}.`:"Alle Muskelgruppen aus deinem Plan waren dran."}</div></div>`}
+{const _m=mgView;mgView=function(){const h=_m();return S.history.length&&h.includes('id="mgNow"')?mkCard()+h:h}}
+/* Fertig-Bildschirm: was diese Einheit trainiert hat */
+function mkDone(ss){const g=mkCount([ss.log],s=>s&&s.done);const L=MG.filter(([k])=>g[k]);if(!L.length)return"";const mx=Math.max(...L.map(([k])=>g[k]));
+  return`<div class="card mkdone" id="mkDone"><div class="label">Heute trainiert</div><div class="mkrow">${mkMap(k=>!g[k]?"lv0":g[k]<mx*.6?"lv1":"lv2")}<div class="mklist">${L.sort((a,b)=>g[b[0]]-g[a[0]]).map(([k,l])=>`<div><span>${l}</span><b class="num">${g[k]}</b></div>`).join("")}<small class="muted">Sätze je Muskelgruppe</small></div></div></div>`}
+
 /* ================= LOOK · NEUES AUSSEHEN (@ Joschy) =================
    Homegym 3.38 @ Joschy. Wird von tools/build_html.py an der Stelle des Markers LOOK in app.html eingesetzt (nach GRUPPEN, vor BOOT).
    Nur Aussehen: Karten mit Tiefe, weichere Auswahl, Symbole vor den Bereichen, Figur der nächsten Übung auf der Startseite.
@@ -11003,6 +11033,12 @@ details.setsec>.card{background:none;box-shadow:none}
 .iconbtn{border-color:var(--line)}
 .sheet{border-radius:calc(var(--r)*1.2) calc(var(--r)*1.2) 0 0;border-top-color:var(--line2)}
 /* Symbole vor den einklappbaren Bereichen */
+.mkmap{display:flex;justify-content:center;gap:26px}.mkmap figure{margin:0;text-align:center}.mkmap svg{height:248px;display:block}.mkmap figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.mksil{fill:rgba(var(--ac),.1);stroke:rgba(var(--ac),.16);stroke-width:.5}
+.mk path{stroke:var(--bg);stroke-width:.7;fill:rgba(var(--ac),.14);transition:fill .3s}.mk.lv1 path{fill:rgba(var(--ac),.45)}.mk.lv2 path{fill:var(--arc)}.mk.lv3 path{fill:var(--warn)}
+.mkleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:12.5px;color:var(--muted)}.mkleg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:rgba(var(--ac),.16)}.mkleg .lv1{background:rgba(var(--ac),.45)}.mkleg .lv2{background:var(--arc)}.mkleg .lv3{background:var(--warn)}
+.mkrow{display:flex;gap:18px;align-items:center}.mkdone .mkmap{gap:6px;flex:none}.mkdone .mkmap svg{height:150px}.mklist{flex:1;min-width:0;display:grid;gap:5px;font-size:14px}.mklist>div{display:flex;justify-content:space-between;gap:8px}.mklist small{font-size:12px}
+details.wie>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--arc);font-size:14px}details.wie>summary::-webkit-details-marker{display:none}details.wie>summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}details.wie[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .foldhead,details.setsec>summary{position:relative}.foldhead{padding-left:54px}details.setsec>summary{padding-left:70px;gap:12px}
 .foldhead::before,details.setsec>summary::before{content:"";position:absolute;left:0;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:calc(var(--rs)*1.1);background:rgba(var(--ac),.12)}
 .foldhead::after,details.setsec>summary::after{content:"";position:absolute;left:10px;top:50%;width:22px;height:22px;margin-top:-11px;background:var(--arc);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}

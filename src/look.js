@@ -75,6 +75,12 @@ details.setsec>.card{background:none;box-shadow:none}
 .iconbtn{border-color:var(--line)}
 .sheet{border-radius:calc(var(--r)*1.2) calc(var(--r)*1.2) 0 0;border-top-color:var(--line2)}
 /* Symbole vor den einklappbaren Bereichen */
+.mkmap{display:flex;justify-content:center;gap:26px}.mkmap figure{margin:0;text-align:center}.mkmap svg{height:248px;display:block}.mkmap figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.mksil{fill:rgba(var(--ac),.1);stroke:rgba(var(--ac),.16);stroke-width:.5}
+.mk path{stroke:var(--bg);stroke-width:.7;fill:rgba(var(--ac),.14);transition:fill .3s}.mk.lv1 path{fill:rgba(var(--ac),.45)}.mk.lv2 path{fill:var(--arc)}.mk.lv3 path{fill:var(--warn)}
+.mkleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:12.5px;color:var(--muted)}.mkleg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:rgba(var(--ac),.16)}.mkleg .lv1{background:rgba(var(--ac),.45)}.mkleg .lv2{background:var(--arc)}.mkleg .lv3{background:var(--warn)}
+.mkrow{display:flex;gap:18px;align-items:center}.mkdone .mkmap{gap:6px;flex:none}.mkdone .mkmap svg{height:150px}.mklist{flex:1;min-width:0;display:grid;gap:5px;font-size:14px}.mklist>div{display:flex;justify-content:space-between;gap:8px}.mklist small{font-size:12px}
+details.wie>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--arc);font-size:14px}details.wie>summary::-webkit-details-marker{display:none}details.wie>summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}details.wie[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .foldhead,details.setsec>summary{position:relative}.foldhead{padding-left:54px}details.setsec>summary{padding-left:70px;gap:12px}
 .foldhead::before,details.setsec>summary::before{content:"";position:absolute;left:0;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:calc(var(--rs)*1.1);background:rgba(var(--ac),.12)}
 .foldhead::after,details.setsec>summary::after{content:"";position:absolute;left:10px;top:50%;width:22px;height:22px;margin-top:-11px;background:var(--arc);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}

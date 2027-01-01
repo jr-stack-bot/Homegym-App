@@ -193,14 +193,14 @@ function hgHoldLabel(key){if(HG_KEYS.includes(key)){const i=HG_KEYS.indexOf(key)
 /* ---------- mini runner in a sheet: hang test (count up, 1 attempt) and hang pause (3 × 10 s) ---------- */
 let HGR=null;
 function hgRun(kind){audio();const st=hangState();const ak=kind==="test"?"deadhang":hgPauseKey(st.stage);
-  HGR={kind,ak,ph:"ready",i:0,end:0,t0:0,res:null,done:0,cd:null};const test=kind==="test";
+  HGR={kind,ak,ph:"ready",at:Date.now(),i:0,end:0,t0:0,res:null,done:0,cd:null};const test=kind==="test";
   openSheet(`<div class="row between"><div><div class="label">${test?"Alle 4 Wochen · 1 Versuch":"Freier Tag · freiwillig"}</div><h2 style="font-size:26px;margin-top:4px">${test?"Hang-Test":"Hang-Pause"}</h2></div><button class="iconbtn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
    <div class="stage"><canvas id="hgc"></canvas><span class="phase" id="hgph"></span><span class="readout">${test?"FREI HÄNGEN · MAX. ZEIT":esc(EX[ak].n.toUpperCase())}</span></div>
    <div class="hgrun"><div class="label" id="hgLbl"></div><div class="num" id="hgT"></div>${test?"":`<div class="hgdots" id="hgDots"></div>`}</div>
    <p class="muted" id="hgTxt" style="margin:0;font-size:13.5px"></p>
    <div class="ywarn" role="note">${esc(HG_WARN)}</div>
    <div id="hgBtns" class="ybtns"></div>`);
-  attachAnim($("#hgc"),ak,{phaseEl:$("#hgph")});hgRunRender()}
+  attachAnim($("#hgc"),ak,{phaseEl:$("#hgph")});hgRunRender();setTimeout(()=>{if(typeof wakeSync==="function")wakeSync()},18e4+500)}
 function hgRunRender(){const r=HGR;if(!r||!$("#hgBtns"))return;const test=r.kind==="test";const lbl=$("#hgLbl"),tx=$("#hgTxt"),bt=$("#hgBtns");
   const B=(id,t,p)=>`<button class="btn ${p?"primary":""}" id="${id}">${t}</button>`;
   if(r.ph==="ready"){lbl.textContent="Bereit";$("#hgT").textContent=test?"0:00":HG_PAUSE.hold+" s";
