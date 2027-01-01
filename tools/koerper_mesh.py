@@ -7,6 +7,7 @@
 # Muskelfasern (quer, längs, Stärke).
 import base64, os, sys
 import numpy as np
+from scipy.ndimage import zoom
 from skimage.measure import marching_cubes
 import fast_simplification
 
@@ -15,7 +16,7 @@ P = []  # (Gruppe, Funktion, Glättung, Faserlauf)
 V = lambda *a: np.array(a, float)
 
 
-def fas(a, b, rm):
+def fas(a, b, rm, fan=None):
     """Faserlauf: Winkel um die Achse (als Strecke) und Lage entlang der Achse. Die Naht zeigt nach innen und bleibt unsichtbar."""
     m = (a + b) / 2; ab = b - a; L = ab @ ab
     if m[0] > .19 and m[1] > 1.1: i = V(.19, 1.42, -.004); i = i + (V(.268, 1.135, -.008) - i) * (1.42 - m[1]) / .285
@@ -24,11 +25,13 @@ def fas(a, b, rm):
     o = m - i; o = o - ab * (o @ ab) / L; o /= max(np.linalg.norm(o), 1e-6); w = np.cross(ab / L ** .5, o)
     def d(p):
         t = np.clip(((p - a) @ ab) / L, 0, 1); q = p - a - t[..., None] * ab
+        if fan: return np.arctan2(fan[2] - p[:, 1], fan[1] - p[:, 0]) * fan[3], t     # alle Fasern laufen auf den Ansatz zu
         return np.arctan2(q @ w, q @ o) * rm, t
+    d.fan = fan and fan[0]
     return d
 
 
-def spin(g, a, b, rm, r0=.012, pw=.75, flat=None, f=1., mid=.5, k=.011):
+def spin(g, a, b, rm, r0=.012, pw=.75, flat=None, f=1., mid=.5, k=.011, fan=None):
     """Muskelbauch zwischen a und b: dickste Stelle bei mid, in Richtung flat um f abgeflacht."""
     a, b = V(*a), V(*b); ab = b - a; L = ab @ ab; e = np.log(.5) / np.log(mid)
     w = None
@@ -40,7 +43,7 @@ def spin(g, a, b, rm, r0=.012, pw=.75, flat=None, f=1., mid=.5, k=.011):
         if w is None: return np.linalg.norm(q, axis=-1) - r
         h = q @ w; rest = (q * q).sum(-1) - h * h
         return (np.sqrt(rest.clip(0) + (h / f) ** 2) - r) * min(1, f ** .5)
-    P.append((G[g], d, k, fas(a, b, rm)))
+    P.append((G[g], d, k, fas(a, b, rm, fan)))
 
 
 def cone(g, a, b, ra, rb, sx=1., sz=1., k=.02):
@@ -59,6 +62,26 @@ def ell(g, c, r, k=.011):
     P.append((G[g], d, k, fas(V(*c) - V(0, r[1], 0), V(*c) + V(0, r[1], 0), .03) if g != 'n' else None))
 
 
+def carve(c, r, k):
+    """Mulde (Augenhöhle, Ohr): wird weich abgezogen"""
+    ell('n', c, r, k); P[-1] = P[-1][:3] + ('sub',)
+
+
+def lid(r, y, sg):
+    """Augenlid: dünne Schale um den Augapfel mit mandelförmigem Ausschnitt"""
+    c = V(.031, 1.693, .0655)
+    def d(p):
+        u = (p[..., 0] - .031) / .0135; e = y + u * .0009 - sg * u * u * (.0046 if sg > 0 else .0034)
+        return np.maximum(np.linalg.norm(p - c, axis=-1) - r, (e - p[..., 1]) * sg)
+    P.append((9, d, .0022 if sg > 0 else .0045, None))
+
+
+def hairline(p):
+    """Haaransatz wie in k3.js (Funktion hl): > 0 = Haare"""
+    st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    return p[..., 1] - 1.634 - .121 * st(-.035, .05, p[..., 2]) - .007 * st(.02, .05, p[..., 0]) * st(0, .05, p[..., 2])
+
+
 def block(g, c, r, k, e=3.2):
     """flacher, eckiger Muskelbauch (Bauchmuskeln)"""
     c, r = V(*c), V(*r)
@@ -69,45 +92,63 @@ def block(g, c, r, k, e=3.2):
 
 
 # ---------- Grundkörper ----------
-ell('n', (0, 1.704, -.010), (.070, .096, .091), .03); ell('n', (0, 1.640, .026), (.052, .058, .060), .035); ell('n', (0, 1.604, .056), (.024, .020, .026), .03)
-ell('n', (0, 1.655, .081), (.0105, .024, .015), .014); ell('n', (.072, 1.668, -.008), (.009, .026, .016), .008)
-cone('n', (0, 1.62, -.020), (0, 1.45, -.026), .052, .060, k=.03); cone('n', (.02, 1.470, -.022), (.165, 1.432, -.014), .050, .040, k=.03); cone('n', (.022, 1.545, -.024), (.150, 1.456, -.016), .036, .026, k=.035)
-ell('n', (0, 1.290, -.008), (.152, .215, .100), .03); ell('n', (0, 1.070, .002), (.124, .170, .084), .03); ell('n', (0, .935, -.006), (.146, .110, .094), .03)
-cone('n', (.10, .90, 0), (.106, .50, .008), .074, .047, k=.02); cone('n', (.106, .50, .008), (.112, .09, -.022), .047, .029, k=.02)
-ell('n', (.106, .505, .040), (.026, .034, .021), .016)
+# Kopf: Schädel, Gesicht, Kiefer, Wangen, Brauen, Nase, Augen, Mund, Ohr
+ell('n', (0, 1.722, -.016), (.073, .083, .097), .03); ell('n', (0, 1.672, .016), (.059, .078, .066), .03)
+cone('n', (.047, 1.640, -.006), (.013, 1.594, .056), .017, .0155, k=.03); ell('n', (0, 1.590, .064), (.019, .0125, .013), .018)
+ell('n', (.040, 1.669, .046), (.021, .015, .016), .035); ell('n', (.036, 1.642, .034), (.021, .027, .022), .03); spin('n', (-.004, 1.7125, .0795), (.056, 1.710, .047), .0090, .004, k=.018)
+carve((.0305, 1.6935, .0895), (.0190, .0092, .0165), .016)
+cone('n', (0, 1.706, .078), (0, 1.668, .094), .0062, .0082, k=.014); ell('n', (0, 1.6625, .0965), (.0088, .0078, .0092), .008); ell('n', (.0098, 1.6600, .0875), (.0060, .0055, .0085), .007)
+ell('n', (0, 1.629, .066), (.031, .019, .0160), .024)                            # Mundpartie
+spin('n', (-.006, 1.6322, .0790), (.0235, 1.6285, .0690), .0046, .0016, k=.007); spin('n', (-.006, 1.6232, .0785), (.0205, 1.6268, .0690), .0058, .0016, k=.007)
+carve((0, 1.6283, .0850), (.0235, .0010, .0085), .0025); carve((0, 1.6120, .0845), (.014, .0045, .0045), .014); carve((0, 1.6425, .0865), (.0030, .0060, .0030), .005)
+ell('n', (.031, 1.693, .0655), (.0125, .0125, .0125), .001); lid(.0139, 1.6976, 1); lid(.0133, 1.6886, -1)
+ell('n', (.0745, 1.681, -.013), (.0070, .0300, .0175), .008); carve((.0815, 1.686, -.010), (.0045, .0200, .0105), .004); ell('n', (.0770, 1.684, -.016), (.0035, .0170, .0055), .005); carve((.0790, 1.676, -.003), (.0055, .0065, .0050), .003); ell('n', (.0745, 1.677, .003), (.0045, .0060, .0035), .004)
+# Hals: kräftig, geht rund in Nacken und Schultern über
+cone('n', (0, 1.645, -.022), (0, 1.47, -.030), .056, .064, k=.035); cone('n', (.020, 1.500, -.026), (.150, 1.436, -.012), .036, .032, k=.05)
+spin('n', (.046, 1.628, -.018), (.012, 1.466, .032), .016, .009, k=.02)      # Halsmuskel
+spin('n', (.026, 1.456, .038), (.160, 1.462, .012), .009, .008, k=.022)      # Schlüsselbein
+# Rumpf und Gliedmaßen
+ell('n', (0, 1.300, -.006), (.156, .205, .102), .03); ell('n', (0, 1.080, .002), (.124, .175, .086), .04); ell('n', (.070, .985, 0), (.066, .060, .070), .05); ell('n', (0, .935, -.006), (.136, .110, .094), .03)
+cone('n', (.10, .90, 0), (.106, .50, .008), .078, .049, k=.02); cone('n', (.106, .50, .008), (.112, .09, -.022), .048, .030, k=.02)
+ell('n', (.106, .505, .040), (.027, .035, .021), .018)
 ell('n', (.112, .055, -.034), (.031, .045, .036), .02); cone('n', (.114, .040, -.015), (.130, .022, .115), .034, .021, k=.025); ell('n', (.128, .016, .128), (.040, .016, .036), .02)
-cone('n', (.19, 1.42, -.004), (.268, 1.135, -.008), .037, .032); cone('n', (.268, 1.135, -.008), (.326, .885, .040), .032, .021)
-ell('n', (.338, .825, .050), (.019, .050, .036), .014)
-for z0, z1, l in ((.078, .086, .700), (.060, .066, .688), (.041, .045, .694), (.024, .024, .716)):
-    cone('n', (.342, .792, z0), (.352, l, z1), .0105, .008, k=.007)
-cone('n', (.330, .850, .078), (.322, .768, .112), .0125, .009, k=.012)
-spin('n', (.044, 1.616, -.020), (.012, 1.470, .030), .015, .009, k=.016)     # Halsmuskel
-spin('n', (.030, 1.458, .036), (.168, 1.468, .010), .010, .009, k=.018)      # Schlüsselbein
-spin('n', (.033, 1.235, -.086), (.034, .955, -.072), .030, .014, k=.018)     # Rückenstrecker
-spin('n', (.276, 1.185, .014), (.326, .910, .046), .033, .013, mid=.30, k=.016); spin('n', (.260, 1.140, .004), (.322, .905, .030), .031, .013, mid=.32, k=.016); spin('n', (.282, 1.150, -.018), (.334, .910, .024), .027, .013, mid=.32, k=.016)
-spin('n', (.126, .460, .018), (.114, .150, .000), .025, .010, mid=.35, k=.018)
-spin('vorn', (.045, .850, .004), (.078, .570, .010), .047, .016, mid=.40, k=.018)    # Innenseite
+cone('n', (.199, 1.405, -.004), (.268, 1.135, -.008), .038, .035); cone('n', (.268, 1.135, -.008), (.324, .885, .038), .034, .0225)
+cone('n', (.320, .905, .036), (.337, .835, .049), .0225, .024, sx=.85, k=.03); ell('n', (.339, .822, .050), (.0175, .046, .037), .02)
+for z0, z1, z2, l in ((.078, .088, .084, .706), (.060, .068, .062, .692), (.042, .046, .040, .698), (.025, .024, .020, .722)):
+    cone('n', (.341, .800, z0), (.349, .752, z1), .0108, .0098, k=.009); cone('n', (.349, .752, z1), (.344, l, z2), .0096, .0080, k=.006)
+cone('n', (.330, .850, .074), (.326, .800, .104), .0135, .0110, k=.014); cone('n', (.326, .800, .104), (.328, .765, .110), .0105, .0085, k=.006)
+spin('n', (.276, 1.190, .016), (.322, .915, .046), .044, .014, mid=.26, k=.016); spin('n', (.258, 1.145, .006), (.318, .905, .028), .042, .014, mid=.28, k=.016); spin('n', (.286, 1.150, -.020), (.330, .910, .022), .032, .014, mid=.30, k=.016)
+spin('n', (.126, .460, .018), (.114, .150, .000), .026, .010, mid=.35, k=.018)
+spin('vorn', (.045, .850, .004), (.078, .570, .010), .052, .017, mid=.40, k=.018)    # Innenseite
 # ---------- Muskeln ----------
-for a, r in (((.016, 1.420, .066), .030), ((.012, 1.385, .080), .034), ((.012, 1.348, .088), .036), ((.016, 1.312, .090), .036), ((.036, 1.286, .086), .030)):
-    spin('brust', a, (.192, 1.394, .026), r, .014, .5, (0, .1, 1), .66, .40, .022)
-spin('schulter', (.154, 1.458, .032), (.238, 1.282, .012), .042, .013, .7, mid=.40, k=.014); spin('schulter', (.192, 1.462, -.002), (.246, 1.276, -.004), .046, .013, .7, mid=.38, k=.014); spin('schulter', (.160, 1.446, -.048), (.240, 1.288, -.018), .040, .013, .7, mid=.40, k=.014)
-spin('bizeps', (.204, 1.345, .026), (.266, 1.136, .022), .033, .013, mid=.55, k=.018); spin('bizeps', (.222, 1.345, .022), (.276, 1.142, .018), .031, .013, mid=.55, k=.018)
-spin('trizeps', (.196, 1.375, -.032), (.262, 1.156, -.034), .035, .013, mid=.45, k=.016); spin('trizeps', (.228, 1.355, -.028), (.284, 1.160, -.028), .034, .013, mid=.42, k=.016)
-cone('rumpf', (.030, 1.235, .052), (.016, .945, .054), .034, .026, k=.02)
-for y, rx, ry in ((1.232, .033, .027), (1.176, .034, .027), (1.118, .034, .030)): block('rumpf', (.0345, y, .070 - (1.232 - y) * .03), (rx, ry, .024), .012)
-spin('rumpf', (.030, 1.080, .060), (.016, .960, .062), .034, .012, .6, (0, 0, 1), .62, .35, .016)
-spin('rumpf', (.122, 1.190, .016), (.108, .950, .040), .040, .018, .6, (1, 0, .6), .62, .5, .022); spin('rumpf', (.092, 1.170, .050), (.076, .945, .060), .036, .014, .6, (.3, 0, 1), .6, .5, .020)
-for i in range(4): spin('rumpf', (.148 - i * .005, 1.285 - i * .034, .004), (.104 - i * .004, 1.246 - i * .034, .066), .018, .008, .6, (.7, 0, .7), .6, k=.016)
-# Kapuzenmuskel: vom Hals und der Wirbelsäule fächerförmig zur Schulter
-spin('ruecken', (.020, 1.590, -.046), (.178, 1.462, -.020), .038, .016, .55, (0, .8, -.4), .8, .5, .02); spin('ruecken', (.016, 1.540, -.056), (.172, 1.458, -.036), .038, .016, .55, (0, .4, -1), .7, .45, .02)
-for y, r in ((1.480, .036), (1.420, .034), (1.355, .030), (1.285, .024)): spin('ruecken', (.008, y, -.092), (.158, 1.448, -.056), r, .016, .5, (0, 0, 1), .56, .42, .022)
-spin('ruecken', (.066, 1.330, -.084), (.186, 1.392, -.040), .034, .014, .6, (.2, 0, -1), .6, k=.028)
-for a, r in (((.040, 1.275, -.090), .036), ((.040, 1.225, -.088), .038), ((.044, 1.170, -.082), .039), ((.054, 1.115, -.072), .037), ((.070, 1.062, -.058), .030)):
-    spin('ruecken', a, (.176, 1.350, -.020), r, .014, .5, (.5, 0, -1), .62, .46, .024)
-ell('hinten', (.072, .905, -.050), (.084, .092, .068), .03); spin('hinten', (.112, 1.022, -.022), (.142, .870, -.024), .044, .018, k=.026)
-spin('hinten', (.100, .850, -.046), (.136, .515, -.026), .043, .012, mid=.45, k=.016); spin('hinten', (.068, .850, -.042), (.074, .510, -.030), .043, .012, mid=.45, k=.016)
-spin('vorn', (.104, .945, .034), (.108, .550, .040), .049, .013, mid=.45, k=.018); spin('vorn', (.148, .900, .004), (.136, .540, .022), .049, .014, mid=.48, k=.018); spin('vorn', (.076, .770, .026), (.080, .522, .030), .041, .014, mid=.66, k=.018)
-spin('waden', (.086, .490, -.022), (.100, .245, -.036), .042, .012, mid=.38, k=.016); spin('waden', (.134, .490, -.018), (.122, .265, -.034), .038, .012, mid=.38, k=.016); spin('waden', (.110, .400, -.022), (.112, .100, -.032), .036, .012, mid=.35, k=.018)
+CH = ('brust', .200, 1.392, .105)
+spin('brust', (.030, 1.440, .050), (.186, 1.412, .020), .026, .018, .5, (0, .3, 1), .74, .46, .026, CH)
+for a, r in (((-.014, 1.424, .066), .033), ((-.016, 1.386, .081), .038), ((-.016, 1.346, .089), .041), ((-.010, 1.310, .090), .041), ((.016, 1.283, .086), .034)):
+    spin('brust', a, (.198, 1.394, .024), r, .018, .5, (0, .1, 1), .74, .44, .024, CH)
+carve((0, 1.355, .122), (.007, .090, .017), .024)                            # Brustbein
+spin('schulter', (.162, 1.438, .024), (.240, 1.272, .014), .053, .024, .7, mid=.38, k=.026); spin('schulter', (.190, 1.460, -.004), (.252, 1.264, -.004), .058, .026, .7, mid=.36, k=.026); spin('schulter', (.164, 1.436, -.040), (.242, 1.280, -.022), .051, .024, .7, mid=.38, k=.026)
+spin('bizeps', (.206, 1.345, .030), (.266, 1.136, .024), .046, .015, mid=.56, k=.014); spin('bizeps', (.228, 1.340, .024), (.278, 1.142, .020), .042, .015, mid=.56, k=.014)
+spin('trizeps', (.198, 1.375, -.036), (.262, 1.156, -.036), .049, .015, mid=.42, k=.015); spin('trizeps', (.234, 1.355, -.032), (.286, 1.160, -.030), .047, .015, mid=.38, k=.015)
+cone('rumpf', (.030, 1.235, .052), (.012, .945, .054), .034, .026, k=.02)
+for y, rx, ry in ((1.232, .034, .027), (1.174, .035, .028), (1.114, .034, .031)): block('rumpf', (.0345, y, .069 - (1.232 - y) * .03), (rx, ry, .024), .019)
+spin('rumpf', (.030, 1.075, .060), (.010, .955, .064), .035, .014, .6, (0, 0, 1), .62, .35, .016)
+spin('rumpf', (.126, 1.200, .016), (.106, .945, .040), .044, .026, .6, (1, 0, .6), .62, .5, .026); spin('rumpf', (.088, 1.262, .046), (.072, .945, .060), .037, .018, .6, (.3, 0, 1), .62, .5, .024)
+for i in range(4): spin('rumpf', (.158 - i * .006, 1.290 - i * .034, .006), (.118 - i * .004, 1.252 - i * .034, .056), .018, .007, .6, (.7, 0, .7), .42, k=.030)
+# Rücken: Kapuzenmuskel vom Hinterkopf über die Schultern bis zur unteren Brustwirbelsäule, großer Rückenmuskel als V, Schulterblatt, Rückenstrecker
+TO = ('trap_o', .190, 1.440, .105); TM = ('trap_m', .190, 1.440, .105); LA = ('lat', .200, 1.392, .105)
+for a, b, r in (((-.006, 1.612, -.064), (.066, 1.515, -.040), .026), ((.002, 1.572, -.070), (.126, 1.480, -.026), .031), ((-.004, 1.525, -.078), (.180, 1.455, -.022), .036), ((-.008, 1.485, -.086), (.184, 1.450, -.030), .038)):
+    spin('ruecken', a, b, r, .016, .5, (0, .5, -1), .72, .42, .03, TO)
+for a, r in (((-.008, 1.445, -.094), .034), ((-.008, 1.395, -.098), .032), ((-.006, 1.335, -.100), .028), ((-.006, 1.285, -.098), .030)):
+    spin('ruecken', a, (.166, 1.448, -.050), r, .015, .5, (0, 0, 1), .66, .40, .018, TM)
+spin('ruecken', (.066, 1.392, -.088), (.186, 1.412, -.052), .037, .020, .6, (.2, 0, -1), .62, k=.034, fan=LA); spin('ruecken', (.082, 1.322, -.092), (.192, 1.382, -.044), .036, .020, .6, (.3, 0, -1), .62, k=.034, fan=LA)
+for a, r in (((.030, 1.275, -.092), .040), ((.034, 1.225, -.091), .049), ((.040, 1.165, -.086), .049), ((.046, 1.105, -.076), .041), ((.066, 1.048, -.058), .032)):
+    spin('ruecken', a, (.190, 1.352, -.020), r, .018, .5, (.5, 0, -1), .80, .50, .024, LA)
+spin('ruecken', (.014, 1.330, -.082), (.032, .965, -.074), .036, .026, mid=.6, k=.024)
+carve((0, 1.240, -.131), (.009, .270, .026), .035)                           # Furche der Wirbelsäule
+ell('hinten', (.071, .905, -.054), (.084, .092, .072), .024); spin('hinten', (.104, 1.010, -.022), (.142, .870, -.024), .046, .018, k=.026)
+spin('hinten', (.100, .850, -.050), (.138, .515, -.028), .055, .014, mid=.45, k=.014); spin('hinten', (.066, .850, -.046), (.074, .510, -.032), .053, .014, mid=.45, k=.014)
+spin('vorn', (.104, .945, .036), (.108, .552, .042), .062, .015, mid=.45, k=.014); spin('vorn', (.150, .900, .004), (.138, .548, .024), .064, .016, mid=.48, k=.014); spin('vorn', (.074, .760, .030), (.080, .520, .034), .052, .017, mid=.70, k=.014)
+spin('waden', (.084, .492, -.026), (.100, .245, -.038), .054, .012, mid=.34, k=.013); spin('waden', (.137, .492, -.020), (.122, .265, -.036), .051, .012, mid=.34, k=.013); spin('waden', (.110, .400, -.022), (.112, .100, -.032), .038, .012, mid=.35, k=.018)
 
 
 def field(p, chunk=200000):
@@ -115,10 +156,19 @@ def field(p, chunk=200000):
     p = p.reshape(-1, 3); D = np.empty(len(p)); I = np.empty(len(p), int); M = np.empty(len(p))
     for s in range(0, len(p), chunk):
         q = p[s:s + chunk]; d = None; gd = np.full((len(q), 10), 9.)
-        for g, f, k, _ in P:
-            x = f(q); gd[:, g] = np.minimum(gd[:, g], x)
+        for g, f, k, op in P:
+            x = f(q)
+            if isinstance(op, str):
+                h = np.maximum(k - np.abs(d + x), 0) / k; d = np.maximum(d, -x) + h * h * h * k / 6; continue
+            gd[:, g] = np.minimum(gd[:, g], x)
             if d is None: d = x; continue
             h = np.maximum(k - np.abs(d - x), 0) / k; d = np.minimum(d, x) - h * h * h * k / 6
+        # Haare, Sporthose und Schuhe liegen als dünne Schicht auf dem Körper
+        y = q[:, 1]; ohr = np.linalg.norm((q - V(.082, 1.682, -.010)) / V(.014, .034, .024), axis=-1)
+        d = np.minimum(d, np.maximum.reduce([d - .0085 * np.clip(np.minimum(hairline(q) / .035, (ohr - 1) / .5), 0, 1) ** .8, 1.60 - y]))
+        st = lambda e, w: np.clip(e / w, 0, 1)
+        d = d - .0042 * st(.972 + q[:, 2] * .10 - y, .010) * st(y - .705 - q[:, 0] * .10, .010) * (q[:, 0] < .24)
+        d = d - .0050 * st(.098 - q[:, 2] * .12 - y, .010); d = np.maximum(d, -y)
         gd[:, 9] += .009; o = np.sort(gd, 1)  # Muskeln haben Vorrang vor dem Grundkörper
         D[s:s + chunk] = d; I[s:s + chunk] = gd.argmin(1); M[s:s + chunk] = o[:, 1] - o[:, 0]
     return D, I, M
@@ -126,23 +176,33 @@ def field(p, chunk=200000):
 
 def fibres(p, gid):
     """je Punkt: Faserkoordinate quer, Lage längs, Stärke (0 an der Grenze zweier Muskelbäuche)"""
-    b1 = np.full(len(p), 9.); b2 = b1.copy(); c = np.zeros(len(p)); t = np.zeros(len(p))
-    for g, f, k, h in P:
-        if h is None or g == 9: continue
-        x = np.where(gid == g, f(p), 9.); q, l = h(p); n = x < b1
-        b2 = np.where(n, b1, np.minimum(b2, x)); b1 = np.where(n, x, b1); c = np.where(n, q, c); t = np.where(n, l, t)
+    b1 = np.full(len(p), 9.); b2 = b1.copy(); c = np.zeros(len(p)); t = np.zeros(len(p)); F = {}
+    for n, (g, f, k, h) in enumerate(P):                                         # Bäuche eines Fächers gelten als ein Muskel
+        if h is None or g == 9 or isinstance(h, str): continue
+        F.setdefault(h.fan or n, []).append((g, f, h))
+    for L in F.values():
+        x0 = np.full(len(p), 9.); q0 = np.zeros(len(p)); l0 = q0.copy(); W = q0 + 1e-9
+        for g, f, h in L:
+            x = np.where(gid == g, f(p), 9.); q, l = h(p); w = np.exp(-np.clip(x, -.05, 1) / .008); q0 += w * q; l0 += w * l; W += w; x0 = np.minimum(x0, x)
+        q0 /= W; l0 /= W; n = x0 < b1
+        b2 = np.where(n, b1, np.minimum(b2, x0)); b1 = np.where(n, x0, b1); c = np.where(n, q0, c); t = np.where(n, l0, t)
     return c, t, np.clip((b2 - b1) / .006, 0, 1) * (b1 < 8)
 
 
-def main(voxel=.0045, tris=25000):
-    lo, hi = V(0, -.012, -.17), V(.40, 1.83, .19); n = np.ceil((hi - lo) / voxel).astype(int)
-    ax = [lo[i] + np.arange(n[i]) * voxel for i in range(3)]; grid = np.stack(np.meshgrid(*ax, indexing='ij'), -1)
-    D = field(grid)[0].reshape(n)                          # Gitter beginnt bei x = 0: dort bleibt die Haut offen, die App spiegelt
+def main(voxel=.003, tris=34000):
+    lo, hi = V(0, -.012, -.17), V(.40, 1.83, .19); m = 4; n = np.ceil((hi - lo) / voxel / m).astype(int) * m + 1
+    ax = [lo[i] + np.arange(n[i]) * voxel for i in range(3)]; grid = np.stack(np.meshgrid(*ax, indexing='ij'), -1).astype(float)
+    C = field(grid[::m, ::m, ::m])[0].reshape([(k - 1) // m + 1 for k in n])       # grob, danach fein nur nahe der Oberfläche
+    D = zoom(C, [a / b for a, b in zip(n, C.shape)], order=1, grid_mode=False); near = np.abs(D) < voxel * m * 2.2
+    D[near] = field(grid[near])[0]                                               # Gitter beginnt bei x = 0: dort bleibt die Haut offen, die App spiegelt
     v, f, _, _ = marching_cubes(D, 0, spacing=(voxel,) * 3); v += lo
-    v, f = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=tris, agg=3)
-    used = np.unique(f); m = np.full(len(v), -1); m[used] = np.arange(len(used)); v = v[used].astype(float); f = m[f]
+    st = lambda y: np.clip((y - 1.56) / .06, 0, 1)[:, None] * 1.4 + 1              # Kopf zum Vereinfachen vergrößern: dort bleiben mehr Punkte
+    w = v.copy(); w[:, [0, 2]] *= st(v[:, 1]); w[:, 1] = np.where(v[:, 1] > 1.56, 1.56 + (v[:, 1] - 1.56) * 2.4, v[:, 1])
+    w, f = fast_simplification.simplify(w.astype(np.float32), f.astype(np.int32), target_count=tris, agg=3)
+    v = w.astype(float); v[:, 1] = np.where(v[:, 1] > 1.56, 1.56 + (v[:, 1] - 1.56) / 2.4, v[:, 1]); v[:, [0, 2]] /= st(v[:, 1])
+    used = np.unique(f); m = np.full(len(v), -1); m[used] = np.arange(len(used)); v = v[used]; f = m[f]
     E = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); u, c = np.unique(E, axis=0, return_counts=True); v[np.unique(u[c == 1]), 0] = 0  # Rand genau auf die Mitte
-    e = 1.5e-3; N = np.stack([field(v + e * V(*(np.eye(3)[i])))[0] - field(v - e * V(*(np.eye(3)[i])))[0] for i in range(3)], 1)
+    e = 8e-4; N = np.stack([field(v + e * V(*(np.eye(3)[i])))[0] - field(v - e * V(*(np.eye(3)[i])))[0] for i in range(3)], 1)
     N[v[:, 0] == 0, 0] = 0; N /= np.linalg.norm(N, axis=1, keepdims=True)
     _, gid, mar = field(v - N * .002); mask = np.clip(mar / .0080, 0, 1); mask = mask * mask * (3 - 2 * mask); mask[gid == 9] = 0
     for _ in range(3):                                                           # Ränder der Muskeln glätten

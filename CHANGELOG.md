@@ -13,7 +13,7 @@ Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 ## Version 3.39
 Du siehst jetzt auf einen Blick, welche Muskeln du trainiert hast. Plan, Gewichte, Steigerung und Backup sind unverändert.
 - **Muskelkarte im Verlauf** (Muskeln): ein Körper von vorn und hinten, eingefärbt nach deinen Sätzen der letzten 7 Tage. Wenig, im Plan oder viel richtet sich nach deinem Trainingsplan. Darunter steht, welche Muskelgruppe noch ohne Satz ist.
-- **3D-Figur vor dem Training**: Auf der Startseite steht unter „Nächste Einheit“ ein Körper in 3D. Die Muskeln, die heute dran sind, leuchten auf. Du drehst ihn mit dem Finger, und ein Tipp auf einen Muskel (an der Figur oder auf den Namen) zoomt genau dorthin. Man sieht die einzelnen Muskelfasern, und durch die aktiven Muskeln laufen Lichtwellen. Muskeln, die nur mithelfen, leuchten schwächer.
+- **3D-Figur vor dem Training**: Auf der Startseite steht unter „Nächste Einheit“ ein fast menschlicher Körper in 3D: mit Gesicht, Haut, kurzen Haaren, Sporthose und kräftigen Muskeln. Die Muskeln, die heute dran sind, leuchten auf. Du drehst ihn mit dem Finger, und ein Tipp auf einen Muskel (an der Figur oder auf den Namen) zoomt genau dorthin. Man sieht die einzelnen Muskelfasern, und durch die aktiven Muskeln laufen Lichtwellen. Muskeln, die nur mithelfen, leuchten schwächer.
 - **3D-Figur nach dem Training**: Der Fertig-Bildschirm zeigt dieselbe Figur mit allem, was du wirklich geschafft hast, samt Sätzen je Muskelgruppe.
 - **Übungsliste**: Die Figuren nutzen ihr Bildfeld besser aus, vor allem bei Übungen mit der Langhantel.
 - **Weniger Textwände**: Die langen Erklärungen unter „Muskeln“ stecken jetzt hinter „So wird gezählt“.

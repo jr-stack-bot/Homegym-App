@@ -24,4 +24,4 @@ function mkCard(){const g=mkWeek(),soll=mgSoll();const lv=k=>{const v=g[k]||0;re
    <div class="muted fine" id="mkTxt">${all?"In den letzten 7 Tagen kein Krafttraining.":off.length?`Noch ohne eigenen Satz: ${off.join(", ")}.`:"Alle Muskelgruppen aus deinem Plan waren dran."} Farben nach deinem Trainingsplan, Mithilfe bei anderen Übungen zählt hier nicht.</div></div>`}
 {const _m=mgView;mgView=function(){const h=_m();return S.history.length&&h.includes('id="mgNow"')?mkCard()+h:h}}
 /* Fertig-Bildschirm: was diese Einheit trainiert hat, als 3D-Figur (k3.js) */
-function mkDone(ss){const ok=s=>s&&s.done,n=Object.values(mkCount([ss.log],ok)).reduce((a,b)=>a+b,0);return k3Card("mkDone","nach","Das hast du trainiert",mkCount([ss.log],ok),k3Sec(ss.log.filter(l=>l.sets.some(ok)).map(l=>l.ex)),n+(n===1?" Satz":" Sätze"))}
+function mkDone(ss){const ok=s=>s&&s.done;return k3Card("mkDone","nach","Das hast du trainiert",mkCount([ss.log],ok),k3Sec(ss.log.filter(l=>l.sets.some(ok)).map(l=>l.ex)),"Training "+ss.plan)}
