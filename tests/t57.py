@@ -110,7 +110,7 @@ async def main():
             q=await page();await put(q,alt);neu=json.loads(await q.evaluate("localStorage.getItem(KEY)"));dif=[k for k in{*alt,*neu} if alt.get(k)!=neu.get(k)]
             chk(not dif and await q.evaluate("!!S.session&&S.session.plan==='B'"),f'Update {v} → 3.38 mit laufendem Training: Speicher unverändert {dif}')
             await q.evaluate("()=>{S.session=null;linkSet('mx',178);S.history[S.history.length-1].hr={q:'ble',a:120,m:150,n:100,s:900};coStore();save()}");t=await q.evaluate("backupText()");r=await o.evaluate(RB,t);n=await q.evaluate("[S.history.length,Object.keys(S.daily.days).length]");chk(r.get('ok') and [r['n'],r['d']]==n,f'{v} liest ein 3.38-Backup {r}')
-            t0=await o.evaluate("()=>{S.session=null;return backupText()}");r=await q.evaluate(RB,t0);chk(r.get('ok') and r['n']==len(alt['history']),f'3.37 liest ein {v}-Backup {r}');await o.context.close();await q.context.close()
+            t0=await o.evaluate("()=>{S.session=null;return backupText()}");r=await q.evaluate(RB,t0);chk(r.get('ok') and r['n']==len(alt['history']),f'3.38 liest ein {v}-Backup {r}');await o.context.close();await q.context.close()
         # ---------- 8) ----------
         for w,h in((360,780),(412,915)):
             q=await page(w=w,h=h,mock=True);await put(q,big)
