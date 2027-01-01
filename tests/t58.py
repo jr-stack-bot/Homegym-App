@@ -35,7 +35,7 @@ async def main():
             c=await b.new_context(viewport={'width':w,'height':h},locale='de-DE',timezone_id='Europe/Berlin')
             await c.add_init_script(NAT)
             if link:await c.add_init_script(LINK)
-            q=await c.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.on('console',lambda m:errs.append(m.text) if m.type in('error','warning') and '404' not in m.text else None)
+            q=await c.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.on('console',lambda m:errs.append(m.text) if m.type in('error','warning') and 'GPU stall due to ReadPixels' not in m.text and '404' not in m.text else None)
             await q.clock.install(time=T0);await q.goto(U);await q.wait_for_timeout(200)
             if st is None:st=await q.evaluate(DATA,{'today':CHECK,'days':60,'block':1,'done':[],**(o or {})})
             async with q.expect_navigation():await q.evaluate("(st)=>{window.__hgLock=true;localStorage.setItem(KEY,JSON.stringify(st));location.reload()}",st)

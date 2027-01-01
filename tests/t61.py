@@ -30,7 +30,7 @@ async def main():
         async def ctx(w=412,h=915,u=U,nat=False,now=T0):
             c=await b.new_context(viewport={'width':w,'height':h},locale='de-DE',timezone_id='Europe/Berlin')
             if nat:await c.add_init_script(NAT)
-            q=await c.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.on('console',lambda m:errs.append(m.text) if m.type in('error','warning') and '404' not in m.text and 'willReadFrequently' not in m.text else None)
+            q=await c.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.on('console',lambda m:errs.append(m.text) if m.type in('error','warning') and 'GPU stall due to ReadPixels' not in m.text and '404' not in m.text and 'willReadFrequently' not in m.text else None)
             await q.clock.install(time=now);await q.goto(u);await q.wait_for_timeout(200);return q
         async def put(q,st):
             async with q.expect_navigation():await q.evaluate("(st)=>{window.__hgLock=true;localStorage.setItem(KEY,JSON.stringify(st));location.reload()}",st)

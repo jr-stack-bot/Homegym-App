@@ -40,7 +40,7 @@ async def main():
         async def page(v='neu',w=360,h=780,now=DI,mock=False,clock=True):
             c=await b.new_context(viewport={'width':w,'height':h},locale='de-DE',timezone_id='Europe/Berlin')
             if mock:await c.add_init_script(MOCK)
-            q=await c.new_page();q.on('pageerror',lambda e:errs.append(f'{v}: {e}'));q.on('console',lambda m:errs.append(f'{v} {m.type}: {m.text}') if m.type in('error','warning') and 'favicon' not in m.text and '404' not in m.text and 'willReadFrequently' not in m.text else None)
+            q=await c.new_page();q.on('pageerror',lambda e:errs.append(f'{v}: {e}'));q.on('console',lambda m:errs.append(f'{v} {m.type}: {m.text}') if m.type in('error','warning') and 'GPU stall due to ReadPixels' not in m.text and 'favicon' not in m.text and '404' not in m.text and 'willReadFrequently' not in m.text else None)
             if clock:await q.clock.install(time=now)
             await q.goto(U(v));await q.wait_for_timeout(300);return q
         async def ruhig(q):await q.wait_for_function("typeof CO_JOB==='undefined'||!CO_JOB.t",timeout=60000)

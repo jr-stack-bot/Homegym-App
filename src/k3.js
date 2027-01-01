@@ -46,13 +46,13 @@ skin=mix(skin,skin*vec3(.86,.60,.60),lip*.8);skin=mix(skin,skin*.35,lip*st(.0009
 vec3 wrap=clamp((vec3(kr)+vec3(.42,.22,.16))/vec3(1.42,1.22,1.16),0.,1.);vec3 aoc=pow(vec3(ao),vec3(.75,1.1,1.25));
 vec3 lit=(vec3(.17,.16,.17)+.13*up+1.02*wrap*wrap+.30*f)*aoc*(1.-.13*e);
 vec3 tuch=mix(vec3(.075,.085,.10),uC*.55,max(bund,streif)*.85);tuch=mix(tuch,mix(vec3(.12,.13,.15),vec3(.80),sohle),schuh);
-vec3 alb=mix(skin,tuch,stoff);alb=mix(alb,vec3(.085,.062,.05),hair);vec3 ay=mix(vec3(.86,.85,.83),mix(vec3(.25,.15,.08),vec3(.015),pu),ir);
-vec3 base=alb*lit;base=mix(base,ay*(.30+.55*wrap.x)*smoothstep(.0062,.0015,a2.y)+.85*st(.0011-length(a2-vec2(-.0016,.0018)),.0005),auge);
+vec3 alb=mix(skin,tuch,stoff);alb=mix(alb,vec3(.085,.062,.05),hair);vec3 ay=mix(vec3(.66,.63,.60),mix(vec3(.25,.15,.08),vec3(.015),pu),ir);
+vec3 base=alb*lit;base=mix(base,ay*(.30+.55*wrap.x)*smoothstep(.0062,.0015,a2.y)+.55*st(.0009-length(a2-vec2(-.0016,.0018)),.0005),auge);
 vec3 hot=mix(uC2*.8,uC,clamp(.08+k*1.1,0.,1.))*(.16+.1*up+.8*k+.24*f)*mix(.3,1.,ao)*(1.-.22*fw*(1.-rill)*.5);
 float wv=pow(.5+.5*sin(6.2832*(vF.y*.9-uT*.34)),10.);hot+=uC*(.10+.04*sin(uT*2.2)+.42*wv*mix(.5,1.,vF.z))+vec3(.10)*wv;
 hot=hot*.9+mix(skin,tuch,stoff)*lit*.16;/* die Haut schimmert durch das Leuchten */
 float lh=l*mix(1.,.86,hose);/* schwach = Haut mit glimmenden Fasern (hilft mit), voll = leuchtender Muskel */
-vec3 c=mix(base*(1.-1.1*lh)+uC*lh*(.55+.45*fw*max(rill,0.))*(.35+.9*k),hot,smoothstep(.45,.95,lh))+(pow(nh,26.)*mix(.13*haut+.10*hair+.03*stoff,.34,l)+env*mix(.05+.05*hair,.18,l)*(.35+fr*3.))*ao*(1.-auge)+uC*rim*mix(.36,.16,uD)*(.35+.65*ao)*smoothstep(-.6,.5,N.y+.3);
+vec3 c=mix(mix(base,uC*(.38+.80*k)*ao,smoothstep(.04,.34,lh)*(.30+.55*smoothstep(-.2,1.,rill))),hot,smoothstep(.45,.95,lh))+(pow(nh,26.)*mix(.13*haut+.10*hair+.03*stoff,.34,l)+env*mix(.05+.05*hair,.18,l)*(.35+fr*3.))*ao*(1.-auge)+uC*rim*mix(.36,.16,uD)*(.35+.65*ao)*smoothstep(-.6,.5,N.y+.3);
 float s=abs(vW.y-uS);c+=uC*(exp(-s*42.)*.9+exp(-s*9.)*.16);
 float a=1.;if(uM<0.)a=.3*smoothstep(-.42,0.,vW.y);gl_FragColor=vec4(c*a,a);}`;
 /* Lichtpunkte, die um die Figur aufsteigen */
@@ -65,12 +65,14 @@ q+=.9*r(d-.72,.007)*smoothstep(.2,.9,sin(a*2.-uT*.5));q+=.34*exp(-d*d*9.);q*=smo
 gl_FragColor=vec4(uC*q*(1.-sh),max(q*mix(.55,1.,uD),sh));}`;
 function k3Init(){const cv=document.createElement("canvas");cv.className="k3cv";cv.setAttribute("aria-hidden","true");const gl=cv.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:"low-power"});if(!gl)return false;
   K3.cv=cv;K3.gl=gl;k3Res();
-  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();cancelAnimationFrame(K3.raf);K3.raf=0;K3.r=null;setTimeout(()=>{if(!K3.r&&!K3.off&&!document.hidden)k3Fail(new Error("3D-Umgebung verloren"))},4000)});cv.addEventListener("webglcontextrestored",()=>{try{k3Res();k3Kick()}catch(e){k3Fail(e)}});
+  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();cancelAnimationFrame(K3.raf);K3.raf=0;K3.r=null;k3Wait()});cv.addEventListener("webglcontextrestored",()=>{clearTimeout(K3.wt);try{k3Res();if(K3.lost){K3.lost=K3.off=false;for(const h of document.querySelectorAll(".k3host")){h.classList.remove("flat");h.innerHTML='<span class="k3tag" aria-live="polite"></span>'}k3Scan()}k3Kick()}catch(e){k3Fail(e)}});
   let px=0,pt=0,id=null,sx=0,sy=0,st=0;cv.addEventListener("pointerdown",e=>{id=e.pointerId;px=sx=e.clientX;sy=e.clientY;st=e.timeStamp;pt=e.timeStamp;K3.vel=0;K3.to=null;K3.touch=1;try{cv.setPointerCapture(id)}catch(_){}k3Kick()});
   cv.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const d=(e.clientX-px)*.0125,dt=Math.max(4,e.timeStamp-pt)/1000;K3.yaw+=d;K3.vel=K3.vel*.6+d/dt*.4;px=e.clientX;pt=e.timeStamp;k3Kick()});
   const up=e=>{if(e.pointerId!==id)return;id=null;K3.touch=0;K3.hold=performance.now()+2600;if(e.type==="pointerup"&&e.timeStamp-st<350&&Math.hypot(e.clientX-sx,e.clientY-sy)<9){K3.vel=0;const k=k3Pick(e.clientX,e.clientY);if(k&&!(K3.zt&&K3.zk===k))k3Look(k);else k3Out();return}if(e.timeStamp-pt>90)K3.vel=0;k3Kick()};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
   if(window.IntersectionObserver)(K3.io=new IntersectionObserver(L=>{K3.see=L[L.length-1].isIntersecting;if(K3.see)k3Kick(true)},{threshold:.15})).observe(cv);
-  window.addEventListener("resize",()=>k3Kick(true));document.addEventListener("visibilitychange",()=>{if(!document.hidden)k3Kick(true)});return true}
+  window.addEventListener("resize",()=>k3Kick(true));document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!K3.r&&!K3.off)k3Wait();k3Kick(true)}});return true}
+/* 3D-Umgebung weg: 4 s sichtbar warten, dann die gezeichnete Karte; kommt sie später zurück, kehrt die Figur wieder */
+function k3Wait(){clearTimeout(K3.wt);K3.wt=setTimeout(()=>{if(K3.r||K3.off||document.hidden)return;k3Fail(new Error("3D-Umgebung verloren"));K3.lost=true},4000)}
 /* Modell und Programme in die Grafikkarte laden (auch nach einem Kontextverlust) */
 function k3Res(){const gl=K3.gl,s=atob(K3_DATA),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);const[nv,ni]=new Uint32Array(u.buffer,0,2);
   const prog=(a,b)=>{const p=gl.createProgram();for(const[t,c]of[[gl.VERTEX_SHADER,a],[gl.FRAGMENT_SHADER,b]]){const h=gl.createShader(t);gl.shaderSource(h,c);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error("3D-Shader: "+gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error("3D-Programm: "+gl.getProgramInfoLog(p));return p};

@@ -40,7 +40,7 @@ async def main():
         b=await p.chromium.launch();errs=[]
         async def page(st=None,w=412,h=915,u=U,o=None):
             c=await b.new_context(viewport={'width':w,'height':h},locale='de-DE',timezone_id='Europe/Berlin');q=await c.new_page()
-            q.on('pageerror',lambda e:errs.append(str(e)));q.on('console',lambda m:errs.append(m.text) if m.type in('error','warning') and '404' not in m.text and 'willReadFrequently' not in m.text else None)
+            q.on('pageerror',lambda e:errs.append(str(e)));q.on('console',lambda m:errs.append(m.text) if m.type in('error','warning') and 'GPU stall due to ReadPixels' not in m.text and '404' not in m.text and 'willReadFrequently' not in m.text else None)
             await q.clock.install(time=T0);await q.goto(u);await q.wait_for_timeout(200)
             if st is None:st=await q.evaluate(DATA,{'today':G,'days':60,'block':1,'done':[],**(o or {})})
             await put(q,st);return q
