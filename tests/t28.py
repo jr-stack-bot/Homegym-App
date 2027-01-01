@@ -284,7 +284,7 @@ async def main():
         zs=await pg.evaluate("()=>[...document.querySelectorAll('#mgNow .mgrow')].map(r=>{const z=r.querySelector('.zone');if(!z)return[r.dataset.mg,null];const b=z.parentElement.getBoundingClientRect(),q=z.getBoundingClientRect();return[r.dataset.mg,[(q.left-b.left)/b.width,(q.right-b.left)/b.width]]})")
         bad=[(k,z) for k,z in zs if (z is None)!=(soll.get(k,0)==0) or (z and (abs(z[1]-soll[k]/mx)>.02 or abs(z[0]-round(soll[k]*2/3)/mx)>.02))]
         chk(not bad and any(z for k,z in zs),f'marker = Plan-Soll per group (right edge 1 run, left edge 2 units/week) {bad[:3]} soll={soll}')
-        info=await txt(pg,'#mgNow')
+        info=(await pg.text_content('#mgNow')).strip()  # 3.39: steht in „So wird gezählt“
         chk('10–20' in info and 'Richtwert' in info and 'Zielbereich' not in info,'10–20 only as info line, no warning wording')
         await pg.screenshot(path=f'{D}/muskeln_arc.png',full_page=True)
 

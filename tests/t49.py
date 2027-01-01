@@ -134,7 +134,7 @@ async def main():
         chk(lk.get('bizeps')==[3.5,3.5] and lk.get('brust')==[5,5] and lk.get('ruecken')==[3,3],f'B6: Hinweis nach 2 normalen Wochen unter 8 (leichte Woche übersprungen) {r["low"]}')
         await pg.evaluate("()=>{go('hist');HSUB='muskeln';renderHist()}");await pg.wait_for_timeout(300)
         t=await pg.inner_text('#mgBand');chk('8–12' in t and 'Bizeps (3,5 / 3,5)' in t and 'Oberarme' in t,f'B6: Karte „Zielband 8–12“ mit Hinweis {t[:200]}')
-        chk(await pg.query_selector('#mgNow') is not None and '10–20' in await pg.inner_text('#mgNow'),'B6: bisherige Muskel-Übersicht bleibt')
+        chk(await pg.query_selector('#mgNow') is not None and '10–20' in await pg.text_content('#mgNow'),'B6: bisherige Muskel-Übersicht bleibt')
 
         # ---------- B8: Morgen-Erinnerung ----------
         await put(pg)

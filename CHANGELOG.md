@@ -13,12 +13,13 @@ Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 ## Version 3.39
 Du siehst jetzt auf einen Blick, welche Muskeln du trainiert hast. Plan, Gewichte, Steigerung und Backup sind unverändert.
 - **Muskelkarte im Verlauf** (Muskeln): ein Körper von vorn und hinten, eingefärbt nach deinen Sätzen der letzten 7 Tage. Wenig, im Plan oder viel richtet sich nach deinem Trainingsplan. Darunter steht, welche Muskelgruppe noch ohne Satz ist.
-- **Heute trainiert**: Nach dem Training zeigt der Fertig-Bildschirm dieselbe Karte für diese Einheit, mit den Sätzen je Muskelgruppe.
+- **3D-Figur vor dem Training**: Auf der Startseite steht unter „Nächste Einheit“ ein Körper in 3D. Die Muskeln, die heute dran sind, leuchten auf. Du drehst ihn mit dem Finger, und ein Tipp auf einen Muskel (an der Figur oder auf den Namen) zoomt genau dorthin. Man sieht die einzelnen Muskelfasern, und durch die aktiven Muskeln laufen Lichtwellen. Muskeln, die nur mithelfen, leuchten schwächer.
+- **3D-Figur nach dem Training**: Der Fertig-Bildschirm zeigt dieselbe Figur mit allem, was du wirklich geschafft hast, samt Sätzen je Muskelgruppe.
 - **Übungsliste**: Die Figuren nutzen ihr Bildfeld besser aus, vor allem bei Übungen mit der Langhantel.
 - **Weniger Textwände**: Die langen Erklärungen unter „Muskeln“ stecken jetzt hinter „So wird gezählt“.
 - **Besser lesbar**: Das Wort „optional“ neben den Feldern ist kräftiger.
 - **Akku**: Ein offenes Hang-Fenster, das nur auf „Start“ wartet, hält den Bildschirm höchstens 3 Minuten an.
-- Für Neugierige: neues Modul `koerper.js`, keine neue Berechtigung, nichts Neues im Speicher, Backup-Format bleibt 5. Neuer Test t69.
+- Für Neugierige: neue Module `koerper.js`, `k3.js` und `koerper3d.js` (eigenes 3D-Modell, erzeugt von `tools/koerper_mesh.py`, ohne fremde Bibliothek). Nach 40 Sekunden ohne Berührung steht die Figur still, das spart Akku. Ruckelt es auf einem schwächeren Handy, zeichnet die App sie automatisch einfacher. Keine neue Berechtigung, nichts Neues im Speicher, Backup-Format bleibt 5. Neuer Test t69.
 
 ---
 

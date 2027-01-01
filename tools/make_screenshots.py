@@ -279,6 +279,18 @@ async def auswertung(s):
     await s.shot('auswertung', 'Maximalkraft')
 
 
+async def koerper3d(s):
+    await s.open()
+    await s.js("()=>{go('home');K3.nf=-1e9;const k=$('#k3Home');window.scrollTo(0,k.getBoundingClientRect().top+scrollY-200)}", None, 3500)
+    await s.shot('koerper3d', '3D-Figur')
+
+
+async def muskelkarte(s):
+    await s.open()
+    await s.js("()=>{go('hist');HSUB='muskeln';renderHist()}")
+    await s.shot('muskelkarte', 'Muskelkarte')
+
+
 async def hang_test(s):
     await s.open()
     await s.js("()=>{go('hist');HSUB='kraft';renderHist()}")
@@ -353,7 +365,7 @@ async def riege(s):
 
 
 MOTIFS = [morgencheck, start, ampel, satz, steigerung, pause, minimiert, zeitwahl, haekchen, alltag, zyklusplan, kraftziele, monatsbericht, export, widget,
-          uebungen, yoga, aufwaermen, kaempfen, auswertung, hang_test, griffkraft, ohne_geraete, geraete, designs, figuren, riege]
+          uebungen, yoga, aufwaermen, kaempfen, auswertung, koerper3d, muskelkarte, hang_test, griffkraft, ohne_geraete, geraete, designs, figuren, riege]
 
 
 # Figur mit durchsichtigem Hintergrund, von der App selbst gezeichnet

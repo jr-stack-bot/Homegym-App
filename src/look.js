@@ -3,7 +3,8 @@
    Nur Aussehen: Karten mit Tiefe, weichere Auswahl, Symbole vor den Bereichen, Figur der nächsten Übung auf der Startseite.
    Farben und Rundungen kommen aus den Design-Variablen in app.html, darum passt alles zu jedem der 8 Designs. */
 /* Figur der ersten (bzw. laufenden) Übung neben „Nächste Einheit“. Der Kennbuchstabe bleibt als Marke darauf. */
-function heroFig(ss,items,key){const i=ss?Math.min(ss.ei||0,items.length-1):0,it=items[Math.max(0,i)];
+let HERO_IT=null;/* 3.39: gezeigte Einheit, auch für die 3D-Figur (k3.js) */
+function heroFig(ss,items,key){HERO_IT={ss,items,key};const i=ss?Math.min(ss.ei||0,items.length-1):0,it=items[Math.max(0,i)];
   return`<div class="hero"${it&&EX[it.ex]?` data-hero="${it.ex}"`:""}><canvas aria-hidden="true"></canvas><div class="plan-letter">${key}</div></div>`}
 const HERO_S=30;/* danach bleibt die Figur stehen (Akku), beim nächsten Neuzeichnen der Startseite bewegt sie sich wieder */
 let HERO_OFF=0,HERO_T=null;/* Startzeit der Bewegung: bleibt beim Neuzeichnen der Startseite gleich, sonst spränge die Figur bei jedem Tipp */
@@ -79,7 +80,10 @@ details.setsec>.card{background:none;box-shadow:none}
 .mksil{fill:rgba(var(--ac),.1);stroke:rgba(var(--ac),.16);stroke-width:.5}
 .mk path{stroke:var(--bg);stroke-width:.7;fill:rgba(var(--ac),.14);transition:fill .3s}.mk.lv1 path{fill:rgba(var(--ac),.45)}.mk.lv2 path{fill:var(--arc)}.mk.lv3 path{fill:var(--warn)}
 .mkleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:12.5px;color:var(--muted)}.mkleg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:rgba(var(--ac),.16)}.mkleg .lv1{background:rgba(var(--ac),.45)}.mkleg .lv2{background:var(--arc)}.mkleg .lv3{background:var(--warn)}
-.mkrow{display:flex;gap:18px;align-items:center}.mkdone .mkmap{gap:6px;flex:none}.mkdone .mkmap svg{height:150px}.mklist{flex:1;min-width:0;display:grid;gap:5px;font-size:14px}.mklist>div{display:flex;justify-content:space-between;gap:8px}.mklist small{font-size:12px}
+.k3card{overflow:hidden;position:relative}.k3host{position:relative;height:clamp(300px,54vh,420px);margin:2px -16px 6px;background:radial-gradient(46% 46% at 50% 46%,rgba(var(--ac),.17),transparent 100%);-webkit-mask:linear-gradient(transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(transparent,#000 7%,#000 93%,transparent)}.k3host.flat{height:auto;margin:10px 0;-webkit-mask:none;mask:none}
+.k3cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.k3tag{position:absolute;left:50%;bottom:22px;z-index:1;transform:translate(-50%,8px);padding:7px 14px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--panel2);border:1px solid rgba(var(--ac),.55);color:var(--fg);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}.k3tag.on{opacity:1;transform:translate(-50%,0)}.k3chips .chip.on{background:rgba(var(--ac),.2);box-shadow:inset 0 0 0 1.5px rgba(var(--ac),.75)}
+.k3chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.k3chips .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px}.k3chips .chip b{color:var(--arc)}.k3chips .chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--arc);box-shadow:0 0 8px rgba(var(--ac),.8)}.k3chips .chip.sec::before{opacity:.45;box-shadow:none}.k3chips .chip small{font-size:12px;color:var(--muted)}
 details.wie>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--arc);font-size:14px}details.wie>summary::-webkit-details-marker{display:none}details.wie>summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}details.wie[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .foldhead,details.setsec>summary{position:relative}.foldhead{padding-left:54px}details.setsec>summary{padding-left:70px;gap:12px}
 .foldhead::before,details.setsec>summary::before{content:"";position:absolute;left:0;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:calc(var(--rs)*1.1);background:rgba(var(--ac),.12)}

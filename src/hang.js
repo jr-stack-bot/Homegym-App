@@ -200,7 +200,7 @@ function hgRun(kind){audio();const st=hangState();const ak=kind==="test"?"deadha
    <p class="muted" id="hgTxt" style="margin:0;font-size:13.5px"></p>
    <div class="ywarn" role="note">${esc(HG_WARN)}</div>
    <div id="hgBtns" class="ybtns"></div>`);
-  attachAnim($("#hgc"),ak,{phaseEl:$("#hgph")});hgRunRender();setTimeout(()=>{if(typeof wakeSync==="function")wakeSync()},18e4+500)}
+  attachAnim($("#hgc"),ak,{phaseEl:$("#hgph")});hgRunRender();setTimeout(()=>wakeSync(),HG_READY+500)}
 function hgRunRender(){const r=HGR;if(!r||!$("#hgBtns"))return;const test=r.kind==="test";const lbl=$("#hgLbl"),tx=$("#hgTxt"),bt=$("#hgBtns");
   const B=(id,t,p)=>`<button class="btn ${p?"primary":""}" id="${id}">${t}</button>`;
   if(r.ph==="ready"){lbl.textContent="Bereit";$("#hgT").textContent=test?"0:00":HG_PAUSE.hold+" s";
@@ -220,7 +220,7 @@ function hgRunRender(){const r=HGR;if(!r||!$("#hgBtns"))return;const test=r.kind
     hgRunRender();hgTick();clearInterval(holdT);holdT=setInterval(hgTick,200)});
   on("hgStop",()=>{clearInterval(holdT);if(r.wait&&typeof jaiStop==="function"){r.wait=0;jaiStop()}if(test){if(r.ph==="run"){r.res=Math.max(0,Math.round((Date.now()-r.t0)/1000));r.ph="result";beep(990,.3);vib(200);
       const best=hgS().tests.reduce((m,x)=>Math.max(m,x.s),0);const pr=best>0&&r.res>best;/* neuer Bestwert nur gegen einen früheren Test */
-      if(r.res>0)announce(`${r.res} Sekunden frei gehangen${pr?". Neuer Bestwert":""}`,[...jaiNum(r.res),"hg_result",...(pr?["pr"]:[])])}else{r.ph="ready";r.wait=0}hgRunRender()}else hgPauseEnd()});
+      if(r.res>0)announce(`${r.res} Sekunden frei gehangen${pr?". Neuer Bestwert":""}`,[...jaiNum(r.res),"hg_result",...(pr?["pr"]:[])])}else{r.ph="ready";r.at=Date.now();setTimeout(wakeSync,HG_READY+500);r.wait=0}hgRunRender()}else hgPauseEnd()});
   on("hgSave",()=>{const H=hgS();const d=todayKey();H.tests=H.tests.filter(x=>x.d!==d);H.tests.push({d,s:r.res});H.tests.sort((a,b)=>a.d<b.d?-1:1);save();HGR=null;closeSheet();hgRefresh();toast(`Hang-Test gespeichert: ${r.res} s`)});
   on("hgDrop",()=>{HGR=null;closeSheet();toast("Test verworfen")});
   on("hgOk",()=>{HGR=null;closeSheet();hgRefresh()});
