@@ -19,46 +19,49 @@ precision highp float;varying vec3 vN,vW,vA,vF,vO;uniform vec3 uE,uB,uC,uC2;unif
 /* Haaransatz, gleiche Formel wie hairline() in tools/koerper_mesh.py */
 float hl(vec3 o){return o.y-1.634-.121*smoothstep(-.035,.05,o.z)-.007*smoothstep(.02,.05,o.x)*smoothstep(0.,.05,o.z);}
 float st(float d,float w){return smoothstep(-w,w,d);}
+/* weiches Rauschen für Haut, Brauen und Haare */
+float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float box(float a,float c,float w){return exp(-(a-c)*(a-c)/(w*w));}
 void main(){vec3 N=normalize(vN),V=normalize(uE-vW);float l=vA.x*vA.y;
 if(uI>0.){float a=l*pow(clamp(-dot(N,V),0.,1.),1.5)*(.8+.2*sin(uT*2.2))*uK;gl_FragColor=vec4(uC*a,uD*a);return;}
 vec3 O=vO;float w=.0007+.0011/uZm;
 /* Flächen: Haare, Hose, Schuhe, Augen, Brauen, Lippen – je Bildpunkt aus der Lage am Körper berechnet, darum scharf */
 float head=smoothstep(1.555,1.60,O.y),ohr=length((O-vec3(.082,1.682,-.010))/vec3(.014,.034,.024));
-float hair=head*smoothstep(-.004,.012,hl(O)+.0022*sin(O.x*2600.+O.z*2100.))*smoothstep(1.,1.25,ohr),hose=st(.972+O.z*.10-O.y,w)*st(O.y-.705-O.x*.10,w)*step(O.x,.24),schuh=st(.098-O.z*.12-O.y,w);
+float hn=head>0.?ns(vec3(O.x*900.,O.y*330.,O.z*330.)+9.):.5,hair=head*smoothstep(-.006,.014,hl(O)+(hn-.5)*.016)*smoothstep(1.,1.25,ohr),hose=st(.972+O.z*.10-O.y,w)*st(O.y-.705-O.x*.10,w)*step(O.x,.24),schuh=st(.098-O.z*.12-O.y,w);
 float bund=hose*st(O.y-.944-O.z*.10,w),streif=hose*st(.010-abs(O.z+.004),w)*step(.11,O.x),sohle=schuh*st(.024-O.y,w);
 vec2 a2=O.xy-vec2(.0305,1.6932);float auge=head*step(.05,O.z)*st(.01285-length(O-vec3(.031,1.693,.0655)),.00025),ir=st(.0061-length(a2),w*.7),pu=st(.0027-length(a2),w*.6);
-float lid=head*step(.055,O.z)*(1.-auge)*st(.0012-abs(a2.y-.0046+a2.x*a2.x*25.),.0009)*step(abs(a2.x),.0140);
-float br=head*step(.035,O.z)*st(.0029*(1.1-.5*smoothstep(.03,.054,O.x))-abs(O.y-1.7150-(O.x-.03)*.10+(O.x-.034)*(O.x-.034)*9.),.0012)*smoothstep(.009,.015,O.x)*(1.-smoothstep(.050,.056,O.x));
-vec2 m2=vec2(O.x/.0240,(O.y-1.6280)/.0078);float lip=head*step(.055,O.z)*st(1.-length(m2),.14);
+float lid=head*step(.055,O.z)*(1.-auge)*st(.0011-abs(a2.y-.0056+a2.x*a2.x*26.),.0009)*step(abs(a2.x),.0140);
+float br=head<.01?0.:head*step(.035,O.z)*(.55+.6*ns(vec3(O.x*1100.-O.y*900.,O.y*500.,1.)))*st(.0030*(1.1-.6*smoothstep(.03,.054,O.x))-abs(O.y-1.7150-(O.x-.03)*.10+(O.x-.034)*(O.x-.034)*9.),.0012)*smoothstep(.009,.015,O.x)*(1.-smoothstep(.050,.056,O.x));
+float mx=abs(O.x)/.0245,my=O.y-1.6284,lo=sqrt(max(0.,1.-mx*mx)),lip=head*step(.055,O.z)*step(mx,1.)*st((my>0.?.0066*lo*(1.-.35*mx)-.0011*exp(-mx*mx*90.):.0088*lo)-abs(my),.0010);
 float stoff=max(hose,schuh),haut=(1.-stoff)*(1.-hair)*(1.-auge);
-float fs=vF.x*571.+sin(vF.y*17.)*.5,fw=vF.z*vA.y*uK*mix(.20,1.,l)*(1.-.6*hose*(1.-l));vec3 T=normalize(cross(N,vec3(.02,1.,.03)));
+float fs=vF.x*571.+sin(vF.y*17.)*.5,fw=vF.z*vA.y*uK*mix(.11,1.,l)*(1.-.6*hose*(1.-l));vec3 T=normalize(cross(N,vec3(.02,1.,.03)));
 float rill=cos(fs)+.45*cos(fs*2.3+1.3);
 #ifdef GL_OES_standard_derivatives
 /* an der Grenze zweier Muskeln springt die Faserrichtung: dort glatt statt zackig */
 rill*=1.-smoothstep(1.25,2.1,length(vec2(dFdx(fs),dFdy(fs)))/(571.*sqrt(dot(dFdx(O),dFdx(O))+dot(dFdy(O),dFdy(O)))+.001));
 #endif
 N=normalize(N+T*rill*.15*fw);
-if(hair>.5){float h=sin(O.x*900.+sin(O.z*70.)*2.5+O.y*260.)+.6*sin(O.x*1700.-O.z*420.);N=normalize(N+T*h*.13*min(uZm-.2,1.));}
-float nv=clamp(dot(N,V),0.,1.);float ao=mix(mix(.32,.62,smoothstep(1.53,1.62,O.y)),1.,smoothstep(.40,1.,vA.z));
+if(hair>.1)N=normalize(N+T*(hn-.5)*.55*hair*min(uZm-.2,1.));
+float nv=clamp(dot(N,V),0.,1.);float ao=mix(mix(.32,.55,smoothstep(1.53,1.62,O.y)),1.,smoothstep(.40,1.,vA.z));
 vec3 L1=normalize(vec3(-.55,.75,.75));float kr=dot(N,L1),k=clamp(kr,0.,1.),f=clamp(dot(N,normalize(vec3(.85,.1,.4))),0.,1.),up=.5+.5*N.y;
 vec3 H=normalize(L1+V);float nh=clamp(dot(N,H),0.,1.);vec3 R=reflect(-V,N);float az=atan(R.x,R.z);
 float env=(box(az,-1.05,.2)+.8*box(az,1.25,.16))*smoothstep(-.35,.35,R.y)*(1.-smoothstep(.75,.98,R.y));float fr=.04+.96*pow(1.-nv,5.);
 float rim=pow(1.-nv,2.8),e=vA.y*(1.-vA.y)*4.;
 /* Haut: weiches Licht, das rötlich um die Kanten läuft, Falten warm statt schwarz */
-vec3 skin=uB*(1.-.05*sin(O.y*31.+O.x*23.)*sin(O.z*37.));skin=mix(skin,skin*vec3(1.05,.84,.80),head*(.22*exp(-dot((O-vec3(.04,1.668,.06))*38.,(O-vec3(.04,1.668,.06))*38.))+.28*exp(-dot((O-vec3(0.,1.662,.098))*60.,(O-vec3(0.,1.662,.105))*60.))));
+vec3 skin=uB*(1.-.05*sin(O.y*31.+O.x*23.)*sin(O.z*37.));if(head>0.)skin*=1.+head*(.07*(ns(O*140.)-.5)+.07*(ns(O*520.)-.5));skin=mix(skin,skin*vec3(1.05,.84,.80),head*(.22*exp(-dot((O-vec3(.04,1.668,.06))*38.,(O-vec3(.04,1.668,.06))*38.))+.28*exp(-dot((O-vec3(0.,1.662,.098))*60.,(O-vec3(0.,1.662,.105))*60.))));
 skin=mix(skin,skin*vec3(.80,.80,.84),head*.20*smoothstep(1.655,1.625,O.y)*step(1.575,O.y)*smoothstep(-.01,.03,O.z));
-skin=mix(skin,skin*vec3(.86,.60,.60),lip*.8);skin=mix(skin,skin*.35,lip*st(.0009-abs(O.y-1.6283),.0007)*.8);skin=mix(skin,vec3(.10,.07,.055),max(br*.78,lid*.75));
+skin=mix(skin,skin*(my>0.?vec3(.84,.62,.60):vec3(.95,.69,.66)),lip*.75);skin=mix(skin,skin*.30,head*step(.055,O.z)*st(.0006-abs(my),.0007)*(1.-smoothstep(.85,1.05,mx))*.85);skin=mix(skin,vec3(.10,.07,.055),max(br*.78,lid*.75));
 vec3 wrap=clamp((vec3(kr)+vec3(.42,.22,.16))/vec3(1.42,1.22,1.16),0.,1.);vec3 aoc=pow(vec3(ao),vec3(.75,1.1,1.25));
-vec3 lit=(vec3(.17,.16,.17)+.13*up+1.02*wrap*wrap+.30*f)*aoc*(1.-.13*e);
+vec3 lit=(vec3(.17,.16,.17)+.10*head+.13*up+1.02*wrap*wrap+.30*f)*aoc*(1.-.13*e*vA.x);
 vec3 tuch=mix(vec3(.075,.085,.10),uC*.55,max(bund,streif)*.85);tuch=mix(tuch,mix(vec3(.12,.13,.15),vec3(.80),sohle),schuh);
-vec3 alb=mix(skin,tuch,stoff);alb=mix(alb,vec3(.085,.062,.05),hair);vec3 ay=mix(vec3(.66,.63,.60),mix(vec3(.25,.15,.08),vec3(.015),pu),ir);
-vec3 base=alb*lit;base=mix(base,ay*(.30+.55*wrap.x)*smoothstep(.0062,.0015,a2.y)+.55*st(.0009-length(a2-vec2(-.0016,.0018)),.0005),auge);
+vec3 alb=mix(skin,tuch,stoff);alb=mix(alb,vec3(.085,.062,.05)*(.65+.8*hn),hair);vec3 ay=mix(vec3(.66,.63,.60),mix(vec3(.25,.15,.08)*(1.25-.75*smoothstep(.0038,.0060,length(a2))),vec3(.015),pu),ir);
+vec3 base=alb*lit;base=mix(base,ay*(.30+.55*wrap.x)*smoothstep(.0078,.0025,a2.y)+.55*st(.0009-length(a2-vec2(-.0016,.0018)),.0005),auge);
 vec3 hot=mix(uC2*.8,uC,clamp(.08+k*1.1,0.,1.))*(.16+.1*up+.8*k+.24*f)*mix(.3,1.,ao)*(1.-.22*fw*(1.-rill)*.5);
 float wv=pow(.5+.5*sin(6.2832*(vF.y*.9-uT*.34)),10.);hot+=uC*(.10+.04*sin(uT*2.2)+.42*wv*mix(.5,1.,vF.z))+vec3(.10)*wv;
 hot=hot*.9+mix(skin,tuch,stoff)*lit*.16;/* die Haut schimmert durch das Leuchten */
 float lh=l*mix(1.,.86,hose);/* schwach = Haut mit glimmenden Fasern (hilft mit), voll = leuchtender Muskel */
-vec3 c=mix(mix(base,uC*(.38+.80*k)*ao,smoothstep(.04,.34,lh)*(.20+.50*smoothstep(-.2,1.,rill))),hot,smoothstep(.40,.72,lh))+(pow(nh,26.)*mix(.13*haut+.10*hair+.03*stoff,.34,l)+env*mix(.05+.05*hair,.18,l)*(.35+fr*3.))*ao*(1.-auge)+uC*rim*mix(.36,.16,uD)*(.35+.65*ao)*smoothstep(-.6,.5,N.y+.3);
+vec3 c=mix(mix(base,uC*(.38+.80*k)*ao,smoothstep(.04,.34,lh)*(.20+.50*smoothstep(-.2,1.,rill))),hot,smoothstep(.40,.72,lh))+(pow(nh,26.)*mix(.13*haut*(1.-.55*head)+.10*hair+.03*stoff,.34,l)+env*mix(.05+.05*hair,.18,l)*(.35+fr*3.)*(1.-.6*head))*ao*(1.-auge)+uC*rim*mix(.36,.16,uD)*(1.-.45*head)*(.35+.65*ao)*smoothstep(-.6,.5,N.y+.3);
 float s=abs(vW.y-uS);c+=uC*(exp(-s*42.)*.9+exp(-s*9.)*.16);
 float a=1.;if(uM<0.)a=.3*smoothstep(-.42,0.,vW.y);gl_FragColor=vec4(c*a,a);}`;
 /* Lichtpunkte, die um die Figur aufsteigen */

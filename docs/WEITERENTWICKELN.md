@@ -178,7 +178,7 @@ Richtig ist „signature verified“ und Rückgabewert 0. Bei „hash check fail
 | `/*HAKEN*/` | `haken.js` | tägliche Häkchen: eigene Liste, Erinnerung, Wochenübersicht |
 | `/*GRUPPEN*/` | `gruppen.js` | Einstellungen in einklappbaren Gruppen (ab 3.34), Sprünge mit `setGo("#karte")` oder `data-setgo` im Text |
 | `/*KOERPER3D*/` | `koerper3d.js` | 3D-Modell des Körpers, erzeugt von `tools/koerper_mesh.py`, nicht von Hand ändern |
-| `/*KOERPER*/` | `koerper.js` | Muskelkarte (ab 3.39): Verlauf → Muskeln, nur Anzeige |
+| `/*KOERPER*/` | `koerper.js` | Muskelkarte (ab 3.39): Verlauf → Muskeln, dazu die Karte „Das hast du trainiert“ im Fertig-Bildschirm, nur Anzeige |
 | `/*K3*/` | `k3.js` | 3D-Figur (ab 3.39): Startseite und Fertig-Bildschirm, WebGL, eine gemeinsame Zeichenfläche |
 | `/*LOOK*/` | `look.js` | Aussehen (ab 3.38): Figur auf der Startseite, Symbole, Kartentiefe. Das Stylesheet hängt am Ende von `<body>`, weil das Grund-CSS auch dort steht und sonst gewinnt |
 | danach | `app.html`, Abschnitt BOOT | Migrationen und Start (`dlyBoot`, `plusBoot`, `linkBoot`, `coachBoot`, `miniBoot`) |
