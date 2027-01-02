@@ -31,6 +31,7 @@ async def main():
             else{for(const q of['hip','sh','knee','knee2','ankle','ankle2','elbow','elbow2','hand','hand2','toe','toe2'])if(o[q]&&o[q][1]<-4)bad.push([k,q,o[q][1]]);if(o.head[1]<4)bad.push([k,'head'])
               const L1=Math.hypot(o.knee[0]-o.hip[0],o.knee[1]-o.hip[1]),L2=Math.hypot(o.elbow[0]-o.sh[0],o.elbow[1]-o.sh[1]);if(Math.abs(L1-L.th)>1||Math.abs(L2-L.ua)>1)bad.push([k,'len'])}}}return bad}""")
         assert not g,g
+        await pg.evaluate("u3Choose(false)")# 3.40: 215 Figuren laufen hier gleichzeitig, das gibt es in der App nicht; geprüft wird die gezeichnete Figur, die 3D-Haltungen prüft t70
         await pg.evaluate("""()=>{document.body.insertAdjacentHTML('beforeend','<div id="grid" style="position:fixed;inset:0;z-index:999;background:#03060b;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;overflow:auto"></div>');
           const G=document.getElementById('grid');for(const k of YKEYS){const c=document.createElement('canvas');c.style.cssText='width:100%;height:84px;display:block';c.title=k;G.appendChild(c);attachAnim(c,'y_'+k,{offset:1500})}}""")
         await pg.wait_for_timeout(500);await pg.screenshot(path=D+'/all_poses.png')
