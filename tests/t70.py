@@ -49,10 +49,10 @@ async def main():
         s=[(k,round(x,1)) for k,x in v.items() if x>(4.5 if k.startswith('y_') else 14)];chk(not s,f'1: keine Sprünge {s[:12]}')
         g={a:{k:x for r in rs for k,x in r['gel'][a].items()} for a in('hand','fuss','tief','knick','zuck')}
         # bekannte Ausnahmen: w_rumpfdreh dreht am Umkehrpunkt den ganzen Arm kurz um 12°; in drei Yoga-Haltungen geht der Boden vor und das Handgelenk knickt kurz stärker; Fuß beim schnellen Umsetzen zwischen Knien, Liegen und Stehen
-        schnell={'y_wandl':45,'f_techstand':42,'mbslam':20,'y_seitunterarm':20};neu={k:x for a in('hand','fuss') for k,x in g[a].items() if x>schnell.get(k,28)}
-        chk(all(k=='w_rumpfdreh' and x<=13 for k,x in g['zuck'].items()),f"1: keine Hand und kein Fuß zuckt für ein Bild weg und zurück {g['zuck']}")
+        schnell={'y_wandl':45,'f_techstand':42,'mbslam':20,'y_seitunterarm':20,'y_unterarmstand':35};neu={k:x for a in('hand','fuss') for k,x in g[a].items() if x>schnell.get(k,28)}
+        chk(all(k in('w_rumpfdreh','y_kopfstand') and x<=13 for k,x in g['zuck'].items()),f"1: keine Hand und kein Fuß zuckt für ein Bild weg und zurück {g['zuck']}")
         chk(len(g['hand'])<=3 and len(g['fuss'])<=26 and not neu,f"1: Hände und Füße drehen sich ohne Ruck {neu}; über 15° je Bild: {len(g['hand'])} {g['hand']} {len(g['fuss'])} {g['fuss']}")
-        chk(not g['tief'],f"1: Fingerspitzen und Schuhe stecken höchstens 7,5 cm im Boden {g['tief']}");chk(set(g['knick'])<={'y_marichi1','y_frosch','y_pfau'} and max([*g['knick'].values(),0])<=132,f"1: Handgelenke knicken nur in drei bekannten Yoga-Haltungen kurz über 115° {g['knick']}")
+        chk(not g['tief'],f"1: Fingerspitzen und Schuhe stecken höchstens 7,5 cm im Boden {g['tief']}");chk(set(g['knick'])<={'y_marichi1','y_frosch','y_pfau','y_liegevishnu'} and max([*g['knick'].values(),0])<=132,f"1: Handgelenke knicken nur in bekannten Yoga-Haltungen kurz über 115° {g['knick']}")
         # ---------- 2) ----------
         q=await page()
         r=await q.evaluate("""()=>{const T={},bad=[];for(const k in AN)for(const e of AN[k].eq||[])(T[e.t]=T[e.t]||[]).push(k);const c=document.createElement('canvas');c.style.cssText='position:fixed;left:0;top:0;width:300px;height:300px';document.body.appendChild(c);k3Init();

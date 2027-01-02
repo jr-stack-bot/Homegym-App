@@ -384,4 +384,20 @@ function wuDockTxt(ss){const r=wuRows(ss).find(x=>!x.done);if(!r)return"";const 
 function wuDock(ss){const R=wuRows(ss);const i=R.findIndex(x=>!x.done);const r=R[i];
   return`<button class="btn primary block wunext" id="wuNext"><span>Aufwärmen ${i+1}/${R.length}: ${fmtKg(r.w)} kg × ${r.r}</span><small id="wuNextS">${esc(wuDockTxt(ss))}</small></button><button class="btn small ghost block" id="doneSet">Arbeitssatz 1 erledigt</button>`}
 
+/* ================= 3.41 · In der Übungsansicht weiterblättern (@ Joschy) =================
+   Wird eine Übung aus der Liste geöffnet (Kraft, Yoga, Aufwärmen, Kämpfen), steht unten eine Leiste mit Zurück und Weiter.
+   Reihenfolge und Auswahl sind genau die der Liste dahinter. Im Training geöffnete Anleitungen haben keine Leiste. */
+let BLT=null;/* zuletzt gezeigter Eintrag der Liste */
+function bltBar(){const L=[...document.querySelectorAll("#v-lib .libitem")],i=L.indexOf(BLT),sh=$("#sheet");if(i<0||L.length<2||$("#sheetBg").hidden||!sh.querySelector(".stage"))return;
+  const nm=j=>L[j]?L[j].querySelector("b").textContent:"",kn=(j,c,l,d)=>`<button type="button" class="btn ${c}" ${L[j]?`aria-label="${l}: ${esc(nm(j))}"`:`disabled aria-label="${l}"`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${esc(nm(j))}</span></button>`;
+  const n=document.createElement("nav");n.className="bltbar";n.setAttribute("aria-label","Übungen durchblättern");n.innerHTML=kn(i-1,"bltz","Vorherige Übung","M15 5l-7 7 7 7")+`<span class="num">${i+1}/${L.length}</span>`+kn(i+1,"bltw","Nächste Übung","M9 5l7 7-7 7");sh.appendChild(n);
+  const go=(j,c)=>{L[j].click();sh.scrollTop=0;const b=sh.querySelector("."+c);if(b&&!b.disabled)b.focus({preventScroll:true})};
+  n.querySelector(".bltz").onclick=()=>go(i-1,"bltz");n.querySelector(".bltw").onclick=()=>go(i+1,"bltw")}
+$("#v-lib").addEventListener("click",e=>{const b=e.target.closest(".libitem");if(!b)return;BLT=b;bltBar()});
+/* Beim Schließen steht die Liste bei der zuletzt gezeigten Übung */
+{const _cs=closeSheet;closeSheet=function(){const b=$("#sheet .bltbar")?BLT:null;BLT=null;_cs();if(b&&b.isConnected){const r=b.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-150)b.scrollIntoView({block:"center"})}}}
+{const st=document.createElement("style");st.textContent=`.bltbar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:3;margin:0 -16px calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;background:var(--sheet2);border-top:1px solid var(--line2)}
+.bltbar .btn{display:flex;align-items:center;gap:6px;min-height:52px;padding:6px 10px;min-width:0;font-size:13px;line-height:1.2;letter-spacing:0;text-transform:none}.bltbar .btn:disabled{opacity:.35}.bltbar .bltw{flex-direction:row-reverse;text-align:right}.bltbar svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bltbar .btn span{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.bltbar>.num{font-size:13px;color:var(--muted);white-space:nowrap}`;document.head.appendChild(st)}
+
 function plusBoot(){const before=JSON.stringify(S.plus===undefined?null:S.plus);const p=plusNorm(S.plus);if(JSON.stringify(p)!==before){S.plus=p;save()}try{wgSync()}catch(e){hgErr("Widget-Abgleich",e)}}
