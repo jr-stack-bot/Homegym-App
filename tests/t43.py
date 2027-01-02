@@ -32,8 +32,10 @@ FAKE="""(()=>{window.__played=[];window.__overlap=[];window.__bad=new Set();let 
   HTMLMediaElement.prototype.pause=function(){this.__end=true;clearTimeout(this.__t)};})()"""
 PROFILE="()=>{S.profile={name:'Joschy',gear:[...new Set([...JOSCHYGEAR,'partner'])],preset:'joschy'};S.settings.voiceMode='jai';save();location.reload()}"
 ALL=set()
+# 3.40: ohne Grafikchip rechnet ein 3D-Bild fast 100 ms, das hält die Ansagen auf; deshalb Standardfigur (ändert keine Daten, 3D prüft t70)
+OHNE3D="addEventListener('DOMContentLoaded',()=>{U3.off=true})"
 async def page(b,name='Joschy'):
-    ctx=await b.new_context(viewport={'width':390,'height':844});await ctx.add_init_script(FAKE);pg=await ctx.new_page()
+    ctx=await b.new_context(viewport={'width':390,'height':844});await ctx.add_init_script(OHNE3D);await ctx.add_init_script(FAKE);pg=await ctx.new_page()
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
     await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE.replace("'Joschy'",repr(name)));await pg.wait_for_timeout(700);return pg,errs
 async def settle(pg,n=60):
@@ -100,7 +102,7 @@ FAKE_T="""(()=>{const D=%s;window.__ev=[];let cur=null;
   const me=this;clearTimeout(me.__t);me.__t=setTimeout(()=>{me.__end=true;window.__ev.push({t:Date.now(),end:id});me.onended&&me.onended()},Math.round((D[id]||0.8)*1000));return Promise.resolve()};
  HTMLMediaElement.prototype.pause=function(){if(!this.__end)window.__ev.push({t:Date.now(),cut:this.__id});this.__end=true;clearTimeout(this.__t)};})()"""
 async def timing(b):
-    D=durs();ctx=await b.new_context(viewport={'width':390,'height':844});await ctx.add_init_script(FAKE_T%json.dumps(D));pg=await ctx.new_page()
+    D=durs();ctx=await b.new_context(viewport={'width':390,'height':844});await ctx.add_init_script(OHNE3D);await ctx.add_init_script(FAKE_T%json.dumps(D));pg=await ctx.new_page()
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.goto(U);await pg.wait_for_timeout(400);await pg.evaluate(PROFILE);await pg.wait_for_timeout(800)
     async def ev(t0):return [(round((x['t']-t0)/1000,2),('play',x['play']) if 'play' in x else ('cut',x['cut']) if 'cut' in x else ('end',x['end']) if 'end' in x else ('ov',x['ov'])) for x in await pg.evaluate("window.__ev.slice()")]

@@ -66,7 +66,7 @@ DATA_JS = """(o)=>{let seed=23;const rnd=()=>{seed=(seed*9301+49297)%233280;retu
  return st}"""
 
 # Alle Figuren an derselben Stelle der Bewegung anhalten
-FREEZE_JS = """(ph)=>{for(const c of [...RUN]){if(!c.isConnected){RUN.delete(c);continue}RUN.delete(c);c._t0=0;c._done=false;renderCanvas(c,ph)}
+FREEZE_JS = """(ph)=>{for(const c of [...RUN]){if(!c.isConnected){RUN.delete(c);continue}RUN.delete(c);c._t0=0;c._done=false;figDraw(c,ph)}
  const t=document.querySelector('#toast');if(t)t.hidden=true}"""
 
 
@@ -90,6 +90,7 @@ class Shots:
         st = await pg.evaluate(DATA_JS, {'today': GOOD, **(data or {})})
         async with pg.expect_navigation():
             await pg.evaluate("(st)=>{window.__hgLock=true;localStorage.setItem(KEY,JSON.stringify(st));location.reload()}", st)
+        await pg.evaluate("()=>{u3Slow=()=>{}}")  # ohne Grafikchip würde die App hier auf die Standardfigur wechseln
         await pg.evaluate("document.fonts.ready")
         await pg.clock.run_for(1200)
         self.pg = pg
@@ -338,7 +339,7 @@ GALLERY_JS = """([title,cols,h,cells])=>{const o=document.createElement('div');o
  o.innerHTML=`<h1 style="font-size:28px;margin:0 0 12px">${title}</h1><div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px">`+
   cells.map((c,i)=>`<div class="card" style="padding:6px;gap:2px;margin:0"><div class="label">${c.l}</div><div style="height:${h}px;overflow:hidden;position:relative"><canvas data-i="${i}" style="position:absolute;width:calc(100% + 28px);height:${h+46}px;left:-14px;top:-31px;display:block"></canvas></div></div>`).join('')+
   `</div><p class="muted" style="text-align:center;font-size:12px">@ Joschy</p>`;document.body.appendChild(o);
- for(const cv of o.querySelectorAll('canvas')){const c=cells[+cv.dataset.i];cv._cos={[c.g]:null};cv._chr={[c.g]:c.chr||null};attachAnim(cv,c.key,{g:c.g,still:1})}}"""
+ for(const cv of o.querySelectorAll('canvas')){const c=cells[+cv.dataset.i];cv._u3n=1;cv._cos={[c.g]:null};cv._chr={[c.g]:c.chr||null};attachAnim(cv,c.key,{g:c.g,still:1})}}"""
 
 
 async def figuren(s):
@@ -348,7 +349,7 @@ async def figuren(s):
              {'l': 'Mann · Kreuzheben', 'g': 'm', 'key': 'deadlift'}, {'l': 'Frau · Kreuzheben', 'g': 'f', 'key': 'deadlift'}]
     await s.js("(c)=>{for(const x of c)x.key=(EX[x.key]&&animOf(x.key))||x.key}", cells, 0)
     await s.js(GALLERY_JS, ['Mann &amp; Frau', 2, 232, cells])
-    await s.shot('figuren', 'Mann und Frau')
+    await s.shot("figuren", "Mann und Frau (Standard)")
 
 
 async def riege(s):
@@ -371,7 +372,7 @@ MOTIFS = [morgencheck, start, ampel, satz, steigerung, pause, minimiert, zeitwah
 # Figur mit durchsichtigem Hintergrund, von der App selbst gezeichnet
 FIG_JS = """([key,w,h,ph,kg])=>{let c=document.getElementById('shotFig');if(!c||c._k!==key){if(c)c.remove();c=document.createElement('canvas');c.id='shotFig';c._k=key;
  c.style.cssText=`position:fixed;left:-3000px;top:0;width:${w}px;height:${h}px`;document.body.appendChild(c);attachAnim(c,key,{g:'m',kg});RUN.delete(c)}
- c._t0=0;renderCanvas(c,ph);return c.toDataURL()}"""
+ c._t0=0;figDraw(c,ph);return c.toDataURL()}"""
 
 
 async def render(s, html, path=None, transparent=True):

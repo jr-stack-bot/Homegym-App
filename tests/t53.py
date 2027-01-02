@@ -27,7 +27,7 @@ def chk(c,msg):
 DI='2026-12-22T17:35:00+01:00';OK={'sl':7,'en':4,'mk':2,'wa':4}
 IV="""(()=>{const I=setInterval.bind(window),C=clearInterval.bind(window);window.__iv=new Map();window.setInterval=(f,ms,...a)=>{const id=I(f,ms,...a);__iv.set(id,ms);return id};window.clearInterval=id=>{__iv.delete(id);C(id)};
  window.__raf=0;const R=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>R(t=>{window.__raf++;f(t)});window.__set=0;const s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage&&k==='homegym.v1')window.__set++;return s.call(this,k,v)}})()"""
-HOOK="()=>{window.__c=[];const r=renderCanvas;renderCanvas=window.renderCanvas=(c,n)=>{__c.push(c);return r(c,n)}}"
+HOOK="()=>{window.__c=[];const r=figDraw;figDraw=window.figDraw=(c,n)=>{__c.push(c);return r(c,n)}}"
 WORK="S.settings.sound=false;S.settings.voiceMode='off';startSession('A');S.session.phase='work';if(S.session.wu)S.session.wu.skip=true;openTrain();"
 async def main():
     async with async_playwright() as p:
@@ -145,7 +145,7 @@ async def main():
         # ---------- 5 Zwischenspeicher ----------
         q=await page(now=DI);await put(q,await q.evaluate(DATA,{'days':120,'today':OK}))
         SNAP="""()=>{const R={};for(const k of HSUBS.map(s=>s[0])){HSUB=k;go('hist');const f=document.querySelector('#photoCard');if(f)f.remove();/* Fotos laden asynchron */R[k]=document.querySelector('#v-hist').innerText}go('home');R.home=document.querySelector('#v-home').innerText;R.exp=expFile('all','sets',Date.now()).text;R.stats=JSON.stringify([gapDays()>1,doneUnits().length,mgWeeks(9)],(k,v)=>v instanceof Map?[...v]:v instanceof Set?[...v]:v);R.n=S.history.length;return R}"""
-        FERTIG="coWeek(coDue()||dkShift(coWs(Date.now()),-7))"  # 3.31: Der Rückblick im Bericht kommt sonst einen Moment später; verglichen wird der fertige Inhalt
+        FERTIG="coStore();coWeek(coDue()||dkShift(coWs(Date.now()),-7))"  # coStore zuerst: der Rückblick wird sonst mitten im Vergleich gespeichert. 3.31: Der Rückblick im Bericht kommt sonst einen Moment später; verglichen wird der fertige Inhalt
         async def same(l):
             await q.clock.set_fixed_time(await q.evaluate("Date.now()/1000"));await q.evaluate(FERTIG);a=await q.evaluate(SNAP);await q.evaluate("save()");await q.reload();await q.wait_for_timeout(500);await q.evaluate(FERTIG);c=await q.evaluate(SNAP);d=[k for k in a if a[k]!=c[k]];chk(not d,f'{l}: Anzeige wie nach einem Neustart ({a["n"]} Einheiten) {d}');return a
         s0=await same('Ausgangsstand')

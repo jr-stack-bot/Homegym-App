@@ -19,6 +19,11 @@ ALLE="""([t,n])=>{const out={err:[],nan:[],tief:[],haut:{},n:0};const K=Object.k
       if(!D.air)for(const p of J)lo=Math.min(lo,p[1]);if(eb&&i%10===5)for(const s of[0,1])for(let v=0;v<nv;v+=41){const y=bwPoint(Z.b[s],K3.W3,v,K3.P3[v*3]/32767*2,K3.P3[v*3+1]/32767*2,K3.P3[v*3+2]/32767*2)[1];if(y<-.11){out.haut[k]=Math.min(out.haut[k]||0,y)}}if(pv){let d=0;J.forEach((p,x)=>d=Math.max(d,vl(vs(p,pv[x]))));sp=Math.max(sp,d/(D.T/m))}pv=J}
     if(lo<-.09)out.tief.push(k+' '+lo.toFixed(2));out.v=out.v||{};out.v[k]=sp}catch(e){out.err.push(k+' '+e)}c.remove()}
   return out}"""
+# Hände und Füße, Bild für Bild (60 je Sekunde): Drehung je Bild, tiefster Punkt von Fingerspitzen und Schuh, Knick im Handgelenk (freie Hände)
+GELENK="""([t,n])=>{const out={hand:{},fuss:{},tief:{},knick:{}};const K=Object.keys(AN).filter((k,i)=>i%n===t);const Q=(b,k)=>Array.from(b.subarray(k*8,k*8+4));for(const k of K){const c=document.createElement('canvas');document.body.appendChild(c);attachAnim(c,k,{g:'m',ex:EX[k]?k:undefined});RUN.delete(c);const D=u3Make(c),m=Math.min(1000,Math.round(D.T*60)),mx=[0,0];let pv=null,lo=0,kn=0;
+  for(let i=0;i<=m;i++){const Z=u3Soft(D,i/m*D.T),q=[];for(const s of[0,1]){const b=Z.b[s];q.push(Q(b,8),Q(b,13));if(!D.air){if(!D.hold[s])lo=Math.min(lo,u3Ort(b,8,va(K3_J[8],[0,-.185,0]))[1]);lo=Math.min(lo,u3Ort(b,14,va(K3_J[14],[0,-.016,.085]))[1])}if(!D.hold[s])kn=Math.max(kn,Math.acos(Math.max(-1,Math.min(1,vd(qv(Q(b,7),[0,-1,0]),qv(Q(b,8),[0,-1,0])))))/D2)}
+    if(pv)q.forEach((a,x)=>mx[x%2]=Math.max(mx[x%2],u3Win(a,pv[x])));pv=q}
+  if(mx[0]>15)out.hand[k]=Math.round(mx[0]);if(mx[1]>15)out.fuss[k]=Math.round(mx[1]);if(lo<-.075)out.tief[k]=+lo.toFixed(2);if(kn>115)out.knick[k]=Math.round(kn);c.remove()}return out}"""
 NEU="""(k)=>{document.querySelector('#t70')?.remove();const c=document.createElement('canvas');c.id='t70';c.style.cssText='position:fixed;left:0;top:0;width:300px;height:300px;z-index:9';document.body.appendChild(c);attachAnim(c,k,{g:'m'});RUN.delete(c);let d2=0;const _d=drawFig;drawFig=function(...a){d2++;return _d(...a)};let e=null;try{figDraw(c,c._t0+900)}catch(x){e=String(x)}drawFig=_d;
   const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,r=0,g=0,b=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200){n++;r+=d[i];g+=d[i+1];b+=d[i+2]}return{e,d2,n:n/(d.length/4),c:[r/n|0,g/n|0,b/n|0]}}"""
 async def main():
@@ -35,13 +40,16 @@ async def main():
             return q
         # ---------- 1) ----------
         async def teil(t):
-            q=await page(st=False);await q.evaluate("k3Init()");r=await q.evaluate(ALLE,[t,3]);await q.context.close();return r
+            q=await page(st=False);await q.evaluate("k3Init()");r=await q.evaluate(ALLE,[t,3]);r['gel']=await q.evaluate(GELENK,[t,3]);await q.context.close();return r
         rs=await asyncio.gather(*[teil(t) for t in range(3)]);n=sum(r['n'] for r in rs);f=lambda k:[x for r in rs for x in r[k]];v={k:x for r in rs for k,x in r['v'].items()}
         chk(n>600 and not f('err') and not f('nan'),f"1: {n} Bewegungen ohne Fehler und ohne ungültige Zahlen {f('err')[:5]} {f('nan')[:5]}")
         chk(not f('tief'),f"1: kein Gelenk unter dem Boden {f('tief')[:12]}")
         h={k:round(x,2) for r in rs for k,x in r['haut'].items()};chk(not h,f'1: auch die Haut (Kopf, Rücken, Knie) steckt nirgends tief im Boden {h}')
         print('schnellste Gelenke (m/s)',sorted(((round(x,1),k) for k,x in v.items()),reverse=True)[:14])
         s=[(k,round(x,1)) for k,x in v.items() if x>(4.5 if k.startswith('y_') else 14)];chk(not s,f'1: keine Sprünge {s[:12]}')
+        g={a:{k:x for r in rs for k,x in r['gel'][a].items()} for a in('hand','fuss','tief','knick')}
+        chk(len(g['hand'])<=10 and len(g['fuss'])<=28 and max([*g['hand'].values(),*g['fuss'].values(),0])<=55,f"1: Hände und Füße drehen sich ohne Ruck (über 15° je Bild nur beim schnellen Umsetzen) {len(g['hand'])} {g['hand']} {len(g['fuss'])} {g['fuss']}")
+        chk(not g['tief'],f"1: Fingerspitzen und Schuhe stechen nicht in den Boden {g['tief']}");chk(len(g['knick'])<=2 and max([*g['knick'].values(),0])<=135,f"1: Handgelenke knicken nicht weiter als ein Mensch kann {g['knick']}")
         # ---------- 2) ----------
         q=await page()
         r=await q.evaluate("""()=>{const T={},bad=[];for(const k in AN)for(const e of AN[k].eq||[])(T[e.t]=T[e.t]||[]).push(k);const c=document.createElement('canvas');c.style.cssText='position:fixed;left:0;top:0;width:300px;height:300px';document.body.appendChild(c);k3Init();

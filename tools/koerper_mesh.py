@@ -119,11 +119,13 @@ cone('n', (.199, 1.395, -.004), (.268, 1.135, -.008), .036, .035); cone('n', (.2
 cone('n', (.320, .905, .036), (.337, .835, .049), .0225, .024, sx=.85, k=.03); ell('n', (.339, .822, .050), (.0175, .046, .037), .02)
 # Hand: Handfläche zeigt zum Körper (-x), Handrücken nach außen (+x). Daumen- und Kleinfingerballen innen, Knöchel und Fingergelenke außen
 ell('n', (.329, .828, .077), (.0150, .033, .0165), .012); ell('n', (.331, .818, .027), (.0125, .034, .0130), .012)
+FINGER = []
 NAGEL = []                                                                       # je Finger: Mitte, Richtung zur Spitze, Richtung nach außen
 def nagel(a, b, r, aus):
     a, b, h = V(*a), V(*b), V(*aus); d = (b - a) / np.linalg.norm(b - a); h = h - d * (h @ d); h /= np.linalg.norm(h); NAGEL.append((b + h * r + d * .0005, d, h))
 for z0, z1, z2, l in ((.078, .088, .085, .706), (.060, .068, .064, .692), (.042, .046, .041, .698), (.025, .024, .020, .722)):
     g, m, t = (.342, .800, z0), (.349, .753, z1), (.344, l, z2); d = tuple(.47 * a + .53 * b for a, b in zip(m, t)); d = (d[0] + .0012, d[1], d[2])
+    FINGER.append([(g[0], .797, g[2]), m, d, t])                                 # Gelenke je Finger für die App (K3_FJ)
     cone('n', g, m, .0104, .0088, k=.007); cone('n', m, d, .0088, .0079, k=.004); cone('n', d, t, .0079, .0070, k=.003)
     ell('n', (.3475, .802, z0), (.0095, .0105, .0085), .006); ell('n', (.3515, .753, z1), (.0078, .0085, .0082), .004); ell('n', (d[0] + .0016, d[1], d[2]), (.0068, .0066, .0074), .003)
     cone('n', (.344, .806, z0), (.338, .862, .047 + .25 * (z0 - .05)), .0068, .0050, k=.008); nagel(d, t, .0070, (1, 0, 0))
@@ -337,7 +339,7 @@ def main(*a):
     nag = []                                                                     # Fingernägel in den neuen Maßen
     for c, d, h in NAGEL:
         q = proportion(np.array([c, c + d * .002, c + h * .002])); a, e = [u / np.linalg.norm(u) for u in (q[1] - q[0], q[2] - q[0])]; nag += [q[0], a, e]
-    open(out, 'w').write('/* 3.39 (@ Joschy): Körpermodell für die 3D-Muskelkarte, erzeugt von tools/koerper_mesh.py – nicht von Hand ändern */\nconst K3_DATA="' + base64.b64encode(raw).decode() + '";\n/* Gelenke im Ruhezustand, Reihenfolge wie JO */\nconst K3_J=' + str(proportion(JO).round(4).tolist()).replace(' ', '') + ';\n/* Fingernägel: Mitte, Richtung zur Spitze, Richtung nach außen; Zeigefinger bis Kleiner, dann Daumen */\nconst K3_N=' + str(np.ravel(nag).round(4).tolist()).replace(' ', '') + ';\n')
+    open(out, 'w').write('/* 3.39 (@ Joschy): Körpermodell für die 3D-Muskelkarte, erzeugt von tools/koerper_mesh.py – nicht von Hand ändern */\nconst K3_DATA="' + base64.b64encode(raw).decode() + '";\n/* Gelenke im Ruhezustand, Reihenfolge wie JO */\nconst K3_J=' + str(proportion(JO).round(4).tolist()).replace(' ', '') + ';\n/* je Finger (Zeigefinger bis Kleinfinger): Grundgelenk, Mittelgelenk, Endgelenk, Spitze */\nconst K3_FJ=' + str(proportion(np.array(FINGER).reshape(-1, 3)).round(4).reshape(4, 4, 3).tolist()).replace(' ', '') + ';\n/* Fingernägel: Mitte, Richtung zur Spitze, Richtung nach außen; Zeigefinger bis Kleiner, dann Daumen */\nconst K3_N=' + str(np.ravel(nag).round(4).tolist()).replace(' ', '') + ';\n')
     print(len(v), 'Punkte', len(f), 'Dreiecke', os.path.getsize(out) // 1024, 'KB')
     for k, i in G.items(): print(k, int(((gid == i) & (mask > .5)).sum()), end=' ')
 

@@ -377,7 +377,7 @@ function valLong(t){return String(t).length>3?" long":""}
 /* Sperre gegen Doppeltipp (Knopf und Lauter-Taste): 1 s zwischen Aufwärmsätzen, 1,8 s nach dem letzten – sonst wäre der zweite Druck schon Arbeitssatz 1 */
 const WU_LOCK={ms:1000,last:1800,at:0,len:0};
 function wuLock(ss){WU_LOCK.at=Date.now();WU_LOCK.len=wuNow(ss)?WU_LOCK.ms:WU_LOCK.last}
-function wuLockW(){WU_LOCK.at=Date.now();WU_LOCK.len=600}/* 3.36: Ende des Aufwärmens, nur gegen den Doppeltipp */
+function wuLockW(){const a=WU_LOCK.at=Date.now();WU_LOCK.len=2500;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(WU_LOCK.at===a){WU_LOCK.at=Date.now();WU_LOCK.len=600}}))}/* 3.36: Ende des Aufwärmens, nur gegen den Doppeltipp; 3.40: zählt ab dem ersten sichtbaren Bild, die 3D-Figur kann auf langsamen Handys kurz rechnen */
 function wuLocked(){const d=Date.now()-WU_LOCK.at;return d>=0&&d<WU_LOCK.len}
 function wuNow(ss){return wuActive(ss)&&wuRows(ss).some(r=>!r.done)}
 function wuDockTxt(ss){const r=wuRows(ss).find(x=>!x.done);if(!r)return"";const left=ss.wuEnd?(ss.wuEnd-Date.now())/1000:0;const e=EX[ss.wu.ex];return left>0?`Kurze Pause ${mmss(left)}, dann abhaken`:e.type==="bar"?plateText(r.w)||"abhaken, wenn geschafft":"abhaken, wenn geschafft"}

@@ -22,6 +22,7 @@ async def main():
             b=await p.chromium.launch();err=[]
             async def page(clock=None,android=None,w=360,h=780):
                 c=await b.new_context(viewport={'width':w,'height':h},timezone_id='Europe/Berlin');q=await c.new_page();q.on('pageerror',lambda e:err.append(str(e)))
+                if clock:await q.add_init_script("addEventListener('DOMContentLoaded',()=>{U3.off=true})")# 3.40: gestellte Uhr zeichnet sehr viele Bilder, ohne Grafikchip je fast 100 ms; 3D prüft t70
                 if android:await q.add_init_script(android)
                 if clock:await q.clock.install(time=clock)
                 await q.goto(U);await q.evaluate(BASE);return q

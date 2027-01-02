@@ -33,6 +33,7 @@ async def main():
         b=await p.chromium.launch();errs=[]
         async def page(w=360,h=780,st=None,link=False,o=None):
             c=await b.new_context(viewport={'width':w,'height':h},locale='de-DE',timezone_id='Europe/Berlin')
+            await c.add_init_script("addEventListener('DOMContentLoaded',()=>{U3.off=true})")# 3.40: gestellte Uhr zeichnet sehr viele Bilder, ohne Grafikchip je fast 100 ms; 3D prüft t70
             await c.add_init_script(NAT)
             if link:await c.add_init_script(LINK)
             q=await c.new_page();q.on('pageerror',lambda e:errs.append(str(e)));q.on('console',lambda m:errs.append(m.text) if m.type in('error','warning') and 'GPU stall due to ReadPixels' not in m.text and '404' not in m.text else None)

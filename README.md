@@ -369,7 +369,7 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 Aktuell: **3.40**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
-- **3.40**: 3D-Figur bei allen Übungen: Kraft, Yoga, Aufwärmen und Kampf, mit Geräten und leuchtenden Muskeln. In den Einstellungen zwischen „Standard“ und „3D“ umschaltbar
+- **3.40**: 3D-Figur bei allen Übungen: Kraft, Yoga, Aufwärmen und Kampf, mit Geräten, beweglichen Fingern und leuchtenden Muskeln. In den Einstellungen zwischen „Standard“ und „3D“ umschaltbar
 - **3.39**: Drehbare 3D-Figur zeigt vor und nach dem Training, welche Muskeln dran sind, und macht passende Übungen vor. Muskelkarte der letzten 7 Tage im Verlauf. Größere Figuren in der Übungsliste
 - **3.38**: Neues Aussehen in allen 8 Designs: bewegte Figur auf der Startseite, mehr Tiefe, klarere Auswahl, besser lesbare Zahlen und Symbole
 - **3.37**: Alle Übungsfiguren berichtigt (Beine nicht mehr durch die Bank, natürliche Arme), Bildschirm bleibt nur noch im Training an und spart Akku
