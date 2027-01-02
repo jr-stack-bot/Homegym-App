@@ -117,9 +117,18 @@ ell('n', (.106, .505, .040), (.027, .035, .021), .018)
 ell('n', (.112, .055, -.034), (.031, .045, .036), .02); cone('n', (.114, .040, -.015), (.130, .022, .115), .034, .021, k=.025); ell('n', (.128, .016, .128), (.040, .016, .036), .02)
 cone('n', (.199, 1.395, -.004), (.268, 1.135, -.008), .036, .035); cone('n', (.268, 1.135, -.008), (.324, .885, .038), .034, .0225)
 cone('n', (.320, .905, .036), (.337, .835, .049), .0225, .024, sx=.85, k=.03); ell('n', (.339, .822, .050), (.0175, .046, .037), .02)
-for z0, z1, z2, l in ((.078, .088, .084, .706), (.060, .068, .062, .692), (.042, .046, .040, .698), (.025, .024, .020, .722)):
-    cone('n', (.341, .800, z0), (.349, .752, z1), .0108, .0098, k=.009); cone('n', (.349, .752, z1), (.344, l, z2), .0096, .0080, k=.006)
-cone('n', (.330, .850, .074), (.326, .800, .104), .0135, .0110, k=.014); cone('n', (.326, .800, .104), (.328, .765, .110), .0105, .0085, k=.006)
+# Hand: Handfläche zeigt zum Körper (-x), Handrücken nach außen (+x). Daumen- und Kleinfingerballen innen, Knöchel und Fingergelenke außen
+ell('n', (.329, .828, .077), (.0150, .033, .0165), .012); ell('n', (.331, .818, .027), (.0125, .034, .0130), .012)
+NAGEL = []                                                                       # je Finger: Mitte, Richtung zur Spitze, Richtung nach außen
+def nagel(a, b, r, aus):
+    a, b, h = V(*a), V(*b), V(*aus); d = (b - a) / np.linalg.norm(b - a); h = h - d * (h @ d); h /= np.linalg.norm(h); NAGEL.append((b + h * r + d * .0005, d, h))
+for z0, z1, z2, l in ((.078, .088, .085, .706), (.060, .068, .064, .692), (.042, .046, .041, .698), (.025, .024, .020, .722)):
+    g, m, t = (.342, .800, z0), (.349, .753, z1), (.344, l, z2); d = tuple(.47 * a + .53 * b for a, b in zip(m, t)); d = (d[0] + .0012, d[1], d[2])
+    cone('n', g, m, .0104, .0088, k=.007); cone('n', m, d, .0088, .0079, k=.004); cone('n', d, t, .0079, .0070, k=.003)
+    ell('n', (.3475, .802, z0), (.0095, .0105, .0085), .006); ell('n', (.3515, .753, z1), (.0078, .0085, .0082), .004); ell('n', (d[0] + .0016, d[1], d[2]), (.0068, .0066, .0074), .003)
+    cone('n', (.344, .806, z0), (.338, .862, .047 + .25 * (z0 - .05)), .0068, .0050, k=.008); nagel(d, t, .0070, (1, 0, 0))
+cone('n', (.330, .850, .074), (.326, .802, .104), .0140, .0108, k=.014); cone('n', (.326, .802, .104), (.328, .768, .111), .0104, .0088, k=.004); ell('n', (.328, .802, .106), (.0108, .0095, .0102), .004)
+nagel((.326, .802, .104), (.328, .768, .111), .0088, (.62, 0, .78))
 spin('n', (.276, 1.190, .016), (.322, .915, .046), .044, .014, mid=.26, k=.030); spin('n', (.258, 1.145, .006), (.318, .905, .028), .042, .014, mid=.28, k=.030); spin('n', (.286, 1.150, -.020), (.330, .910, .022), .032, .014, mid=.30, k=.030)
 spin('n', (.126, .460, .018), (.114, .150, .000), .026, .010, mid=.35, k=.018)
 spin('vorn', (.045, .850, .004), (.078, .570, .010), .052, .017, mid=.40, k=.018)    # Innenseite
@@ -274,14 +283,14 @@ def knochen(v, f):
 
 
 def axis(lo, hi, h, fine, m):
-    """Gitterlinien mit Schrittweite h, im Bereich fine (Kopf und Gesicht) gut halb so groß"""
+    """Gitterlinien mit Schrittweite h, in den Bereichen fine (Kopf, Gesicht, Hand) gut halb so groß"""
     a = [lo]
-    while a[-1] < hi or (len(a) - 1) % m: a.append(a[-1] + (h * .55 if fine[0] < a[-1] < fine[1] else h))
+    while a[-1] < hi or (len(a) - 1) % m: a.append(a[-1] + (h * .55 if any(p < a[-1] < q for p, q in fine) else h))
     return np.array(a)
 
 
-def modell(voxel=.003, tris=46000):
-    m = 4; ax = [axis(0, .40, voxel, (-1, .088), m), axis(-.012, 1.83, voxel, (1.57, 9), m), axis(-.17, .19, voxel, (.030, .112), m)]
+def modell(voxel=.003, tris=51000):
+    m = 4; ax = [axis(0, .40, voxel, ((-1, .088), (.308, .364)), m), axis(-.012, 1.83, voxel, ((.684, .850), (1.57, 9)), m), axis(-.17, .19, voxel, ((.010, .120),), m)]
     grid = np.stack(np.meshgrid(*ax, indexing='ij'), -1).astype(float); n = grid.shape[:3]
     C = field(grid[::m, ::m, ::m])[0].reshape([(k - 1) // m + 1 for k in n])       # grob, danach fein nur nahe der Oberfläche
     D = zoom(C, [a / b for a, b in zip(n, C.shape)], order=1, grid_mode=False); near = np.abs(D) < voxel * m * 2
@@ -289,8 +298,12 @@ def modell(voxel=.003, tris=46000):
     v, f, _, _ = marching_cubes(D, 0); v = np.stack([np.interp(v[:, i], np.arange(n[i]), ax[i]) for i in range(3)], 1)
     Z = 3.4; st = lambda y: np.clip((y - 1.56) / .06, 0, 1)[:, None] * (Z - 1) + 1  # Kopf zum Vereinfachen vergrößern: dort bleiben mehr Punkte
     w = v.copy(); w[:, [0, 2]] *= st(v[:, 1]); w[:, 1] = np.where(v[:, 1] > 1.56, 1.56 + (v[:, 1] - 1.56) * Z, v[:, 1])
+    hd = (v[:, 0] > .26) & (v[:, 1] < .86); hz = 1 + 1.1 * np.clip((.86 - w[:, 1]) / .03, 0, 1)                            # Hände ebenso
+    w[hd, 0] = .33 + (w[hd, 0] - .33) * hz[hd]; w[hd, 2] = .05 + (w[hd, 2] - .05) * hz[hd]; w[hd, 1] = .86 - (.86 - w[hd, 1]) * 2.1
     w, f = fast_simplification.simplify(w.astype(np.float32), f.astype(np.int32), target_count=tris, agg=3)
-    v = w.astype(float); v[:, 1] = np.where(v[:, 1] > 1.56, 1.56 + (v[:, 1] - 1.56) / Z, v[:, 1]); v[:, [0, 2]] /= st(v[:, 1])
+    w = w.astype(float); hd = (w[:, 0] > .255) & (w[:, 1] < .86); y = .86 - (.86 - w[:, 1]) / 2.1; hz = 1 + 1.1 * np.clip((.86 - y) / .03, 0, 1)
+    w[hd, 0] = .33 + (w[hd, 0] - .33) / hz[hd]; w[hd, 2] = .05 + (w[hd, 2] - .05) / hz[hd]; w[hd, 1] = y[hd]
+    v = w; v[:, 1] = np.where(v[:, 1] > 1.56, 1.56 + (v[:, 1] - 1.56) / Z, v[:, 1]); v[:, [0, 2]] /= st(v[:, 1])
     used = np.unique(f); m = np.full(len(v), -1); m[used] = np.arange(len(used)); v = v[used]; f = m[f]
     E = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); u, c = np.unique(E, axis=0, return_counts=True); v[np.unique(u[c == 1]), 0] = 0  # Rand genau auf die Mitte
     e = 8e-4; N = np.stack([field(v + e * V(*(np.eye(3)[i])))[0] - field(v - e * V(*(np.eye(3)[i])))[0] for i in range(3)], 1)
@@ -320,7 +333,10 @@ def main(*a):
     fib = np.stack([np.clip(c / .16, -1, 1) * 127 + 128, l * 255, w * 255], 1).round().astype('u1')
     raw = np.array([len(v), len(f) * 3], '<u4').tobytes() + pos.tobytes() + f.astype('<u2').tobytes() + nor.tobytes() + att.tobytes() + fib.tobytes() + kn.tobytes()
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'koerper3d.js')
-    open(out, 'w').write('/* 3.39 (@ Joschy): Körpermodell für die 3D-Muskelkarte, erzeugt von tools/koerper_mesh.py – nicht von Hand ändern */\nconst K3_DATA="' + base64.b64encode(raw).decode() + '";\n/* Gelenke im Ruhezustand, Reihenfolge wie JO */\nconst K3_J=' + str(proportion(JO).round(4).tolist()).replace(' ', '') + ';\n')
+    nag = []                                                                     # Fingernägel in den neuen Maßen
+    for c, d, h in NAGEL:
+        q = proportion(np.array([c, c + d * .002, c + h * .002])); a, e = [u / np.linalg.norm(u) for u in (q[1] - q[0], q[2] - q[0])]; nag += [q[0], a, e]
+    open(out, 'w').write('/* 3.39 (@ Joschy): Körpermodell für die 3D-Muskelkarte, erzeugt von tools/koerper_mesh.py – nicht von Hand ändern */\nconst K3_DATA="' + base64.b64encode(raw).decode() + '";\n/* Gelenke im Ruhezustand, Reihenfolge wie JO */\nconst K3_J=' + str(proportion(JO).round(4).tolist()).replace(' ', '') + ';\n/* Fingernägel: Mitte, Richtung zur Spitze, Richtung nach außen; Zeigefinger bis Kleiner, dann Daumen */\nconst K3_N=' + str(np.ravel(nag).round(4).tolist()).replace(' ', '') + ';\n')
     print(len(v), 'Punkte', len(f), 'Dreiecke', os.path.getsize(out) // 1024, 'KB')
     for k, i in G.items(): print(k, int(((gid == i) & (mask > .5)).sum()), end=' ')
 
