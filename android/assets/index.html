@@ -11229,7 +11229,7 @@ function k3Cam(f){const x=BW.x;let tx=0,ty=.885,zo=0;const c=Math.cos(K3.yaw),s=
 const k3Turn=b=>{K3.to=b+Math.round((K3.yaw-b)/(2*Math.PI))*2*Math.PI;K3.vel=0};
 /* soft: nur wieder zeichnen, Uhr für den Stillstand nicht kürzen */
 function k3Kick(soft){const n=performance.now();K3.idle=Math.max(K3.idle,n+(soft?4:K3_S)*1000);if(!K3.raf&&K3.cv){K3.last=n;K3.raf=requestAnimationFrame(k3Step)}}
-function k3Scan(){if(U3.dy&&$("#train").hidden&&K3.cv){U3.dy=0;k3Draw(performance.now())}const nc=$("#nextCard"),kh=$("#k3Home");if(nc&&kh){const a=$("#coCard")||$("#d2Card")||nc;if(a.nextElementSibling!==kh)a.after(kh)}/* Hinweise mit einer Entscheidung bleiben direkt unter der nächsten Einheit */const L=[...document.querySelectorAll(".k3host")],o=$("#train");const h=L.find(x=>o&&!o.hidden&&o.contains(x))||L.find(x=>!(o&&o.contains(x)));if(!h||h.classList.contains("flat"))return;
+function k3Scan(){u3Back();const nc=$("#nextCard"),kh=$("#k3Home");if(nc&&kh){const a=$("#coCard")||$("#d2Card")||nc;if(a.nextElementSibling!==kh)a.after(kh)}/* Hinweise mit einer Entscheidung bleiben direkt unter der nächsten Einheit */const L=[...document.querySelectorAll(".k3host")],o=$("#train");const h=L.find(x=>o&&!o.hidden&&o.contains(x))||L.find(x=>!(o&&o.contains(x)));if(!h||h.classList.contains("flat"))return;
   if(!K3.cv&&!K3.off){try{if(!k3Init())K3.off=true}catch(e){k3Fail(e);return}}if(K3.off){k3Flat(h);return}
   for(const b of h.parentElement.querySelectorAll("[data-k3m]"))b.onclick=()=>k3Look(b.dataset.k3m);
   if(K3.cv.parentElement===h)return;h.appendChild(K3.cv);if(!h.querySelector('.k3ex'))h.insertAdjacentHTML('beforeend','<span class="k3ex" aria-hidden="true"></span>');K3.col=null;if(K3.io){K3.see=false;K3.io.unobserve(K3.cv);K3.io.observe(K3.cv)}/* frische Meldung, ob die Figur wirklich zu sehen ist */
@@ -11588,7 +11588,11 @@ function u3Render(c,now){const dpr=Math.min(window.devicePixelRatio||1,2),W=c.cl
     const t=c._still?D.def.tempo[0]*.55:time,mini=W<110,ov=c._ovK===W+"x"+H?c._ov:(c._ovK=W+"x"+H,c._ov=ovBands(c));u3Draw(c,now,D,t,W,H,Math.max(mini?2:10,ov.t),Math.max(mini?2:10,ov.b));
     const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.drawImage(K3.cv,0,K3.cv.height-U3.oh,U3.ow,U3.oh,0,0,w,h);
     if(c._ph){const r=c._loop&&!c._still?yLoopPose(c._loop,time):animPose(D.def,t,c._g),l=r.lbl!=null?r.lbl:(D.def.ph[r.ph]||"");if(c._ph.textContent!==l)c._ph.textContent=l}c._done=true;if(c._still)c._u3=null;/* Vorschaubild fertig: Speicher frei */else if(!mini&&!reduce)u3Slow(c,now)}
-  finally{phaseAt.still=false;const o=$("#train");if(K3.cv&&K3.cv.isConnected){if(o&&!o.hidden&&!o.contains(K3.cv))U3.dy=1;/* im Training verdeckt: nicht bei jedem Bild mitzeichnen, k3Scan holt es nach */else{U3.dy=0;k3Draw(now)}}/* dieselbe Fläche ist gerade sichtbar: ihr eigenes Bild sofort zurück */}}
+  finally{phaseAt.still=false;if(K3.cv&&K3.cv.isConnected){if(u3Under()){U3.dy=1;u3Watch()}else{U3.dy=0;k3Draw(now)}}/* dieselbe Fläche ist gerade sichtbar: ihr eigenes Bild sofort zurück */}}
+/* Training, Yoga oder Kampf liegen ganz über der Muskelfigur: sie wird dann nicht mitgezeichnet. Sobald sich die Ebenen ändern (schließen, minimieren), kommt ihr Bild noch vor dem nächsten Bildaufbau zurück. Ein Blatt ist durchscheinend, dort zeichnet sie weiter mit */
+function u3Under(){const t=animTop();return!!t&&t.id!=="sheetBg"&&!t.contains(K3.cv)}
+function u3Back(){if(!U3.dy||!K3.cv||!K3.cv.isConnected||u3Under())return;U3.dy=0;try{k3Draw(performance.now())}catch(e){hgErr("3D-Figur",e)}}
+function u3Watch(){if(U3.mo)return;const m=U3.mo=new MutationObserver(u3Back);m.observe(document.body,{attributes:true,attributeFilter:["class"]});for(const id of ANIM_LAYERS){const e=document.getElementById(id);if(e)m.observe(e,{attributes:true,attributeFilter:["hidden"]})}}
 /* Ruckelt es auf diesem Gerät über längere Zeit, wird 3D erst einfacher gezeichnet, dann bis zum nächsten Start durch die Standardfigur ersetzt */
 function u3Slow(c,now){const d=now-(c._u3l||0);c._u3l=now;if(!(d>4&&d<4000))return;const e=Math.min(d,400);if(!U3.n)U3.tt=0;U3.ms=U3.n?U3.ms+(e-U3.ms)*.04:e;U3.tt+=e;if(++U3.n<120&&!(U3.n>=20&&U3.tt>6000))return;if(!U3.lo){if(U3.ms>42){U3.lo=1;U3.n=0}}else if(U3.ms>60){U3.off=U3.slow=true;u3Redo()}}
 /* nach dem Umschalten: alle Figuren neu zeichnen */

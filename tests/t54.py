@@ -13,6 +13,7 @@ import os as _os
 _REPO=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _OUTDIR=_os.environ.get('HOMEGYM_OUT',_os.path.join(_REPO,'out'))
 _SHOTS=_os.environ.get('HOMEGYM_SHOTS','/tmp/homegym-shots-t54/');_os.makedirs(_SHOTS,exist_ok=True)
+# 3.40: 700 statt 120 ms Wartezeit, weil ein 3D-Bild hier ohne Grafikchip fast 100 ms rechnet und Zeitgeber so lange warten
 import asyncio,subprocess,time,sys,json,re,zipfile,tempfile
 from playwright.async_api import async_playwright
 _T=tempfile.mkdtemp(prefix='hg-t54-')
