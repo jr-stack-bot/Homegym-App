@@ -71,7 +71,7 @@ async def main():
         for x in await asyncio.gather(*[ruhe(t) for t in range(4)]):m.update(x)
         # Stand 3.40 zum Vergleich: Ellbogen 55, Hand 33, Bein 82, Rumpf 39, Oberarm 123, gelöst 157 Übungen
         # Hin und Her von einem Bild zum nächsten: cm, erlaubte Zahl von Übungen darüber, höchstens
-        for i,x,zahl,hoch,name in((0,2,28,8,'Ellbogen'),(1,3,8,12,'Hand'),(2,2,24,5,'Bein'),(3,1.5,18,3.2,'Rumpf'),(4,45,3,70,'Oberarm oder Oberschenkel dreht in einem Bild, Grad'),(5,1.2,0,1.2,'Arm oder Bein löst sich vom Körper')):
+        for i,x,zahl,hoch,name in((0,2,27,5,'Ellbogen'),(1,3,7,5,'Hand'),(2,2,24,5,'Bein'),(3,1.5,18,3.2,'Rumpf'),(4,45,2,50,'Oberarm oder Oberschenkel dreht in einem Bild, Grad'),(5,1.2,0,1.2,'Arm oder Bein löst sich vom Körper')):
             w=sorted(((v[i],a) for a,v in m.items()),reverse=True);u=[z for z in w if z[0]>x];chk(len(m)>600 and len(u)<=zahl and w[0][0]<=hoch,f'4: {name}: {len(u)} Übungen über {x}, größte {w[:6]}')
         chk(not err,f'keine Konsolenfehler {err[:3]}');await b.close()
 asyncio.run(main());print('ALLES OK' if not F else 'FEHLER',F);raise SystemExit(1 if F else 0)

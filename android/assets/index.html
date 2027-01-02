@@ -11325,7 +11325,7 @@ u3X({gr:.97},"boxing shadowbox");
 const u3Fist=D=>D.eq.some(e=>/^kf(fist|glove)/.test(e.t));
 u3X({ein:"v",gw:.045,g:"n",eo:[0,-.09,0]},"ohext goblet gobletpause cyclistsq dbswing");
 u3X({eo:[0,-.02,0]},"dbswing");
-u3X({ein:"l",gw:.045,eo:[0,0,0]},"dbpullover");
+u3X({halo:1,hold:1,ein:"v",g:"n",eo:[0,-.03,0]},"w_halo");u3X({ein:"l",gw:.045,eo:[0,0,0]},"dbpullover");
 u3X({gw:.05},"kbswing kbdl kbgoblet");
 u3X({solo:2,one:1},"kbfloor");
 u3X({solo:1,one:1},"dbsnatch kbclean kbpress kbpushpress ohpuni suitcasedl suitcase ohcarry ohlunge waitercurl sglrdl landmine");
@@ -11645,11 +11645,12 @@ function u3Arm(D,Z,F,S,s,fx,pp,dr){const X=D.X,c=D.front?0:2,hold=D.hold[s],hips
     let L2=U3_FA,pole,g=X.g||(hold?(D.under?"s":D.eq.some(e=>["plate","bar","rackbar","ezbar","abwheel","dipbars"].includes(e.t))?"p":"n"):"n");
     if(D.back){T=va(P6,qv(q2,[X.gw!=null?X.gw-.185:.13,-.01,-.11]));E=va(P6,qv(q2,[.12,-.2,-.06]));g="b"}
     else if(hips){T=va(vs(P6,[0,0,0]),qv(q2,[-.035,-.35,.02]));E=va(P6,qv(q2,[.2,-.12,-.12]));g="h"}
+    else if(X.halo){/* beide Hände führen die Hantel im Kreis um den Kopf: vorn am Kinn, seitlich über dem Ohr, hinten im Nacken; erst die eine, dann die andere Richtung */const x=((Z.t/D.T)%1+1)%1,k=x<.5?x*2:2-x*2,h=k*k*(3-2*k)*2*Math.PI,m=s?-1:1,J4=Z.JJ[s][4];T=[Math.sin(h)*.17*m+.04,J4[1]-.04+.19*Math.sin(h)**2+.10*(1-Math.cos(h))/2,J4[2]+.03+Math.cos(h)*(Math.cos(h)>0?.25:.17)];E=va(P6,[.22,.10+.12*(1-Math.cos(h))/2,.16])}
     else if(X.brust){T=va(P6,qv(q2,[-.09,-.09,.135]));E=va(P6,qv(q2,[.13,-.2,.03]));g="c"}
     else{if(gw!=null){const dx=gw-P6[0],r=vs(T,P6);r[0]=0;const k=Math.sqrt(Math.max(.1,1-dx*dx/((U3_UA+U3_FA)**2)));T=va(P6,[dx,r[1]*k,r[2]*k])}
       if(dr){/* Hände drehen mit dem Rumpf mit */const ax=qv(qX(90-F.tor),[0,1,0]),q=qa(ax[0],ax[1],ax[2],dr),ms=[0,P6[1],P6[2]],m0=[.1849,0,0],f=v=>va(ms,qv(q,va(m0,v)));const b=vs(T,P6);T=va([0,P6[1],P6[2]],qv(q,va([.1849,0,0],b)));E=va([0,P6[1],P6[2]],qv(q,va([.1849,0,0],vs(E,P6))))}
       if(X.ho)T=va(T,X.ho);const rk=Math.min(1,(54-Math.abs(F.rl))/12);if(D.front&&!fx&&rk>0){/* vor dem Körper, nicht darin */const y=qv(qZ(F.rl),vs(T,Z.Hi))[1],k=Math.min(1,Math.max(0,(.235-T[0])/.06))*Math.min(1,Math.max(0,(y+.30)/.1))*Math.min(1,Math.max(0,(.62-y)/.12)),bh=Math.min(1,Math.max(0,(S.u[1]-.55)/.2))*Math.min(1,Math.max(0,(-.1-S.f[1])/.2)),zv=P6[2]+(X.vz||.215),zh=P6[2]-.11;T[2]+=rk*(Math.max(0,zv-T[2])*k*(1-bh)+Math.min(0,zh-T[2])*bh);const x0=T[0],z0=T[2];const lo=X.gw||.045;if(T[0]<lo)T[0]=T[0]<-.06?T[0]:lo-(lo-T[0])*((lo-T[0])/(lo+.06));if(T[0]<0&&s)T[2]+=.06*Math.min(1,-T[0]/.05);T[0]=x0+(T[0]-x0)*rk;T[2]=z0+(T[2]-z0)*rk}if(fx){const q=[...T];q[c]=fx.x;q[1]=fx.y;if(D.front&&gw!=null)q[0]=gw;T=va(vk(T,1-fx.w),vk(q,fx.w))}}
-    if(A.cl){const v=vs(T,P6),l=vl(v);T=va(P6,A.cl(v,.3*l))}
+    if(A.cl&&!X.halo){const v=vs(T,P6),l=vl(v);T=va(P6,A.cl(v,.3*l))}
     /* Hand am Kopf */let kw=0,kq=null;if(S.kopf&&!hold&&!D.back&&!hips&&!palm&&!u3Fist(D)&&X.kopf!==0){kw=Math.min(1,Math.max(0,((X.kopf||17)-S.kopf[2])/4));if(kw){const B=Z.bb[s],J4=Z.JJ[s][4],q4=[B[32],B[33],B[34],B[35]],lim=(v,a,b)=>Math.min(b,Math.max(a,v*U3_K)),z=lim(S.kopf[0],-.10,.11),y=lim(S.kopf[1],-.09,.13);const la=Math.max(.045,.112*Math.sqrt(Math.max(0,1-(z/.135)**2-(Math.max(0,y-.04)/.16)**2))),t=va(J4,qv(q4,[la,.075+y,.015+z]));T=va(vk(T,1-kw),vk(t,kw));const w=qv(q4,vn([-la,0,-z])),d=vn(qv(q4,[-.35,.45,z>.03?.1:-.8]));kq=qF(d,vn(vx(w,d)))}}
     /* in der Zeichnung liegt die Hand auf, hier noch ohne festen Punkt: bis auf den Boden führen */if(!wd&&!fx&&!hold&&!D.front&&!D.back&&!hips&&!D.air){const b=D.sup(S.hand,18),g=Math.min(1,Math.max(0,(9-(S.hand[1]-D.fl)+b/U3_K)/4));if(g){T[1]+=(b+.044-T[1])*g;A.gb=g}}
     /* Hand nahe am Boden: flach auflegen */if(!wd&&!hold&&!D.back&&!hips&&!palm&&!D.air&&X.palm!==0){const b=D.sup([T[c]/U3_K,0],1e3);pw=Math.min(1,Math.max(0,(.24-(T[1]-b))/.14));if(pw){L2+=(.263-L2)*pw;T[1]=Math.max(T[1],b+.044)}}if(pw)A.gr+=(-.06-A.gr)*Math.min(1,Math.max(0,(pw-.55)/.4));

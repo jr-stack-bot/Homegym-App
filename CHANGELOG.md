@@ -19,8 +19,9 @@ Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 - **Gelenke wie beim Menschen**: Ellbogen, Knie, Schultern und Hüfte haben feste Grenzen, wie bei einem sehr beweglichen Menschen. Handgelenke knicken nur in wenigen Yoga-Haltungen kurz stärker.
 - **Ruhigere Bewegung**: Ein alter Fehler ist weg, bei dem sich Arm oder Bein beim Wechsel für einen Augenblick vom Körper löste (157 Übungen). Auch rutscht die Figur beim Hinlegen nicht mehr hin und her, und die Beine zittern viel seltener. Im Sitzen sinkt niemand mehr in die Matte.
 - **Kleine Bilder in der Liste** zeigen dieselbe verbesserte Haltung.
+- **Halo neu**: Beim Halo im Aufwärmen führen jetzt beide Hände die Hantel in einem sauberen Kreis um den Kopf.
 - **Kein Umschlagen mehr**: Oberarme und Oberschenkel drehten sich in vielen Übungen ruckartig in einem einzigen Bild herum, zum Beispiel bei Krähe, Kopfstand und Krokodil. Jetzt dreht jedes Glied in Ruhe nach.
-- **Noch nicht perfekt**: Bei schnellen Wechseln bleibt in einigen Yoga-Übungen ein kurzes Zucken. Beim Halo (Hantel um den Kopf) huscht der Arm an einer Stelle noch zu schnell hinter den Kopf.
+- **Noch nicht perfekt**: Bei schnellen Wechseln bleibt in einigen Yoga-Übungen ein kurzes Zucken.
 - **Bestleistung bei Klimmzügen, Dips und Co.**: Körpergewicht und Zusatzgewicht zählen jetzt zusammen. Vorher konnte ein leichter Satz mit vielen Wiederholungen den schweren Satz mit Zusatzgewicht verdrängen.
 - Der Hinweis „Partner“ beim Kämpfen ist besser lesbar.
 - Für Neugierige: Die Bewegung wird beim Öffnen in kleinen Stücken berechnet, damit nichts ruckelt. Keine neue Berechtigung, nichts Neues im Speicher, Backup-Format bleibt 5. Neue Tests t71, t72 und t73.
