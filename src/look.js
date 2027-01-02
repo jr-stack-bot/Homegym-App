@@ -10,8 +10,8 @@ const HERO_S=30;/* danach bleibt die Figur stehen (Akku), beim nächsten Neuzeic
 let HERO_OFF=0,HERO_T=null;/* Startzeit der Bewegung: bleibt beim Neuzeichnen der Startseite gleich, sonst spränge die Figur bei jedem Tipp */
 function heroDraw(){const h=$("#v-home .hero[data-hero]"),c=h&&h.querySelector("canvas");if(!c||c._def)return;const ex=h.dataset.hero,a=animOf(ex);if(!AN[a])return;const m=S.settings.barCol,ss=S.session;
   const barCol=m==="silver"||m==="gold"?m:ss&&ss.barCol||(S.history.length%2?"gold":"silver");/* wie barColOf(), aber ohne ins laufende Training zu schreiben */
-  attachAnim(c,a,{ex,barCol,still:!!ss});if(ss){renderCanvas(c,c._t0);return}/* im Training ruht sie: bewegt wird nur die große Figur */
-  if(HERO_T&&HERO_T.ex===ex)c._t0=HERO_T.t;else HERO_T={ex,t:c._t0};renderCanvas(c,performance.now());/* sofort zeichnen, sonst blitzt beim Neuzeichnen ein leeres Feld auf */
+  attachAnim(c,a,{ex,barCol,still:!!ss});if(ss){figDraw(c,c._t0);return}/* im Training ruht sie: bewegt wird nur die große Figur */
+  if(HERO_T&&HERO_T.ex===ex)c._t0=HERO_T.t;else HERO_T={ex,t:c._t0};figDraw(c,performance.now());/* sofort zeichnen, sonst blitzt beim Neuzeichnen ein leeres Feld auf */
   clearTimeout(HERO_OFF);HERO_OFF=setTimeout(()=>{RUN.delete(c)},HERO_S*1000)}
 {const _h=renderHome;renderHome=function(){_h();try{heroDraw()}catch(e){hgErr("Startseite: Figur",e)}};RENDER.home=renderHome}
 /* Symbole: eine Zeichnung je Bereich, eingefärbt über die Designfarbe (CSS-Maske) */

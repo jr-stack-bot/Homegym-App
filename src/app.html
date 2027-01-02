@@ -2387,16 +2387,16 @@ function loop(now){if(document.hidden||document.body.classList.contains("pip")){
     if(c._in===false||(top&&!top.contains(c)))continue;more=true;
     if(c._last&&now-c._last>ANIM_GAP&&!reduce)c._t0+=now-c._last;
     if(reduce&&c._last&&now-c._last<ANIM_GAP)continue;/* ohne Bewegung reicht ein Bild ab und zu (Gewicht geändert) */
-    c._last=now;renderCanvas(c,now)}
+    c._last=now;figDraw(c,now)}
   /* 3.31 (@ Joschy): Vorschaubilder in der Reihenfolge, in der man sie sieht: erst das Ziel eines Kategorie-Sprungs, dann der Bildschirm, dann der Vorlauf */
   if(Q.length){if(Q.length>1){const H=innerHeight;for(const c of Q){const b=c.getBoundingClientRect();c._o=(c._pri?0:b.bottom>0&&b.top<H?1e6:2e6)+Math.abs(b.top)}Q.sort((a,b)=>a._o-b._o)}
-    for(const c of Q){if(performance.now()-t0>10&&c!==Q[0]){more=true;break}renderCanvas(c,now);c._pri=0}}
+    for(const c of Q){if(performance.now()-t0>10&&c!==Q[0]){more=true;break}figDraw(c,now);c._pri=0}}
   if(!more)stillIdle();
   if(more)requestAnimationFrame(loop);else rafOn=false}
 /* Ist alles Sichtbare gezeichnet, kommen die übrigen Vorschaubilder in den Leerlauf-Lücken dran (einmal je Öffnen, danach Ruhe): ein Kategorie-Sprung findet sie dann fertig vor. */
 let idleT=0;
 function stillIdle(){if(idleT||typeof requestIdleCallback!=="function"||document.hidden)return;let any=false;for(const c of RUN)if(c._still&&!c._done&&c.clientWidth){any=true;break}if(!any)return;
-  idleT=requestIdleCallback(d=>{idleT=0;if(document.hidden||animTop())return;for(const c of RUN){if(d.timeRemaining()<8)break;if(c._still&&!c._done&&c.isConnected&&c.clientWidth)renderCanvas(c,performance.now())}stillIdle()})}
+  idleT=requestIdleCallback(d=>{idleT=0;if(document.hidden||animTop())return;for(const c of RUN){if(d.timeRemaining()<8)break;if(c._still&&!c._done&&c.isConnected&&c.clientWidth)figDraw(c,performance.now())}stillIdle()})}
 /* Kategorie-Sprung: die Karten am Ziel zuerst zeichnen, noch während die Liste dorthin rollt */
 function stillAt(el){const top=el.getBoundingClientRect().top;let n=0;for(const c of document.querySelectorAll("#v-lib [data-mini]")){const y=c.getBoundingClientRect().top;if(y<top)continue;if(y>top+innerHeight)break;if(!c._done){c._pri=1;n++}}if(n)animKick()}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -4888,6 +4888,7 @@ function splashRun(){const sp=document.getElementById("splash");if(!sp)return;le
 /*KOERPER*/
 /*BEWEGUNG*/
 /*K3*/
+/*UEBUNG3D*/
 /*LOOK*/
 /* ================= BOOT ================= */
 /* 3.34 (@ Joschy): Ein einzelner kaputter Eintrag darf den Start nicht aufhalten. Gleiche Regel wie beim Einlesen eines Backups (parseBackup); ist alles heil, ändert sich nichts.
