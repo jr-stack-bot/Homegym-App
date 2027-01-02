@@ -8,7 +8,7 @@
 <p align="center">Android-App für das Training zu Hause: animierte Übungen, passende Gewichte, Pausen-Timer und Sprachansagen. Läuft komplett ohne Internet.</p>
 
 <p align="center">
-  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.39.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.39 für Android herunterladen (APK, 11 MB)"></a>
+  <a href="https://github.com/jr-stack-bot/homegym-app/raw/main/releases/Homegym-3.39.apk"><img src="docs/grafik/download.svg" width="330" alt="Homegym 3.39 für Android herunterladen (APK, 12 MB)"></a>
 </p>
 
 <p align="center">
