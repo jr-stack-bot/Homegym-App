@@ -20,10 +20,10 @@ ALLE="""([t,n])=>{const out={err:[],nan:[],tief:[],haut:{},n:0};const K=Object.k
     if(lo<-.09)out.tief.push(k+' '+lo.toFixed(2));out.v=out.v||{};out.v[k]=sp}catch(e){out.err.push(k+' '+e)}c.remove()}
   return out}"""
 # Hände und Füße, Bild für Bild (60 je Sekunde): Drehung je Bild, tiefster Punkt von Fingerspitzen und Schuh, Knick im Handgelenk (freie Hände)
-GELENK="""([t,n])=>{const out={hand:{},fuss:{},tief:{},knick:{}};const K=Object.keys(AN).filter((k,i)=>i%n===t);const Q=(b,k)=>Array.from(b.subarray(k*8,k*8+4));for(const k of K){const c=document.createElement('canvas');document.body.appendChild(c);attachAnim(c,k,{g:'m',ex:EX[k]?k:undefined});RUN.delete(c);const D=u3Make(c),m=Math.min(1000,Math.round(D.T*60)),mx=[0,0];let pv=null,lo=0,kn=0;
-  for(let i=0;i<=m;i++){const Z=u3Soft(D,i/m*D.T),q=[];for(const s of[0,1]){const b=Z.b[s];q.push(Q(b,8),Q(b,13));if(!D.air){if(!D.hold[s])lo=Math.min(lo,u3Ort(b,8,va(K3_J[8],[0,-.185,0]))[1]);lo=Math.min(lo,u3Ort(b,14,va(K3_J[14],[0,-.016,.085]))[1])}if(!D.hold[s])kn=Math.max(kn,Math.acos(Math.max(-1,Math.min(1,vd(qv(Q(b,7),[0,-1,0]),qv(Q(b,8),[0,-1,0])))))/D2)}
-    if(pv)q.forEach((a,x)=>mx[x%2]=Math.max(mx[x%2],u3Win(a,pv[x])));pv=q}
-  if(mx[0]>15)out.hand[k]=Math.round(mx[0]);if(mx[1]>15)out.fuss[k]=Math.round(mx[1]);if(lo<-.075)out.tief[k]=+lo.toFixed(2);if(kn>115)out.knick[k]=Math.round(kn);c.remove()}return out}"""
+GELENK="""([t,n])=>{const out={hand:{},fuss:{},tief:{},knick:{},zuck:{}};const K=Object.keys(AN).filter((k,i)=>i%n===t);const Q=(b,k)=>Array.from(b.subarray(k*8,k*8+4));for(const k of K){const c=document.createElement('canvas');document.body.appendChild(c);attachAnim(c,k,{g:'m',ex:EX[k]?k:undefined});RUN.delete(c);const D=u3Make(c),m=Math.min(1000,Math.round(D.T*60)),mx=[0,0];let pv=null,pv2=null,zk=0,lo=0,kn=0;
+  for(let i=0;i<=m;i++){const Z=u3Soft(D,i/m*D.T),q=[];for(const s of[0,1]){const b=Z.b[s];q.push(Q(b,8),Q(b,13));if(!D.air){if(!D.hold[s])for(const v of[[0,-.185,0],[.04,-.15,.01],[-.04,-.15,.01]])lo=Math.min(lo,u3Ort(b,8,va(K3_J[8],v))[1]);lo=Math.min(lo,u3Ort(b,14,va(K3_J[14],[0,-.016,.085]))[1])}if(!D.hold[s])kn=Math.max(kn,Math.acos(Math.max(-1,Math.min(1,vd(qv(Q(b,7),[0,-1,0]),qv(Q(b,8),[0,-1,0])))))/D2)}
+    if(pv)q.forEach((a,x)=>mx[x%2]=Math.max(mx[x%2],u3Win(a,pv[x])));if(pv2)q.forEach((a,x)=>{const v=Math.min(u3Win(pv2[x],pv[x]),u3Win(pv[x],a));if(v>10&&u3Win(pv2[x],a)<v*.5)zk=Math.max(zk,v)});pv2=pv;pv=q}
+  if(mx[0]>15)out.hand[k]=Math.round(mx[0]);if(mx[1]>15)out.fuss[k]=Math.round(mx[1]);if(lo<-.075)out.tief[k]=+lo.toFixed(2);if(kn>115)out.knick[k]=Math.round(kn);if(zk)out.zuck[k]=Math.round(zk);c.remove()}return out}"""
 NEU="""(k)=>{document.querySelector('#t70')?.remove();const c=document.createElement('canvas');c.id='t70';c.style.cssText='position:fixed;left:0;top:0;width:300px;height:300px;z-index:9';document.body.appendChild(c);attachAnim(c,k,{g:'m'});RUN.delete(c);let d2=0;const _d=drawFig;drawFig=function(...a){d2++;return _d(...a)};let e=null;try{figDraw(c,c._t0+900)}catch(x){e=String(x)}drawFig=_d;
   const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,r=0,g=0,b=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200){n++;r+=d[i];g+=d[i+1];b+=d[i+2]}return{e,d2,n:n/(d.length/4),c:[r/n|0,g/n|0,b/n|0]}}"""
 async def main():
@@ -47,9 +47,12 @@ async def main():
         h={k:round(x,2) for r in rs for k,x in r['haut'].items()};chk(not h,f'1: auch die Haut (Kopf, Rücken, Knie) steckt nirgends tief im Boden {h}')
         print('schnellste Gelenke (m/s)',sorted(((round(x,1),k) for k,x in v.items()),reverse=True)[:14])
         s=[(k,round(x,1)) for k,x in v.items() if x>(4.5 if k.startswith('y_') else 14)];chk(not s,f'1: keine Sprünge {s[:12]}')
-        g={a:{k:x for r in rs for k,x in r['gel'][a].items()} for a in('hand','fuss','tief','knick')}
-        chk(len(g['hand'])<=10 and len(g['fuss'])<=28 and max([*g['hand'].values(),*g['fuss'].values(),0])<=55,f"1: Hände und Füße drehen sich ohne Ruck (über 15° je Bild nur beim schnellen Umsetzen) {len(g['hand'])} {g['hand']} {len(g['fuss'])} {g['fuss']}")
-        chk(not g['tief'],f"1: Fingerspitzen und Schuhe stechen nicht in den Boden {g['tief']}");chk(len(g['knick'])<=2 and max([*g['knick'].values(),0])<=135,f"1: Handgelenke knicken nicht weiter als ein Mensch kann {g['knick']}")
+        g={a:{k:x for r in rs for k,x in r['gel'][a].items()} for a in('hand','fuss','tief','knick','zuck')}
+        # bekannte Ausnahmen: w_rumpfdreh dreht am Umkehrpunkt den ganzen Arm kurz um 12°; in drei Yoga-Haltungen geht der Boden vor und das Handgelenk knickt kurz stärker; Fuß beim schnellen Umsetzen zwischen Knien, Liegen und Stehen
+        schnell={'y_wandl':45,'f_techstand':42,'mbslam':20,'y_seitunterarm':20};neu={k:x for a in('hand','fuss') for k,x in g[a].items() if x>schnell.get(k,28)}
+        chk(all(k=='w_rumpfdreh' and x<=13 for k,x in g['zuck'].items()),f"1: keine Hand und kein Fuß zuckt für ein Bild weg und zurück {g['zuck']}")
+        chk(len(g['hand'])<=3 and len(g['fuss'])<=26 and not neu,f"1: Hände und Füße drehen sich ohne Ruck {neu}; über 15° je Bild: {len(g['hand'])} {g['hand']} {len(g['fuss'])} {g['fuss']}")
+        chk(not g['tief'],f"1: Fingerspitzen und Schuhe stechen nicht in den Boden {g['tief']}");chk(set(g['knick'])<={'y_marichi1','y_frosch','y_pfau'} and max([*g['knick'].values(),0])<=130,f"1: Handgelenke knicken nur in drei bekannten Yoga-Haltungen kurz über 115° {g['knick']}")
         # ---------- 2) ----------
         q=await page()
         r=await q.evaluate("""()=>{const T={},bad=[];for(const k in AN)for(const e of AN[k].eq||[])(T[e.t]=T[e.t]||[]).push(k);const c=document.createElement('canvas');c.style.cssText='position:fixed;left:0;top:0;width:300px;height:300px';document.body.appendChild(c);k3Init();
