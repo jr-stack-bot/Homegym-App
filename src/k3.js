@@ -4,13 +4,15 @@
    Nur Anzeige, speichert nichts. Nach K3_S Sekunden ohne Berührung steht die Figur still (Akku). */
 const K3_S=40,K3_YAW={brust:.25,ruecken:3.45,schulter:.75,bizeps:.55,trizeps:2.5,vorn:-.35,hinten:3.5,waden:3.5,rumpf:.2};
 const K3={cv:null,gl:null,off:false,host:null,yaw:-.5,vel:0,zm:0,zt:0,zy:.875,zu:0,lo:false,ms:0,nf:0,to:null,t0:0,last:0,touch:0,idle:0,raf:0,see:true,lv:new Float32Array(10),fl:new Float32Array(10),at:new Float32Array(10)};
-const K3_Y={brust:1.34,ruecken:1.3,schulter:1.36,bizeps:1.24,trizeps:1.25,vorn:.73,hinten:.76,waden:.34,rumpf:1.11};
+const K3_Y={brust:1.35,ruecken:1.31,schulter:1.37,bizeps:1.26,trizeps:1.27,vorn:.78,hinten:.81,waden:.36,rumpf:1.16};
 const K3_V=`attribute vec3 aP,aN,aA,aF;uniform mat4 uP;uniform vec2 uR;uniform vec3 uF;uniform float uT,uI,uL[10];varying vec3 vN,vW,vA,vF,vO;
-void main(){vec3 p=aP*2.;vO=p;vec3 n=normalize(aN);int g=int(aA.x+.5);float l=0.;for(int i=0;i<9;i++)if(i==g)l=uL[i];
+/* macht proportion() aus tools/koerper_mesh.py am Kopf und im Bereich der Hose rückgängig: dort sitzen Haare, Gesicht und Stoff */
+vec3 ur(vec3 p){float h=smoothstep(1.47,1.53,p.y);return vec3(p.x,p.y>.6&&p.y<1.09?(p.y-.012)/1.05:p.y+.035*h,p.z-.015*h);}
+void main(){vec3 p=aP*2.;vO=ur(p);vec3 n=normalize(aN);int g=int(aA.x+.5);float l=0.;for(int i=0;i<9;i++)if(i==g)l=uL[i];
 float b=smoothstep(1.02,1.3,p.y)*(1.-smoothstep(1.42,1.56,p.y));p+=n*b*.004*(1.+sin(uT*1.5))+n*uI*aA.y/255.;
 float w=smoothstep(0.,.04,p.x-.165-(1.42-p.y)*.12)*(1.-smoothstep(1.34,1.46,p.y));float a=w*(.10+.022*sin(uT*.9+uF.x*.8)),ca=cos(a),sa=sin(a);vec2 d=p.xy-vec2(.19,1.42);p.xy=vec2(.19,1.42)+vec2(d.x*ca-d.y*sa,d.x*sa+d.y*ca);
 p.x*=uF.x;n.x*=uF.x;
-float h=smoothstep(1.5,1.63,p.y)*.16*sin(uT*.43),ch=cos(h),sh=sin(h);p.xz=vec2(p.x*ch+p.z*sh,p.z*ch-p.x*sh);n.xz=vec2(n.x*ch+n.z*sh,n.z*ch-n.x*sh);
+float h=smoothstep(1.47,1.60,p.y)*.16*sin(uT*.43),ch=cos(h),sh=sin(h);p.xz=vec2(p.x*ch+p.z*sh,p.z*ch-p.x*sh);n.xz=vec2(n.x*ch+n.z*sh,n.z*ch-n.x*sh);
 p.x+=.010*sin(uT*.6)*smoothstep(.1,1.2,p.y);p.y*=uF.y;n.y*=uF.y;vA=vec3(l,aA.y/255.,aA.z/255.);vF=vec3((aF.x-128.)*.00126,aF.y/255.,aF.z/255.);
 vec3 q=vec3(p.x*uR.x+p.z*uR.y,p.y,p.z*uR.x-p.x*uR.y);vN=vec3(n.x*uR.x+n.z*uR.y,n.y,n.z*uR.x-n.x*uR.y);vW=q;gl_Position=uP*vec4(q,1.);}`;
 /* Licht: Hauptlicht links oben, Gegenlicht, zwei Studio-Leuchten als Spiegelung, Muskelfasern als feine Rillen, Lichtwelle entlang der aktiven Muskeln */
@@ -31,7 +33,7 @@ float head=smoothstep(1.555,1.60,O.y),ohr=length((O-vec3(.082,1.682,-.010))/vec3
 float hn=head>0.?ns(vec3(O.x*900.,O.y*330.,O.z*330.)+9.):.5,hair=head*smoothstep(-.006,.014,hl(O)+(hn-.5)*.016)*smoothstep(1.,1.25,ohr),hose=st(.972+O.z*.10-O.y,w)*st(O.y-.705-O.x*.10,w)*step(O.x,.24),schuh=st(.098-O.z*.12-O.y,w);
 float bund=hose*st(O.y-.944-O.z*.10,w),streif=hose*st(.010-abs(O.z+.004),w)*step(.11,O.x),sohle=schuh*st(.024-O.y,w);
 vec2 a2=O.xy-vec2(.0305,1.6932);float auge=head*step(.05,O.z)*st(.01285-length(O-vec3(.031,1.693,.0655)),.00025),ir=st(.0061-length(a2),w*.7),pu=st(.0027-length(a2),w*.6);
-float lid=head*step(.055,O.z)*(1.-auge)*st(.0011-abs(a2.y-.0056+a2.x*a2.x*26.),.0009)*step(abs(a2.x),.0140);
+float lid=head*step(.055,O.z)*(1.-auge)*st(.0010+w*.25-abs(a2.y-.0056+a2.x*a2.x*26.),.0008+w*.2)*step(abs(a2.x),.0140);
 float br=head<.01?0.:head*step(.035,O.z)*(.55+.6*ns(vec3(O.x*1100.-O.y*900.,O.y*500.,1.)))*st(.0030*(1.1-.6*smoothstep(.03,.054,O.x))-abs(O.y-1.7150-(O.x-.03)*.10+(O.x-.034)*(O.x-.034)*9.),.0012)*smoothstep(.009,.015,O.x)*(1.-smoothstep(.050,.056,O.x));
 float mx=abs(O.x)/.0245,my=O.y-1.6284,lo=sqrt(max(0.,1.-mx*mx)),lip=head*step(.055,O.z)*step(mx,1.)*st((my>0.?.0066*lo*(1.-.35*mx)-.0011*exp(-mx*mx*90.):.0088*lo)-abs(my),.0010);
 float stoff=max(hose,schuh),haut=(1.-stoff)*(1.-hair)*(1.-auge);
@@ -43,7 +45,7 @@ rill*=1.-smoothstep(1.25,2.1,length(vec2(dFdx(fs),dFdy(fs)))/(571.*sqrt(dot(dFdx
 #endif
 N=normalize(N+T*rill*.15*fw);
 if(hair>.1)N=normalize(N+T*(hn-.5)*.55*hair*min(uZm-.2,1.));
-float nv=clamp(dot(N,V),0.,1.);float ao=mix(mix(.32,.55,smoothstep(1.53,1.62,O.y)),1.,smoothstep(.40,1.,vA.z));
+float nv=clamp(dot(N,V),0.,1.);float ao=mix(mix(.24,.55,smoothstep(1.53,1.62,O.y)),1.,smoothstep(.40,1.,vA.z));
 vec3 L1=normalize(vec3(-.55,.75,.75));float kr=dot(N,L1),k=clamp(kr,0.,1.),f=clamp(dot(N,normalize(vec3(.85,.1,.4))),0.,1.),up=.5+.5*N.y;
 vec3 H=normalize(L1+V);float nh=clamp(dot(N,H),0.,1.);vec3 R=reflect(-V,N);float az=atan(R.x,R.z);
 float env=(box(az,-1.05,.2)+.8*box(az,1.25,.16))*smoothstep(-.35,.35,R.y)*(1.-smoothstep(.75,.98,R.y));float fr=.04+.96*pow(1.-nv,5.);
@@ -51,6 +53,7 @@ float rim=pow(1.-nv,2.8),e=vA.y*(1.-vA.y)*4.;
 /* Haut: weiches Licht, das rötlich um die Kanten läuft, Falten warm statt schwarz */
 vec3 skin=uB*(1.-.05*sin(O.y*31.+O.x*23.)*sin(O.z*37.));if(head>0.)skin*=1.+head*(.07*(ns(O*140.)-.5)+.07*(ns(O*520.)-.5));skin=mix(skin,skin*vec3(1.05,.84,.80),head*(.22*exp(-dot((O-vec3(.04,1.668,.06))*38.,(O-vec3(.04,1.668,.06))*38.))+.28*exp(-dot((O-vec3(0.,1.662,.098))*60.,(O-vec3(0.,1.662,.105))*60.))));
 skin=mix(skin,skin*vec3(.80,.80,.84),head*.20*smoothstep(1.655,1.625,O.y)*step(1.575,O.y)*smoothstep(-.01,.03,O.z));
+skin*=1.-.30*head*step(.04,O.z)*exp(-pow((O.x-.031)/.019,2.)-pow((O.y-1.6915)/.0105,2.));/* Augenhöhle: kein heller Ring wie eine Brille */
 skin=mix(skin,skin*(my>0.?vec3(.84,.62,.60):vec3(.95,.69,.66)),lip*.75);skin=mix(skin,skin*.30,head*step(.055,O.z)*st(.0006-abs(my),.0007)*(1.-smoothstep(.85,1.05,mx))*.85);skin=mix(skin,vec3(.10,.07,.055),max(br*.78,lid*.75));
 vec3 wrap=clamp((vec3(kr)+vec3(.42,.22,.16))/vec3(1.42,1.22,1.16),0.,1.);vec3 aoc=pow(vec3(ao),vec3(.75,1.1,1.25));
 vec3 lit=(vec3(.17,.16,.17)+.10*head+.13*up+1.02*wrap*wrap+.30*f)*aoc*(1.-.13*e*vA.x);

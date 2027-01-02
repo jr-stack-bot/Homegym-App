@@ -103,7 +103,7 @@ ell('n', (0, 1.629, .066), (.029, .020, .0160), .036)                           
 spin('n', (-.002, 1.6328, .0788), (.0240, 1.6286, .0680), .0044, .0012, k=.006); ell('n', (.0045, 1.6330, .0795), (.0050, .0032, .0042), .005)
 spin('n', (-.006, 1.6230, .0780), (.0210, 1.6270, .0685), .0060, .0014, k=.007)
 carve((0, 1.6125, .0845), (.013, .0040, .0045), .016); carve((0, 1.6425, .0868), (.0026, .0060, .0028), .006)
-ell('n', (.033, 1.6785, .0590), (.019, .0095, .0105), .018)                      # unter dem Auge: kein Tränensack
+ell('n', (.033, 1.6785, .0575), (.019, .0100, .0105), .020)                      # unter dem Auge: kein Tränensack
 ell('n', (.031, 1.693, .0655), (.0125, .0125, .0125), .001); lid(.0137, 1.6992, 1); lid(.0130, 1.6882, -1)
 ell('n', (.0745, 1.681, -.013), (.0070, .0300, .0175), .008); carve((.0815, 1.686, -.010), (.0045, .0200, .0105), .004); ell('n', (.0770, 1.684, -.016), (.0035, .0170, .0055), .005); carve((.0790, 1.676, -.003), (.0055, .0065, .0050), .003); ell('n', (.0745, 1.677, .003), (.0045, .0060, .0035), .004)
 # Hals: kräftig, geht rund in Nacken und Schultern über
@@ -193,6 +193,26 @@ def fibres(p, gid):
     return c, t, np.clip((b2 - b1 - .0015) / .008, 0, 1) * (b1 < 8)
 
 
+def _weich(ys, vs, br=.03):
+    """Stützpunkte linear verbinden und die Knicke auf ±br glätten"""
+    y = np.arange(-.3, 2.2, .002); v = np.interp(y, ys, vs); k = int(br / .002); w = np.hanning(2 * k + 1); w /= w.sum()
+    return lambda q: np.interp(q, y[k:-k], np.convolve(v, w, 'valid'))
+
+
+# Proportionen: kürzerer Hals und Oberkörper, längere Beine, runder Brustkorb und Rücken, leichtes Hohlkreuz, Kopf etwas nach vorn.
+# Im Bereich der Hose (y = 1.05 * alt + .012) und am Kopf (nur verschoben) muss die Umkehrung ur() in src/k3.js dazu passen.
+HY = _weich((-.5, .09, .60, 1.04, 1.44, 1.57, 2.57), (-.5, .09, .642, 1.104, 1.440, 1.535, 2.535))
+TV = _weich((.80, .92, 1.05, 1.20, 1.34, 1.42, 1.50, 1.56), (1, 1.04, 1.08, 1.18, 1.43, 1.32, 1.08, 1))
+TH = _weich((.78, .91, 1.02, 1.08, 1.20, 1.36, 1.44, 1.52, 1.58), (1, 1.20, 1.06, 1.0, 1.18, 1.40, 1.28, 1.10, 1))
+SZ = _weich((.98, 1.10, 1.25, 1.38, 1.48, 1.57), (0, .010, .002, -.004, .002, .015))
+
+
+def proportion(p):
+    x, y, z = p.T; st = lambda a, b, t: (lambda u: u * u * (3 - 2 * u))(np.clip((t - a) / (b - a), 0, 1))
+    arm = st(.17, .24, x) * (1 - .35 * st(1.0, 1.25, y)); z0 = z + .004; f = np.where(z0 > 0, TV(y), TH(y))
+    return np.stack([x, HY(y), z0 * (1 + (f - 1) * (1 - arm)) - .004 + SZ(y)], 1)
+
+
 def axis(lo, hi, h, fine, m):
     """Gitterlinien mit Schrittweite h, im Bereich fine (Kopf und Gesicht) gut halb so groß"""
     a = [lo]
@@ -223,8 +243,11 @@ def main(voxel=.003, tris=46000):
     ao = np.mean([np.clip(field(v + N * s)[0] / s, 0, 1) for s in (.010, .022, .045)], 0)
     t = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); flip = (t * N[f].mean(1)).sum(1) < 0; f[flip] = f[flip][:, ::-1]
     assert len(v) < 32768, len(v)
+    c, l, w = fibres(v, gid)
+    h = 1e-4; J = np.stack([(proportion(v + h * V(*np.eye(3)[i])) - proportion(v - h * V(*np.eye(3)[i]))) / (2 * h) for i in range(3)], 2)
+    N = np.linalg.solve(J.transpose(0, 2, 1), N[..., None])[..., 0]; N /= np.linalg.norm(N, axis=1, keepdims=True); v = proportion(v)
     pos = np.round(v / 2 * 32767).astype('<i2'); nor = np.round(N * 127).astype('i1'); att = np.stack([gid, mask * 255, ao * 255], 1).round().astype('u1')
-    c, l, w = fibres(v, gid); fib = np.stack([np.clip(c / .16, -1, 1) * 127 + 128, l * 255, w * 255], 1).round().astype('u1')
+    fib = np.stack([np.clip(c / .16, -1, 1) * 127 + 128, l * 255, w * 255], 1).round().astype('u1')
     raw = np.array([len(v), len(f) * 3], '<u4').tobytes() + pos.tobytes() + f.astype('<u2').tobytes() + nor.tobytes() + att.tobytes() + fib.tobytes()
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'koerper3d.js')
     open(out, 'w').write('/* 3.39 (@ Joschy): Körpermodell für die 3D-Muskelkarte, erzeugt von tools/koerper_mesh.py – nicht von Hand ändern */\nconst K3_DATA="' + base64.b64encode(raw).decode() + '";\n')
