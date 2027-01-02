@@ -3358,7 +3358,7 @@ function bodyCard(){{const l=S.body[S.body.length-1],k=l?l.d+"|"+l.kg:"";if(k!==
 function bindBody(){for(const b of document.querySelectorAll("[data-bw]"))b.onclick=()=>{bodyDraft=Math.round((bodyDraft+.1*(+b.dataset.bw))*10)/10;$("#bwVal").textContent=fmtKg(bodyDraft)};
   $("#bwSave").onclick=()=>{const d=todayKey();const i=S.body.findIndex(b=>b.d===d);if(i>=0)S.body[i].kg=bodyDraft;else S.body.push({d,kg:bodyDraft});save();toast("Gewicht gespeichert");renderHist()};
 }
-function recordsCard(){const B={};for(const h of S.history)for(const l of h.log){const k=l.ex;if(!Object.prototype.hasOwnProperty.call(EX,k))continue;const T=EX[k].type==="time";for(const s of l.sets){const sc=T||!(+s.w)?+s.r:e1(s);const b=B[k];if(!b||sc>b.best.sc)B[k]={k,best:{...s,sc},bd:h.date}}}
+function recordsCard(){const B={};for(const h of S.history)for(const l of h.log){const k=l.ex;if(!Object.prototype.hasOwnProperty.call(EX,k))continue;const T=EX[k].type==="time";for(const s of l.sets){const sc=EX[k].type==="bw"?(bodyKg()+(+s.w||0))*(1+(+s.r)/30)/* 3.41: Körpergewicht zählt mit, sonst schlägt ein leichter Satz mit vielen Wiederholungen den schweren mit Zusatzgewicht */:T||!(+s.w)?+s.r:e1(s);const b=B[k];if(!b||sc>b.best.sc)B[k]={k,best:{...s,sc},bd:h.date}}}
   const rows=Object.keys(EX).filter(k=>B[k]).map(k=>B[k]);/* 3.30: ein Durchgang statt Übungen × Verlauf */
   if(!rows.length)return"";
   const L=rows.map(r=>{const e=EX[r.k];const v=e.type==="time"?r.best.r+" s":(+r.best.w?fmtKg(r.best.w)+" kg × "+r.best.r:r.best.r+" Wdh.");

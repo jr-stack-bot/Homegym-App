@@ -11,14 +11,19 @@ Alle Versionen von Homegym, die neueste zuerst. Direkt springen:
 ---
 
 ## Version 3.41
-Schneller durch die Übungen blättern, und die 3D-Figur bewegt sich mehr wie ein echter Mensch. Plan, Gewichte, Steigerung und Backup sind unverändert.
+Übungen suchen und durchblättern, und die 3D-Figur bewegt sich mehr wie ein echter Mensch. Plan, Gewichte, Steigerung und Backup sind unverändert.
 - **Pfeile in der Übungsansicht**: Unten stehen jetzt Pfeile nach links und rechts mit dem Namen der vorigen und nächsten Übung. Du musst nicht mehr zurück in die Liste. Das gilt für Kraft, Yoga, Aufwärmen und Kämpfen, und dein Filter bleibt dabei erhalten. Beim Schließen steht die Liste bei der Übung, die du zuletzt angesehen hast.
+- **Übung suchen**: In allen vier Übungslisten gibt es jetzt ein Suchfeld. Du kannst nach Namen oder Muskeln suchen, „kraehe“ findet auch „Krähe“. Gibt es Treffer in einer anderen Liste, zum Beispiel bei Yoga, führt ein Knopf direkt dorthin.
+- **Muskeln leuchten überall**: Die 3D-Figur zeigt jetzt auch bei Yoga, Aufwärmen und Kämpfen, welche Muskeln arbeiten oder gedehnt werden. Bisher gab es das nur bei Kraftübungen.
 - **3D-Figur überarbeitet**: Alle Übungen sind neu durchgemessen, von Kraft bis Yoga. Arme und Beine weichen Brust, Kopf und Oberschenkeln jetzt aus. Sie gehen deutlich seltener durch den Körper und dann meist nur wenige Zentimeter. Wo sich Körperteile wirklich berühren, zum Beispiel beim Schneidersitz oder bei verschränkten Armen, liegen sie eng an.
 - **Gelenke wie beim Menschen**: Ellbogen, Knie, Schultern und Hüfte haben feste Grenzen, wie bei einem sehr beweglichen Menschen. Handgelenke knicken nur in wenigen Yoga-Haltungen kurz stärker.
 - **Ruhigere Bewegung**: Ein alter Fehler ist weg, bei dem sich Arm oder Bein beim Wechsel für einen Augenblick vom Körper löste (157 Übungen). Auch rutscht die Figur beim Hinlegen nicht mehr hin und her, und die Beine zittern viel seltener. Im Sitzen sinkt niemand mehr in die Matte.
 - **Kleine Bilder in der Liste** zeigen dieselbe verbesserte Haltung.
-- **Noch nicht perfekt**: Bei schnellen Wechseln bleibt in einigen Yoga-Übungen ein kurzes Zucken. Beim Armkreisen, beim Rumpfdrehen und beim Arm vor der Brust dreht sich der Oberarm an einer Stelle noch sehr schnell.
-- Für Neugierige: Die Bewegung wird beim Öffnen in kleinen Stücken berechnet, damit nichts ruckelt. Keine neue Berechtigung, nichts Neues im Speicher, Backup-Format bleibt 5. Neue Tests t71 und t72.
+- **Kein Umschlagen mehr**: Oberarme und Oberschenkel drehten sich in vielen Übungen ruckartig in einem einzigen Bild herum, zum Beispiel bei Krähe, Kopfstand und Krokodil. Jetzt dreht jedes Glied in Ruhe nach.
+- **Noch nicht perfekt**: Bei schnellen Wechseln bleibt in einigen Yoga-Übungen ein kurzes Zucken. Beim Halo (Hantel um den Kopf) huscht der Arm an einer Stelle noch zu schnell hinter den Kopf.
+- **Bestleistung bei Klimmzügen, Dips und Co.**: Körpergewicht und Zusatzgewicht zählen jetzt zusammen. Vorher konnte ein leichter Satz mit vielen Wiederholungen den schweren Satz mit Zusatzgewicht verdrängen.
+- Der Hinweis „Partner“ beim Kämpfen ist besser lesbar.
+- Für Neugierige: Die Bewegung wird beim Öffnen in kleinen Stücken berechnet, damit nichts ruckelt. Keine neue Berechtigung, nichts Neues im Speicher, Backup-Format bleibt 5. Neue Tests t71, t72 und t73.
 
 ---
 

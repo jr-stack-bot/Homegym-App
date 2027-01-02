@@ -15,7 +15,7 @@
   <img src="docs/grafik/badge-version.svg" alt="Version 3.41">
   <img src="docs/grafik/badge-android.svg" alt="Android ab 7">
   <img src="docs/grafik/badge-uebungen.svg" alt="319 Kraftübungen">
-  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="53 Testdateien"></a>
+  <a href="#tests"><img src="docs/grafik/badge-tests.svg" alt="54 Testdateien"></a>
 </p>
 
 ## Schnellstart am Handy
@@ -294,7 +294,7 @@ Nur Knopf, Badges, Icons und Schaubild: `python3 tools/make_screenshots.py --gra
 Die Tests brauchen Python-Playwright mit Chromium und einen fertigen Build in `out/`.
 
 ```bash
-tools/run_tests.sh             # t17g bis t72
+tools/run_tests.sh             # t17g bis t73
 python3 -I tests/t53.py        # ein einzelner Test
 ```
 
@@ -351,6 +351,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t70`: 3D-Figur bei allen Übungen: kein Fehler, nichts im Boden, keine Sprünge, Schalter „Standard / 3D“, Rückfall auf die Standardfigur
 - `t71`: In der Übungsansicht weiterblättern: Reihenfolge, Filter, Anfang und Ende, 8 Designs auf 3 Handygrößen
 - `t72`: 3D-Figur wie ein Mensch: Gelenkgrenzen, nichts geht tief durch Rumpf, Kopf oder Beine, kein starkes Zittern, Arme und Beine bleiben am Körper, Berechnung in kleinen Stücken
+- `t73`: Suchfeld in den Übungslisten, leuchtende Muskeln bei Yoga, Aufwärmen und Kampf, Bestleistung mit Zusatzgewicht
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
 
@@ -371,7 +372,7 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 Aktuell: **3.41**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
-- **3.41**: In der Übungsansicht mit Pfeilen zur nächsten Übung blättern. 3D-Figur bei allen Übungen überarbeitet: Arme und Beine weichen dem Körper aus, Gelenke haben menschliche Grenzen, Bewegungen sind ruhiger
+- **3.41**: Suchfeld in allen Übungslisten, mit Pfeilen zur nächsten Übung blättern. Muskeln leuchten jetzt auch bei Yoga, Aufwärmen und Kampf. 3D-Figur bei allen Übungen überarbeitet: Arme und Beine weichen dem Körper aus, Gelenke haben menschliche Grenzen, Bewegungen sind ruhiger
 - **3.40**: 3D-Figur bei allen Übungen: Kraft, Yoga, Aufwärmen und Kampf, mit Geräten, beweglichen Fingern und leuchtenden Muskeln. In den Einstellungen zwischen „Standard“ und „3D“ umschaltbar
 - **3.39**: Drehbare 3D-Figur zeigt vor und nach dem Training, welche Muskeln dran sind, und macht passende Übungen vor. Muskelkarte der letzten 7 Tage im Verlauf. Größere Figuren in der Übungsliste
 - **3.38**: Neues Aussehen in allen 8 Designs: bewegte Figur auf der Startseite, mehr Tiefe, klarere Auswahl, besser lesbare Zahlen und Symbole

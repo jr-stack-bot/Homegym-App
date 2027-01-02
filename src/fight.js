@@ -294,7 +294,7 @@ function openFightSheet(k){const f=KF[k];const ok=kfCan(k);
    ${ok?"":`<div class="hint"><b>Gerät fehlt:</b> ${esc(kfGear(k))}. In der Kampf-Einheit wird diese Übung nicht eingeplant.</div>`}`);
   attachAnim($("#ksc"),"f_"+k,{phaseEl:$("#ksp")})}
 const KF_SAFE="Sicherheit am Sandsack: nur mit Handschuhen und Bandagen schlagen, Handgelenk gerade halten und bei Schmerzen nicht voll durchziehen.";
-{const st=document.createElement("style");st.textContent=`.tag.ktag{color:var(--red);border-color:rgba(230,80,70,.5)}#libSeg button{padding-left:3px;padding-right:3px;font-size:12px;letter-spacing:.02em;hyphens:none;word-break:keep-all}`;document.head.appendChild(st);
+{const st=document.createElement("style");st.textContent=`.tag.ktag{color:color-mix(in srgb,var(--red) 62%,var(--fg));border-color:rgba(230,80,70,.5)}#libSeg button{padding-left:3px;padding-right:3px;font-size:12px;letter-spacing:.02em;hyphens:none;word-break:keep-all}`;document.head.appendChild(st);
   const _lib=renderLib;renderLib=function(){if(LIBMODE==="fight"){renderFightLib();return}_lib()};RENDER.lib=renderLib}
 /* ================= KAMPF-EINHEIT (1× pro Woche, zusätzlich zum Kraftplan) ================= */
 /* S.fight = {v:1, log:[{date,dur,focus,stage,quick,partner,rounds,n,of}], high:false (hohe Kicks auf Wunsch), day:0–6 (Wunschtag, Mo = 0)}.
