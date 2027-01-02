@@ -5,16 +5,19 @@
 const K3_S=90,K3_YAW={brust:.25,ruecken:3.45,schulter:.75,bizeps:.55,trizeps:2.5,vorn:-.35,hinten:3.5,waden:3.5,rumpf:.2};
 const K3={cv:null,gl:null,off:false,host:null,yaw:-.5,vel:0,zm:0,zt:0,cx:0,cy:.885,zo:0,zu:0,lo:false,ms:0,nf:0,to:null,t0:0,last:0,touch:0,idle:0,raf:0,see:true,lv:new Float32Array(10),fl:new Float32Array(10),at:new Float32Array(10)};
 const /* Blickpunkt beim Heranzoomen: Knochen und Lage am Körper, wandert in der Übung mit */K3_A={brust:[2,1.37],ruecken:[2,1.33],schulter:[2,1.39],bizeps:[2,1.28],trizeps:[2,1.29],vorn:[0,.80],hinten:[0,.83],waden:[12,.38],rumpf:[1,1.18]};
-const K3_V=`attribute vec3 aP,aN,aA,aF,aB;attribute vec2 aW;uniform mat4 uP;uniform vec2 uR;uniform vec3 uF;uniform vec4 uQ[34];uniform float uT,uI,uL[10],uV[10];varying vec3 vN,vW,vA,vF,vO;varying float vK;
+const K3_V=`attribute vec3 aP,aN,aA,aF,aB;attribute vec2 aW;uniform mat4 uP;uniform vec2 uR;uniform vec3 uF;uniform vec4 uQ[34];uniform float uT,uI,uL[10],uV[11];varying vec3 vN,vW,vA,vF,vO;varying float vK;
 /* macht proportion() aus tools/koerper_mesh.py am Kopf und im Bereich der Hose rückgängig: dort sitzen Haare, Gesicht und Stoff */
 vec3 ur(vec3 p){float h=smoothstep(1.48,1.54,p.y);return vec3(p.x,p.y>.65&&p.y<1.12?(p.y-.042)/1.05:p.y+.019*h,p.z-.015*h);}
 void main(){vec3 p=aP*2.;vO=ur(p);vec3 n=normalize(aN);int g=int(aA.x+.5);float l=0.,m=0.;for(int i=0;i<9;i++)if(i==g){l=uL[i];m=uV[i];}
 /* Muskel spannt sich an: Bauch wird dicker, am Ansatz bleibt er flach */
 float e=aA.y/255.,t=aF.y/255.,am=g==3?.012:g==4?.008:g==8?.002:g==1?.005:.006;vK=m;float sp=e*m*am;p+=n*sp*sin(3.1416*clamp(t,0.,1.));if(g>2&&g<8)n=normalize(n+vec3(0.,sp*3.1416*cos(3.1416*t)/.27,0.));
 /* gehobener Arm: Innenseite wird schlanker, sonst hängt sie durch */
-if(uV[9]>0.){float wa=(aB.x==6.?aW.x:0.)+(aB.y==6.?aW.y:0.)+(aB.z==6.?1.-aW.x-aW.y:0.);vec3 ax=vec3(.072,-.213,.012),c=vec3(.184,1.424,-.010)+ax*clamp(dot(p-vec3(.184,1.424,-.010),ax)/.0507,0.,1.);float ix=p.x-c.x;p.x-=ix*.52*uV[9]*wa*smoothstep(0.,.05,-ix);
+float wa=(aB.x==6.?aW.x:0.)+(aB.y==6.?aW.y:0.)+(aB.z==6.?1.-aW.x-aW.y:0.);
+/* Oberarm dreht sich, der Schultermuskel bleibt: die Drehung verteilt sich bis zum Ellbogen */
+if(wa>.01){vec3 sj=vec3(.184,1.424,-.010),u=normalize(vec3(-.072,.213,-.012)),q=p-sj;float h=-dot(q,u)/.225,w=-uV[10]*wa*(1.-smoothstep(.05,1.,h)),c=cos(w),s=sin(w);p=sj+q*c+cross(u,q)*s+u*dot(u,q)*(1.-c);n=n*c+cross(u,n)*s+u*dot(u,n)*(1.-c);}
+if(uV[9]>0.){vec3 ax=vec3(.072,-.213,.012),c=vec3(.184,1.424,-.010)+ax*clamp(dot(p-vec3(.184,1.424,-.010),ax)/.0507,0.,1.);float ix=p.x-c.x;p.x-=ix*.52*uV[9]*wa*smoothstep(0.,.05,-ix);
 /* Arm oben: Schulterkappe, Brust und Flanke quellen nicht hervor */
-vec3 sj=vec3(.184,1.424,-.010),q=p-sj;p-=q*vec3(.26,.14,.20)*uV[9]*smoothstep(.15,.05,length(q))*smoothstep(.0,.5,wa);
+vec3 sj=vec3(.184,1.424,-.010),q=p-sj;p-=q*vec3(.20,.07,.10)*uV[9]*smoothstep(.15,.05,length(q))*smoothstep(.0,.5,wa);
 float fl=uV[9]*(1.-wa)*smoothstep(.09,.17,p.x)*smoothstep(1.12,1.22,p.y)*(1.-smoothstep(1.34,1.43,p.y));p.x-=.020*fl;p.z-=(p.z+.01)*.14*fl;
 vec2 ah=(p.xy-vec2(.186,1.270))/vec2(.050,.085);float aw=uV[9]*exp(-dot(ah,ah));p.y+=.085*aw;p.x-=.012*aw;}
 float b=smoothstep(1.02,1.3,p.y)*(1.-smoothstep(1.42,1.53,p.y))*(1.-smoothstep(.15,.19,p.x));p+=n*b*.004*(1.+sin(uT*1.5))+n*uI*e;
@@ -22,7 +25,7 @@ float b=smoothstep(1.02,1.3,p.y)*(1.-smoothstep(1.42,1.53,p.y))*(1.-smoothstep(.
 int i0=int(aB.x+.5)*2,i1=int(aB.y+.5)*2,i2=int(aB.z+.5)*2;vec4 q0=uQ[i0],q1=uQ[i1],q2=uQ[i2];float w1=dot(q0,q1)<0.?-aW.y:aW.y,w2=max(0.,1.-aW.x-aW.y);if(dot(q0,q2)<0.)w2=-w2;
 vec4 r=q0*aW.x+q1*w1+q2*w2,d=uQ[i0+1]*aW.x+uQ[i1+1]*w1+uQ[i2+1]*w2;float le=1./length(r);r*=le;d*=le;
 p+=2.*cross(r.xyz,cross(r.xyz,p)+r.w*p)+2.*(r.w*d.xyz-d.w*r.xyz+cross(r.xyz,d.xyz));n+=2.*cross(r.xyz,cross(r.xyz,n)+r.w*n);
-p.x*=uF.x;n.x*=uF.x;p.y*=uF.y;n.y*=uF.y;vA=vec3(l,e,mix(aA.z/255.,1.,uV[9]*.6*smoothstep(.16,.06,length(aP*2.-vec3(.20,1.30,0.)))));vF=vec3((aF.x-128.)*.00126,t,aF.z/255.);
+p.x*=uF.x;n.x*=uF.x;p.y*=uF.y;n.y*=uF.y;vA=vec3(l,e,mix(aA.z/255.,1.,uV[9]*.35*smoothstep(.16,.06,length(aP*2.-vec3(.20,1.30,0.)))));vF=vec3((aF.x-128.)*.00126,t,aF.z/255.);
 vec3 q=vec3(p.x*uR.x+p.z*uR.y,p.y,p.z*uR.x-p.x*uR.y);vN=vec3(n.x*uR.x+n.z*uR.y,n.y,n.z*uR.x-n.x*uR.y);vW=q;gl_Position=uP*vec4(q,1.);}`;
 /* Kurzhanteln: Drehkörper entlang der Griffachse */
 const K3_HV=`attribute vec3 aP,aN;uniform mat4 uP;uniform vec2 uR;uniform vec3 uF,uO;uniform vec4 uA;varying vec3 vN,vW,vO;vec3 ro(vec3 v){return v+2.*cross(uA.xyz,cross(uA.xyz,v)+uA.w*v);}
@@ -78,8 +81,9 @@ vec3 base=alb*lit;base=mix(base,ay*(.30+.55*wrap.x)*smoothstep(.0078,.0025,a2.y)
 vec3 hot=mix(uC2*.8,uC,clamp(.08+k*1.1,0.,1.))*(.16+.1*up+.8*k+.24*f)*mix(.3,1.,ao)*(1.-.22*fw*(1.-rill)*.5);
 float wv=pow(.5+.5*sin(6.2832*(vF.y*.9-uT*.34)),10.);hot+=uC*(.10+.04*sin(uT*2.2)+.42*wv*mix(.5,1.,vF.z))+vec3(.10)*wv;
 hot=hot*(.58+.34*vK)+mix(skin,tuch,stoff)*lit*.16;/* die Haut schimmert durch das Leuchten */
-float lh=l*mix(1.,.86,hose);/* schwach = Haut mit glimmenden Fasern (hilft mit), voll = leuchtender Muskel */
+float lh=l*mix(1.,.86,hose)*(1.-(1.-hose)*smoothstep(.925,.94,O.y)*(1.-smoothstep(.985,1.02,O.y))*smoothstep(.06,.01,O.z));/* schwach = Haut mit glimmenden Fasern (hilft mit), voll = leuchtender Muskel */
 vec3 c=mix(mix(base,uC*(.38+.80*k)*ao,smoothstep(.04,.34,lh)*(.52+.32*smoothstep(-.2,1.,rill))),hot,smoothstep(.40,.72,lh))+(pow(nh,26.)*mix(.13*haut*(1.-.55*head)+.10*hair+.03*stoff,.34,l)+env*mix(.05+.05*hair,.18,l)*(.35+fr*3.)*(1.-.6*head))*ao*(1.-auge)+uC*rim*mix(.36,.16,uD)*(1.-.45*head)*(.35+.65*ao)*smoothstep(-.6,.5,N.y+.3);
+c=mix(c,tuch*lit+uC*(.05+.13*k)*ao,stoff*.93*smoothstep(.04,.40,lh));/* Hose bleibt Hose: der Stoff leuchtet nur schwach */
 float s=abs(vW.y-uS);c+=uC*(exp(-s*42.)*.9+exp(-s*9.)*.16);
 float a=1.;if(uM<0.)a=.3*smoothstep(-.42,0.,vW.y);gl_FragColor=vec4(c*a,a);}`;
 /* Lichtpunkte, die um die Figur aufsteigen */
@@ -119,7 +123,7 @@ function k3Draw(now){const{gl,r,cv}=K3;if(!r)return;const w=cv.clientWidth,h=cv.
   /* Kamera: leicht von oben, Blick auf die Körpermitte */
   const z=K3.zm,D=6.2,pit=.13-.05*z,cy=K3.cy,cx=K3.cx,n=.5,f=20,F=(1+1.15*z)*(1-K3.zo)/Math.tan(.166),a=W/H,cp=Math.cos(pit),sp=Math.sin(pit);K3.pv={F,a,cp,sp,cy,cx,D};const E=[cx,cy+D*sp,D*cp];const A=-(f+n)/(f-n),B=-2*f*n/(f-n);
   const P=new Float32Array([F/a,0,0,0, 0,F*cp,-sp*A,sp, 0,-F*sp,-cp*A,cp, 0,-F*cp*cy,A*(sp*cy-D)+B,D-sp*cy]);
-  P[6]=sp*A;P[7]=-sp;P[10]=cp*A;P[11]=-cp;P[14]=A*(-sp*cy-D)+B;P[15]=sp*cy+D;P[12]=-cx*F/a;bwPose(t);const V=[0,1].map(k=>BW.act.map(x=>x*(BW.side&&BW.x?BW.side[k]:1)));V[0][9]=BW.J[0].up;V[1][9]=BW.J[1].up;/* Schatten: Füße, Hände, Becken, Brust – je höher, desto schwächer */const sd=[],sw=(p,m,r)=>sd.push(p[0]*m,p[2],r*(1+p[1]*.6),Math.max(0,1-p[1]*1.5));for(const[k,m]of[[0,1],[1,-1]]){const J=BW.J[k],f=vk(va(J[13],J[14]),.5);f[1]=Math.max(0,f[1]-.05);sw(f,m,.105);sw(J[8],m,.07)}{const J=BW.J[0];sw([J[0][0],Math.max(0,J[0][1]-.12),J[0][2]],1,.20);sw([J[2][0],Math.max(0,J[2][1]-.12),J[2][2]],1,.22)}
+  P[6]=sp*A;P[7]=-sp;P[10]=cp*A;P[11]=-cp;P[14]=A*(-sp*cy-D)+B;P[15]=sp*cy+D;P[12]=-cx*F/a;bwPose(t);const V=[0,1].map(k=>BW.act.map(x=>x*(BW.side&&BW.x?BW.side[k]:1)));V[0][9]=BW.J[0].up;V[1][9]=BW.J[1].up;V[0][10]=BW.J[0].tw;V[1][10]=BW.J[1].tw;/* Schatten: Füße, Hände, Becken, Brust – je höher, desto schwächer */const sd=[],sw=(p,m,r)=>sd.push(p[0]*m,p[2],r*(1+p[1]*.6),Math.max(0,1-p[1]*1.5));for(const[k,m]of[[0,1],[1,-1]]){const J=BW.J[k],f=vk(va(J[13],J[14]),.5);f[1]=Math.max(0,f[1]-.05);sw(f,m,.105);sw(J[8],m,.07)}{const J=BW.J[0];sw([J[0][0],Math.max(0,J[0][1]-.12),J[0][2]],1,.20);sw([J[2][0],Math.max(0,J[2][1]-.12),J[2][2]],1,.22)}
   gl.enable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.enable(gl.DEPTH_TEST);
   const fk=Math.min(1,Math.max(.25,(H*(1+1.15*z)/2.1*.011-2.2)/2.6));/* Fasern nur so stark, wie der Bildschirm sie sauber zeigen kann */
   const L=new Float32Array(10);for(let i=0;i<9;i++){const x=Math.min(1,Math.max(0,(t-K3.at[i])/.7));K3.fl[i]*=.965;L[i]=K3.lv[i]*x*x*(3-2*x)*(1+.0)+K3.fl[i]*.35*Math.abs(Math.sin(now/130))}
@@ -140,10 +144,10 @@ function k3Step(now){K3.raf=0;if(!k3Live())return;const dt=Math.min(.05,(now-K3.
   try{k3Draw(now)}catch(e){k3Fail(e);return}
   if(still&&K3.to==null&&K3.zm===K3.zt&&!K3.zt&&Math.abs(K3.vel)<=.05&&now-K3.t0>2600)return;if(!end||K3.touch||BW.x)K3.raf=requestAnimationFrame(k3Step)}
 /* Übungen und mitwandernde Kamera */
-function k3Bew(dt,now,still,end){const was=BW.x;if(end&&was&&!was.e){was.e=1;bwStop()}bwStep(dt,0,still||end||K3.idle-now<9000);const x=BW.x;
+function k3Bew(dt,now,still,end){const was=BW.x;if(end&&was&&!was.e){was.e=1;bwStop()}bwStep(dt,0,reduce||still||end||K3.idle-now<9000);const x=BW.x;
   if(x!==was){const e=K3.cv.parentElement.querySelector(".k3ex");if(e){if(x)e.textContent=x.X.n;e.classList.toggle("on",!!x)}if(x){K3.man=false;if(!K3.touch&&(!K3.zt||x.X.via&&x.k!=="liege"))k3Turn(x.X.yaw)}}
   k3Cam(Math.min(1,dt*6))}
-function k3Cam(f){const x=BW.x;let tx=0,ty=.885,zo=0;const c=Math.cos(K3.yaw),s=Math.sin(K3.yaw),z=K3.zm;if(x){const k=bwE(Math.min(1,x.t/x.T0,(x.T2-x.t)/(x.T2-x.T1)));if(x.X.cy)ty+=(x.X.cy-ty)*k;if(x.X.zo){zo=x.X.zo*k*(1-z);ty+=.12*k}}
+function k3Cam(f){const x=BW.x;let tx=0,ty=.885,zo=0;const c=Math.cos(K3.yaw),s=Math.sin(K3.yaw),z=K3.zm;if(x){const k=bwE(Math.min(1,x.t/x.T0,(x.T2-x.t)/(x.T2-x.T1)));if(x.X.cy)ty+=(x.X.cy-ty)*k;if(x.X.zo){zo=x.X.zo*k*(1-z);ty+=zo*1.4}else if(x.X.via&&K3.pv)zo=Math.max(0,1-K3.pv.a/.94)*k*(1-z);/* schmale Karte: liegende Figur ganz zeigen */}
   if(z>0&&K3.zk0&&BW.J[0].length){const[b,y]=K3_A[K3.zk0],q=[0,1].map(k=>{const B=BW.b[k],r=[B[b*8],B[b*8+1],B[b*8+2],B[b*8+3]],J=K3_J[b],v=va(BW.J[k][b],qv(r,[b>4?0:-J[0],y-J[1],0]));return[v[0]*(k?-1:1),v[1],v[2]]}),m=vk(va(q[0],q[1]),.5);tx=(m[0]*c+m[2]*s)*z;ty+=(m[1]-ty)*z}
   K3.zo+=(zo-K3.zo)*f;K3.cx+=(tx-K3.cx)*f;K3.cy+=(ty-K3.cy)*f}
 const k3Turn=b=>{K3.to=b+Math.round((K3.yaw-b)/(2*Math.PI))*2*Math.PI;K3.vel=0};
@@ -152,7 +156,7 @@ function k3Kick(soft){const n=performance.now();K3.idle=Math.max(K3.idle,n+(soft
 function k3Scan(){const nc=$("#nextCard"),kh=$("#k3Home");if(nc&&kh){const a=$("#coCard")||$("#d2Card")||nc;if(a.nextElementSibling!==kh)a.after(kh)}/* Hinweise mit einer Entscheidung bleiben direkt unter der nächsten Einheit */const L=[...document.querySelectorAll(".k3host")],o=$("#train");const h=L.find(x=>o&&!o.hidden&&o.contains(x))||L.find(x=>!(o&&o.contains(x)));if(!h||h.classList.contains("flat"))return;
   if(!K3.cv&&!K3.off){try{if(!k3Init())K3.off=true}catch(e){k3Fail(e);return}}if(K3.off){k3Flat(h);return}
   for(const b of h.parentElement.querySelectorAll("[data-k3m]"))b.onclick=()=>k3Look(b.dataset.k3m);
-  if(K3.cv.parentElement===h)return;h.appendChild(K3.cv);if(!h.querySelector('.k3ex'))h.insertAdjacentHTML('beforeend','<span class="k3ex" aria-hidden="true"></span>');K3.col=null;if(K3.io){K3.see=false;K3.io.unobserve(K3.cv);K3.io.observe(K3.cv)}/* frische Meldung, ob die Figur wirklich zu sehen ist */
+  if(K3.cv.parentElement===h)return;h.appendChild(K3.cv);if(!h.querySelector('.k3ex'))h.insertAdjacentHTML('beforeend','<span class="k3ex" aria-hidden="true"></span>');{const e=h.querySelector('.k3ex'),x=BW.x;if(x)e.textContent=x.X.n;e.classList.toggle('on',!!x)}K3.col=null;if(K3.io){K3.see=false;K3.io.unobserve(K3.cv);K3.io.observe(K3.cv)}/* frische Meldung, ob die Figur wirklich zu sehen ist */
   const g=k3Map(h),key=h.dataset.k3+h.dataset.w;if(K3.key!==key){K3.key=key;K3.t0=performance.now();const top=(h.dataset.k3||"").split(":")[0];K3.yaw=(K3_YAW[top]||0)-.75;/* Start mit Blick auf den Muskel mit den meisten Sätzen */K3.vel=0;K3.to=null;K3.idle=0;K3.zm=K3.zt=0;K3.cx=K3.zo=0;K3.cy=.885;BW.x=null;BW.h=0;BW.p.set(BW_ST);BW.act.fill(0);BW.side=null;BW.L=Object.keys(g).filter(k=>g[k]>=1);BW.q=h.dataset.w==='nach'?'pose':null;BW.nx=2.6;K3.fl.fill(0);let n=0;K3.lv.fill(0);MG.forEach(([k],i)=>{K3.lv[i]=g[k]||0;K3.at[i]=g[k]?.9+n++*.22:0});k3Kick()}else k3Kick(true);if(K3.zt)k3Mark(K3.zk)}
 /* Zu einem Muskel drehen und heranzoomen; dazu macht sie eine Übung für diesen Muskel; nach 11 s geht es zurück zur ganzen Figur */
 function k3Look(k){const b=K3_YAW[k]||0,i=MG.findIndex(x=>x[0]===k);K3.to=b+Math.round((K3.yaw-b)/(2*Math.PI))*2*Math.PI;K3.vel=0;K3.fl[i]=1;K3.zk=K3.zk0=k;K3.zt=1;K3.zu=performance.now()+11000;if(!reduce){const x=BW.x,da=x&&x.X.m[0]===k;if(!da||x.t>x.T1-4)BW.q=bwPick(k);if(x&&!da)bwStop();BW.nx=.3}k3Mark(k);k3Kick()}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 3.39: Muskelkarte, Vorschaufiguren, Hang-Fenster (@ Joschy)
 # 1) Karte im Verlauf: Zahlen der letzten 7 Tage, Stufen nach Plan, schreibt nichts  2) Fertig-Bildschirm: Sätze dieser Einheit  3) Vorschaufiguren nicht angeschnitten
-# 6) 3D-Figur vor und nach dem Training: eine Zeichenfläche, drehbar, Tipp auf Muskel, Ruhe nach 40 s, Kontextverlust, ohne WebGL gezeichnete Karte
+# 6) 3D-Figur vor und nach dem Training: eine Zeichenfläche, drehbar, Tipp auf Muskel, Ruhe nach 90 s, Kontextverlust, ohne WebGL gezeichnete Karte
 # 4) Hang-Fenster „Bereit“ hält das Licht höchstens 3 min an  5) kleine Handys, 8 Designs: kein Überlauf
 import asyncio,os,sys
 from playwright.async_api import async_playwright
@@ -17,8 +17,8 @@ async def ff(q,n):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();err=[]
-        async def page(w,h):
-            c=await b.new_context(viewport={'width':w,'height':h},locale='de-DE',timezone_id='Europe/Berlin');q=await c.new_page();q.on('pageerror',lambda e:err.append(str(e)))
+        async def page(w,h,rm='no-preference'):
+            c=await b.new_context(viewport={'width':w,'height':h},locale='de-DE',timezone_id='Europe/Berlin',reduced_motion=rm);q=await c.new_page();q.on('pageerror',lambda e:err.append(str(e)))
             await q.clock.install(time='2026-12-22T17:35:00+01:00');await q.goto('file://'+OUT+'/index.html?nosplash=1');await q.wait_for_timeout(300)
             st=await q.evaluate(DATA,{'today':{'sl':7.5,'en':4,'mk':2,'wa':4},'days':60,'block':1,'done':['A']})
             async with q.expect_navigation():await q.evaluate("(st)=>{window.__hgLock=true;localStorage.setItem(KEY,JSON.stringify(st));location.reload()}",st)
@@ -50,7 +50,10 @@ async def main():
         r=await q.evaluate('''()=>{const B=[],o=new Float32Array(136),J=[];for(const k in BW_L){const X=BW_L[k];bwStart(k);const x=BW.x;let n=0,lo=9,sp=0,la=null;while(BW.x&&n++<2000){bwStep(.02,0);for(const s of[1,-1]){bwBones(BW.p,s,o,J);if(!o.every(Number.isFinite))B.push(k+' NaN');for(const i of[0,2,4,6,7,8,12,13])lo=Math.min(lo,J[i][1]);if(s>0){if(la)for(const i of[4,8,12,13])sp=Math.max(sp,Math.hypot(J[i][0]-la[i][0],J[i][1]-la[i][1],J[i][2]-la[i][2])/.02);la=J.map(v=>[...v])}}}if(BW.x||n>1999||lo<.02||sp>6)B.push([k,n,lo.toFixed(3),sp.toFixed(1)].join(' '));if(!BW.p.every((v,i)=>Math.abs(v-BW_ST[i])<1e-9))B.push(k+' endet nicht im Stand')}
           const L=BW.L;BW.L=['bizeps'];const a=new Set;for(let i=0;i<30;i++)a.add(bwPick());BW.L=['brust','vorn'];let same=0,l='';const c=new Set;for(let i=0;i<60;i++){const k=bwPick();if(k===l)same++;l=BW.last=k;c.add(BW_L[k].m[0])}BW.L=L;const fehlt=MG.filter(([k])=>!Object.values(BW_L).some(x=>x.m[0]===k)).map(x=>x[0]);return[B,[...a],same,[...c].sort(),fehlt]}''')
         chk(r[0]==[] and r[1]==['curl'] and r[2]==0 and r[3]==['brust','vorn'] and r[4]==[],f'7: alle Übungen laufen sauber durch (nichts im Boden, keine Sprünge), passen zu den Muskeln, nie zweimal dieselbe {r}')
-        r=await q.evaluate('''()=>{const X=BW_L.curl;BW.x=null;BW.act.fill(0);bwStart('curl');while(BW.x.t<BW.x.T0+X.t*.42)bwStep(.02,0);return[BW.act[3],BW.act[5]]}''');chk(r[0]>.7 and r[1]<.01,f'7: beim Curl spannt sich der Bizeps an, das Bein nicht {r}');await q.evaluate("()=>{BW.x=null;BW.p.set(BW_ST);BW.h=0}")
+        r=await q.evaluate('''()=>{const X=BW_L.curl;BW.x=null;BW.act.fill(0);bwStart('curl');while(BW.x.t<BW.x.T0+X.t*.42)bwStep(.02,0);return[BW.act[3],BW.act[5]]}''');chk(r[0]>.7 and r[1]<.01,f'7: beim Curl spannt sich der Bizeps an, das Bein nicht {r}');r=await q.evaluate('''()=>{const el=document.createElement('div');const h=K3.cv.parentElement,e=h.querySelector('.k3ex');e.textContent='';e.classList.remove('on');el.appendChild(K3.cv);k3Scan();const d=h.querySelector('.k3ex');return[d.textContent,d.classList.contains('on'),K3.cv.parentElement===h]}''');chk(r==['Bizeps-Curls',True,True],f'7: nach dem Neuzeichnen der Seite steht der Name der laufenden Übung wieder da {r}')
+        r=await q.evaluate('''()=>{const J=[],o=new Float32Array(136);let m=9;for(const k of['bruecke','crunch','liege']){BW.x=null;BW.p.set(BW_ST);bwStart(k);let n=0;while(BW.x&&n++<2000){bwStep(.02,0);for(const s of[1,-1]){bwBones(BW.p,s,o,J);m=Math.min(m,J[17]?J[17][1]:9,qv([o[64],o[65],o[66],o[67]],[0,-.17,0])[1]+J[8][1])}}}return m}''');chk(r>-.02,f'7: auch die Fingerspitzen bleiben über dem Boden {r:.3f}')
+        q2=await page(360,640,'reduce');r=await q2.evaluate('''()=>{go('home');k3Scan();cancelAnimationFrame(K3.raf);BW.x=null;BW.nx=.1;K3.touch=1;for(let i=0;i<100;i++)k3Bew(.05,performance.now(),false,false);const r=[reduce,!!K3.cv,BW.x];K3.touch=0;return r}''');await q2.context.close();chk(r==[True,True,None],f'7: reduzierte Bewegung: auch mit dem Finger auf der Figur keine Übung {r}')
+        await q.evaluate("()=>{BW.x=null;BW.p.set(BW_ST);BW.h=0}")
         await q.evaluate("()=>{scrollTo(0,0);renderHome()}");await q.wait_for_timeout(400);await ff(q,3);r=[await q.evaluate("[K3.see,K3.raf]"),await q.evaluate("()=>[...document.querySelector('#k3Home').getBoundingClientRect()&&[document.querySelector('.k3cv').getBoundingClientRect().top>innerHeight]][0]")]
         chk(r[0]==[False,0] or not r[1],f'6: unter dem Bildschirmrand zeichnet sie nicht {r}')
         await q.evaluate("document.querySelector('#k3Home').scrollIntoView()");await q.wait_for_timeout(400);await ff(q,3);a=await q.evaluate("K3.raf>0");await q.evaluate("openSheet('<p>x</p>')");await ff(q,3);z=await q.evaluate("K3.raf");await q.evaluate("closeSheet()");await ff(q,2)

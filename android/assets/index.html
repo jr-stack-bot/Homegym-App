@@ -11000,12 +11000,12 @@ function bwBones(p,s,out,pos){const J=K3_J,C=BW_C,T=k=>p[BW_I[k]],A=k=>p[BW_I[k+
   let f6=qm(qm(q2,qa(-Math.cos(a),0,Math.sin(a),e)),qY(A("tw"))),f7=qm(f6,qX(-A("fl"))),f8=qm(f7,qm(qY(A("su")),qX(-A("wr"))));const ik=A("ik"),hw=A("hw");
   if(ik>0){const[d1,d2,n]=bwIK(P6,[A("hx"),A("hy"),A("hz")],C.L1,C.L2,[A("ox"),A("oy"),A("oz")]);const f=vk(n,-1);f6=qmix(f6,qF(d1,f),ik);f7=qmix(f7,qF(d2,vs(f,vk(d2,0))),ik);f8=qmix(f8,hw>0?qm(qF([.10,-.02,1],[1,0,0]),qX(0)):f7,ik)}
   /* Hand taucht nie in den Boden: dann führt der Boden sie */
-  {const E=va(P6,qv(f6,[0,-C.L1,0])),H=va(E,qv(f7,[0,-C.L2,0])),u=.055-H[1];if(u>0){const w=Math.min(1,u/.02),g=Math.max(H[1],.045+.01*Math.exp(-u*60)),[d1,d2,n]=bwIK(P6,[H[0],g,H[2]],C.L1,C.L2,va(vs(E,P6),vk(qv(f6,[0,0,-1]),.2))),f=vk(n,-1),h=qm([-f7[0],-f7[1],-f7[2],f7[3]],f8);f6=qmix(f6,qF(d1,f),w);f7=qmix(f7,qF(d2,f),w);f8=qm(f7,h)}}
+  {const E=va(P6,qv(f6,[0,-C.L1,0])),H=va(E,qv(f7,[0,-C.L2,0])),bo=.055+.17*Math.max(0,-qv(f8,[0,-1,0])[1]),u=bo-H[1];if(u>0){const w=Math.min(1,u/.02),g=Math.max(H[1],bo-.01+.01*Math.exp(-u*60)),[d1,d2,n]=bwIK(P6,[H[0],g,H[2]],C.L1,C.L2,va(vs(E,P6),vk(qv(f6,[0,0,-1]),.2))),f=vk(n,-1),h=qm([-f7[0],-f7[1],-f7[2],f7[3]],f8);f6=qmix(f6,qF(d1,f),w);f7=qmix(f7,qF(d2,f),w);f8=qm(f7,h)}}
   set(6,qm(f6,C.ua),P6);const P7=va(P6,qv(f6,[0,-C.L1,0]));set(7,qm(f7,C.fa),P7);const P8=va(P7,qv(f7,[0,-C.L2,0]));const q8=qm(f8,C.ha);set(8,q8,P8);/* nur die Drehung um die eigene Achse verteilt sich über den Unterarm, nicht das Abknicken der Hand */const rel=qm([-f7[0],-f7[1],-f7[2],f7[3]],f8),tl=Math.hypot(rel[1],rel[3])||1;set(16,qm(qm(f7,[0,rel[1]/tl,0,rel[3]/tl]),C.fa),P8);
   const g=A("gr"),q9=qm(qm(f8,qZ(-g*92)),C.ha),P9=nx(q8,P8,8,9);set(9,q9,P9);set(10,qm(qm(f8,qZ(-g*182)),C.ha),nx(q9,P9,9,10));set(15,qm(qm(f8,qm(qZ(-g*30),qX(g*26))),C.ha),nx(q8,P8,8,15));
   /* Bein: Fuß steht auf dem Ballen, Knöchel folgt daraus, Knie zeigt in Fußrichtung */
   const qf=qm(qY(A("fy")),qX(A("fp"))),B=[A("bx"),A("by"),A("bz")],P13=va(B,qv(qf,vs(J[13],J[14]))),P11=nx(q0,P0,0,11),kf=vn(va(qv(qY(A("fy")+A("kx")),[0,0,1]),vk(qv(q0,[0,0,1]),.35)));
-  const[d1,d2,n]=bwIK(P11,P13,C.L3,C.L4,kf);const ax=vx(n,d1);const fT=qF(d1,n),fS=qF(d2,vx(vk(d2,1),ax));set(11,qm(fT,C.th),P11);const P12=va(P11,vk(d1,C.L3));set(12,qm(fS,C.sh),P12);set(13,qf,va(P12,vk(d2,C.L4)));set(14,qm(qY(A("fy")),qX(A("tp"))),nx(qf,pos[13],13,14));/* wie weit der Oberarm gehoben ist (0 hängt, 1 waagerecht und höher) */pos.up=Math.min(1,Math.max(0,1+vd(qv(f6,[0,-1,0]),qv(q2,[0,1,0]))));pos.f8=f8;pos.q8=q8}
+  const[d1,d2,n]=bwIK(P11,P13,C.L3,C.L4,kf);const ax=vx(n,d1);const fT=qF(d1,n),fS=qF(d2,vx(vk(d2,1),ax));set(11,qm(fT,C.th),P11);const P12=va(P11,vk(d1,C.L3));set(12,qm(fS,C.sh),P12);set(13,qf,va(P12,vk(d2,C.L4)));set(14,qm(qY(A("fy")),qX(A("tp"))),nx(qf,pos[13],13,14));/* Drehung des Oberarms um sich selbst: der Schultermuskel macht sie nicht mit (Shader) */{const r=qm([-q2[0],-q2[1],-q2[2],q2[3]],f6),v=qm((w=>[-w[0],-w[1],-w[2],w[3]])(qArc([0,-1,0],qv(r,[0,-1,0]))),r);let t=2*Math.atan2(v[1],v[3]);if(t>Math.PI)t-=2*Math.PI;if(t<-Math.PI)t+=2*Math.PI;pos.tw=Math.max(-1.6,Math.min(1.6,t))}/* wie weit der Oberarm gehoben ist (0 hängt, 1 waagerecht und höher) */pos.up=Math.min(1,Math.max(0,1+vd(qv(f6,[0,-1,0]),qv(q2,[0,1,0]))));pos.f8=f8;pos.q8=q8}
 /* Punkt der Ruhelage mitbewegen (Mischung wie im Shader), für Tippen und Kamera */
 function bwPoint(b,W,i,x,y,z){const w=[W[i*5+3]/255,W[i*5+4]/255];w[2]=1-w[0]-w[1];let r=[0,0,0,0],d=[0,0,0,0];const o=W[i*5]*8;for(let k=0;k<3;k++){const j=W[i*5+k]*8;let m=w[k];if(b[j]*b[o]+b[j+1]*b[o+1]+b[j+2]*b[o+2]+b[j+3]*b[o+3]<0)m=-m;for(let c=0;c<4;c++){r[c]+=m*b[j+c];d[c]+=m*b[j+4+c]}}
   const l=Math.hypot(...r);r=r.map(v=>v/l);d=d.map(v=>v/l);const v=qv(r,[x,y,z]),c=vx(r,d);return[v[0]+2*(r[3]*d[0]-d[3]*r[0]+c[0]),v[1]+2*(r[3]*d[1]-d[3]*r[1]+c[1]),v[2]+2*(r[3]*d[2]-d[3]*r[2]+c[2])]}
@@ -11013,13 +11013,13 @@ function bwPoint(b,W,i,x,y,z){const w=[W[i*5+3]/255,W[i*5+4]/255];w[2]=1-w[0]-w[
 function bwGo(a,b,t,o){bwMix(a,b,t,o);for(const k of["1","2"]){const x=BW_I["bx"+k],y=BW_I["by"+k],z=BW_I["bz"+k],d=Math.hypot(b[x]-a[x],b[z]-a[z]);if(d>.04){o[y]+=Math.sin(Math.PI*t)*Math.min(.11,d*.22);if(d>.6&&a[1]<-.5&&b[1]<-.5)o[1]+=.13*Math.sin(Math.PI*t)/* Hüfte hoch, sonst streift das Knie den Boden */}}return o}
 /* ---- Übungen ---- n Name, m Muskeln (der erste zählt), yaw Blick, cy Höhe der Kamera, h Hanteln, via Zwischenhaltungen vom Stand, A/B Anfang und Ende, t Sekunden je Wiederholung, r Wiederholungen, alt = Seiten im Wechsel, k Anspannung am Ende je Muskel */
 const BW_ST=bwP({});
-const BW_HK=bwP({py:-.60,pz:.0,pt:44,lf:18,tf:16,nf:-14,hf:-8,bx:.14,bz:.20,fy:10,kx:10,fp:22,ik:1,hx:.25,hy:.045,hz:.53,hw:1,ox:.8,oy:0,oz:-.6,gr:.04}),BW_SZ=bwP({py:-.945,pz:-.12,pt:-20,lf:16,tf:12,e:-38,a:24,fl:14,su:-40,gr:.1,bx:.13,bz:.38,nf:4}),BW_HK2=bwP({py:-.60,pz:-.16,pt:30,lf:14,tf:10,e:52,a:10,fl:16,nf:-12,bx:.14,bz:.16,fy:10,kx:10,fp:6});
+const BW_HK=bwP({py:-.60,pz:.0,pt:44,lf:18,tf:16,nf:-14,hf:-8,bx:.14,bz:.20,fy:10,kx:10,fp:22,ik:1,hx:.25,hy:.045,hz:.53,hw:1,ox:.8,oy:0,oz:-.6,gr:.04}),BW_SZ=bwP({py:-.90,pz:-.12,pt:-20,lf:16,tf:12,e:-38,a:24,fl:14,su:-40,gr:.1,bx:.13,bz:.38,nf:4}),BW_HK2=bwP({py:-.60,pz:-.16,pt:30,lf:14,tf:10,e:52,a:10,fl:16,nf:-12,bx:.14,bz:.16,fy:10,kx:10,fp:6});
 const lieg=(o,b)=>bwP({py:-.60,pz:.155,pt:74,lf:1,tf:1,nf:-16,hf:-12,ik:1,hx:.25,hy:.045,hz:.53,hw:1,ox:.8,oy:.1,oz:-.7,gr:.03,bx:.09,by:.028,bz:-.79,fy:0,fp:72,tp:0,kx:0,pr:8,...o},b),BW_LS=lieg({py:-.60,pz:.14,pt:72,bx1:.13,by1:.02,bz1:.20,fp1:30,fy1:8,kx1:8});
 const rueck=(o,b)=>bwP({py:-.94,pz:-.17,pt:-88,lf:0,tf:0,nf:4,hf:0,e:10,a:60,fl:6,su:-80,gr:.08,bx:.13,bz:.42,fy:4,kx:3,...o},b);
 const BW_L={
   liege:{n:"Liegestütze",m:["brust","trizeps"],yaw:-1.05,cy:.42,via:[BW_HK,BW_LS],A:lieg({}),B:lieg({py:-.83,pz:.205,pt:87,nf:-24,pr:-6}),t:2.9,r:4,k:{brust:1,trizeps:.8,schulter:.5,rumpf:.4}},
   seit:{n:"Seitheben",m:["schulter"],yaw:.35,h:1,A:bwP({e:12,a:78,fl:14,su:0,gr:1,lf:3}),B:bwP({e:88,a:74,fl:16,su:-6,gr:1,wr:0,lf:0,tf:-2}),t:3,r:4,k:{schulter:1,ruecken:.25}},
-  druck:{n:"Schulterdrücken",m:["schulter","trizeps"],yaw:.3,h:1,zo:.13,A:bwP({e:64,a:70,tw:84,fl:112,su:80,gr:1,wr:0,tf:-4}),B:bwP({e:158,a:76,tw:84,fl:14,su:80,gr:1,wr:0,tf:-6,lf:2}),t:3,r:4,k:{schulter:1,trizeps:.9}},
+  druck:{n:"Schulterdrücken",m:["schulter","trizeps"],yaw:.3,h:1,zo:.18,A:bwP({e:64,a:70,tw:84,fl:112,su:80,gr:1,wr:0,tf:-4}),B:bwP({e:158,a:76,tw:84,fl:14,su:80,gr:1,wr:0,tf:-6,lf:2}),t:3,r:4,k:{schulter:1,trizeps:.9}},
   curl:{n:"Bizeps-Curls",m:["bizeps"],yaw:.5,h:1,alt:1,A:bwP({e:8,a:70,tw:-4,fl:12,su:58,gr:1,wr:2}),B:bwP({e:15,a:22,tw:0,fl:134,su:88,gr:1,wr:8}),t:3.2,r:4,k:{bizeps:1}},
   kick:{n:"Trizeps-Kickbacks",m:["trizeps"],yaw:1.25,h:1,A:bwP({pt:42,lf:8,tf:2,nf:-18,hf:-10,pz:-.14,py:-.07,e:-28,a:8,fl:92,su:0,gr:1,wr:0}),B:bwP({pt:42,lf:8,tf:0,nf:-18,hf:-10,pz:-.14,py:-.07,e:-34,a:8,fl:6,su:0,gr:1,wr:0}),t:2.8,r:4,k:{trizeps:1}},
   rudern:{n:"Rudern",m:["ruecken","bizeps"],yaw:2.25,h:1,A:bwP({pt:46,lf:8,tf:4,nf:-20,hf:-10,pz:-.15,py:-.08,e:56,a:6,fl:10,su:10,gr:1,wr:0,pr:8}),B:bwP({pt:45,lf:5,tf:-4,nf:-20,hf:-10,pz:-.15,py:-.08,e:-26,a:-14,fl:88,su:6,gr:1,wr:0,pr:-9}),t:3,r:4,k:{ruecken:1,bizeps:.7}},
@@ -11027,17 +11027,17 @@ const BW_L={
   schritt:{n:"Ausfallschritte",m:["vorn","hinten"],yaw:.95,h:1,A:bwP({gr:1,su:0,e:9}),B:bwP({py:-.36,pz:.18,pt:5,bx1:.11,bz1:.60,bx2:.11,bz2:-.36,fp2:46,fy:3,kx:2,gr:1,su:0,e:7,fl:10}),t:3.4,r:4,alt:2,k:{vorn:1,hinten:.8},last:1},
   rdl:{n:"Rumänisches Kreuzheben",m:["hinten","ruecken"],yaw:1.15,h:1,A:bwP({gr:1,e:14,a:24,tw:60,fl:10,su:-10}),B:bwP({pt:66,lf:6,tf:-4,nf:-18,hf:-10,pz:-.25,py:-.075,gr:1,e:74,a:6,tw:70,fl:8,su:-10}),t:3.4,r:4,k:{hinten:1,ruecken:.5},last:1},
   bruecke:{n:"Hüftheben",m:["hinten"],yaw:-1.1,cy:.34,via:[BW_HK2,BW_SZ],A:rueck({}),B:rueck({py:-.69,pz:-.24,pt:-120,lf:-2,tf:2,nf:32,hf:4,e:-22,a:24}),t:2.8,r:4,k:{hinten:1,rumpf:.3}},
-  wade:{n:"Wadenheben",m:["waden"],yaw:2.55,h:1,A:bwP({gr:1,su:0,e:9,a:84}),B:bwP({py:.088,pz:.045,fp:40,gr:1,su:0,e:9,a:84}),t:2.4,r:5,k:{waden:1,vorn:.2}},
+  wade:{n:"Wadenheben",zo:.05,m:["waden"],yaw:2.55,h:1,A:bwP({gr:1,su:0,e:9,a:84}),B:bwP({py:.088,pz:.045,fp:40,gr:1,su:0,e:9,a:84}),t:2.4,r:5,k:{waden:1,vorn:.2}},
   crunch:{n:"Crunches",m:["rumpf"],yaw:-.95,cy:.34,via:[BW_HK2,BW_SZ],A:rueck({e:128,a:62,tw:40,fl:140,su:0,nf:14,gr:.15}),B:rueck({pt:-84,lf:26,tf:34,nf:22,hf:4,e:122,a:58,tw:40,fl:140,su:0,gr:.15}),t:2.6,r:5,k:{rumpf:1}},
   kletter:{n:"Bergsteiger",m:["rumpf","vorn"],yaw:-1.05,cy:.42,via:[BW_HK,BW_LS],A:lieg({}),B:lieg({py:-.575,pz:.145,pt:76,lf:8,bx1:.11,by1:.13,bz1:-.06,fp1:58,tp1:26}),t:1.5,r:8,alt:2,k:{rumpf:1,vorn:.6}},
-  pose:{n:"Geschafft!",m:[],yaw:.2,A:bwP({e:80,a:84,tw:70,fl:60,su:20,gr:.9,wr:6}),B:bwP({e:93,a:86,tw:84,fl:118,su:30,gr:1,wr:24,tf:-6,lf:-2,px:.02,ht:24,hf:4,kx1:10,bx1:.16,bz1:.13,fy1:18}),t:5,r:1,hold:1,k:{bizeps:1,schulter:.7,brust:.5,rumpf:.5,trizeps:.3}}};
+  pose:{n:"Geschafft!",zo:.08,m:[],yaw:.2,A:bwP({e:80,a:84,tw:70,fl:60,su:20,gr:.9,wr:6}),B:bwP({e:93,a:86,tw:84,fl:118,su:30,gr:1,wr:24,tf:-6,lf:-2,px:.02,ht:24,hf:4,kx1:10,bx1:.16,bz1:.13,fy1:18}),t:5,r:1,hold:1,k:{bizeps:1,schulter:.7,brust:.5,rumpf:.5,trizeps:.3}}};
 /* Seiten tauschen */
 const bwSwap=p=>{const o=Float64Array.from(p),n=BW_T.length,m=BW_S.length;for(let i=0;i<m;i++){o[n+i]=p[n+m+i];o[n+m+i]=p[n+i]}for(const k of["px","yw","rl","ls","ts","tt","ht"])o[BW_I[k]]*=-1;return o};
 const bwE=x=>{x=Math.min(1,Math.max(0,x));return x*x*x*(x*(x*6-15)+10)};
 /* Tempo: zügig hoch, kurz halten, langsam zurück, kurz unten; last = Übung beginnt oben (runter langsam, hoch zügig) */
 function bwU(x,last,hold){if(hold)return bwE(x/.18)*(1-bwE((x-.86)/.14));return last?bwE(x/.46)-bwE((x-.54)/.36):bwE(x/.36)-bwE((x-.48)/.46)}
 /* Ablauf: Stand → Zwischenhaltungen → Wiederholungen → zurück. BW.x = laufende Übung */
-const BW={x:null,t:0,nx:2.2,p:Float64Array.from(BW_ST),act:new Float32Array(10),h:0,last:"",L:[],q:null,b:[new Float32Array(136),new Float32Array(136)],J:[[],[]]};
+const BW={x:null,t:0,nx:2.2,p:Float64Array.from(BW_ST),act:new Float32Array(11),h:0,last:"",L:[],q:null,b:[new Float32Array(136),new Float32Array(136)],J:[[],[]]};
 /* Passende Übungen zu den Muskeln der Karte; zufällig, nie zweimal dieselbe hintereinander */
 function bwPick(only){const ks=Object.keys(BW_L).filter(k=>k!=="pose"),g=BW.L,f=only?ks.filter(k=>BW_L[k].m[0]===only):ks.filter(k=>g.includes(BW_L[k].m[0]));let c=(f.length?f:only?ks.filter(k=>BW_L[k].m.includes(only)):ks);if(c.length>1)c=c.filter(k=>k!==BW.last);return c[Math.random()*c.length|0]}
 function bwStart(k){const X=BW_L[k];BW.last=k;const A=X.A,via=X.via||[],go=[];let T=0,prev=null;for(const v of[...via,A]){const d=via.length?.85:.95;go.push([T,T+d,prev,v]);T+=d;prev=v}BW.x={k,X,t:0,go,T0:T,T1:T+X.t*X.r,T2:0,from:Float64Array.from(BW.p),h0:BW.h};BW.x.T2=BW.x.T1+(via.length+1)*(via.length?.8:.85)}
@@ -11065,16 +11065,19 @@ function bwPose(t){const x=BW.x,w=x?(x.X.via?0:.35):1;BW.lw=(BW.lw??1)+(w-(BW.lw
 const K3_S=90,K3_YAW={brust:.25,ruecken:3.45,schulter:.75,bizeps:.55,trizeps:2.5,vorn:-.35,hinten:3.5,waden:3.5,rumpf:.2};
 const K3={cv:null,gl:null,off:false,host:null,yaw:-.5,vel:0,zm:0,zt:0,cx:0,cy:.885,zo:0,zu:0,lo:false,ms:0,nf:0,to:null,t0:0,last:0,touch:0,idle:0,raf:0,see:true,lv:new Float32Array(10),fl:new Float32Array(10),at:new Float32Array(10)};
 const /* Blickpunkt beim Heranzoomen: Knochen und Lage am Körper, wandert in der Übung mit */K3_A={brust:[2,1.37],ruecken:[2,1.33],schulter:[2,1.39],bizeps:[2,1.28],trizeps:[2,1.29],vorn:[0,.80],hinten:[0,.83],waden:[12,.38],rumpf:[1,1.18]};
-const K3_V=`attribute vec3 aP,aN,aA,aF,aB;attribute vec2 aW;uniform mat4 uP;uniform vec2 uR;uniform vec3 uF;uniform vec4 uQ[34];uniform float uT,uI,uL[10],uV[10];varying vec3 vN,vW,vA,vF,vO;varying float vK;
+const K3_V=`attribute vec3 aP,aN,aA,aF,aB;attribute vec2 aW;uniform mat4 uP;uniform vec2 uR;uniform vec3 uF;uniform vec4 uQ[34];uniform float uT,uI,uL[10],uV[11];varying vec3 vN,vW,vA,vF,vO;varying float vK;
 /* macht proportion() aus tools/koerper_mesh.py am Kopf und im Bereich der Hose rückgängig: dort sitzen Haare, Gesicht und Stoff */
 vec3 ur(vec3 p){float h=smoothstep(1.48,1.54,p.y);return vec3(p.x,p.y>.65&&p.y<1.12?(p.y-.042)/1.05:p.y+.019*h,p.z-.015*h);}
 void main(){vec3 p=aP*2.;vO=ur(p);vec3 n=normalize(aN);int g=int(aA.x+.5);float l=0.,m=0.;for(int i=0;i<9;i++)if(i==g){l=uL[i];m=uV[i];}
 /* Muskel spannt sich an: Bauch wird dicker, am Ansatz bleibt er flach */
 float e=aA.y/255.,t=aF.y/255.,am=g==3?.012:g==4?.008:g==8?.002:g==1?.005:.006;vK=m;float sp=e*m*am;p+=n*sp*sin(3.1416*clamp(t,0.,1.));if(g>2&&g<8)n=normalize(n+vec3(0.,sp*3.1416*cos(3.1416*t)/.27,0.));
 /* gehobener Arm: Innenseite wird schlanker, sonst hängt sie durch */
-if(uV[9]>0.){float wa=(aB.x==6.?aW.x:0.)+(aB.y==6.?aW.y:0.)+(aB.z==6.?1.-aW.x-aW.y:0.);vec3 ax=vec3(.072,-.213,.012),c=vec3(.184,1.424,-.010)+ax*clamp(dot(p-vec3(.184,1.424,-.010),ax)/.0507,0.,1.);float ix=p.x-c.x;p.x-=ix*.52*uV[9]*wa*smoothstep(0.,.05,-ix);
+float wa=(aB.x==6.?aW.x:0.)+(aB.y==6.?aW.y:0.)+(aB.z==6.?1.-aW.x-aW.y:0.);
+/* Oberarm dreht sich, der Schultermuskel bleibt: die Drehung verteilt sich bis zum Ellbogen */
+if(wa>.01){vec3 sj=vec3(.184,1.424,-.010),u=normalize(vec3(-.072,.213,-.012)),q=p-sj;float h=-dot(q,u)/.225,w=-uV[10]*wa*(1.-smoothstep(.05,1.,h)),c=cos(w),s=sin(w);p=sj+q*c+cross(u,q)*s+u*dot(u,q)*(1.-c);n=n*c+cross(u,n)*s+u*dot(u,n)*(1.-c);}
+if(uV[9]>0.){vec3 ax=vec3(.072,-.213,.012),c=vec3(.184,1.424,-.010)+ax*clamp(dot(p-vec3(.184,1.424,-.010),ax)/.0507,0.,1.);float ix=p.x-c.x;p.x-=ix*.52*uV[9]*wa*smoothstep(0.,.05,-ix);
 /* Arm oben: Schulterkappe, Brust und Flanke quellen nicht hervor */
-vec3 sj=vec3(.184,1.424,-.010),q=p-sj;p-=q*vec3(.26,.14,.20)*uV[9]*smoothstep(.15,.05,length(q))*smoothstep(.0,.5,wa);
+vec3 sj=vec3(.184,1.424,-.010),q=p-sj;p-=q*vec3(.20,.07,.10)*uV[9]*smoothstep(.15,.05,length(q))*smoothstep(.0,.5,wa);
 float fl=uV[9]*(1.-wa)*smoothstep(.09,.17,p.x)*smoothstep(1.12,1.22,p.y)*(1.-smoothstep(1.34,1.43,p.y));p.x-=.020*fl;p.z-=(p.z+.01)*.14*fl;
 vec2 ah=(p.xy-vec2(.186,1.270))/vec2(.050,.085);float aw=uV[9]*exp(-dot(ah,ah));p.y+=.085*aw;p.x-=.012*aw;}
 float b=smoothstep(1.02,1.3,p.y)*(1.-smoothstep(1.42,1.53,p.y))*(1.-smoothstep(.15,.19,p.x));p+=n*b*.004*(1.+sin(uT*1.5))+n*uI*e;
@@ -11082,7 +11085,7 @@ float b=smoothstep(1.02,1.3,p.y)*(1.-smoothstep(1.42,1.53,p.y))*(1.-smoothstep(.
 int i0=int(aB.x+.5)*2,i1=int(aB.y+.5)*2,i2=int(aB.z+.5)*2;vec4 q0=uQ[i0],q1=uQ[i1],q2=uQ[i2];float w1=dot(q0,q1)<0.?-aW.y:aW.y,w2=max(0.,1.-aW.x-aW.y);if(dot(q0,q2)<0.)w2=-w2;
 vec4 r=q0*aW.x+q1*w1+q2*w2,d=uQ[i0+1]*aW.x+uQ[i1+1]*w1+uQ[i2+1]*w2;float le=1./length(r);r*=le;d*=le;
 p+=2.*cross(r.xyz,cross(r.xyz,p)+r.w*p)+2.*(r.w*d.xyz-d.w*r.xyz+cross(r.xyz,d.xyz));n+=2.*cross(r.xyz,cross(r.xyz,n)+r.w*n);
-p.x*=uF.x;n.x*=uF.x;p.y*=uF.y;n.y*=uF.y;vA=vec3(l,e,mix(aA.z/255.,1.,uV[9]*.6*smoothstep(.16,.06,length(aP*2.-vec3(.20,1.30,0.)))));vF=vec3((aF.x-128.)*.00126,t,aF.z/255.);
+p.x*=uF.x;n.x*=uF.x;p.y*=uF.y;n.y*=uF.y;vA=vec3(l,e,mix(aA.z/255.,1.,uV[9]*.35*smoothstep(.16,.06,length(aP*2.-vec3(.20,1.30,0.)))));vF=vec3((aF.x-128.)*.00126,t,aF.z/255.);
 vec3 q=vec3(p.x*uR.x+p.z*uR.y,p.y,p.z*uR.x-p.x*uR.y);vN=vec3(n.x*uR.x+n.z*uR.y,n.y,n.z*uR.x-n.x*uR.y);vW=q;gl_Position=uP*vec4(q,1.);}`;
 /* Kurzhanteln: Drehkörper entlang der Griffachse */
 const K3_HV=`attribute vec3 aP,aN;uniform mat4 uP;uniform vec2 uR;uniform vec3 uF,uO;uniform vec4 uA;varying vec3 vN,vW,vO;vec3 ro(vec3 v){return v+2.*cross(uA.xyz,cross(uA.xyz,v)+uA.w*v);}
@@ -11138,8 +11141,9 @@ vec3 base=alb*lit;base=mix(base,ay*(.30+.55*wrap.x)*smoothstep(.0078,.0025,a2.y)
 vec3 hot=mix(uC2*.8,uC,clamp(.08+k*1.1,0.,1.))*(.16+.1*up+.8*k+.24*f)*mix(.3,1.,ao)*(1.-.22*fw*(1.-rill)*.5);
 float wv=pow(.5+.5*sin(6.2832*(vF.y*.9-uT*.34)),10.);hot+=uC*(.10+.04*sin(uT*2.2)+.42*wv*mix(.5,1.,vF.z))+vec3(.10)*wv;
 hot=hot*(.58+.34*vK)+mix(skin,tuch,stoff)*lit*.16;/* die Haut schimmert durch das Leuchten */
-float lh=l*mix(1.,.86,hose);/* schwach = Haut mit glimmenden Fasern (hilft mit), voll = leuchtender Muskel */
+float lh=l*mix(1.,.86,hose)*(1.-(1.-hose)*smoothstep(.925,.94,O.y)*(1.-smoothstep(.985,1.02,O.y))*smoothstep(.06,.01,O.z));/* schwach = Haut mit glimmenden Fasern (hilft mit), voll = leuchtender Muskel */
 vec3 c=mix(mix(base,uC*(.38+.80*k)*ao,smoothstep(.04,.34,lh)*(.52+.32*smoothstep(-.2,1.,rill))),hot,smoothstep(.40,.72,lh))+(pow(nh,26.)*mix(.13*haut*(1.-.55*head)+.10*hair+.03*stoff,.34,l)+env*mix(.05+.05*hair,.18,l)*(.35+fr*3.)*(1.-.6*head))*ao*(1.-auge)+uC*rim*mix(.36,.16,uD)*(1.-.45*head)*(.35+.65*ao)*smoothstep(-.6,.5,N.y+.3);
+c=mix(c,tuch*lit+uC*(.05+.13*k)*ao,stoff*.93*smoothstep(.04,.40,lh));/* Hose bleibt Hose: der Stoff leuchtet nur schwach */
 float s=abs(vW.y-uS);c+=uC*(exp(-s*42.)*.9+exp(-s*9.)*.16);
 float a=1.;if(uM<0.)a=.3*smoothstep(-.42,0.,vW.y);gl_FragColor=vec4(c*a,a);}`;
 /* Lichtpunkte, die um die Figur aufsteigen */
@@ -11179,7 +11183,7 @@ function k3Draw(now){const{gl,r,cv}=K3;if(!r)return;const w=cv.clientWidth,h=cv.
   /* Kamera: leicht von oben, Blick auf die Körpermitte */
   const z=K3.zm,D=6.2,pit=.13-.05*z,cy=K3.cy,cx=K3.cx,n=.5,f=20,F=(1+1.15*z)*(1-K3.zo)/Math.tan(.166),a=W/H,cp=Math.cos(pit),sp=Math.sin(pit);K3.pv={F,a,cp,sp,cy,cx,D};const E=[cx,cy+D*sp,D*cp];const A=-(f+n)/(f-n),B=-2*f*n/(f-n);
   const P=new Float32Array([F/a,0,0,0, 0,F*cp,-sp*A,sp, 0,-F*sp,-cp*A,cp, 0,-F*cp*cy,A*(sp*cy-D)+B,D-sp*cy]);
-  P[6]=sp*A;P[7]=-sp;P[10]=cp*A;P[11]=-cp;P[14]=A*(-sp*cy-D)+B;P[15]=sp*cy+D;P[12]=-cx*F/a;bwPose(t);const V=[0,1].map(k=>BW.act.map(x=>x*(BW.side&&BW.x?BW.side[k]:1)));V[0][9]=BW.J[0].up;V[1][9]=BW.J[1].up;/* Schatten: Füße, Hände, Becken, Brust – je höher, desto schwächer */const sd=[],sw=(p,m,r)=>sd.push(p[0]*m,p[2],r*(1+p[1]*.6),Math.max(0,1-p[1]*1.5));for(const[k,m]of[[0,1],[1,-1]]){const J=BW.J[k],f=vk(va(J[13],J[14]),.5);f[1]=Math.max(0,f[1]-.05);sw(f,m,.105);sw(J[8],m,.07)}{const J=BW.J[0];sw([J[0][0],Math.max(0,J[0][1]-.12),J[0][2]],1,.20);sw([J[2][0],Math.max(0,J[2][1]-.12),J[2][2]],1,.22)}
+  P[6]=sp*A;P[7]=-sp;P[10]=cp*A;P[11]=-cp;P[14]=A*(-sp*cy-D)+B;P[15]=sp*cy+D;P[12]=-cx*F/a;bwPose(t);const V=[0,1].map(k=>BW.act.map(x=>x*(BW.side&&BW.x?BW.side[k]:1)));V[0][9]=BW.J[0].up;V[1][9]=BW.J[1].up;V[0][10]=BW.J[0].tw;V[1][10]=BW.J[1].tw;/* Schatten: Füße, Hände, Becken, Brust – je höher, desto schwächer */const sd=[],sw=(p,m,r)=>sd.push(p[0]*m,p[2],r*(1+p[1]*.6),Math.max(0,1-p[1]*1.5));for(const[k,m]of[[0,1],[1,-1]]){const J=BW.J[k],f=vk(va(J[13],J[14]),.5);f[1]=Math.max(0,f[1]-.05);sw(f,m,.105);sw(J[8],m,.07)}{const J=BW.J[0];sw([J[0][0],Math.max(0,J[0][1]-.12),J[0][2]],1,.20);sw([J[2][0],Math.max(0,J[2][1]-.12),J[2][2]],1,.22)}
   gl.enable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.enable(gl.DEPTH_TEST);
   const fk=Math.min(1,Math.max(.25,(H*(1+1.15*z)/2.1*.011-2.2)/2.6));/* Fasern nur so stark, wie der Bildschirm sie sauber zeigen kann */
   const L=new Float32Array(10);for(let i=0;i<9;i++){const x=Math.min(1,Math.max(0,(t-K3.at[i])/.7));K3.fl[i]*=.965;L[i]=K3.lv[i]*x*x*(3-2*x)*(1+.0)+K3.fl[i]*.35*Math.abs(Math.sin(now/130))}
@@ -11200,10 +11204,10 @@ function k3Step(now){K3.raf=0;if(!k3Live())return;const dt=Math.min(.05,(now-K3.
   try{k3Draw(now)}catch(e){k3Fail(e);return}
   if(still&&K3.to==null&&K3.zm===K3.zt&&!K3.zt&&Math.abs(K3.vel)<=.05&&now-K3.t0>2600)return;if(!end||K3.touch||BW.x)K3.raf=requestAnimationFrame(k3Step)}
 /* Übungen und mitwandernde Kamera */
-function k3Bew(dt,now,still,end){const was=BW.x;if(end&&was&&!was.e){was.e=1;bwStop()}bwStep(dt,0,still||end||K3.idle-now<9000);const x=BW.x;
+function k3Bew(dt,now,still,end){const was=BW.x;if(end&&was&&!was.e){was.e=1;bwStop()}bwStep(dt,0,reduce||still||end||K3.idle-now<9000);const x=BW.x;
   if(x!==was){const e=K3.cv.parentElement.querySelector(".k3ex");if(e){if(x)e.textContent=x.X.n;e.classList.toggle("on",!!x)}if(x){K3.man=false;if(!K3.touch&&(!K3.zt||x.X.via&&x.k!=="liege"))k3Turn(x.X.yaw)}}
   k3Cam(Math.min(1,dt*6))}
-function k3Cam(f){const x=BW.x;let tx=0,ty=.885,zo=0;const c=Math.cos(K3.yaw),s=Math.sin(K3.yaw),z=K3.zm;if(x){const k=bwE(Math.min(1,x.t/x.T0,(x.T2-x.t)/(x.T2-x.T1)));if(x.X.cy)ty+=(x.X.cy-ty)*k;if(x.X.zo){zo=x.X.zo*k*(1-z);ty+=.12*k}}
+function k3Cam(f){const x=BW.x;let tx=0,ty=.885,zo=0;const c=Math.cos(K3.yaw),s=Math.sin(K3.yaw),z=K3.zm;if(x){const k=bwE(Math.min(1,x.t/x.T0,(x.T2-x.t)/(x.T2-x.T1)));if(x.X.cy)ty+=(x.X.cy-ty)*k;if(x.X.zo){zo=x.X.zo*k*(1-z);ty+=zo*1.4}else if(x.X.via&&K3.pv)zo=Math.max(0,1-K3.pv.a/.94)*k*(1-z);/* schmale Karte: liegende Figur ganz zeigen */}
   if(z>0&&K3.zk0&&BW.J[0].length){const[b,y]=K3_A[K3.zk0],q=[0,1].map(k=>{const B=BW.b[k],r=[B[b*8],B[b*8+1],B[b*8+2],B[b*8+3]],J=K3_J[b],v=va(BW.J[k][b],qv(r,[b>4?0:-J[0],y-J[1],0]));return[v[0]*(k?-1:1),v[1],v[2]]}),m=vk(va(q[0],q[1]),.5);tx=(m[0]*c+m[2]*s)*z;ty+=(m[1]-ty)*z}
   K3.zo+=(zo-K3.zo)*f;K3.cx+=(tx-K3.cx)*f;K3.cy+=(ty-K3.cy)*f}
 const k3Turn=b=>{K3.to=b+Math.round((K3.yaw-b)/(2*Math.PI))*2*Math.PI;K3.vel=0};
@@ -11212,7 +11216,7 @@ function k3Kick(soft){const n=performance.now();K3.idle=Math.max(K3.idle,n+(soft
 function k3Scan(){const nc=$("#nextCard"),kh=$("#k3Home");if(nc&&kh){const a=$("#coCard")||$("#d2Card")||nc;if(a.nextElementSibling!==kh)a.after(kh)}/* Hinweise mit einer Entscheidung bleiben direkt unter der nächsten Einheit */const L=[...document.querySelectorAll(".k3host")],o=$("#train");const h=L.find(x=>o&&!o.hidden&&o.contains(x))||L.find(x=>!(o&&o.contains(x)));if(!h||h.classList.contains("flat"))return;
   if(!K3.cv&&!K3.off){try{if(!k3Init())K3.off=true}catch(e){k3Fail(e);return}}if(K3.off){k3Flat(h);return}
   for(const b of h.parentElement.querySelectorAll("[data-k3m]"))b.onclick=()=>k3Look(b.dataset.k3m);
-  if(K3.cv.parentElement===h)return;h.appendChild(K3.cv);if(!h.querySelector('.k3ex'))h.insertAdjacentHTML('beforeend','<span class="k3ex" aria-hidden="true"></span>');K3.col=null;if(K3.io){K3.see=false;K3.io.unobserve(K3.cv);K3.io.observe(K3.cv)}/* frische Meldung, ob die Figur wirklich zu sehen ist */
+  if(K3.cv.parentElement===h)return;h.appendChild(K3.cv);if(!h.querySelector('.k3ex'))h.insertAdjacentHTML('beforeend','<span class="k3ex" aria-hidden="true"></span>');{const e=h.querySelector('.k3ex'),x=BW.x;if(x)e.textContent=x.X.n;e.classList.toggle('on',!!x)}K3.col=null;if(K3.io){K3.see=false;K3.io.unobserve(K3.cv);K3.io.observe(K3.cv)}/* frische Meldung, ob die Figur wirklich zu sehen ist */
   const g=k3Map(h),key=h.dataset.k3+h.dataset.w;if(K3.key!==key){K3.key=key;K3.t0=performance.now();const top=(h.dataset.k3||"").split(":")[0];K3.yaw=(K3_YAW[top]||0)-.75;/* Start mit Blick auf den Muskel mit den meisten Sätzen */K3.vel=0;K3.to=null;K3.idle=0;K3.zm=K3.zt=0;K3.cx=K3.zo=0;K3.cy=.885;BW.x=null;BW.h=0;BW.p.set(BW_ST);BW.act.fill(0);BW.side=null;BW.L=Object.keys(g).filter(k=>g[k]>=1);BW.q=h.dataset.w==='nach'?'pose':null;BW.nx=2.6;K3.fl.fill(0);let n=0;K3.lv.fill(0);MG.forEach(([k],i)=>{K3.lv[i]=g[k]||0;K3.at[i]=g[k]?.9+n++*.22:0});k3Kick()}else k3Kick(true);if(K3.zt)k3Mark(K3.zk)}
 /* Zu einem Muskel drehen und heranzoomen; dazu macht sie eine Übung für diesen Muskel; nach 11 s geht es zurück zur ganzen Figur */
 function k3Look(k){const b=K3_YAW[k]||0,i=MG.findIndex(x=>x[0]===k);K3.to=b+Math.round((K3.yaw-b)/(2*Math.PI))*2*Math.PI;K3.vel=0;K3.fl[i]=1;K3.zk=K3.zk0=k;K3.zt=1;K3.zu=performance.now()+11000;if(!reduce){const x=BW.x,da=x&&x.X.m[0]===k;if(!da||x.t>x.T1-4)BW.q=bwPick(k);if(x&&!da)bwStop();BW.nx=.3}k3Mark(k);k3Kick()}
