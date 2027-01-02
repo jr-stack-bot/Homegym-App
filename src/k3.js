@@ -146,7 +146,7 @@ function k3Draw(now){const{gl,r,cv}=K3;if(!r)return;const w=cv.clientWidth,h=cv.
   hantel(1,1);body();gl.uniform1f(u.uM,1);gl.uniform1f(u.uI,0);half(1,false);
   gl.depthMask(false);gl.uniform1f(u.uK,.55);gl.uniform1f(u.uI,.014);half(1,true);if(!K3.lo){gl.uniform1f(u.uK,.3);gl.uniform1f(u.uI,.034);half(1,true)}/* Leuchten um die aktiven Muskeln */
   gl.useProgram(r.q);at(r.q,"aQ",r.dot,2,gl.FLOAT,false);gl.uniformMatrix4fv(u.quP,false,P);gl.uniform3fv(u.quC,C.c);gl.uniform1f(u.quT,t);gl.uniform1f(u.quD,C.day?1:0);gl.uniform1f(u.quZ,q*(1+z));gl.drawArrays(gl.POINTS,0,42);gl.depthMask(true)}
-const k3Live=()=>{const o=$("#train");return K3.cv&&K3.cv.isConnected&&K3.see&&!document.hidden&&(!o||o.hidden||o.contains(K3.cv))&&!miVis("sheetBg")&&!miVis("onb")};
+const k3Live=()=>{return K3.cv&&K3.cv.isConnected&&K3.see&&!document.hidden&&!u3Under()&&!miVis("sheetBg")&&!miVis("onb")};
 function k3Step(now){K3.raf=0;if(!k3Live())return;const dt=Math.min(.05,(now-K3.last)/1000);/* ruckelt es dauerhaft (unter etwa 24 Bildern je Sekunde), schaltet die Figur auf einfachere Darstellung */if(!K3.lo){const g=now-K3.last;K3.ms=g>0&&g<400?(K3.ms||16)*.93+g*.07:K3.ms;if(K3.ms>42&&++K3.nf>30)K3.lo=true;else if(!(K3.ms>42))K3.nf=0}
   K3.last=now;if(K3.zt&&now>K3.zu&&!K3.touch)k3Out();K3.zm+=(K3.zt-K3.zm)*Math.min(1,dt*4.5);if(Math.abs(K3.zt-K3.zm)<.002)K3.zm=K3.zt;const still=reduce&&!K3.touch,end=now>=K3.idle;k3Bew(dt,now,still,end);
   if(!K3.touch){if(K3.to!=null){const d=K3.to-K3.yaw;K3.yaw+=d*Math.min(1,dt*5.5);if(Math.abs(d)<.004){K3.to=null;K3.hold=now+2600}}
@@ -163,7 +163,8 @@ function k3Cam(f){const x=BW.x;let tx=0,ty=.885,zo=0;const c=Math.cos(K3.yaw),s=
 const k3Turn=b=>{K3.to=b+Math.round((K3.yaw-b)/(2*Math.PI))*2*Math.PI;K3.vel=0};
 /* soft: nur wieder zeichnen, Uhr für den Stillstand nicht kürzen */
 function k3Kick(soft){const n=performance.now();K3.idle=Math.max(K3.idle,n+(soft?4:K3_S)*1000);if(!K3.raf&&K3.cv){K3.last=n;K3.raf=requestAnimationFrame(k3Step)}}
-function k3Scan(){u3Back();const nc=$("#nextCard"),kh=$("#k3Home");if(nc&&kh){const a=$("#coCard")||$("#d2Card")||nc;if(a.nextElementSibling!==kh)a.after(kh)}/* Hinweise mit einer Entscheidung bleiben direkt unter der nächsten Einheit */const L=[...document.querySelectorAll(".k3host")],o=$("#train");const h=L.find(x=>o&&!o.hidden&&o.contains(x))||L.find(x=>!(o&&o.contains(x)));if(!h||h.classList.contains("flat"))return;
+function k3Scan(){k3Host();u3Back()}
+function k3Host(){const nc=$("#nextCard"),kh=$("#k3Home");if(nc&&kh){const a=$("#coCard")||$("#d2Card")||nc;if(a.nextElementSibling!==kh)a.after(kh)}/* Hinweise mit einer Entscheidung bleiben direkt unter der nächsten Einheit */const L=[...document.querySelectorAll(".k3host")],o=$("#train");const h=L.find(x=>o&&!o.hidden&&o.contains(x))||L.find(x=>!(o&&o.contains(x)));if(!h||h.classList.contains("flat"))return;
   if(!K3.cv&&!K3.off){try{if(!k3Init())K3.off=true}catch(e){k3Fail(e);return}}if(K3.off){k3Flat(h);return}
   for(const b of h.parentElement.querySelectorAll("[data-k3m]"))b.onclick=()=>k3Look(b.dataset.k3m);
   if(K3.cv.parentElement===h)return;h.appendChild(K3.cv);if(!h.querySelector('.k3ex'))h.insertAdjacentHTML('beforeend','<span class="k3ex" aria-hidden="true"></span>');K3.col=null;if(K3.io){K3.see=false;K3.io.unobserve(K3.cv);K3.io.observe(K3.cv)}/* frische Meldung, ob die Figur wirklich zu sehen ist */

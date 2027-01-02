@@ -330,10 +330,10 @@ function u3Render(c,now){const dpr=Math.min(window.devicePixelRatio||1,2),W=c.cl
     const t=c._still?D.def.tempo[0]*.55:time,mini=W<110,ov=c._ovK===W+"x"+H?c._ov:(c._ovK=W+"x"+H,c._ov=ovBands(c));u3Draw(c,now,D,t,W,H,Math.max(mini?2:10,ov.t),Math.max(mini?2:10,ov.b));
     const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.drawImage(K3.cv,0,K3.cv.height-U3.oh,U3.ow,U3.oh,0,0,w,h);
     if(c._ph){const r=c._loop&&!c._still?yLoopPose(c._loop,time):animPose(D.def,t,c._g),l=r.lbl!=null?r.lbl:(D.def.ph[r.ph]||"");if(c._ph.textContent!==l)c._ph.textContent=l}c._done=true;if(c._still)c._u3=null;/* Vorschaubild fertig: Speicher frei */else if(!mini&&!reduce)u3Slow(c,now)}
-  finally{phaseAt.still=false;if(K3.cv&&K3.cv.isConnected){if(u3Under()){U3.dy=1;u3Watch()}else{U3.dy=0;k3Draw(now)}}/* dieselbe Fläche ist gerade sichtbar: ihr eigenes Bild sofort zurück */}}
+  finally{phaseAt.still=false;if(K3.cv){if(!K3.cv.isConnected||u3Under()){U3.dy=1;u3Watch()}else{U3.dy=0;k3Draw(now)}}/* dieselbe Fläche ist gerade sichtbar: ihr eigenes Bild sofort zurück */}}
 /* Training, Yoga oder Kampf liegen ganz über der Muskelfigur: sie wird dann nicht mitgezeichnet. Sobald sich die Ebenen ändern (schließen, minimieren), kommt ihr Bild noch vor dem nächsten Bildaufbau zurück. Ein Blatt ist durchscheinend, dort zeichnet sie weiter mit */
 function u3Under(){const t=animTop();return!!t&&t.id!=="sheetBg"&&!t.contains(K3.cv)}
-function u3Back(){if(!U3.dy||!K3.cv||!K3.cv.isConnected||u3Under())return;U3.dy=0;try{k3Draw(performance.now())}catch(e){hgErr("3D-Figur",e)}}
+function u3Back(){if(!U3.dy||!K3.cv||!K3.cv.isConnected||u3Under())return;U3.dy=0;try{k3Draw(performance.now());k3Kick(true)}catch(e){hgErr("3D-Figur",e)}}
 function u3Watch(){if(U3.mo)return;const m=U3.mo=new MutationObserver(u3Back);m.observe(document.body,{attributes:true,attributeFilter:["class"]});for(const id of ANIM_LAYERS){const e=document.getElementById(id);if(e)m.observe(e,{attributes:true,attributeFilter:["hidden"]})}}
 /* Ruckelt es auf diesem Gerät über längere Zeit, wird 3D erst einfacher gezeichnet, dann bis zum nächsten Start durch die Standardfigur ersetzt */
 function u3Slow(c,now){const d=now-(c._u3l||0);c._u3l=now;if(!(d>4&&d<4000))return;const e=Math.min(d,400);if(!U3.n)U3.tt=0;U3.ms=U3.n?U3.ms+(e-U3.ms)*.04:e;U3.tt+=e;if(++U3.n<120&&!(U3.n>=20&&U3.tt>6000))return;if(!U3.lo){if(U3.ms>42){U3.lo=1;U3.n=0}}else if(U3.ms>60){U3.off=U3.slow=true;u3Redo()}}
