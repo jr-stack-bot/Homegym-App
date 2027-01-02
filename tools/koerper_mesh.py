@@ -234,10 +234,10 @@ def proportion(p):
 
 # ---------- Skelett ----------
 # Gelenke der rechten Hälfte in den alten Maßen (vor proportion): Becken, Lende, Brustkorb, Hals, Kopf, Schulterblatt, Oberarm, Unterarm, Hand, Finger, Fingerspitzen,
-# Oberschenkel, Unterschenkel, Fuß, Zehen, Daumen, Unterarm-Drehung; danach Hilfspunkte: Mittelfinger-Ende, Mitte der Handfläche
+# Oberschenkel, Unterschenkel, Fuß, Zehen, Daumen, Unterarm-Drehung; danach Hilfspunkte: Mittelfinger-Ende, Mitte der Hantelstange
 JO = np.array([(0, .965, -.010), (0, 1.060, -.020), (0, 1.190, -.026), (0, 1.490, -.030), (0, 1.612, -.018), (.030, 1.440, .010), (.196, 1.398, -.006), (.268, 1.135, -.006),
                (.326, .872, .040), (.342, .796, .050), (.349, .752, .052), (.094, .925, -.002), (.106, .505, .004), (.112, .075, -.024), (.124, .020, .080), (.331, .848, .078),
-               (.326, .872, .040), (.344, .700, .050), (.322, .778, .058)])
+               (.326, .872, .040), (.344, .700, .050), (.3145, .8125, .056)])
 
 
 def glatt(v, f, N, ao):
