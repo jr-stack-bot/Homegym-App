@@ -70,7 +70,7 @@ async def main():
         print('hands',hd);assert all(hd.values()),hd
         # 7) animation speed setting: settings UI, persisted, real effect on the animation, in the backup
         await pg.click('[data-tab=set]');await pg.evaluate("setOpenAll()");await pg.wait_for_timeout(250)
-        v=await pg.text_content('#verLine');assert 'Version 3.39 · @ Joschy' in v,v
+        v=await pg.text_content('#verLine');assert 'Version 3.40 · @ Joschy' in v,v
         assert await pg.locator('[data-aspd]').count()==2
         await pg.click('[data-aspd="0.75"]');await pg.wait_for_timeout(150)
         st=await pg.evaluate("()=>({s:S.settings.animSpd,f:animSpd(),ls:JSON.parse(localStorage.getItem(KEY)).settings.animSpd,p:document.querySelector('[data-aspd=\"0.75\"]').getAttribute('aria-pressed')})")
@@ -82,7 +82,7 @@ async def main():
           let dAB=0,dAC=0;for(let i=0;i<A.length;i++){dAB+=Math.abs(A[i]-B[i]);dAC+=Math.abs(A[i]-C[i])}a.remove();b.remove();c2.remove();return{dAB,dAC}}""")
         print('speed check',eq);assert eq['dAB']==0 and eq['dAC']>1000,eq
         bk=await pg.evaluate("()=>{const t=backupText();const d=JSON.parse(t);const r=parseBackup(t);return{v:d.appVer,s:d.state.settings.animSpd,rt:r.st.settings.animSpd}}")
-        print('backup',bk);assert bk=={'v':'3.39','s':.75,'rt':.75},bk
+        print('backup',bk);assert bk=={'v':'3.40','s':.75,'rt':.75},bk
         # restore a backup with normal speed -> setting comes back
         await pg.evaluate("()=>{const d=JSON.parse(backupText());d.state.settings.animSpd=1;window.__bk=JSON.stringify(d)}")
         await pg.evaluate("()=>applyBackup(parseBackup(window.__bk).st)");await pg.wait_for_timeout(1200)
@@ -96,6 +96,7 @@ async def main():
         await pg.evaluate("()=>{S.pick={day:'A',ws:weekStart(new Date()).getTime()};save();go('home')}");await pg.wait_for_timeout(200)
         await pg.click('#startBtn');await pg.wait_for_timeout(300);await pg.click('#wSkipAll');await pg.wait_for_timeout(1300)
         await pg.screenshot(path=D+'/work.png')
+        await pg.evaluate("u3Choose(false)")# 3.40: hier rechnet der Hauptprozessor statt des Grafikchips, das 3D-Tempo sagt so nichts aus (Rückfall bei Ruckeln prüft t70)
         fps=await pg.evaluate("()=>new Promise(res=>{let n=0;const t0=performance.now();const f=()=>{n++;if(performance.now()-t0<1500)requestAnimationFrame(f);else res(n/1.5)};requestAnimationFrame(f)})")
         print('fps (headless)',round(fps));assert fps>40
         await pg.evaluate("()=>{S.session=null;save();closeTrain()}")

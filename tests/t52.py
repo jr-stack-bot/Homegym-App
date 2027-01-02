@@ -1,7 +1,7 @@
 # Homegym 3.29 @ Joschy – t52: Qualitätsrunde (dein Tempo, Startseite aufgeräumt, Trainingsablauf) und Reste aus der Abnahme 3.28
 # 3.34: die Einstellungen sind in Gruppen eingeklappt – der Test klappt sie vorher auf (setOpenAll, wie „Alle aufklappen“); geprüft wird dasselbe wie vorher.
 # 3.36: 0,7 s warten nach dem Aufwärmen (neue Sperre gegen den Doppeltipp); eigene Dauer mit 2 min Pause
-# 0) Version 3.39 / versionCode 54, Backup-Format 5
+# 0) Version 3.40 / versionCode 55, Backup-Format 5
 # 1) Nativ: Kamera-Abbruch und App-Start löschen cache/capture/capture.jpg; keine neue Berechtigung
 # 2) Kalender: angenommene leichte Woche (D2) als „(leicht)“ – genau die nächsten 3 bzw. übrigen Einheiten
 # 3) Spät-Statistik: Ende nach Mitternacht zählt zum Vortag (Schlaf aus dem Check am Morgen danach)
@@ -52,7 +52,7 @@ async def main():
         async def seed(pg,o):st=await pg.evaluate(DATA,o);await put(pg,st);return st
         # ---------- 0/1) Version, nativ ----------
         pg=await page(U);v=await pg.evaluate("[APP_VER,typeof APP_VER,BK_VER]");rd=lambda *a:open(_os.path.join(_REPO,*a),encoding='utf-8').read()
-        yml=rd('android','apktool.yml');chk(v==['3.39','string',5] and "versionCode: '54'" in yml and "versionName: '3.39'" in yml,f'Version 3.39 (Text), versionCode 54, Backup-Format 5 {v}')
+        yml=rd('android','apktool.yml');chk(v==['3.40','string',5] and "versionCode: '55'" in yml and "versionName: '3.40'" in yml,f'Version 3.40 (Text), versionCode 55, Backup-Format 5 {v}')
         J=rd('java','de','joschy','homegym','MainActivity.java');pr=J[J.index('private void photoResult('):];canc=pr[pr.index('res != RESULT_OK'):pr.index('new Thread')]
         chk('clearCapture()' in canc and 'REQ_CAM' in canc and canc.index('clearCapture()')<canc.index('return'),'Kamera-Abbruch löscht capture.jpg vor dem Rücksprung')
         oc=J[J.index('void onCreate('):J.index('loadUrl(')];chk('if (b == null) clearCapture();' in oc,'App-Start räumt auf – nicht bei Wiederherstellung, solange das Kamera-Ergebnis noch aussteht')
@@ -106,7 +106,7 @@ async def main():
         # ---------- 5) Startseite ----------
         await seed(pg,{'block':1,'done':['A'],'today':CHECK})
         r=await pg.evaluate("()=>{const f=k=>[$('#fh_'+k).getAttribute('aria-expanded'),$('#fold_'+k).hidden];return{y:f('y'),hg:f('hg'),kf:f('kf'),ex:$('#exFold').open,n:document.querySelectorAll('#exFold li').length,h:document.documentElement.scrollHeight,prim:[...document.querySelectorAll('#v-home .btn.primary')].filter(b=>b.offsetParent).map(b=>b.id)}}")
-        chk(r['y']==r['hg']==r['kf']==['false',True] and not r['ex'] and r['n']>=6 and r['prim']==['startBtn'],f'Zusatz und Übungsliste eingeklappt, ein Haupt-Knopf {r}');h28=await o28.evaluate("(st)=>{S.daily.days[todayKey()]={sl:6.5,en:4,mk:2,wa:4};go('home');return document.documentElement.scrollHeight}",None);hk=await pg.evaluate("['#hkCard','#k3Home'].reduce((s,k)=>{const e=$(k);return s+(e?Math.round(e.getBoundingClientRect().height)+16:0)},0)");chk(r['h']-hk<h28*.72,f"Startseite deutlich kürzer: {h28} → {r['h']} px (davon {hk} px Häkchen-Karte und 3D-Figur, neu in 3.33 und 3.39)")
+        chk(r['y']==r['hg']==r['kf']==['false',True] and not r['ex'] and r['n']>=6 and r['prim']==['startBtn'],f'Zusatz und Übungsliste eingeklappt, ein Haupt-Knopf {r}');h28=await o28.evaluate("(st)=>{S.daily.days[todayKey()]={sl:6.5,en:4,mk:2,wa:4};go('home');return document.documentElement.scrollHeight}",None);hk=await pg.evaluate("['#hkCard','#k3Home'].reduce((s,k)=>{const e=$(k);return s+(e?Math.round(e.getBoundingClientRect().height)+16:0)},0)");chk(r['h']-hk<h28*.72,f"Startseite deutlich kürzer: {h28} → {r['h']} px (davon {hk} px Häkchen-Karte und 3D-Figur, neu in 3.33 und 3.40)")
         await pg.click('#fh_y');chk(await pg.is_visible('#yStartBtn') and await pg.evaluate("uiOpen('y')"),'Yoga aufgeklappt, Starten sichtbar')
         async with pg.expect_navigation():await pg.evaluate("location.reload()")
         await pg.wait_for_timeout(400);chk(await pg.is_visible('#yStartBtn'),'bleibt nach Neustart offen');await pg.click('#fh_y');chk(not await pg.is_visible('#yStartBtn') and await pg.evaluate("S.plus.open===undefined"),'wieder eingeklappt, kein Rest im Speicher')

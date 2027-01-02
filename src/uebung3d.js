@@ -6,6 +6,12 @@ const U3_K=.0102,U3_N=64,U3_TH=.4507,U3_SH=.4897,U3_UA=.225,U3_FA=.338,U3_B=vs(K
 /* Feinheiten je Übung: g Griff (p Daumen innen, s Daumen außen, n Daumen vorn), gw halbe Griffbreite, fl Ellbogen nach außen, fw halber Fußabstand, fy Füße nach außen, yaw Blick */
 const U3_X={};
 const u3X=(o,keys)=>{for(const k of keys.split(" "))U3_X[k]={...(U3_X[k]||{}),...o}};
+u3X({stuetz:1},"copenhagen chairdipx sideplank sideplankhip sideplankreach y_seitunterarm");/* stützt sich hoch: Rumpf nicht auf den Boden legen */
+u3X({an:5},"pikepush y_pfau");
+u3X({ue:0},"hindupush");
+u3X({brust:1,palm:0,kopf:0},"crunch ballcrunch");/* Hände an die Brust */
+u3X({kopf:0},"y_vorbeuge y_drehvorbeuge y_stehspagat");
+u3X({ho:[0,.03,.17]},"jmpress");
 u3X({fw:.17,fy:17},"squat pausesquat frontsquat goblet gobletpause kbgoblet zercher boxsquat airsquat airsquatx dbsquat thruster ohsquat jumpsquat squatcalf packsquat");
 u3X({fw:.20,fy:20},"kbswing dbswing kbdl dbsnatch pullthrough mbslam kbclean");
 u3X({g:"p"},"ohpdb dbohpstand dbbench incline dbfloor tatepress frontraise dbbentrow thruster ohpuni halfkneelpress dbbenchuni chestrow chestrowhold spidercurl rdl sglrdl dbdl bstance calf bottlefront");
@@ -76,7 +82,7 @@ const u3M=(D,j)=>D.front&&j<4&&j&1?-1:1;
 const u3Chord=F=>{const q=qm(qX(90-F.tor),qZ(-F.rl));return qv(F.rl?qZ(-F.rl):qX(90-F.tor),[0,.411,-.008])};
 function u3At(D,t){const o=D.L?yLoopPose(D.L,t).o:animPose(D.def,t,D.g).o;const F=u3Flat(D,o);F.o=o;F.chord=u3Chord(F);return F}
 /* einmal je Übung: welche Hände und Füße stehen wann fest, woran hängt der Körper, Bildausschnitt, feste Geräte */
-function u3Make(c){const def=c._def,L_=c._loop&&!c._still?c._loop:null,X=U3_X[c._ex]||U3_X[c._key]||{};const D={def,L:L_,g:c._g,X,front:def.view==="front",mx:def.flip?-1:1,near:!def.flip,key:c._key,ex:c._ex};
+function u3Make(c){const def=c._def,L_=c._loop&&!c._still?c._loop:null,X=U3_X[c._ex]||U3_X[c._key]||{};const D={def,L:L_,g:"m"/* immer die Maße des Mannes */,X,front:def.view==="front",mx:def.flip?-1:1,near:!def.flip,key:c._key,ex:c._ex};
   D.T=L_?L_.T:cycT(def);const f0=floorOf(def);D.air=f0==null;D.fl=f0==null?0:f0;D.eq=def.eq||[];
   const held=(s)=>D.eq.some(e=>["plate","ezbar","bar","rackbar","abwheel","rings","towel","dipbars","table","bandHands","bandFront","rope"].includes(e.t)&&(e.t!=="plate"||e.at==="hand"||e.at==="hip")||(["db","kb","mball","cable","pack","lmbar","fplate","band","kband","towelpull"].includes(e.t)&&(!e.at||typeof e.at!=="string"||e.at===(D.front?(s?"handL":"handR"):"hand")||e.at===(D.front?"":"hand2"))));
   D.back=D.eq.some(e=>e.t==="plate"&&e.at==="back");D.hips=def.A.handTo==="hip"||X.hips;
@@ -102,16 +108,19 @@ function u3Make(c){const def=c._def,L_=c._loop&&!c._still?c._loop:null,X=U3_X[c.
       const t=u3Tgt(D,Q[bi],j),b=u3Rel(D,Q[bi],j),gr=j<2||!D.hold[j-2]&&Math.abs(t[1]-.044-D.sup(Q[bi].S[j-2].hand,22))<.01;if(gr&&j>1){/* flache Hand: so weit weg, dass der Arm gerade reicht */const sg=D.front?(j===2?1:-1):1,F=Q[bi],sx=F.chord[c0]*sg+(D.front?.185:0),sy=R[bi][1]+(D.lift0||0)+F.chord[1]-t[1],v=b[0]-sx,m=Math.sqrt(Math.max(0,.486**2-sy*sy));b[0]=sx+Math.sign(v)*Math.max(Math.min(Math.abs(v),m),Math.abs(v)*.9*Math.min(1,.486/Math.hypot(v,b[1]-F.chord[1])))}const h=[u3M(D,j)*R[bi][0]+b[0]-t[0],gr?0:R[bi][1]+b[1]-t[1]];for(let k=0;k<m;k++){const q=(a+k)%N;if(D.P[q]!==j)D.H[j][q]=h}n+=m}}
   D.R=R;
   /* Liegen und Sitzen: der tiefste Punkt von Rumpf und Gesäß berührt Boden oder Sitz */
-  D.lift=null;if(!D.air&&!D.eq.some(e=>/^(bench|benchF|machine|gymball|cross)$/.test(e.t))&&(D.L||D.P.every(j=>j>3)||Q.every(F=>F.S.some(q=>q.kn-D.fl<11)))){const V=u3Low(),st=D.L?2:4,l=new Array(N).fill(null),b=[new Float32Array(144),new Float32Array(144)];
-    for(let i=0;i<N;i+=st){const F=Q[i],low=F.hip[1]-D.fl<14||F.sh[1]-D.fl<14||D.eq.some(e=>e.t==="box"),kn=F.S.some(q=>q.kn-D.fl<11);if(D.L&&!low&&!kn&&D.P[i]<4){l[i]=0;continue}const Z=u3Pose(D,(i+.01)/N*D.T,b,[[],[]]);let lo=9;
+  D.lift=null;if(!D.air&&!X.stuetz&&!D.eq.some(e=>/^(bench|benchF|machine|gymball|cross)$/.test(e.t))&&(D.L||D.P.every(j=>j>3)||Q.every(F=>F.S.some(q=>q.kn-D.fl<11)))){const V=u3Low(),st=D.L?2:4,l=new Array(N).fill(null),b=[new Float32Array(144),new Float32Array(144)];
+    for(let i=0;i<N;i+=st){const F=Q[i],low=F.hip[1]-D.fl<14||F.sh[1]-D.fl<14||D.front&&Math.abs(F.rl)>50&&F.hip[1]-D.fl<30||D.eq.some(e=>e.t==="box"),kn=F.S.some(q=>q.kn-D.fl<11);if(D.L&&!low&&!kn&&D.P[i]<4){l[i]=0;continue}const Z=u3Pose(D,(i+.01)/N*D.T,b,[[],[]]);let lo=9;
       if(low)for(const s of[0,1])for(const v of V){const q=bwPoint(Z.b[s],K3.W3,v,K3.P3[v*3]/32767*2,K3.P3[v*3+1]/32767*2,K3.P3[v*3+2]/32767*2);let y=q[1];if(D.eq.some(e=>e.t==="box")){const w=q[2]/U3_K*D.mx,b=D.eq.find(e=>e.t==="box"&&w>e.x-2&&w<e.x+e.w+2&&q[1]>(e.y-D.fl)*U3_K-.16);if(b)y-=(b.y-D.fl)*U3_K;else if(q[1]>.14)continue}lo=Math.min(lo,y)}
       for(const s of[0,1]){const q=F.S[s];if(q.kn-D.fl<11)lo=Math.min(lo,Z.H[1]+q.t[1]*U3_TH-.07);else if(!kn&&!low&&q.toe[1]-D.fl<4)lo=Math.min(lo,Z.H[1]+u3Rel(D,F,s)[1]-.02)}
       if(lo>1)for(const s of[0,1])if(D.P[i]>3&&F.S[s].hand[1]-D.fl<12)lo=Math.min(lo,Z.J[s][6][1]-.50);
-      if(D.front&&low&&Math.abs(F.rl)>50)lo=Math.min(lo,Z.J[0][6][1]-.035,Z.J[1][6][1]-.035);
+      if(D.front&&low&&Math.abs(F.rl)>50)lo=Math.min(lo,Z.J[0][6][1]-.055,Z.J[1][6][1]-.055);
+      if(low&&D.L)lo=Math.min(lo,Z.J[0][12][1]-.05,Z.J[1][12][1]-.05);
       if(lo<(low&&(F.hip[1]-D.fl<14||F.sh[1]-D.fl<14)?.9:.45))l[i]=.002-lo}
     /* Hebung eines Nachbarbildes, umgerechnet auf den Haltepunkt von Bild i (Wechsel Fuß → Hüfte darf nicht springen) */
     const on=(n,i,v)=>{const j=D.P[i];if(D.P[n]===j)return v;return v+R[n][1]-(u3Tgt(D,Q[n],j)[1]+D.H[j][i][1]-u3Rel(D,Q[n],j)[1])};
-    if(l.some(v=>v!=null)){const f=l.map((v,i)=>{if(v!=null)return v;let a=i,b=i;while(l[(a+N)%N]==null)a--;while(l[b%N]==null)b++;const A=on((a+N)%N,i,l[(a+N)%N]),B=on(b%N,i,l[b%N]);return A+(B-A)*(i-a)/(b-a)});D.lift=f.map((v,i)=>{let a=0;for(let q=-2;q<3;q++)a+=on((i+q+N)%N,i,f[(i+q+N)%N])*(3-Math.abs(q));return a/9})}}
+    if(l.some(v=>v!=null)){const f=l.map((v,i)=>{if(v!=null)return v;let a=i,b=i;while(l[(a+N)%N]==null)a--;while(l[b%N]==null)b++;const A=on((a+N)%N,i,l[(a+N)%N]),B=on(b%N,i,l[b%N]);return A+(B-A)*(i-a)/(b-a)});D.lift=f.map((v,i)=>{let a=0;for(let q=-2;q<3;q++)a+=on((i+q+N)%N,i,f[(i+q+N)%N])*(3-Math.abs(q));return a/9});
+    /* zweiter Blick: was vom Rumpf in schnellen Übergängen noch im Boden steckt */if(!D.eq.some(e=>e.t==="box")){const x=new Float32Array(N);let any=false;for(let i=0;i<N;i+=2){const F=Q[i];if(F.hip[1]-D.fl>24&&F.sh[1]-D.fl>24)continue;const Z=u3Pose(D,(i+.01)/N*D.T,b,[[],[]]);let y=0;for(const s of[0,1])for(const v of V)if(K3.W3[v*5]!==4)y=Math.min(y,bwPoint(Z.b[s],K3.W3,v,K3.P3[v*3]/32767*2,K3.P3[v*3+1]/32767*2,K3.P3[v*3+2]/32767*2)[1]);if(y<-.015){x[i]=x[(i+1)%N]=-y;any=true}}
+      if(any)D.lift=D.lift.map((v,i)=>{let m=0;for(let q=-3;q<4;q++)m=Math.max(m,x[(i+q+N)%N]*(1-Math.max(0,Math.abs(q)-1)*.34));return v+m})}}}
   /* gestreckte Beine bleiben gestreckt: hängt der Körper an Schulter oder Hand, rücken die Füße so weit weg, wie das Bein lang ist */
   if(!D.front&&!D.air)for(let j=0;j<2;j++){if(D.W[j].every(w=>!w))continue;let i=0;while(i<N&&D.W[j][i]&&D.W[j][(i-1+N)%N])i++;const s0=i%N,b=[new Float32Array(144),new Float32Array(144)];
     for(let n=0;n<N;){const a=(s0+n)%N;if(!D.W[j][a]){n++;continue}let m=0;while(m<N-n&&D.W[j][(s0+n+m)%N])m++;let be=.93,bi=-1;for(let k=0;k<m;k++){const q=(a+k)%N,S=Q[q].S[j],c=vd(S.t,S.s);if(D.P[q]>1&&c>be){be=c;bi=q}}
@@ -134,11 +143,12 @@ function u3Pose(D,t,b,J){const N=U3_N,X=D.X;const F=u3At(D,t);let x=((t/D.T)%1+1
   const fx=[0,1,2,3].map(fix);const p=Float64Array.from(U3_P),I=BW_I;const bow=(F.lum-1)*3.4,hunch=(F.tho+1.1)*-3.4;
   p[I.pt]=90-F.tor-bow*.5-hunch*.15;p[I.rl]=-F.rl;p[I.lf]=bow*.8;p[I.tf]=hunch*.7+bow*.2;if(D.front){p[I.pt]=0}p[I.nf]=F.hd*.55-hunch*.35;p[I.hf]=F.hd*.45-hunch*.2;const dr=X.dreh?X.dreh*(X.dz?1:1)*Math.sin((t/D.T+(X.dp||0))*2*Math.PI):0;if(dr)p[I.tt]=dr;if(X.wrv)D.wr=X.wrv*u3Load(D,t);
   const Z={F,t,hand:[],fix:fx,Hi:H,bb:b,JJ:J};let q0=qm(qX(p[I.pt]),qZ(p[I.rl]));
-  for(let it=0;it<7;it++){const P0=vs(H,qv(q0,U3_HM));p[I.px]=P0[0]-K3_J[0][0];p[I.py]=P0[1]-K3_J[0][1];p[I.pz]=P0[2]-K3_J[0][2];Z.Hi=H;let mv=null;
+  let hk=0;for(let it=0;it<7;it++){const P0=vs(H,qv(q0,U3_HM));p[I.px]=P0[0]-K3_J[0][0];p[I.py]=P0[1]-K3_J[0][1];p[I.pz]=P0[2]-K3_J[0][2];Z.Hi=H;let mv=null;
     for(const s of[0,1]){const pp=Float64Array.from(p);const S=F.S[s],ss=s?"2":"1",m=s?-1:1;const aim=u3Arm(D,Z,F,S,s,fx[2+s],pp,dr*(s?-1:1));pp[I["e"+ss]]=aim.e;pp[I["a"+ss]]=aim.a;pp[I["cl"+ss]]=(X.cl||0)+(F.shr||0)*1.7;pp[I["pr"+ss]]=aim.pr;pp[I["gr"+ss]]=aim.gr;
       bwBones(pp,m,b[s],J[s],{hs:-(F.hs||0),arm:aim.f,leg:(P11,q)=>u3Leg(D,F,S,s,fx[s],P11,q,pp,H)});Z.hand[s]=aim;
-      if(aim.miss>.004&&fx[2+s]){const d=vk(aim.dir,aim.miss*fx[2+s].w);if(s)d[0]*=-1;if(!mv||vl(d)>vl(mv))mv=d}}
-    {const e=F.S.findIndex((S,s)=>Z.hand[s].el);if(e>=0){const d=.045-J[e][7][1];const kz=F.S.some(q=>q.kn-D.fl<13)&&F.hip[1]-D.fl>26,h=F.chord;/* im Knien neigt sich der Rumpf zu den Unterarmen, die Knie bleiben am Boden */if(Math.abs(d)>.002&&it<(kz?4:2)){if(kz){p[I.pt]-=Math.max(-.3,Math.min(.3,h[2]*d/vd(h,h)))/D2;q0=qm(qX(p[I.pt]),qZ(p[I.rl]))}else H=va(H,[0,d,0]);continue}}}if(!mv||D.P[i0]>1&&D.P[i0]<4)break;/* gestreckter Körper (Liegestütz): er kippt als Ganzes um die Fußspitzen, die Beine bleiben gerade */const js=D.near?1:0;if(!D.front&&fx[js]&&Math.abs(F.S[js].t[1])<.72&&D.P[i0]<2&&vd(F.S[js].t,F.S[js].s)>.9){const f0=[0,fx[js].y,fx[js].x],rS=vs(va(H,F.chord),f0),l2=vd(rS,rS),w=(rS[2]*mv[1]-rS[1]*mv[2])/l2,rH=vs(H,f0);H=va(H,[0,w*rH[2],-w*rH[1]]);p[I.pt]-=w/D2;q0=qm(qX(p[I.pt]),qZ(p[I.rl]));continue}
+      const wf=fx[2+s]?fx[2+s].w:aim.gb||0;if(aim.miss>.004&&wf){const d=vk(aim.dir,aim.miss*wf);if(s)d[0]*=-1;if(!mv||vl(d)>vl(mv))mv=d}}
+    /* der Kopf liegt auf dem Boden, nicht darin: Nacken beugen oder strecken */if(!D.air&&hk<3&&!D.eq.some(e=>/^(bench|benchF|machine|cross|box)$/.test(e.t))){const B=b[0],q4=[B[32],B[33],B[34],B[35]],c4=va(J[0][4],qv(q4,[-J[0][4][0],.10,-.01])),ny=qv(q4,[0,0,1])[1],dy=.10-c4[1];if(dy>.008&&qv(q4,[0,1,0])[1]<-.55){hk++;H=va(H,[0,dy,0]);it--;continue}if(dy>.008&&Math.abs(ny)>.35){hk++;p[I.nf]+=Math.sign(ny)*Math.min(25,dy/.2/D2);it--;continue}}
+    {const e=F.S.findIndex((S,s)=>Z.hand[s].el);if(e>=0){const d=.045-J[e][7][1];const kz=F.S.some(q=>q.kn-D.fl<13)&&F.hip[1]-D.fl>26||!D.front&&D.P[i0]<2&&F.hip[1]-D.fl>40,h=F.chord;/* im Knien neigt sich der Rumpf zu den Unterarmen, die Knie bleiben am Boden */if(Math.abs(d)>.002&&it<(kz?4:2)){if(kz){p[I.pt]-=Math.max(-.3,Math.min(.3,h[2]*d/vd(h,h)))/D2;q0=qm(qX(p[I.pt]),qZ(p[I.rl]))}else H=va(H,[0,d,0]);continue}}}if(!mv||D.P[i0]>1&&D.P[i0]<4)break;/* gestreckter Körper (Liegestütz): er kippt als Ganzes um die Fußspitzen, die Beine bleiben gerade */const js=D.near?1:0;if(!D.front&&fx[js]&&Math.abs(F.S[js].t[1])<.72&&D.P[i0]<2&&vd(F.S[js].t,F.S[js].s)>.9){const f0=[0,fx[js].y,fx[js].x],rS=vs(va(H,F.chord),f0),l2=vd(rS,rS),w=(rS[2]*mv[1]-rS[1]*mv[2])/l2,rH=vs(H,f0);H=va(H,[0,w*rH[2],-w*rH[1]]);p[I.pt]-=w/D2;q0=qm(qX(p[I.pt]),qZ(p[I.rl]));continue}
     /* Vorbeuge: erst der Rumpf, dann die Knie */if(!D.front&&(D.P[i0]<2||F.S.some(q=>q.kn-D.fl<13)&&F.hip[1]-D.fl>26)&&it<3&&!D.hold[0]&&!D.hold[1]){const h=F.chord,w=Math.max(-.16,Math.min(.16,(h[2]*mv[1]-h[1]*mv[2])/vd(h,h)));if(Math.abs(w)>.02){p[I.pt]-=w/D2;q0=qm(qX(p[I.pt]),qZ(p[I.rl]));continue}}H=va(H,[D.front?mv[0]:0,mv[1],D.front?0:mv[2]])}
   Z.H=H;Z.J=J;Z.b=b;Z.gr=[0,1].map(s=>{const g=va(J[s][8],qv(J[s].q8,U3_G));return[g[0]*(s?-1:1),g[1],g[2]]});return Z}
 /* weicher Ablauf: gewichtetes Mittel aus fünf Haltungen kurz vor und nach t. So springt nichts, wenn eine Hand aufsetzt oder ein Halt wechselt */
@@ -152,8 +162,10 @@ function u3Leg(D,F,S,s,fx,P11,q0,pp,H){const X=D.X,fy=(X.fy!=null?X.fy:7),m=s?-1
   /* hängt der Körper an Händen oder Schulter, rutscht ein gestrecktes Bein nach außen, statt einzuknicken */if(!D.front&&!D.air&&X.an===5){const v=vs(va(An,qv(fq,U3_B)),P11),y=B[1]-P11[1],k=Math.min(1,Math.max(0,(vd(S.t,S.s)-.86)/.08))*Math.min(1,Math.max(0,(B[1]-(P11[1]+v[1])-.005)/.03))*Math.min(1,Math.abs(v[2])/.12)*(1-(fx?fx.w:0));if(k>0){const l=Math.hypot(v[1],v[2]),z=Math.sign(v[2])*Math.sqrt(Math.max(0,l*l-y*y));B[2]+=(P11[2]+z-B[2])*k}}
   const flat=!D.air&&S.foot>8?Math.min(1,Math.max(0,(.16-B[1])/.05)):0;/* Zehen bleiben am Boden, wenn die Ferse hochgeht */const box=fx&&S.foot>8&&S.foot<120?fx.w:0;const tp=S.foot*(1-Math.max(flat,box));
   const fd=Math.abs(S.foot)>60?.3:1;const yq=qY(fy*fd);/* Knie: Ausschlag aus der Zeichnung, dazu leicht in Fußrichtung */const dl=vs(An,P11),n=vn(dl),e=vs(Kn,P11),dv=vs(e,vk(n,vd(e,n)));const fw=qv(q0,[0,0,1]);const k=va(vk(dv,1/U3_TH),va(vk(fw,.06),[X.kx!=null?X.kx:.10*Math.min(1,vl(dv)*4),0,0]));
-  return{f:qm(yq,fq),b:B,t:qm(yq,qX(tp)),k:vn(k)}}
+  const kv=vn(k);return{f:qm(yq,fq),b:B,t:qm(yq,qX(tp)),k:D.air||D.front?kv:u3Hoch(P11,vs(B,qv(qm(yq,fq),U3_B)),U3_TH,U3_SH,kv,.05)}}
 const qNl=(a,b,t)=>{const s=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3]<0?-1:1,q=[0,1,2,3].map(i=>a[i]*(1-t)*s+b[i]*t),l=Math.hypot(...q)||1;return q.map(v=>v/l)};
+/* Beugerichtung k so um die Achse a→z drehen, dass das Gelenk dazwischen über dem Boden bleibt (r1, r2 = Längen) */
+function u3Hoch(a,z,r1,r2,k,min){const d=vs(z,a),l=Math.min(vl(d),r1+r2-1e-4)||1e-4,n=vn(d),c=(r1*r1-r2*r2+l*l)/(2*l),r=Math.sqrt(Math.max(0,r1*r1-c*c));let u=vs(k,vk(n,vd(k,n)));if(r<.02||vl(u)<1e-4)return k;u=vn(u);const y0=a[1]+n[1]*c;if(y0+r*u[1]>=min)return k;const v=vx(n,u),o=v[0]>=0?1:-1;let bq=u;for(let w=.04;w<3.1;w+=.04){const q=va(vk(u,Math.cos(w)),vk(v,o*Math.sin(w)));if(y0+r*q[1]>=min)return q;if(q[1]>bq[1])bq=q}return bq}
 /* Arm: Griffpunkt als Ziel. Liefert Drehungen für Oberarm, Unterarm und Hand */
 function u3Arm(D,Z,F,S,s,fx,pp,dr){const X=D.X,c=D.front?0:2,hold=D.hold[s],hips=(Array.isArray(D.hips)?D.hips[s]:D.hips)&&!(X.gwf&&s===(D.near?0:1));const A={gr:hold||D.back?1:X.gr!=null?X.gr:u3Fist(D)?.97:.26,miss:0};
   if(D.front){/* Arm über den Kopf: nicht weiter hinüber, als die Schulter kann */const a=F.rl*D2*(s?-1:1),o=[Math.cos(a),-Math.sin(a)],h=[Math.sin(a),Math.cos(a)],x=S.u[0]*o[0]+S.u[1]*o[1],y=S.u[0]*h[0]+S.u[1]*h[1];A.cl=(v,g)=>{const x=v[0]*o[0]+v[1]*o[1],y=v[0]*h[0]+v[1]*h[1];if(y<0||x>-g)return v;return[v[0]+(-g-x)*o[0],v[1]+(-g-x)*o[1],v[2]]};if(y>0&&x<-.2)S={...S,u:vn(A.cl(S.u,.2))}}
@@ -163,18 +175,20 @@ function u3Arm(D,Z,F,S,s,fx,pp,dr){const X=D.X,c=D.front?0:2,hold=D.hold[s],hips
     let L2=U3_FA,pole,g=X.g||(hold?(D.under?"s":D.eq.some(e=>["plate","bar","rackbar","ezbar","abwheel","dipbars"].includes(e.t))?"p":"n"):"n");
     if(D.back){T=va(P6,qv(q2,[X.gw!=null?X.gw-.185:.13,-.01,-.11]));E=va(P6,qv(q2,[.12,-.2,-.06]));g="b"}
     else if(hips){T=va(vs(P6,[0,0,0]),qv(q2,[-.035,-.35,.02]));E=va(P6,qv(q2,[.2,-.12,-.12]));g="h"}
+    else if(X.brust){T=va(P6,qv(q2,[-.09,-.09,.135]));E=va(P6,qv(q2,[.13,-.2,.03]));g="c"}
     else{if(gw!=null){const dx=gw-P6[0],r=vs(T,P6);r[0]=0;const k=Math.sqrt(Math.max(.1,1-dx*dx/((U3_UA+U3_FA)**2)));T=va(P6,[dx,r[1]*k,r[2]*k])}
       if(dr){/* Hände drehen mit dem Rumpf mit */const ax=qv(qX(90-F.tor),[0,1,0]),q=qa(ax[0],ax[1],ax[2],dr),ms=[0,P6[1],P6[2]],m0=[.1849,0,0],f=v=>va(ms,qv(q,va(m0,v)));const b=vs(T,P6);T=va([0,P6[1],P6[2]],qv(q,va([.1849,0,0],b)));E=va([0,P6[1],P6[2]],qv(q,va([.1849,0,0],vs(E,P6))))}
       if(X.ho)T=va(T,X.ho);if(D.front&&!fx&&Math.abs(F.rl)<50){/* vor dem Körper, nicht darin */const y=qv(qZ(F.rl),vs(T,Z.Hi))[1],k=Math.min(1,Math.max(0,(.235-T[0])/.06))*Math.min(1,Math.max(0,(y+.30)/.1))*Math.min(1,Math.max(0,(.62-y)/.12)),bh=S.u[1]>.55&&S.f[1]<-.2?1:0,z=P6[2]+(bh?-.11:X.vz||.215);if(bh?T[2]>z:T[2]<z)T[2]+=(z-T[2])*(bh?Math.min(1,(S.u[1]-.55)/.2):k);const lo=X.gw||.045;if(T[0]<lo)T[0]=T[0]<-.06?T[0]:lo-(lo-T[0])*((lo-T[0])/(lo+.06));if(T[0]<0&&s)T[2]+=.06*Math.min(1,-T[0]/.05)}if(fx){const q=[...T];q[c]=fx.x;q[1]=fx.y;if(D.front&&gw!=null)q[0]=gw;T=va(vk(T,1-fx.w),vk(q,fx.w))}}
     if(A.cl){const v=vs(T,P6),l=vl(v);T=va(P6,A.cl(v,.3*l))}
     /* Hand am Kopf */let kw=0,kq=null;if(S.kopf&&!hold&&!D.back&&!hips&&!palm&&!u3Fist(D)&&X.kopf!==0){kw=Math.min(1,Math.max(0,((X.kopf||17)-S.kopf[2])/4));if(kw){const B=Z.bb[s],J4=Z.JJ[s][4],q4=[B[32],B[33],B[34],B[35]],lim=(v,a,b)=>Math.min(b,Math.max(a,v*U3_K)),z=lim(S.kopf[0],-.10,.11),y=lim(S.kopf[1],-.09,.13);const la=Math.max(.045,.112*Math.sqrt(Math.max(0,1-(z/.135)**2-(Math.max(0,y-.04)/.16)**2))),t=va(J4,qv(q4,[la,.075+y,.015+z]));T=va(vk(T,1-kw),vk(t,kw));const w=qv(q4,vn([-la,0,-z])),d=vn(qv(q4,[-.35,.45,z>.03?.1:-.8]));kq=qF(d,vn(vx(w,d)))}}
+    /* in der Zeichnung liegt die Hand auf, hier noch ohne festen Punkt: bis auf den Boden führen */if(!wd&&!fx&&!hold&&!D.front&&!D.back&&!hips&&!D.air){const b=D.sup(S.hand,18),g=Math.min(1,Math.max(0,(9-(S.hand[1]-D.fl)+b/U3_K)/4));if(g){T[1]+=(b+.044-T[1])*g;A.gb=g}}
     /* Hand nahe am Boden: flach auflegen */if(!wd&&!hold&&!D.back&&!hips&&!palm&&!D.air&&X.palm!==0){const b=D.sup([T[c]/U3_K,0],1e3);pw=Math.min(1,Math.max(0,(.24-(T[1]-b))/.14));if(pw){L2+=(.263-L2)*pw;T[1]=Math.max(T[1],b+.044)}}if(pw)A.gr+=(.03-A.gr)*pw;
-    /* Unterarm liegt auf */const ue=X.ue!==0&&palm&&!D.front&&Math.abs(S.f[1])<.35&&(S.elb-D.fl)<9&&!D.air;A.el=ue;if(ue){L2=.263;T=va(E,vn([-.25,0,S.f[2]]).map(v=>v*L2));T[1]=.045;A.miss=0}
-    if(palm&&!ue){L2=.263;if(!fx)T=va(E,vk(S.f,L2));else if(!D.air)T[1]=Math.max(T[1],.044)}
-    const ln=vn(vs(T,P6)),e=vs(E,P6),dv=vs(e,vk(ln,vd(e,ln)));pole=va(vk(dv,1/U3_UA),[X.fl!=null?X.fl:D.front||ue?0:.22,0,0]);/* Seitlage: der untere Arm liegt auf dem Boden, Ellbogen nach vorn */if(D.front&&!D.air&&!hold&&!fx&&Math.abs(F.rl)>50&&P6[1]<.36){T[1]=Math.max(T[1],.05);pole=[0,.25,1]}if(vl(dv)<.02)pole=va(pole,vk(qv(q2,[.3,0,-1]),.12));
-    let tg=T,r;const d0=vl(vs(T,P6));A.miss=ue?0:Math.max(0,d0-(U3_UA+L2)*.9985);A.dir=ln;
-    for(let i=0;i<(hold||D.back?3:1);i++){const[d1,d2,n]=bwIK(P6,tg,U3_UA,g==="h"?.263:L2,pole);const fv=vk(n,-1),f6=qF(d1,fv),f7=qF(d2,fv);let f8;
-      if(palm){f8=qF(pd,pn)}else if(g==="h")f8=qF(vn(qv(q2,[-.25,-.35,.9])),vn(qv(q2,[.1,.9,.3])));
+    /* Unterarm liegt auf */const ue=X.ue!==0&&palm&&!D.front&&Math.abs(S.f[1])<.35&&(S.elb-D.fl)<9&&!D.air;const us=!!X.stuetz&&D.front&&!hold&&!D.air&&S.u[1]<-.6&&Math.abs(S.f[1])<.6&&P6[1]<.5;A.el=ue||us;if(us){L2=.263;T=va(E,vk(vn([S.f[0],0,.35]),L2));T[1]=.045;A.miss=0}if(ue){L2=.263;T=va(E,vn([-.25,0,S.f[2]]).map(v=>v*L2));T[1]=.045;A.miss=0}
+    if(palm&&!ue&&!us){L2=.263;if(!fx)T=va(E,vk(S.f,L2));else if(!D.air)T[1]=Math.max(T[1],.044)}
+    const ln=vn(vs(T,P6)),e=vs(E,P6),dv=vs(e,vk(ln,vd(e,ln)));pole=va(vk(dv,1/U3_UA),[X.fl!=null?X.fl:D.front||ue?0:.22,0,0]);/* Seitlage: der untere Arm liegt auf dem Boden, Ellbogen nach vorn */if(D.front&&!D.air&&!hold&&!us&&Math.abs(F.rl)>50&&P6[1]<.36){T[1]=Math.max(T[1],.05);pole=[0,.25,1]}if(us)pole=vk(ud,1);if(vl(dv)<.02)pole=va(pole,vk(qv(q2,[.3,0,-1]),.12));
+    if(!D.air&&!hold)pole=u3Hoch(P6,T,U3_UA,L2,pole,.045);let tg=T,r;const d0=vl(vs(T,P6));A.miss=ue||us?0:Math.max(0,d0-(U3_UA+L2)*.9985);A.dir=ln;
+    for(let i=0;i<(hold||D.back?3:1);i++){const[d1,d2,n]=bwIK(P6,tg,U3_UA,g==="h"||g==="c"?.263:L2,pole);const fv=vk(n,-1),f6=qF(d1,fv),f7=qF(d2,fv);let f8;
+      if(palm){f8=qF(pd,pn)}else if(g==="c")f8=qF(vn(qv(q2,[-.9,.35,.05])),vn(qv(q2,[.3,.9,.1])));else if(g==="h")f8=qF(vn(qv(q2,[-.25,-.35,.9])),vn(qv(q2,[.1,.9,.3])));
       else{const q=g==="p"||g==="b"?[-1,0,0]:g==="s"?[1,0,0]:vx([1,0,0],vk(d2,-1));let w=q;if(X.gd)w=qv(q2,X.gd);const dh=D.wr?qv(qa(1,0,0,D.wr),d2):d2;f8=qF(dh,w);if(kq)f8=qNl(f8,kq,kw);if(pw)f8=qNl(f8,qF(pd,pn),pw)}
       r=[f6,f7,f8];if(hold||D.back){const el_=va(P6,vk(d1,U3_UA)),wr=va(el_,vk(d2,.2625)),gp=va(wr,qv(qm(f8,BW_C.ha),U3_G));const er=vs(T,gp);if(A.miss<.01)tg=va(tg,er)}}
     return r};return A}
@@ -285,7 +299,7 @@ const U3={c:null,off:false,ms:0,n:0};
 /* Blickmatrix: Ausschnitt so groß, dass alles über den ganzen Ablauf hineinpasst */
 function u3Cam(D,W,H,yaw,pit){const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),Dk=6.2;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of D.pts){const X=p[0]+D.cx,Z=p[2]+D.cz,x=X*c+Z*s,z=Z*c-X*s,y=p[1];const ey=y*cp-z*sp,ez=y*sp+z*cp,w=Dk/(Dk-ez),r=p[3]*w;x0=Math.min(x0,x*w-r);x1=Math.max(x1,x*w+r);y0=Math.min(y0,ey*w-r);y1=Math.max(y1,ey*w+r)}
   const k=Math.min(W/(x1-x0),H/(y1-y0),H/1.25);/* Pixel je Meter */return{k,mx:(x0+x1)/2,my:(y0+y1)/2}}
-function u3Draw(c,now,D,t,W,H,top,bot){const{gl,r,cv}=K3,dpr=Math.min(U3.lo?1.25:2,window.devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+function u3Draw(c,now,D,t,W,H,top,bot){const{gl,r,cv}=K3,dpr=Math.min(U3.lo?1.25:2,window.devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr);/* Fläche nie verkleinern: gezeichnet wird unten links hinein, das spart Umbauten und lässt die Figur der Startseite in Ruhe */if(cv.width<w)cv.width=w;if(cv.height<h)cv.height=h;U3.ow=w;U3.oh=h
   if(!r.u3){const p=k3Prog(gl,U3_GV,U3_GF);r.u3={p,b:gl.createBuffer()};for(const k of["uP","uR","uO","uE","uC","uD"])r.u3[k]=gl.getUniformLocation(p,k)}
   const th=document.documentElement.getAttribute("data-theme");if(U3.th!==th){U3.th=th;U3.col=null}const C=U3.col||(U3.col=k3Col()),mini=W<110;const Z=c._still?u3Pose(D,t,BW.b2||(BW.b2=[new Float32Array(144),new Float32Array(144)]),U3.J||(U3.J=[[],[]])):u3Soft(D,t);
   const yaw=D.yaw+(c._u3y||0)+(c._still||reduce?0:.09*Math.sin(now/2900)),pit=D.X.pit!=null?D.X.pit:.15,ca=u3Cam(D,W-(mini?4:20),H-top-bot,D.yaw+(c._u3y||0),pit),Dk=6.2,n=.5,f=20,cp=Math.cos(pit),sp=Math.sin(pit);
@@ -311,13 +325,13 @@ const u3Set=()=>S&&S.settings&&S.settings.f3!==0;
 function u3On(c){if(!u3Set()||U3.off||K3.off||c._u3n||!c._def||S.settings.fig==="f")return false;if(cosPick(c,c._g)||rgPick(c,c._g))return false;if(!K3.r){if(K3.cv)return false;/* 3D-Umgebung gerade weg */try{if(!k3Init()){K3.off=true;return false}}catch(e){k3Fail(e);return false}}return true}
 function u3Render(c,now){const dpr=Math.min(window.devicePixelRatio||1,2),W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const w=Math.round(W*dpr),h=Math.round(H*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   animCtx(c,now);const time=reduce?0:(now-c._t0)/1000*animSpd();phaseAt.still=!!c._still;
-  try{let D=c._u3;if(!D||D.def!==c._def||D.g!==c._g||D.ex!==c._ex||D.L!==(c._loop&&!c._still?c._loop:null)||D.st!==!!c._still)(D=c._u3=u3Make(c)).st=!!c._still;
+  try{let D=c._u3;if(!D||D.def!==c._def||D.ex!==c._ex||D.L!==(c._loop&&!c._still?c._loop:null)||D.st!==!!c._still)(D=c._u3=u3Make(c)).st=!!c._still;
     const t=c._still?D.def.tempo[0]*.55:time,mini=W<110,ov=c._ovK===W+"x"+H?c._ov:(c._ovK=W+"x"+H,c._ov=ovBands(c));u3Draw(c,now,D,t,W,H,Math.max(mini?2:10,ov.t),Math.max(mini?2:10,ov.b));
-    const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.drawImage(K3.cv,0,0,w,h);
+    const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.drawImage(K3.cv,0,K3.cv.height-U3.oh,U3.ow,U3.oh,0,0,w,h);
     if(c._ph){const r=c._loop&&!c._still?yLoopPose(c._loop,time):animPose(D.def,t,c._g),l=r.lbl!=null?r.lbl:(D.def.ph[r.ph]||"");if(c._ph.textContent!==l)c._ph.textContent=l}c._done=true;if(c._still)c._u3=null;/* Vorschaubild fertig: Speicher frei */else if(!mini&&!reduce)u3Slow(c,now)}
-  finally{phaseAt.still=false;if(K3.cv.isConnected&&!K3.raf)k3Kick(true)}}
+  finally{phaseAt.still=false;if(K3.cv&&K3.cv.isConnected)k3Draw(now)/* dieselbe Fläche ist gerade sichtbar: ihr eigenes Bild sofort zurück */}}
 /* Ruckelt es auf diesem Gerät über längere Zeit, wird 3D erst einfacher gezeichnet, dann bis zum nächsten Start durch die Standardfigur ersetzt */
-function u3Slow(c,now){const d=now-(c._u3l||0);c._u3l=now;if(!(d>4&&d<300))return;U3.ms=U3.n?U3.ms+(d-U3.ms)*.04:d;if(++U3.n<120)return;if(!U3.lo){if(U3.ms>42){U3.lo=1;U3.n=0}}else if(U3.ms>60){U3.off=U3.slow=true;u3Redo()}}
+function u3Slow(c,now){const d=now-(c._u3l||0);c._u3l=now;if(!(d>4&&d<4000))return;const e=Math.min(d,400);if(!U3.n)U3.tt=0;U3.ms=U3.n?U3.ms+(e-U3.ms)*.04:e;U3.tt+=e;if(++U3.n<120&&!(U3.n>=20&&U3.tt>6000))return;if(!U3.lo){if(U3.ms>42){U3.lo=1;U3.n=0}}else if(U3.ms>60){U3.off=U3.slow=true;u3Redo()}}
 /* nach dem Umschalten: alle Figuren neu zeichnen */
 function u3Redo(){for(const c of RUN){c._u3=null;c._u3n=0;c._done=false}animKick()}
 function u3Choose(on){S.settings.f3=on?1:0;U3.off=U3.slow=false;U3.lo=U3.n=0;save();u3Redo()}
