@@ -150,9 +150,9 @@ spin('ruecken', (.014, 1.330, -.082), (.032, .965, -.074), .036, .026, mid=.6, k
 carve((0, 1.240, -.131), (.009, .270, .026), .035)                           # Furche der Wirbelsäule
 ell('hinten', (.071, .905, -.054), (.084, .092, .072), .024); spin('hinten', (.104, 1.010, -.022), (.142, .870, -.024), .046, .018, k=.026)
 spin('hinten', (.100, .850, -.050), (.140, .490, -.022), .055, .014, mid=.45, k=.014); spin('hinten', (.066, .850, -.046), (.076, .486, -.024), .053, .014, mid=.45, k=.014)
-spin('vorn', (.104, .945, .036), (.108, .552, .042), .062, .015, mid=.45, k=.014); spin('vorn', (.150, .900, .004), (.138, .548, .024), .064, .016, mid=.48, k=.014); spin('vorn', (.074, .760, .030), (.080, .520, .034), .052, .017, mid=.70, k=.014)
+spin('vorn', (.104, .945, .036), (.108, .552, .042), .062, .015, mid=.45, k=.014); spin('vorn', (.150, .900, .004), (.138, .548, .024), .059, .016, mid=.48, k=.014); spin('vorn', (.076, .780, .028), (.082, .515, .032), .046, .017, mid=.62, k=.022)
 cone('n', (.107, .560, -.010), (.110, .430, -.012), .046, .042, k=.03)
-spin('waden', (.088, .505, -.020), (.100, .245, -.038), .054, .012, mid=.38, k=.022); spin('waden', (.132, .505, -.016), (.122, .265, -.036), .051, .012, mid=.38, k=.022); spin('waden', (.110, .400, -.022), (.112, .100, -.032), .038, .012, mid=.35, k=.018)
+spin('waden', (.090, .505, -.020), (.100, .245, -.038), .050, .012, mid=.38, k=.022); spin('waden', (.130, .505, -.016), (.122, .265, -.036), .048, .012, mid=.38, k=.022); spin('waden', (.110, .400, -.022), (.112, .100, -.032), .038, .012, mid=.35, k=.018)
 
 
 def field(p, chunk=200000):
@@ -195,22 +195,32 @@ def fibres(p, gid):
 
 def _weich(ys, vs, br=.03):
     """Stützpunkte linear verbinden und die Knicke auf ±br glätten"""
-    y = np.arange(-.3, 2.2, .002); v = np.interp(y, ys, vs); k = int(br / .002); w = np.hanning(2 * k + 1); w /= w.sum()
+    y = np.arange(-.8, 2.6, .002); v = np.interp(y, ys, vs); k = int(br / .002); w = np.hanning(2 * k + 1); w /= w.sum()
     return lambda q: np.interp(q, y[k:-k], np.convolve(v, w, 'valid'))
 
 
 # Proportionen: kürzerer Hals und Oberkörper, längere Beine, runder Brustkorb und Rücken, leichtes Hohlkreuz, Kopf etwas nach vorn.
 # Im Bereich der Hose (y = 1.05 * alt + .042) und am Kopf (nur verschoben) muss die Umkehrung ur() in src/k3.js dazu passen.
 HY = _weich((-.5, .09, .60, 1.04, 1.44, 1.57, 2.57), (-.5, .09, .672, 1.134, 1.458, 1.551, 2.551))
-TV = _weich((.80, .92, 1.05, 1.20, 1.34, 1.42, 1.50, 1.56), (1, 1.04, 1.08, 1.18, 1.43, 1.32, 1.08, 1))
+TV = _weich((.80, .92, 1.05, 1.20, 1.34, 1.42, 1.50, 1.56), (1, 1.04, 1.08, 1.18, 1.38, 1.29, 1.08, 1))
 TH = _weich((.78, .91, 1.02, 1.08, 1.20, 1.36, 1.44, 1.52, 1.58), (1, 1.20, 1.06, 1.0, 1.18, 1.40, 1.28, 1.10, 1))
 SZ = _weich((.98, 1.10, 1.25, 1.38, 1.48, 1.57), (0, .010, .002, -.004, .002, .015))
+
+
+def schlank(p):
+    """Arme auf echte Maße (Oberarm etwa 38, Unterarm 31 cm Umfang) und etwas näher an den Körper: Abstand zur Achse Schulter – Ellbogen – Handgelenk wird kleiner"""
+    S, E, W = V(.196, 1.424, -.010), V(.268, 1.211, .002), V(.326, .958, .040); st = lambda a, b, t: (lambda u: u * u * (3 - 2 * u))(np.clip((t - a) / (b - a), 0, 1))
+    y = p[:, 1]; t = np.where(y > E[1], (S[1] - y) / (S[1] - E[1]), 1 + (E[1] - y) / (E[1] - W[1])); t = np.clip(t, -.3, 2)
+    c = np.stack([np.interp(t, [-.3, 0, 1, 2], [.180, S[0], E[0], W[0]]), y, np.interp(t, [0, 1, 2], [S[2], E[2], W[2]])], 1)
+    fx = _weich([-.5, -.1, .3, .7, 1.0, 1.3, 1.7, 2.1], [1, .97, .90, .90, .93, .93, .97, 1], .1); fz = _weich([-.5, -.1, .3, .7, 1.0, 1.3, 1.7, 2.1], [1, .88, .74, .74, .86, .88, .95, 1], .1)
+    m = st(.150, .205, p[:, 0]) * (1 - st(1.455, 1.50, y)); q = p - c
+    return np.stack([p[:, 0] + m * (q[:, 0] * (fx(t) - 1) - .012), y, p[:, 2] + m * q[:, 2] * (fz(t) - 1)], 1)
 
 
 def proportion(p):
     x, y, z = p.T; st = lambda a, b, t: (lambda u: u * u * (3 - 2 * u))(np.clip((t - a) / (b - a), 0, 1))
     arm = st(.17, .24, x) * (1 - .35 * st(1.0, 1.25, y)); z0 = z + .004; f = np.where(z0 > 0, TV(y), TH(y))
-    return np.stack([x, HY(y), z0 * (1 + (f - 1) * (1 - arm)) - .004 + SZ(y)], 1)
+    return schlank(np.stack([x, HY(y), z0 * (1 + (f - 1) * (1 - arm)) - .004 + SZ(y)], 1))
 
 
 # ---------- Skelett ----------

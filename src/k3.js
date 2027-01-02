@@ -10,9 +10,13 @@ const K3_V=`attribute vec3 aP,aN,aA,aF,aB;attribute vec2 aW;uniform mat4 uP;unif
 vec3 ur(vec3 p){float h=smoothstep(1.48,1.54,p.y);return vec3(p.x,p.y>.65&&p.y<1.12?(p.y-.042)/1.05:p.y+.019*h,p.z-.015*h);}
 void main(){vec3 p=aP*2.;vO=ur(p);vec3 n=normalize(aN);int g=int(aA.x+.5);float l=0.,m=0.;for(int i=0;i<9;i++)if(i==g){l=uL[i];m=uV[i];}
 /* Muskel spannt sich an: Bauch wird dicker, am Ansatz bleibt er flach */
-float e=aA.y/255.,t=aF.y/255.,am=g==3?.019:g==4?.013:g==8?.003:g==1?.007:.010;vK=m;float sp=e*m*am;p+=n*sp*sin(3.1416*clamp(t,0.,1.));if(g>2&&g<8)n=normalize(n+vec3(0.,sp*3.1416*cos(3.1416*t)/.27,0.));
+float e=aA.y/255.,t=aF.y/255.,am=g==3?.012:g==4?.008:g==8?.002:g==1?.005:.006;vK=m;float sp=e*m*am;p+=n*sp*sin(3.1416*clamp(t,0.,1.));if(g>2&&g<8)n=normalize(n+vec3(0.,sp*3.1416*cos(3.1416*t)/.27,0.));
 /* gehobener Arm: Innenseite wird schlanker, sonst hängt sie durch */
-if(uV[9]>0.){float wa=(aB.x==6.?aW.x:0.)+(aB.y==6.?aW.y:0.)+(aB.z==6.?1.-aW.x-aW.y:0.);vec3 ax=vec3(.072,-.213,.012),c=vec3(.196,1.424,-.010)+ax*clamp(dot(p-vec3(.196,1.424,-.010),ax)/.0507,0.,1.);float ix=p.x-c.x;p.x-=ix*.30*uV[9]*wa*smoothstep(0.,.05,-ix);}
+if(uV[9]>0.){float wa=(aB.x==6.?aW.x:0.)+(aB.y==6.?aW.y:0.)+(aB.z==6.?1.-aW.x-aW.y:0.);vec3 ax=vec3(.072,-.213,.012),c=vec3(.184,1.424,-.010)+ax*clamp(dot(p-vec3(.184,1.424,-.010),ax)/.0507,0.,1.);float ix=p.x-c.x;p.x-=ix*.52*uV[9]*wa*smoothstep(0.,.05,-ix);
+/* Arm oben: Schulterkappe, Brust und Flanke quellen nicht hervor */
+vec3 sj=vec3(.184,1.424,-.010),q=p-sj;p-=q*vec3(.26,.14,.20)*uV[9]*smoothstep(.15,.05,length(q))*smoothstep(.0,.5,wa);
+float fl=uV[9]*(1.-wa)*smoothstep(.09,.17,p.x)*smoothstep(1.12,1.22,p.y)*(1.-smoothstep(1.34,1.43,p.y));p.x-=.020*fl;p.z-=(p.z+.01)*.14*fl;
+vec2 ah=(p.xy-vec2(.186,1.270))/vec2(.050,.085);float aw=uV[9]*exp(-dot(ah,ah));p.y+=.085*aw;p.x-=.012*aw;}
 float b=smoothstep(1.02,1.3,p.y)*(1.-smoothstep(1.42,1.53,p.y))*(1.-smoothstep(.15,.19,p.x));p+=n*b*.004*(1.+sin(uT*1.5))+n*uI*e;
 /* Skelett: bis zu drei Knochen je Punkt, als Dual-Quaternionen gemischt (Gelenke knicken nicht ein) */
 int i0=int(aB.x+.5)*2,i1=int(aB.y+.5)*2,i2=int(aB.z+.5)*2;vec4 q0=uQ[i0],q1=uQ[i1],q2=uQ[i2];float w1=dot(q0,q1)<0.?-aW.y:aW.y,w2=max(0.,1.-aW.x-aW.y);if(dot(q0,q2)<0.)w2=-w2;
