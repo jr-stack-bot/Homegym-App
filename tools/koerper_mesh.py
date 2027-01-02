@@ -234,10 +234,10 @@ def proportion(p):
 
 # ---------- Skelett ----------
 # Gelenke der rechten Hälfte in den alten Maßen (vor proportion): Becken, Lende, Brustkorb, Hals, Kopf, Schulterblatt, Oberarm, Unterarm, Hand, Finger, Fingerspitzen,
-# Oberschenkel, Unterschenkel, Fuß, Zehen, Daumen, Unterarm-Drehung; danach Hilfspunkte: Mittelfinger-Ende, Mitte der Hantelstange
+# Oberschenkel, Unterschenkel, Fuß, Zehen, Daumen, Unterarm-Drehung; danach Hilfspunkte: Mittelfinger-Ende, Mitte der Hantelstange, Daumengelenk (Knochen 17)
 JO = np.array([(0, .965, -.010), (0, 1.060, -.020), (0, 1.190, -.026), (0, 1.490, -.030), (0, 1.612, -.018), (.030, 1.440, .010), (.196, 1.398, -.006), (.268, 1.135, -.006),
                (.326, .872, .040), (.342, .796, .050), (.349, .752, .052), (.094, .925, -.002), (.106, .505, .004), (.112, .075, -.024), (.124, .020, .080), (.331, .848, .078),
-               (.326, .872, .040), (.344, .700, .050), (.3145, .8125, .056)])
+               (.326, .872, .040), (.344, .700, .050), (.3145, .8125, .056), (.326, .800, .104)])
 
 
 def glatt(v, f, N, ao):
@@ -267,15 +267,16 @@ def knochen(v, f):
     seg = lambda a, c: (lambda q: np.linalg.norm(v - a - q[:, None] * (c - a), axis=1))(np.clip((v - a) @ (c - a) / ((c - a) ** 2).sum(), 0, 1))
     b[arm] = 6; b[arm & (u > 1)] = 7; b[arm & (t > 1)] = 8; b[arm & (y < .797)] = 9; b[arm & (y < .752)] = 10
     dm = np.minimum(seg(V(.330, .850, .074), V(.326, .800, .104)), seg(V(.326, .800, .104), V(.328, .765, .110))); b[arm & (dm < .0165) & (y < .842) & (z > .082 + .3 * np.maximum(0, .82 - y))] = 15
+    b[(b == 15) & ((v - JO[19]) @ V(.0, -.95, .3) > 0)] = 17
     bein = (x < .24) & (y < .505); b[bein] = 12; b[bein & (y < .082)] = 13; b[bein & (z > .080) & (y < .07)] = 14
     b[(x < 1e-4) & (b >= 5)] = 0
-    W = np.zeros((n, 17)); W[np.arange(n), b] = 1; k = arm & (b == 7); s = np.clip((t - .12) / .80, 0, 1); W[k, 7] = 1 - s[k]; W[k, 16] = s[k]   # Drehung des Unterarms verteilt sich
+    W = np.zeros((n, 18)); W[np.arange(n), b] = 1; k = arm & (b == 7); s = np.clip((t - .12) / .80, 0, 1); W[k, 7] = 1 - s[k]; W[k, 16] = s[k]   # Drehung des Unterarms verteilt sich
     E = np.unique(np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1), axis=0); i, j = np.concatenate([E, E[:, ::-1]]).T
     A = coo_matrix((np.ones(len(i)), (i, j)), (n, n)).tocsr(); A = diags(1 / np.asarray(A.sum(1)).ravel()) @ A
     near = lambda c, r: np.clip(1.6 - np.linalg.norm(v - c, axis=1) / r, 0, 1)
     lam = np.full(n, .55); lam = np.maximum(lam, .30 * near(JO[6], .07)); lam[(x > .13) & (x < .30) & (y > 1.20) & (y < 1.47)] = .20; lam = np.maximum(lam, .9 * near(JO[11], .13))
     lam[arm & (u > .12)] = .12; lam[arm & (u > .55)] = .22; lam[bein & (y < .62)] = .22; lam[(y < .60) & (y > .42)] = .30; lam[y < .14] = .06; lam[arm & (t > .9)] = .05; lam[arm & (y < .83)] = .012; lam[y > 1.60] = .25
-    lam = lam[:, None]; mitte = x < 1e-4; paar = list(range(5, 17))
+    lam = lam[:, None]; mitte = x < 1e-4; paar = list(range(5, 18))
     for _ in range(170):
         W = (1 - lam) * W + lam * (A @ W); W[np.ix_(mitte, paar)] = 0; W /= W.sum(1, keepdims=True)                 # Mitte bleibt am Rumpf, sonst reißt die Naht
     o = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, o, 1); w /= w.sum(1, keepdims=True); w = np.round(w * 255)

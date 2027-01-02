@@ -5,7 +5,7 @@
 const K3_S=90,K3_YAW={brust:.25,ruecken:3.45,schulter:.75,bizeps:.55,trizeps:2.5,vorn:-.35,hinten:3.5,waden:3.5,rumpf:.2};
 const K3={cv:null,gl:null,off:false,host:null,yaw:-.5,vel:0,zm:0,zt:0,cx:0,cy:.885,zo:0,zu:0,lo:false,ms:0,nf:0,to:null,t0:0,last:0,touch:0,idle:0,raf:0,see:true,lv:new Float32Array(10),fl:new Float32Array(10),at:new Float32Array(10)};
 const /* Blickpunkt beim Heranzoomen: Knochen und Lage am Körper, wandert in der Übung mit */K3_A={brust:[2,1.37],ruecken:[2,1.33],schulter:[2,1.39],bizeps:[2,1.28],trizeps:[2,1.29],vorn:[0,.80],hinten:[0,.83],waden:[12,.38],rumpf:[1,1.18]};
-const K3_V=`attribute vec3 aP,aN,aA,aF,aB;attribute vec2 aW;uniform mat4 uP;uniform vec2 uR;uniform vec3 uF;uniform vec4 uQ[34];uniform float uT,uI,uL[10],uV[11];varying vec3 vN,vW,vA,vF,vO;varying vec4 vR;varying float vK;
+const K3_V=`attribute vec3 aP,aN,aA,aF,aB;attribute vec2 aW;uniform mat4 uP;uniform vec2 uR;uniform vec3 uF;uniform vec4 uQ[36];uniform float uT,uI,uL[10],uV[11];varying vec3 vN,vW,vA,vF,vO;varying vec4 vR;varying float vK;
 /* macht proportion() aus tools/koerper_mesh.py am Kopf und im Bereich der Hose rückgängig: dort sitzen Haare, Gesicht und Stoff */
 vec3 ur(vec3 p){float h=smoothstep(1.48,1.54,p.y);return vec3(p.x,p.y>.65&&p.y<1.12?(p.y-.042)/1.05:p.y+.019*h,p.z-.015*h);}
 void main(){vec3 p=aP*2.;vO=ur(p);vR=vec4(p,p.x>.25&&p.y<1.?smoothstep(.985,.93,p.y)*clamp(-aN.x*1.5,-1.,1.):0.);/* Hand: 1 Handfläche, -1 Handrücken */vec3 n=normalize(aN);int g=int(aA.x+.5);float l=0.,m=0.;for(int i=0;i<9;i++)if(i==g){l=uL[i];m=uV[i];}
