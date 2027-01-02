@@ -4,7 +4,7 @@
 #   pip install numpy scikit-image fast-simplification && python3 tools/koerper_mesh.py
 # Aufbau: rechte Körperhälfte (x ≥ 0), die App spiegelt sie. Einheit Meter, y nach oben, z nach vorn.
 # Je Punkt: Lage (3× int16), Normale (3× int8), Muskelgruppe (Reihenfolge wie MG in app.html, 9 = neutral), Anteil (Rand weich), Schatten in Furchen,
-# Muskelfasern (quer, längs, Stärke).
+# Muskelfasern (quer, längs, Stärke), dazu bis zu drei Knochen (Nummer) und zwei Gewichte für die Bewegung (src/bewegung.js).
 import base64, os, sys
 import numpy as np
 from scipy.ndimage import zoom
@@ -200,8 +200,8 @@ def _weich(ys, vs, br=.03):
 
 
 # Proportionen: kürzerer Hals und Oberkörper, längere Beine, runder Brustkorb und Rücken, leichtes Hohlkreuz, Kopf etwas nach vorn.
-# Im Bereich der Hose (y = 1.05 * alt + .012) und am Kopf (nur verschoben) muss die Umkehrung ur() in src/k3.js dazu passen.
-HY = _weich((-.5, .09, .60, 1.04, 1.44, 1.57, 2.57), (-.5, .09, .642, 1.104, 1.440, 1.535, 2.535))
+# Im Bereich der Hose (y = 1.05 * alt + .042) und am Kopf (nur verschoben) muss die Umkehrung ur() in src/k3.js dazu passen.
+HY = _weich((-.5, .09, .60, 1.04, 1.44, 1.57, 2.57), (-.5, .09, .672, 1.134, 1.458, 1.551, 2.551))
 TV = _weich((.80, .92, 1.05, 1.20, 1.34, 1.42, 1.50, 1.56), (1, 1.04, 1.08, 1.18, 1.43, 1.32, 1.08, 1))
 TH = _weich((.78, .91, 1.02, 1.08, 1.20, 1.36, 1.44, 1.52, 1.58), (1, 1.20, 1.06, 1.0, 1.18, 1.40, 1.28, 1.10, 1))
 SZ = _weich((.98, 1.10, 1.25, 1.38, 1.48, 1.57), (0, .010, .002, -.004, .002, .015))
@@ -213,6 +213,56 @@ def proportion(p):
     return np.stack([x, HY(y), z0 * (1 + (f - 1) * (1 - arm)) - .004 + SZ(y)], 1)
 
 
+# ---------- Skelett ----------
+# Gelenke der rechten Hälfte in den alten Maßen (vor proportion): Becken, Lende, Brustkorb, Hals, Kopf, Schulterblatt, Oberarm, Unterarm, Hand, Finger, Fingerspitzen,
+# Oberschenkel, Unterschenkel, Fuß, Zehen, Daumen, Unterarm-Drehung; danach Hilfspunkte: Mittelfinger-Ende, Mitte der Handfläche
+JO = np.array([(0, .965, -.010), (0, 1.060, -.020), (0, 1.190, -.026), (0, 1.490, -.030), (0, 1.612, -.018), (.030, 1.440, .010), (.196, 1.398, -.006), (.268, 1.135, -.006),
+               (.326, .872, .040), (.342, .796, .050), (.349, .752, .052), (.094, .925, -.002), (.106, .505, .004), (.112, .075, -.024), (.124, .020, .080), (.331, .848, .078),
+               (.326, .872, .040), (.344, .700, .050), (.322, .778, .058)])
+
+
+def glatt(v, f, N, ao):
+    """Kanten am Körper (nicht Kopf und Hände) weich: sonst zackt die Kante zwischen zwei Muskeln entlang der Dreiecke"""
+    from scipy.sparse import coo_matrix, diags
+    n = len(v); E = np.unique(np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1), axis=0); i, j = np.concatenate([E, E[:, ::-1]]).T
+    A = coo_matrix((np.ones(len(i)), (i, j)), (n, n)).tocsr(); A = diags(1 / np.asarray(A.sum(1)).ravel()) @ A
+    m = np.clip((1.56 - v[:, 1]) / .04, 0, 1) * np.clip((v[:, 1] - .12) / .04, 0, 1); m[(v[:, 0] > .24) & (v[:, 1] < .90)] = 0; m = m[:, None]; rand = v[:, 0] < 1e-6; v = v.copy()
+    for k in (.5, -.52, .5, -.52): v += m * k * (A @ v - v); v[rand, 0] = 0
+    nah = lambda c, r: np.clip(1.5 - np.linalg.norm(v - V(*c), axis=1) / r, 0, 1)
+    g = np.maximum(nah((.19, 1.440, -.008), .055), nah((.268, 1.150, 0), .060))[:, None]                                 # Schulterdach und Ellbogen stärker
+    for _ in range(9): v += g * .5 * (A @ v - v)
+    for _ in range(10): N = N + g * .6 * (A @ N - N); N /= np.linalg.norm(N, axis=1, keepdims=True)
+    for _ in range(3): N = N + m * .6 * (A @ N - N); N[rand, 0] = 0; N /= np.linalg.norm(N, axis=1, keepdims=True)
+    for _ in range(12): ao = ao + np.maximum(g, .25 * m)[:, 0] * .6 * (A @ ao - ao)
+    return v, N, ao
+
+
+def knochen(v, f):
+    """Gewichte: erst hart einem Knochen zugeordnet, dann über die Oberfläche verwischt (Arm und Rumpf berühren sich nur an der Schulter)"""
+    from scipy.sparse import coo_matrix, diags
+    x, y, z = v.T; n = len(v); b = np.select([y > 1.598 - .3 * z, y > 1.492, y > 1.150, y > 1.030], [4, 3, 2, 1], 0)
+    b[(y < 1.50) & (y > 1.36 + .25 * np.maximum(0, .17 - x)) & (x > .085)] = 5
+    hinten = z < -.02; b[(y < np.where(hinten, .835 + .55 * x, .850 + .85 * x)) & (b == 0)] = 11
+    arm = (x > .178 + .35 * np.clip(1.17 - y, 0, .17)) & (y < 1.450) & (y > .6)
+    u = (v - JO[6]) @ (JO[7] - JO[6]) / ((JO[7] - JO[6]) ** 2).sum(); t = (v - JO[7]) @ (JO[8] - JO[7]) / ((JO[8] - JO[7]) ** 2).sum()
+    seg = lambda a, c: (lambda q: np.linalg.norm(v - a - q[:, None] * (c - a), axis=1))(np.clip((v - a) @ (c - a) / ((c - a) ** 2).sum(), 0, 1))
+    b[arm] = 6; b[arm & (u > 1)] = 7; b[arm & (t > 1)] = 8; b[arm & (y < .797)] = 9; b[arm & (y < .752)] = 10
+    dm = np.minimum(seg(V(.330, .850, .074), V(.326, .800, .104)), seg(V(.326, .800, .104), V(.328, .765, .110))); b[arm & (dm < .0165) & (y < .842) & (z > .082 + .3 * np.maximum(0, .82 - y))] = 15
+    bein = (x < .24) & (y < .505); b[bein] = 12; b[bein & (y < .082)] = 13; b[bein & (z > .080) & (y < .07)] = 14
+    b[(x < 1e-4) & (b >= 5)] = 0
+    W = np.zeros((n, 17)); W[np.arange(n), b] = 1; k = arm & (b == 7); s = np.clip((t - .12) / .80, 0, 1); W[k, 7] = 1 - s[k]; W[k, 16] = s[k]   # Drehung des Unterarms verteilt sich
+    E = np.unique(np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1), axis=0); i, j = np.concatenate([E, E[:, ::-1]]).T
+    A = coo_matrix((np.ones(len(i)), (i, j)), (n, n)).tocsr(); A = diags(1 / np.asarray(A.sum(1)).ravel()) @ A
+    near = lambda c, r: np.clip(1.6 - np.linalg.norm(v - c, axis=1) / r, 0, 1)
+    lam = np.full(n, .55); lam = np.maximum(lam, .30 * near(JO[6], .07)); lam[(x > .13) & (x < .30) & (y > 1.20) & (y < 1.47)] = .20; lam = np.maximum(lam, .9 * near(JO[11], .13))
+    lam[arm & (u > .12)] = .12; lam[arm & (u > .55)] = .22; lam[bein & (y < .62)] = .22; lam[(y < .60) & (y > .42)] = .30; lam[y < .14] = .06; lam[arm & (t > .9)] = .05; lam[arm & (y < .83)] = .012; lam[y > 1.60] = .25
+    lam = lam[:, None]; mitte = x < 1e-4; paar = list(range(5, 17))
+    for _ in range(170):
+        W = (1 - lam) * W + lam * (A @ W); W[np.ix_(mitte, paar)] = 0; W /= W.sum(1, keepdims=True)                 # Mitte bleibt am Rumpf, sonst reißt die Naht
+    o = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, o, 1); w /= w.sum(1, keepdims=True); w = np.round(w * 255)
+    return np.concatenate([o, w[:, :2]], 1).astype('u1')
+
+
 def axis(lo, hi, h, fine, m):
     """Gitterlinien mit Schrittweite h, im Bereich fine (Kopf und Gesicht) gut halb so groß"""
     a = [lo]
@@ -220,7 +270,7 @@ def axis(lo, hi, h, fine, m):
     return np.array(a)
 
 
-def main(voxel=.003, tris=46000):
+def modell(voxel=.003, tris=46000):
     m = 4; ax = [axis(0, .40, voxel, (-1, .088), m), axis(-.012, 1.83, voxel, (1.57, 9), m), axis(-.17, .19, voxel, (.030, .112), m)]
     grid = np.stack(np.meshgrid(*ax, indexing='ij'), -1).astype(float); n = grid.shape[:3]
     C = field(grid[::m, ::m, ::m])[0].reshape([(k - 1) // m + 1 for k in n])       # grob, danach fein nur nahe der Oberfläche
@@ -243,14 +293,24 @@ def main(voxel=.003, tris=46000):
     ao = np.mean([np.clip(field(v + N * s)[0] / s, 0, 1) for s in (.010, .022, .045)], 0)
     t = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); flip = (t * N[f].mean(1)).sum(1) < 0; f[flip] = f[flip][:, ::-1]
     assert len(v) < 32768, len(v)
+    return v, f, N, gid, mask, ao
+
+
+def main(*a):
+    cache = os.environ.get('KOERPER_CACHE')                                        # nur zum Probieren: Form behalten, Skelett und Maße neu rechnen
+    if cache and os.path.exists(cache): v, f, N, gid, mask, ao = np.load(cache).values()
+    else:
+        r = modell(*a); v, f, N, gid, mask, ao = r
+        if cache: np.savez(cache, *r)
+    v, N, ao = glatt(v, f, N, ao); kn = knochen(v, f)
     c, l, w = fibres(v, gid)
     h = 1e-4; J = np.stack([(proportion(v + h * V(*np.eye(3)[i])) - proportion(v - h * V(*np.eye(3)[i]))) / (2 * h) for i in range(3)], 2)
     N = np.linalg.solve(J.transpose(0, 2, 1), N[..., None])[..., 0]; N /= np.linalg.norm(N, axis=1, keepdims=True); v = proportion(v)
     pos = np.round(v / 2 * 32767).astype('<i2'); nor = np.round(N * 127).astype('i1'); att = np.stack([gid, mask * 255, ao * 255], 1).round().astype('u1')
     fib = np.stack([np.clip(c / .16, -1, 1) * 127 + 128, l * 255, w * 255], 1).round().astype('u1')
-    raw = np.array([len(v), len(f) * 3], '<u4').tobytes() + pos.tobytes() + f.astype('<u2').tobytes() + nor.tobytes() + att.tobytes() + fib.tobytes()
+    raw = np.array([len(v), len(f) * 3], '<u4').tobytes() + pos.tobytes() + f.astype('<u2').tobytes() + nor.tobytes() + att.tobytes() + fib.tobytes() + kn.tobytes()
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'koerper3d.js')
-    open(out, 'w').write('/* 3.39 (@ Joschy): Körpermodell für die 3D-Muskelkarte, erzeugt von tools/koerper_mesh.py – nicht von Hand ändern */\nconst K3_DATA="' + base64.b64encode(raw).decode() + '";\n')
+    open(out, 'w').write('/* 3.39 (@ Joschy): Körpermodell für die 3D-Muskelkarte, erzeugt von tools/koerper_mesh.py – nicht von Hand ändern */\nconst K3_DATA="' + base64.b64encode(raw).decode() + '";\n/* Gelenke im Ruhezustand, Reihenfolge wie JO */\nconst K3_J=' + str(proportion(JO).round(4).tolist()).replace(' ', '') + ';\n')
     print(len(v), 'Punkte', len(f), 'Dreiecke', os.path.getsize(out) // 1024, 'KB')
     for k, i in G.items(): print(k, int(((gid == i) & (mask > .5)).sum()), end=' ')
 

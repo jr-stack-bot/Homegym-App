@@ -108,7 +108,7 @@ Alle Bilder zeigen erfundene Beispieldaten. Antippen vergrößert sie.
 ### Auswerten
 
 <p align="center">
-  <img src="docs/screenshots/koerper3d.webp" width="172" alt="Drehbare 3D-Figur: die Muskeln des Trainingstags leuchten">
+  <img src="docs/screenshots/koerper3d.webp" width="172" alt="Drehbare 3D-Figur macht eine Übung vor, die Muskeln des Trainingstags leuchten">
   <img src="docs/screenshots/muskelkarte.webp" width="172" alt="Muskelkarte: Körper von vorn und hinten, eingefärbt nach den Sätzen der letzten 7 Tage">
   <img src="docs/screenshots/zusammenhaenge.webp" width="172" alt="Alltag: einfache Zusammenhänge zwischen Schlaf, Wasser, Muskelkater und Training">
   <img src="docs/screenshots/kraftziele.webp" width="172" alt="Kraftziele für Bankdrücken, Kreuzheben und Kniebeuge mit Prognose">
@@ -347,7 +347,7 @@ python3 -I tests/t53.py        # ein einzelner Test
 - `t66`: Bildschirm bleibt nur im Training an
 - `t67`: Bewegungen: nichts geht durch Bank oder Wand, Ellbogen beugen natürlich
 - `t68`: Aussehen: Figur auf der Startseite, 8 Designs auf 3 Handygrößen (Überlauf, Schriftgröße, Kontrast), Symbole, Ziffern
-- `t69`: 3D-Figur vor und nach dem Training, Muskelkarte im Verlauf, Vorschaufiguren ohne Anschnitt, Hang-Fenster hält das Licht nicht endlos an
+- `t69`: 3D-Figur vor und nach dem Training, ihre Übungen (nichts im Boden, keine Sprünge, passend zu den Muskeln), Muskelkarte im Verlauf, Vorschaufiguren ohne Anschnitt, Hang-Fenster hält das Licht nicht endlos an
 
 `t35` braucht das Extras-Kennwort in der Umgebungsvariable `HOMEGYM_EXTRAS_PW`.
 
@@ -368,7 +368,7 @@ JAI („Joschy's AI“) ist eine eigene, mit ElevenLabs entworfene Stimme (keine
 
 Aktuell: **3.39**. Alle Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).
 
-- **3.39**: Drehbare 3D-Figur zeigt vor und nach dem Training, welche Muskeln dran sind. Muskelkarte der letzten 7 Tage im Verlauf. Größere Figuren in der Übungsliste
+- **3.39**: Drehbare 3D-Figur zeigt vor und nach dem Training, welche Muskeln dran sind, und macht passende Übungen vor. Muskelkarte der letzten 7 Tage im Verlauf. Größere Figuren in der Übungsliste
 - **3.38**: Neues Aussehen in allen 8 Designs: bewegte Figur auf der Startseite, mehr Tiefe, klarere Auswahl, besser lesbare Zahlen und Symbole
 - **3.37**: Alle Übungsfiguren berichtigt (Beine nicht mehr durch die Bank, natürliche Arme), Bildschirm bleibt nur noch im Training an und spart Akku
 - **3.36**: Mindestens 2 Minuten Pause nach jedem Satz, Ansage „Seite wechseln“ beim Aufwärmen und bei einseitigen Halte-Übungen, dazu Fehlerkorrekturen

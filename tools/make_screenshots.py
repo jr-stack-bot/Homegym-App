@@ -281,7 +281,7 @@ async def auswertung(s):
 
 async def koerper3d(s):
     await s.open()
-    await s.js("()=>{go('home');K3.nf=-1e9;const k=$('#k3Home');window.scrollTo(0,k.getBoundingClientRect().top+scrollY-200)}", None, 3500)
+    await s.js("()=>{go('home');K3.nf=-1e9;BW.x=null;bwStart('seit');while(BW.x.t<BW.x.T0+1.25)bwStep(.02,0);bwStep=()=>true;K3.yaw=.35;K3.man=true;K3.hold=1e12;const k=$('#k3Home');window.scrollTo(0,k.getBoundingClientRect().top+scrollY-200)}", None, 3500)
     await s.shot('koerper3d', '3D-Figur')
 
 
